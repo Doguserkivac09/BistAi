@@ -1,223 +1,393 @@
-# APEX US + Aegis US portföylerinin kaldırılması
-> 2026-12-14 · Durum: MÜDÜR GÖRÜŞÜ ALINDI (borsa ONAY · yazılım DÜZELT→düzeltildi) — kullanıcı onayı bekliyor · İsteyen: kullanıcı ("apex aegis şu an gereksiz"; kapsam: yalnız ABD ikisi) · İlgili: `docs/denetim/2026-12-ozet.md` M-6
+# AI Portföylerinin gizlenmesi + ABD evreninin koddan kaldırılması
+> 2026-12-14 (rev. 3) · Durum: MÜDÜR GÖRÜŞÜ ALINDI (borsa DÜZELT · yazılım DÜZELT → düzeltildi) — kullanıcı onayı bekliyor ·
+> İsteyen: kullanıcı (sözlü, 2026-12-13): "AI portföylerini vs kaldıralım şimdilik, onlara sonra döneriz. Şu an ABD verisine
+> hiç ihtiyacımız yok." Netleştirme: **1a** (AI Portföyleri ekrandan kalkar, cron'lar sürer, geri açma tek bayrak) · **2a**
+> (ABD'ye ait her şey koddan silinir, swing sicili dahil; DB kayıtları kalır, DROP yok).
+> Önceki dar sürüm ("yalnız apex-us + aegis-us"): commit `5a3399e`. Bu dosya onun yerini alır.
 
 ## Amaç
-6 aydır veri üretmeyen, `ENABLE_US` bayrağıyla gizli iki ABD sanal portföyünün (APEX US, Aegis US) **kodunu**
-kaldırmak. Bakım yükünü ve herkese açık yüzeyi azaltmak, gizli de olsa sicili olmayan AL/SAT kararları üreten
-kodu silmek. **BIST portföyleri (APEX BIST, Aegis, Haftanın Seçimleri) olduğu gibi kalır.** Veritabanı tablolarına
-dokunulmaz.
+1. **AI Portföyleri (Haftanın Seçimleri, Aegis BIST, APEX BIST) ürün yüzeyinden kalksın.** Sicili olmayan AL/SAT kararları
+   ve sicilsiz getiri/"BIST'i geçti" oranları (İ1/İ4/İ9) gösterilmesin. Kod silinmez. Cron'lar 1a gereği sürer, ama arka
+   planda biriken veri **betimleyicidir, sicil değildir**. Kanıt: `weekly_picks` ve `ai_portfolio_*` giriş uyumsuzluğu ve
+   kıyas/komisyon eksikliği yüzünden sicil sayılmıyor (`docs/denetim/2026-12-durustluk-envanteri.md:125-126`,
+   `scripts/sicil-olcum/README.md:11-12`). `apex_portfolio_*` ölçülebilir, ama kısmi satışta `cost_basis` güncellenmiyor
+   (`:127`). **Geri açma şartı** (dördü birden): (a) giriş fiyatı, kıyas ve komisyon düzeltmeleri, (b) `rule_version`
+   dondurma, (c) ölçüm başlamadan `DENEY-DEFTERI.md` satırı, (d) `lib/sicil.ts` eşiğini geçmek.
+2. **ABD hisse evreni koddan silinsin.** Kapsam: 6 aydır veri üretmeyen ABD portföyleri, ABD taraması, ABD temaları, ABD haber
+   sekmesi, hisse detaydaki ABD dalı ve gizli ABD swing sicili. Bakım yükü ve herkese açık yüzey küçülür; sonraki ABD
+   girişi temiz başlar.
 
 ## Bugün nasıl çalışıyor (dosya:satır)
-- Sayfalar: `app/apex-us-portfoyu/layout.tsx:9` ve `app/aegis-us-portfoyu/layout.tsx:9`, `ENABLE_US` kapalıyken `notFound()` → 404.
-- Kart: `components/new/AiPortfoyleriScreen.tsx:92` iki US API'sini, `:165-200` iki kartı yalnız `ENABLE_US` açıkken ekler.
-- **API'ler kapısız:** `app/api/apex-us-portfolio/route.ts:20` ve `app/api/aegis-us-portfolio/route.ts:29` herkese açık
-  `GET`, `force-dynamic`, bayrak kontrolü yok. Her açık pozisyon için Yahoo'dan fiyat çekiyor (`fetchQuoteUS`, `:56` / `:59`);
-  güvenlik envanterinde #1 ve #5, "HA, Yahoo fan-out".
-- Cron'lar: `app/api/cron/apex-us/route.ts:71` ve `app/api/cron/aegis-us/route.ts`, G-1 dalında `requireCron` arkasında;
-  `vercel.json`'da yoklar. `scan_cache` market='US' tablosundan aday okuyup `apex_us_*` ve `aegis_us_*` tablolarına yazıyorlar.
-- `lib/flags.ts:8`: `ENABLE_US = process.env.NEXT_PUBLIC_ENABLE_US === 'true'`.
-
-**Canlı veri (repo sahibinin SELECT'i, 2026-12-14):** `apex_us_decisions` ve `apex_us_history` son kayıt 2026-06-26 ·
-`aegis_us_decisions` 2026-06-01 · `aegis_us_history` hafta 202626 · `scan_cache` US 2026-06-26 · `future_scores` US
-2026-06-28. Dört cron'u dışarıdan çağıran yok.
+- **Hub:** `app/ai-portfoyler/page.tsx:12-16` → `components/new/AiPortfoyleriScreen.tsx:88-93` üç API'yi çeker
+  (`/api/weekly-picks`, `/api/ai-portfolio`, `/api/apex-portfolio`; ABD'li iki API `ENABLE_US` ile, `:92`). Kart linkleri:
+  `/haftalik-secimler :125`, `/yapay-zeka-portfoyu :140`, `/apex-portfoyu :156`. Üç detay sayfası eski tasarımda
+  (`lib/new-design-routes.ts:24` yalnız hub'ı içerir; `components/ChromeGate.tsx:12`). Hepsi herkese açık
+  (`middleware.ts:44-58` korumalı listede yoklar).
+- **Diğer girişler:** `AppShell.tsx:40` (sidebar), `:81` (Diğer penceresi); eski `NavbarClient.tsx:27` (Haftanın Seçimleri)
+  ve `:49` (AI Portföyleri). `BugunScreen.tsx:239-258` aynı üç API'yi çeker. `:565-578` masaüstü şeritte "Haftanın seçimleri
+  +x% · %y BIST'i geçti" ile "AI Portföyleri Aegis/APEX getirisi" gösterir, `:580` "Detay →".
+- **API'ler:** üçü de kimliksiz `GET`. `weekly-picks` her istekte Yahoo fan-out yapar (güvenlik envanteri #132, G5).
+- **Bakım deseni (`docs/MIMARI.md:48`):** `lib/maintenance.ts:22-34` `MAINTENANCE` tek anahtar. Sayfa tarafında `BakimEkrani`
+  (`app/firsatlar/page.tsx:15-29`), API tarafında 503 + ortak `MAINTENANCE_BODY` (`:52-56`, "Kısa süre içinde geri gelecek").
+  Nav linki bakım rozetiyle kalır (`AppShell.tsx:35,38`). Başlık yorumu (`:1-12`) "üç yeri birden kapatır … cron erken
+  çıkar" diyor; bu bugün firsatlar için de yanlış (fırsat sicili birikiyor, `:27-31`).
+- **ABD:** `lib/flags.ts:8` `ENABLE_US` (varsayılan kapalı). Yalnız ABD portföy kartlarını ve GelecekSirketler ABD sekmesini
+  gizler. **Gizli olmayan ABD yüzeyleri:**
+  - `/temalar`, `/tema/[id]`: eski `NavbarClient.tsx:25` linkliyor. `scan_cache` US 2026-06-26 verisini tarihsiz gösteriyor
+    (`api/tema-performans/route.ts:146` `timestamp = new Date()`); İ2/İ3.
+  - `BuyuyenSirketler.tsx:162-172` BIST/ABD düğmesi.
+  - Gündem Merkezi (`/haberler`; eski Navbar adı "Gündem" `NavbarClient.tsx:44`, başlık `app/haberler/page.tsx:40`):
+    `TabHaberler.tsx:153-165` ABD sekmesi. Piyasa hub'ındaki "Gündem" sekmesinde (`PiyasaScreen.tsx:118`) ABD yok.
+  - `/hisse/AAPL` gibi doğrudan URL'de ABD dalı (`HisseDetayScreen.tsx:210-211`).
+- **ABD cron'ları:** zamanlanmış tek ABD cron'u `swing-sicil` (`vercel.json`, 22:30 UTC). `apex-us`, `aegis-us`, `scan-us`,
+  `future-scores` zamanlanmamış.
 
 ## Kapsam / Kapsam dışı
+**Kapsam:** iki ayrı PR.
+- **PR-A, AI Portföyleri gizleme:** hub, 3 detay sayfası, 3 okuma API'si ve tüm nav/Bugün girişleri tek bayrak arkasına alınır.
+- **PR-B, ABD kaldırma:** aşağıdaki SİL/DÜZENLE envanteri.
 
-**Kapsam (Seçenek A, varsayılan):** APEX US + Aegis US'in sayfaları, API'leri, cron'ları, motorları. Yalnız bunların
-kullandığı yardımcılar da gider. Referans veren dosyalar düzenlenir, envanter belgeleri güncellenir.
+**Kapsam dışı (kanıtlı):**
+- **AI portföy hub'ında olmayan seçim ekranları:**
+  - Günün Seçimi: `cron/gunun-secimi` → `ai_cache` → `DashboardClient.tsx:213`.
+  - Haftanın Seçimi (uzun vade): `cron/haftanin-secimi-uzun` → `UzunVadeFirsatlar.tsx:366`.
+  - Yükseliş Adayları: `baby-*` → `YukselisAdaylari.tsx:252`.
+- **Sonraki iş (Faz 2 dürüstlük):** Günün Seçimi ve Haftanın Seçimi (uzun vade) sicilsiz bir "seçim" etiketi taşıyor (İ1).
+- **Sonraki iş (dürüstlük):** viop ve firsatlar'ın ortak bakım gövdesindeki "Kısa süre içinde geri gelecek" sözü
+  (`lib/maintenance.ts:55`) gözden geçirilmeli. Bu PR o gövdeye dokunmaz.
+- **Küresel makro göstergeler kalır.** Bunlar ABD hisse evreni değil, BIST makro ve risk skorunun girdisi:
+  - FRED (`lib/fred.ts`).
+  - US10Y, VIX, DXY (`lib/macro-data.ts:50-52`, `lib/risk-engine.ts:50-56`).
+  - `USDTRY`.
+  - Ekonomik takvimdeki ABD olayları (`lib/ekonomi-takvimi.ts`, `TabTakvim.tsx:17`).
+- **Market filtresi** (`market.eq.BIST,market.is.null`, bugün 10 satır; D2) **kalır**. DB'de `market='US'` satırları duruyor.
+- **Filtresiz sorgulardaki D2 riski** bu işle kapanmaz: `cron/gunun-secimi:57`, `backtesting:125,139`, `scan-cache:35`
+  (mimari envanter `:35`). Yeni ABD satırı yazılmayacak, ama eskileri DB'de kalıyor.
+- **Tarihçeye dokunulmaz:** DB tabloları, `supabase/migrations/*`, `docs/arsiv/`, `docs/planlar/`, `docs/DERSLER.md`.
+- `scripts/sicil-olcum/{apex_us,aegis_us,swing_sicil}.sql` kalır (yalnız SELECT; tablolar durdukça geçerli).
 
-**Kapsam dışı:** BIST APEX/Aegis/weekly-picks · `scan-us`, `future-scores` (US), `firsatlar-us` (bkz. Sınır kararı) ·
-`ENABLE_US` bayrağının kendisi · ABD evreni (`us-symbols`, `yahoo-us` OHLCV, `us-market-guard`, `time-align` ABD
-tatilleri) · DB tabloları · `supabase/migrations/*` (tarihçe, silinmez) · `docs/arsiv/`, `docs/planlar/` (tarihçe).
+### PR-A: gizleme deseni
+`lib/maintenance.ts`'e `aiPortfoyler: true` eklenir. Başlık yorumu (`:1-12`) **anahtar bazında politika** olarak yeniden
+yazılır: her anahtar için sayfa, API, cron ve nav davranışı. `aiPortfoyler` için: cron'lar **sürer** (1a), nav linki
+**tamamen gizlenir**, API **ayrı gövde** döner. `viop`/`firsatlar` davranışı ve ortak `MAINTENANCE_BODY` değişmez.
 
-### Bağımlılık haritası ve kararlar
+| Yer | Bayrak açıkken davranış |
+|---|---|
+| `app/ai-portfoyler/page.tsx` | `<AppShell><BakimEkrani/></AppShell>`, 200. Metadata açıklaması bayrağa bağlı (ternary) |
+| `app/{apex-portfoyu,yapay-zeka-portfoyu,haftalik-secimler}/layout.tsx` | `redirect('/ai-portfoyler')` (307). Eski tasarım; AppShell + eski Navbar çift kabuk olmasın |
+| `app/api/{weekly-picks,ai-portfolio,apex-portfolio}/route.ts` | **GET'in ilk deyimi** bakım kontrolü → 503 + yeni `AI_PORTFOY_BAKIM_BODY` (aşağıdaki metin, `maintenance: true`). `weekly-picks`'in Yahoo fan-out'u kontrolden önce çalışmaz. **Cron istisnası yok:** bu uçları iç kod çağırmıyor (tek tüketiciler `AiPortfoyleriScreen`, `BugunScreen`, detay sayfaları), cron'lar tabloya doğrudan yazıyor. Dış tüketici de yok (`docs/GUVENLIK.md:55-60`) |
+| `AppShell.tsx:40,81` · `NavbarClient.tsx:27,49` | Link yok (masaüstü, mobil Diğer, eski Navbar) |
+| `BugunScreen.tsx:239-258, 565-580` | 3 istek atılmaz; iki şerit bloğu ve "Detay →" görünmez; `:37` yorumu güncellenir |
 
-Grep: `apex[ _-]?us|aegis[ _-]?us` (büyük/küçük harf duyarsız), `node_modules` ve `.next` hariç. Ek olarak her silinen
-dosyanın import'ları tek tek arandı.
+**Bakım metni** (sayfa ve API gövdesi; dürüstlük denetçisine):
+- Başlık: "AI Portföyleri şimdilik kapalı"
+- Açıklama: "Bu portföylerin al/sat kararlarının başarısı, komisyon dahil ve endekse göre doğru ölçülmüş bir geçmişle henüz
+  kanıtlanmadı. Kanıtlanmadan yeniden gösterilmeyecek. Bu portföylerdeki al/sat ve stop kararları artık güncellenmiyor ve
+  gösterilmiyor."
+- Kurallar: tarih yok, "yakında" yok. "Arka planda kayıt tutmaya devam ediyor" ifadesi kullanıcıya gösterilmez; yalnız
+  `CLAUDE.md`'de yer alır. Alternatifler: Fonlar, Piyasa, Bugün.
 
-**SİL (10 dosya + 2 yardımcı):**
+**Cron ayrımı (1a: hepsi sürer):**
 
-| Dosya | Satır | Gerekçe |
+| Cron (`vercel.json`) | Yazdığı tablo | Anthropic | AI portföy kapsamı |
+|---|---|---|---|
+| `weekly-picks` (Pzt 05:30), `weekly-picks-close` (Cum 18:30) | `weekly_picks` | yok | **Evet**, Haftanın Seçimleri |
+| `ai-portfolio` (Pzt 06:30, Cum 14:50) | `ai_portfolio_*` | yok | **Evet**, Aegis BIST |
+| `apex-portfolio` (hafta içi 14:55) | `apex_portfolio_*` | yok | **Evet**, APEX BIST |
+| `portfolio-alerts` (günde 3 kez) | yazmaz; yalnız `console.warn` (`route.ts:155-160`) | yok | **Evet**, kullanıcıya bildirim yok |
+| `gunun-secimi`, `haftanin-secimi-uzun` | `ai_cache` | **var** | Hayır (başka ekranlar) |
+| `baby-candidates`, `baby-picks-*` | `baby_picks` | yok | Hayır (Yükseliş Adayları) |
+
+**Maliyet:** Kapsamdaki 5 cron'un hiçbiri Anthropic kullanmıyor. Gizlemenin AI maliyetine etkisi yok.
+
+### PR-B: ABD envanteri
+Tarama: `grep -rniE "us-symbols|yahoo-us|us-market-guard|ENABLE_US|isUSSymbol|fetchOHLCVUS|'US'|\bABD\b|nasdaq|nyse|S&P|GSPC|swing|_us|-us"`
+(`app components lib scripts e2e middleware.ts`). Her silinecek modül için ayrıca importer araması yapıldı. Makro sonuçlar
+ayıklandı.
+
+**SİL: 29 dosya, 6.124 satır**
+
+| Grup | Dosyalar | Importer kanıtı |
 |---|---|---|
-| `app/apex-us-portfoyu/page.tsx`, `layout.tsx` | 273 + 11 | Sayfa |
-| `app/aegis-us-portfoyu/page.tsx`, `layout.tsx` | 276 + 11 | Sayfa |
-| `app/api/apex-us-portfolio/route.ts` | 144 | Kapısız API |
-| `app/api/aegis-us-portfolio/route.ts` | 119 | Kapısız API |
-| `app/api/cron/apex-us/route.ts` | 396 | Ölü cron |
-| `app/api/cron/aegis-us/route.ts` | 330 | Ölü cron |
-| `lib/apex-us-engine.ts` | 117 | Tek kullanan: yukarıdaki cron + API |
-| `lib/aegis-us-engine.ts` | 81 | Tek kullanan: yukarıdaki cron + API |
-| `lib/news-priced-in.ts` | 203 | **Yalnız** `cron/apex-us:26` ve `cron/aegis-us:24` import ediyor. Başka çağıran ve testi yok |
+| ABD portföyleri (11) | `app/{apex-us,aegis-us}-portfoyu/{page,layout}.tsx` · `app/api/{apex-us,aegis-us}-portfolio/route.ts` · `app/api/cron/{apex-us,aegis-us}/route.ts` · `lib/{apex-us,aegis-us}-engine.ts` · `lib/news-priced-in.ts` | Dış importer yok. `cron/apex-us:288` BIST tablosu `apex_portfolio_positions`'ı yalnız okuyor |
+| ABD veri yazıcıları (3) | `app/api/cron/scan-us/route.ts` · `app/api/cron/future-scores/route.ts` (US; BIST'inki ayrı: `future-scores-bist`) · `app/api/firsatlar-us/route.ts` (bakımda 503, çağıranı yok) | — |
+| Swing sicili (7) | `app/api/cron/swing-sicil/route.ts` · `app/api/dev/swing-sicil/route.ts` · `lib/swing-sicil-runner.ts` · `lib/swing-setup.ts` · `lib/__tests__/swing-setup.test.ts` · `scripts/swing-backtest.ts` · `scripts/swing-sicil-dryrun.ts` | `swing-setup`'ı yalnız runner, backtest betiği ve test import ediyor |
+| Temalar (5) | `app/temalar/page.tsx` · `app/tema/[id]/page.tsx` · `app/api/tema-performans/route.ts` · `app/api/tema-haberleri/route.ts` · `lib/theme-descriptions.ts` | `theme-descriptions` importerları: iki tema sayfası + `HisseDetailClient:18` + `FirsatKarti:21` (ikisi de düzenleniyor) |
+| ABD altyapısı (3) | `lib/us-symbols.ts` · `lib/yahoo-us.ts` · `lib/us-market-guard.ts` | DÜZENLE bitince importer 0. ABD/BIST sembol çakışması yok (538 × 619, kesişim boş; ölçüldü) |
 
-**DÜZENLE:**
+**DÜZENLE: 43 kod/test/yapılandırma dosyası + 2 yeni test (`abd-izi`, `evaluate-engine-market`).** Satır numaraları bugünkü HEAD `5a3399e`'ye göre.
 
-| Dosya | Ne çıkacak |
+| Dosya | Ne çıkar |
 |---|---|
-| `components/new/AiPortfoyleriScreen.tsx` | `:7-8` yorumdaki "apex-us/aegis-us" ve "ENABLE_US" ifadeleri; `:14` `ENABLE_US` import'u; `:49` `fmtUSD` (başka kullanan yok); `:69` `us?: boolean` (zaten kullanılmıyor); `:79-80` iki state; `:92` koşullu iki `grab`; `:93` `apUS, aeUS` destructure; `:109-110`; `:165-200` US kart dalı; `:202` bağımlılık dizisinden `apexUS, aegisUS`. `flag` alanı kalır (TR kartları kullanıyor, `:137,152,243`). |
-| `lib/yahoo-us.ts` | `:116-133` `fetchQuoteUS`. Silme sonrası çağıranı 0 (bugün yalnız iki API + `cron/aegis-us` kullanıyor). `fetchOHLCVUS` kalır (hisse-analiz, ohlcv, swing-sicil, evaluate-engine, scan-us). Önerim: sil. Mimari denetçisi teyit eder. |
-| `lib/flags.ts` | `:4` yorumdan "Apex-US, Aegis-US" çıkar. Bayrak kalır (`components/GelecekSirketler.tsx:6,60,62,119` kullanıyor). |
-| `lib/us-symbols.ts` | `:2` başlık yorumu "APEX US / Aegis US" → gerçek kullanıcılar (swing sicili, hisse detay, temalar, gelecek şirketler). Yalnız yorum. |
-| `lib/__tests__/fixtures/bilinen-ihlaller.json` | I1'den 5 anahtar çıkar: `:3` aegis-us-portfoyu (5), `:5` apex-us-portfoyu (5), `:7` api/apex-us-portfolio (2), `:8` cron/aegis-us (2), `:11` cron/apex-us (3). Toplam 17 ihlal azalır. Güncellenmezse ilke testi "İhlal azaldı" diye kırmızı olur (`lib/__tests__/ilkeler.test.ts:179-193`). |
-| `lib/__tests__/cron-guard.test.ts` | `:267-268` alt sınır `>= 40` → `>= 38`, test adı da aynı şekilde. Bugün tam 40 cron route var. Güncellenmezse 38'de kırmızı olur. |
-| `docs/denetim/2026-12-guvenlik-envanteri.md` | `:42` notu, tablo satırları #1 `:70`, #5 `:74`, #20 `:89`, #24 `:93` → "silindi (2026-12-14)" |
-| `docs/denetim/2026-12-mimari-envanteri.md` | `:38` maxDuration listesinden, `:53` M1 Yahoo maddesindeki `news-priced-in.ts:67` atfından ve `:74` çağıranı olmayan route listesinden `cron/apex-us`, `cron/aegis-us`, `news-priced-in` → silindi notu |
-| `docs/denetim/2026-12-durustluk-envanteri.md` | `:128-129` sicil tablosu satır 7-8 → "kod silindi 2026-12-14; tablolar duruyor; sicil sayılmaz" |
-| `docs/denetim/2026-12-ozet.md` | `:75` `countTradingDaysBetween` maddesinden `apex-us:217`, `aegis-us:193` çıkar; geriye BIST `apex-portfolio:267` kalır. `:109` M-6: "US cron'ları: apex-us/aegis-us silindi; scan-us/future-scores kararı bekliyor" |
-| `scripts/sicil-olcum/README.md` | `:13` not: "apex_us/aegis_us: kod silindi, tablolar ve betimleyici SQL duruyor" |
+| `app/api/ohlcv/route.ts:3,27,57-69` | `market=US` dalı, `fetchOHLCVUS` |
+| `app/api/hisse-analiz/route.ts:19-20,107-129,215-231,309` | `isUS` dalı. `market.eq.BIST,market.is.null` (`:129`) koşulsuz kalır |
+| `app/api/hisse-ai-analiz/route.ts:8,47,81` | `market` parametresi |
+| `app/api/{earnings-quality:16,32 · forward-outlook:15,40 · peer-valuation:14,38}/route.ts` | `isUSSymbol` erken dönüşü |
+| `app/api/news-impact/route.ts:17,33-85` | `^GSPC`/S&P 500 dalı. Kıyas her zaman XU100 |
+| `app/api/future-scores/route.ts:4,13,22-27` | Varsayılan `US` → yalnız `BIST`, `.eq('market','BIST')` sabit |
+| `app/api/{gecmis-firsatlar:92-93 · signal-stats-summary:47-59 · growth-momentum:17 · fundamental-health:27}/route.ts` | `market=US` dalı. BIST filtresi kalır |
+| `app/api/screener/route.ts:49,60` | `'US'` ve `'all'` çıkar. `?market=all` **bugün ABD satırlarını da döndürüyor**; değişiklik sonrası her zaman `.eq('market','BIST')` |
+| `app/api/haber/route.ts:108-…,171-…,254-262` | `US_RSS_SOURCES`, `fetchUSHaberler`, `market=US` dalı |
+| `app/api/firsatlar/route.ts:50-51,292,358` | **Yalnız yorum:** `scan-us` ve `market='US'` ifadeleri → "DB'de eski ABD satırları duruyor" |
+| `lib/signal-horizons.ts:7` | **Yalnız yorum:** `/api/firsatlar-us` atfı |
+| `lib/bist-future-themes.ts:4` | **Yalnız yorum:** "US tarafı us-symbols.ts…" cümlesi |
+| `app/haberler/TabHaberler.tsx:22,69,153-165` | BIST/ABD seçici |
+| `app/hisse/[sembol]/HisseDetailClient.tsx:16,18,199-201,316,402,469,481,660-675` | `isUS`, `$` para birimi, tema rozetleri, `/tema/` linki |
+| `components/new/HisseDetayScreen.tsx:19,86-94,210-211,240-353,364,832,866,895,940,1039` | `isUS`/`market` dalları |
+| `components/{GelecekGorunumu:24-40 · PeerDegerleme:14-31 · FinansalSaglik:15 · HaberEtkisi:44 · GelismisAiAnaliz:54,92}.tsx` | `market: 'BIST' \| 'US'` prop'u, US erken dönüşleri |
+| `components/new/AiPortfoyleriScreen.tsx:7-8,14,49,69,79-80,92-93,109-110,165-202` | ABD kartları, `ENABLE_US`, `fmtUSD` |
+| `components/GelecekSirketler.tsx:6,23,31-45,59-70,118-130` | ABD sekmesi, `US_THEMES`, `ENABLE_US` |
+| `components/BuyuyenSirketler.tsx:31,160-173,197-198` | Pazar düğmesi |
+| `components/FirsatKarti.tsx:20-21,386-400` | Tema rozetleri (yalnız ABD sembolde doluyordu) |
+| `components/NavbarClient.tsx:25` | `/temalar` linki |
+| `components/new/KarKalitesi.tsx:58` | `reason === 'us'` dalı |
+| `lib/flags.ts:4-8` | `ENABLE_US`. `ENABLE_ECONOMIC_CALENDAR` kalır |
+| `lib/time-align.ts` | Silinecekler: `ABD_TATILLERI` (`:80-107`), `abdGunu` (`:133-136`), `abdTatilMi` (`:150-154`), `getUSMarketStatus` (`:186-206`), `toETTime` (`:405-407`). Ayrıca **`checkFreshness`** (`:238-…`; `'yahoo'` dalı `:244` `getUSMarketStatus` çağırıyor) ve **`getLastBusinessDay`** (`:303-…`; `market: 'bist'\|'us'`, `abdTatilMi`) da silinir. İkisinin de dış importer'ı 0 (ölçüldü). `checkFreshness`'in yahoo dalını BIST'e çevirmek davranış değişikliği olur, silmek tercih edildi. Yalnız onların kullandığı `FRESHNESS_CONFIGS`, `humanizeAge` ve `DataFreshness` da importer kontrolüyle gider. **Kalanlar:** TR listeleri, `getBISTMarketStatus`, `countTradingDaysBetween` (BIST `cron/apex-portfolio:24`), `shouldRunBistCron`, `gerekliTakvimYillari` |
+| `lib/hisse-ai-analiz.ts:13,22-23` | `advancedReportTtlMs(market, now)` → `advancedReportTtlMs(now)` |
+| `lib/evaluate-engine.ts:32,226-235,271-273` | ABD dalı çıkar. `signal_performance` sorgusuna `market.eq.BIST,market.is.null` eklenir; yoksa pencereye düşen bir ABD satırı `.IS` ekli BIST fetcher'ına gider. **İzlenen `evaluate` cron'unda davranış değişikliği:** bkz. Kabul 13 |
+| `lib/future-score-runner.ts:2,46` · `lib/growth-momentum-runner.ts:72,124,163` · `lib/api-client.ts:13-18,49-54` | `'US' \| 'BIST'` → `'BIST'`. Yalnız tip daraltması. PR açıklamasına not: "izlenen BIST cron'larının lib'i değişti, yalnız tip" |
+| `lib/__tests__/tatil-takvimi.test.ts` | `:4-9` import satırlarından `ABD_TATILLERI`, `abdTatilMi`, `getUSMarketStatus`, `shouldRunUSCron` çıkar. `describe('ABD tatil takvimi')` silinir (`:81-98`, 3 `it`). `:105` `abdTatilMi('2099-01-01')` satırı çıkar. `:140` bitiş bekçisindeki ABD satırı çıkar, test adı (`:136`) "TR listesi" olur |
+| `lib/__tests__/hisse-ai-analiz.test.ts` | 7 `advancedReportTtlMs('BIST', …)` çağrısı yeni imzaya geçer |
+| `lib/__tests__/cron-guard.test.ts:267-269` | `cron.length >= 40` → `>= 35`, `dev.length === 4` → `3`, test adı da güncellenir |
+| `lib/__tests__/fixtures/bilinen-ihlaller.json` | I1'den 6 anahtar çıkar: `aegis-us-portfoyu` (5), `apex-us-portfoyu` (5), `api/apex-us-portfolio` (2), `cron/aegis-us` (2), `cron/apex-us` (3), `api/firsatlar-us` (2); toplam **19 ihlal**. `HisseDetailClient` (5), `HisseDetayScreen` (12), `hisse-analiz` (1), `lib/hisse-ai-analiz` (6) sayıları düşerse güncellenir; artış yasak |
+| `vercel.json` | `/api/cron/swing-sicil` girdisi çıkar; 54 → **53** |
+| **YENİ** `lib/__tests__/abd-izi.test.ts` | Bkz. Kabul 12 |
 
-**DOKUNMA (ortak ya da ilgisiz, kanıtlı):**
+**DOKUNMA (ortak BIST, kanıtlı):**
+- `lib/apex-engine.ts` (BIST, `cron/apex-portfolio:18-22`)
+- `lib/time-align.ts` TR kısmı
+- Makro: `lib/macro-*`, `lib/fred.ts`, `lib/risk-engine.ts:50-56`
+- Makro takvim: `lib/ekonomi-takvimi.ts`, `TabTakvim.tsx`
+- `app/api/cron/future-scores-bist`; `lib/bist-future-themes.ts` kodu (yalnız `:4` yorumu düzenlenir)
+- `lib/ilkeler/tarama.ts:27`
+- AI portföy cron'ları
 
-| Dosya | Neden |
-|---|---|
-| `lib/apex-engine.ts` | BIST: `cron/apex-portfolio:18-22`, `api/apex-portfolio:9`. ABD'ye özel kod yok. US motorları yalnız re-export ediyordu. |
-| `lib/us-market-guard.ts` | `cron/swing-sicil:15` (vercel.json'da, aktif), `cron/scan-us:17`, `lib/__tests__/tatil-takvimi.test.ts:9` |
-| `lib/time-align.ts` | `countTradingDaysBetween` → `cron/apex-portfolio:24` (BIST). ABD tatilleri → `us-market-guard:14`, `hisse-ai-analiz:13` |
-| `lib/us-symbols.ts` (kod) | 15+ kullanıcı: hisse detay, temalar, future-scores, swing-sicil … (yalnız yorum düzenlenir) |
-| `lib/macro-service.ts` | Birçok BIST kullanıcısı var |
-| `app/apex-portfoyu`, `app/api/apex-portfolio`, `app/api/cron/apex-portfolio` | BIST APEX, kapsam dışı |
-| `app/yapay-zeka-portfoyu/page.tsx`, `app/api/cron/ai-portfolio/route.ts` | Aegis BIST. US referansı yok (`:290-318` yalnız BIST `apex_portfolio_positions`) |
-| `app/api/cron/portfolio-alerts/route.ts` | Yalnız `ai`/`apex` (BIST) pozisyonları (`:35,56-58`). US referansı yok |
-| `components/new/AppShell.tsx:81` | "Aegis, APEX ve diğerleri". US linki yok |
-| `components/new/BugunScreen.tsx:252-257,572-577` | Yalnız `/api/ai-portfolio`, `/api/apex-portfolio` |
-| `app/ai-portfoyler/page.tsx:7,10` | Metinde US yok |
-| `middleware.ts`, `app/sitemap.ts`, `next.config.mjs` | US portföy yolu yok (matcher `:69`, sitemap yalnız `/tarama` vb.) |
-| `vercel.json` | US cron girdisi zaten yok |
-| `lib/sicil.ts` | `SICIL_DEFTERI` (`:77-86`) yalnız `fon-sert-dusus`. US kaydı yok |
-| `scripts/sicil-olcum/apex_us.sql`, `aegis_us.sql` | Tablolar duruyor, sorgular geçerli. Tablolar düşürülürse silinir |
-| `supabase/migrations/20260522_apex_us.sql`, `20260522_aegis_us.sql` | Migration tarihçesi silinmez |
-| `docs/denetim/2026-12-g1-deploy-runbook.md`, `docs/specs/2026-12-13-g1-cron-kapisi.md`, `docs/plans/2026-12-13-ajanli-gelistirme.md:305` | G-1'in tarihsel belgeleri ("40 cron" o anki sayı). Bkz. Kırılma riski 5 |
-| `docs/arsiv/*`, `docs/planlar/*` (ör. `GUCLENDIRME-PROMPTU.md:219-223` news-priced-in planı) | Tarihçe |
-
-## Sınır kararı: `scan-us`, `future-scores` (US), ABD evreni
-
-Kanıt: ABD evreni yalnız bu iki portföyde değil.
-- `scan-us` (`scan_cache` market='US' yazan tek cron) okuyucuları: `api/firsatlar-us:274,284` (çağıranı yok, bakımda 503),
-  `api/tema-performans:78` (← `app/temalar/page.tsx:33`, `app/tema/[id]/page.tsx:66`). *(Düzeltme, borsa müdürü:
-  `api/hisse-analiz:128`, `api/signal-stats-summary:59`, `api/gecmis-firsatlar:93` `scan_cache` değil `signal_performance`
-  okur — varsayılan BIST, US yalnız `market=US` parametresiyle. `scan-us`'ın gerçek okuyucusu temalar ve `firsatlar-us`.)*
-- `future-scores` (US) okuyucusu: `api/future-scores` (varsayılan market US, `:13`) ← `components/GelecekSirketler.tsx:78`.
-  US sekmesi `ENABLE_US` ile gizli (`:119`). `lib/future-score-runner.ts` BIST cron'uyla ortak (`future-scores-bist:22`).
-- ABD evreninin aktif parçası da var: `cron/swing-sicil` (vercel.json'da) → `us-symbols`, `yahoo-us`, `us-market-guard`.
-  Hisse detay ABD sembolünü destekliyor: `HisseDetayScreen.tsx:210`, `HisseDetailClient.tsx:16`.
-- **Ek bulgu (bu işin kapsamı dışında):** `/temalar` ve `/tema/[id]` `ENABLE_US` ile **gizli değil**, eski
-  `NavbarClient.tsx:25` linkliyor. Bu sayfalar `scan_cache` US'ten, yani **2026-06-26'dan kalma** veriyle tema performansı
-  gösteriyor (İ2/İ3 riski). **Doğrulandı (borsa müdürü):** ekranda veri tarihi yok; `api/tema-performans/route.ts:146`
-  `timestamp`'i `new Date()` ile üretiyor (bayat veri "şimdi" damgalı). Ayrı, öncelikli büyük iş olarak açılır.
-
-Seçenekler (karar kullanıcının):
-- **A. Dar (varsayılan, Önerim):** Yalnız APEX US + Aegis US. Yukarıdaki harita.
-- **B. A + ölü ABD yazıcıları:** Ek olarak `app/api/cron/scan-us/route.ts` (251), `app/api/cron/future-scores/route.ts` (79)
-  ve çağıranı olmayan `app/api/firsatlar-us/route.ts` (340; fixture I1 `:13` 2 ihlal) silinir. Okuyucular
-  (temalar, hisse-analiz, GelecekSirketler US sekmesi) kalır ve zaten bayat veri okuyor. Cron alt sınırı `>= 36` olur.
-  Yazıcılar silinince ABD veri hattının geri açılması kod geri getirmeyi gerektirir. Bugün de veri üretmiyorlar.
-- **C. Tam ABD evreni:** `ENABLE_US`, temalar, GelecekSirketler US, hisse detay US, swing sicili. Swing sicili aktif ve
-  gizli bir ölçüm. Bu ayrı bir ürün kararı ve ayrı bir spec ister. Bu işte önerilmez.
+**Kalan cron route'ları (35):** ai-portfolio, alerts, apex-portfolio, baby-candidates, baby-picks-evaluate, baby-picks-snapshot,
+bank-health, bulten, combo-stats, earnings-notify, earnings-quality, evaluate, firsat-picks-evaluate, firsat-picks-snapshot,
+firsatlar-fundamentals, fund-scan, future-scores-bist, growth-momentum-bist, gunun-secimi, haftanin-secimi-uzun, long-term,
+macro, macro-refresh, news-catalyst, portfolio-alerts, price-alerts, scan, scan-cache, scanner-evaluate, sector-medians,
+smart-signal, veri-arsivi, viop-scan, weekly-picks, weekly-picks-close. **Dev route'ları (3):** eval-status,
+repair-evaluations, scoring-ab.
 
 ## Veri kaynakları
 | Alan | Kaynak | Var mı? | Kanıt |
 |---|---|---|---|
-| Silinecek tablo yazarları | `cron/apex-us`, `cron/aegis-us` | Var | `apex-us/route.ts:84-375`, `aegis-us/route.ts:79-311` |
-| US tabloların bayatlığı | `apex_us_*`, `aegis_us_*` | Var | Repo sahibinin SELECT'i (2026-12-14), yukarıda |
-| Dış çağıran yokluğu | Vercel log + DB | Kullanıcı beyanı | Ajan tarafından doğrulanmadı (log erişimi yok) |
-| `NEXT_PUBLIC_ENABLE_US` Vercel değeri | Vercel env | **Doğrulanamadı** | Kodda varsayılan kapalı (`flags.ts:8`); repo sahibi "gizli" diyor |
+| AI portföy verisi (gizlenir, yazılmaya devam eder; **betimleyici**) | `weekly_picks`, `ai_portfolio_*`, `apex_portfolio_*` | Var | Cron tablosu yukarıda; sicil durumu dürüstlük envanteri `:125-127` |
+| ABD tabloları (kod silinir, satırlar kalır) | `apex_us_{positions,history,decisions}`, `aegis_us_{…}`, `swing_sicil` | Var | `supabase/migrations/20260522_apex_us.sql`, `20260522_aegis_us.sql`, `20260911_swing_sicil.sql` |
+| Paylaşılan tablolardaki ABD satırları | `scan_cache`, `future_scores`, `signal_performance` (`market='US'`) | Var | `20260522_scan_cache_market.sql`, `20260523_future_scores.sql`, `20260602/0603_signal_performance_market.sql` |
+| ABD sembolü tutan kullanıcı kayıtları | `portfolyo_pozisyonlar.sembol`, `watchlist.sembol`, `price_alerts.sembol`, `signal_tracker.sembol`, `saved_signals.sembol` | Tablo var; **ABD satır sayısı ölçülmedi** | `20260321_portfolyo.sql`, `20260321_watchlist.sql`, `20260328_price_alerts.sql`, `20260517_signal_tracker.sql`, `supabase/schema.sql:34-37`. `app/api/portfolyo/route.ts:54-75` sembol doğrulamıyor. Bkz. "PR-B öncesi SELECT" |
+| `swing_sicil` güncel n / açık pozisyon | `scripts/sicil-olcum/swing_sicil.sql` | **Ölçülmedi** | H10 arşivinde ölçülecek |
+| `NEXT_PUBLIC_ENABLE_US` Vercel değeri | Vercel env | **Doğrulanamadı** | PR-B sonrası anlamsız; değişken elle silinebilir |
 
-Yeni veri kaynağı yok.
+Yeni veri kaynağı eklenmiyor.
+
+**PR-B öncesi SELECT (kullanıcı SQL Editor'da tek kez çalıştırır).** Geliştirici, `lib/us-symbols.ts`'teki
+`US_SYMBOL_LIST`'ten (538 sembol) `:us` dizisini üretir:
+```sql
+WITH us(s) AS (SELECT unnest(ARRAY[/* :us */]::text[]))
+SELECT 'portfolyo_pozisyonlar' t, count(*), count(DISTINCT user_id) FROM public.portfolyo_pozisyonlar WHERE sembol IN (SELECT s FROM us)
+UNION ALL SELECT 'watchlist',      count(*), count(DISTINCT user_id) FROM public.watchlist      WHERE sembol IN (SELECT s FROM us)
+UNION ALL SELECT 'price_alerts',   count(*), count(DISTINCT user_id) FROM public.price_alerts   WHERE sembol IN (SELECT s FROM us)
+UNION ALL SELECT 'signal_tracker', count(*), count(DISTINCT user_id) FROM public.signal_tracker WHERE sembol IN (SELECT s FROM us)
+UNION ALL SELECT 'saved_signals',  count(*), count(DISTINCT user_id) FROM public.saved_signals  WHERE sembol IN (SELECT s FROM us);
+```
+Sonuç sıfırdan büyükse bu kullanıcıların ABD satırları PR-B sonrasında fiyatsız ya da "veri yok" görünür. Kayıp
+kullanıcıya habersiz olmamalı; ne yapılacağına kullanıcı karar verir (Açık soru 7).
 
 ## İlke riskleri
-- **İ1:** Azaltır. Silinen dosyalar 17 bilinen I1 ihlali taşıyor (AL/SAT/TUT karar metinleri, ör. `aegis-us/route.ts:6`
-  "Haftalık AL/SAT/TUT"). Sicil iddiası değişmiyor. `SICIL_DEFTERI`'nde US kaydı yoktu, dürüstlük envanteri de "sicil
-  sayılmaz" diyordu.
-- **İ2/İ3:** Azaltır. Herkese açık API'ler 6 ay bayat portföyü "canlı değer" diye dönüyordu (`apex-us-portfolio:4`).
-  Kalan risk temalar sayfasında (bkz. Ek bulgu, kapsam dışı).
-- **İ4, İ5, İ6, İ7, İ8:** Etki yok. Yeni metin eklenmiyor.
-- **İ9:** Etki yok. Performans iddiası eklenmiyor, istatistik denetçisi gerekmez.
-- **Tarihçe:** Tablolar kaldığı için geçmiş kararlar ve kayıtlar silinmiyor. "Kötü sonucu gizleme" sayılmaz.
+- **İ1:** Risk azalır.
+  - PR-A, 3 sayfanın AL/SAT kararlarını ve Bugün'deki portföy getirilerini yüzeyden kaldırır. Fixture'daki
+    `apex-portfoyu` (5) ve `yapay-zeka-portfoyu` (5) dosyalar durduğu için sayılmaya devam eder.
+  - PR-B 19 bilinen ihlali siler.
+  - Bu portföylerin hiçbiri `SICIL_DEFTERI`'nde yok.
+- **İ1/İ5, arka plan verisi:** Biriken veri sicil diye sunulmaz; geri açma şartı Amaç 1'de. Bakım metni ve changelog
+  "kayıt tutmaya devam ediyor" demez; ölçüm devam ediyor algısıyla güven üretilmez.
+- **İ1/İ6, sızıntı:** Bu üç tabloyu PR-A'nın kapattığı 3 API ve cron'lar dışında okuyan kod yok (grep). Sohbet, Telegram
+  (`/api/changelog/latest`) ve karşılama/giriş metinlerinde atıf yok. `portfolio-alerts` yalnız log yazar.
+- **Pozisyon tutan takipçi:** Bu kararları izleyip pozisyon açmış kullanıcı, al/sat ve stop güncellemelerinin durduğunu
+  bakım ekranından ve changelog'dan (Telegram'a da gider) açıkça öğrenir.
+- **İ4/İ9:** Bugün şeridindeki sicilsiz "BIST'i geçti" iddiası PR-A ile kalkar.
+- **İ2/İ3:** Temalar'ın bayat, tarihsiz ve "şimdi" damgalı verisi PR-B ile kalkar.
+- **İ9, H10 arşivi:** Swing sicili tek ileriye dönük, önceden kayıtlı deney (dürüstlük envanteri `:142`). Sıra zorunlu:
+  - **(a) Önce karar commit'i.** SQL koşulmadan önce, ayrı bir commit'le `DENEY-DEFTERI.md:24` H10 satırı şöyle işaretlenir:
+    "durduruldu — 2026-12-13 kullanıcı kararı, sonuca bakılmadan; gerekçe: kapsam (ABD şimdilik yok)". Aynı commit'te
+    `:35` toplam satırı güncellenir ("1 ileriye dönük (H10, durduruldu)"). H6-H9 kanıt sütunundaki `swing-backtest.ts`
+    atıflarına "silindi, son hali `847c59e`" eklenir.
+  - **(b) Arşiv.** Ardından `swing_sicil.sql`, `apex_us.sql` ve `aegis_us.sql` bir kez koşulur ve çıktı olduğu gibi
+    `docs/denetim/2026-12-abd-sicil-arsivi.md`'ye yazılır.
+    - Açık pozisyonlar (`AKTIF = bekliyor/acik/cikiyor`, `lib/swing-sicil-runner.ts:30`; en uzun tutma 60 mum,
+      `lib/swing-setup.ts:47`) durum bazında sayılır ve hem arşive hem deftere yazılır.
+    - Kapanmış örneklem seçilidir (yalnız erken çıkanlar). Bu yüzden **"yorumlanmaz"** etiketi zorunludur.
+      `swing_sicil.sql` 'gecerli' dönse bile kural `SICIL_DEFTERI`'ne girmez.
+  - **(c) Kimlik.** Arşivde `rule_version = 'durum-v1-1d-di'` ile `lib/swing-setup.ts` ve `lib/swing-sicil-runner.ts`'in son
+    commit'i (`847c59e`) yer alır. Deney yeniden başlarsa **yeni H satırı** açılır; eski kayıtlarla birleştirilmez.
+  - **(d) Boşluk günlüğü.** `BOSLUK-GUNLUGU.md:27` satırına "durduruldu, boşluk değil" notu düşülür.
+- **İ5, changelog:** Metin aşağıda; dürüstlük denetçisinden geçer.
+- **İ7, İ8:** Etki yok.
 
 ## Güvenlik yüzeyi (route → yetki sınıfı)
 | Route | Bugün | Sonra |
 |---|---|---|
-| `GET /api/apex-us-portfolio` | HA (kimliksiz, limitsiz Yahoo fan-out) | **Silinir → 404** |
-| `GET /api/aegis-us-portfolio` | HA (aynı) | **Silinir → 404** |
-| `GET /api/cron/apex-us` | CR (G-1: yalnız Bearer) | **Silinir → 404** |
-| `GET /api/cron/aegis-us` | CR (G-1: yalnız Bearer) | **Silinir → 404** |
-| `/apex-us-portfoyu`, `/aegis-us-portfoyu` (sayfa) | Bayrakla 404 | Dosya yok → 404 |
+| `GET /api/{weekly-picks,ai-portfolio,apex-portfolio}` | HA (weekly-picks Yahoo fan-out yapıyor) | HA, **503 bakım** (ilk deyim): veri yok, fan-out yok (PR-A) |
+| `/ai-portfoyler` · `/apex-portfoyu`, `/yapay-zeka-portfoyu`, `/haftalik-secimler` | açık sayfa | bakım ekranı 200 · 307 → hub (PR-A) |
+| `GET /api/{apex-us,aegis-us}-portfolio`, `/api/firsatlar-us`, `/api/tema-performans`, `/api/tema-haberleri` (kimliksiz `ai_cache` yazıcısı) | HA | **Silinir → 404** (PR-B) |
+| `GET /api/cron/{apex-us,aegis-us,scan-us,future-scores,swing-sicil}` | CR (G-1: yalnız Bearer) | **Silinir → 404** |
+| `GET /api/dev/swing-sicil` | DH | **Silinir → 404** |
+| `ohlcv`, `hisse-analiz`, `screener`, `haber` vb. | HA | Sınıf değişmez; `market=US`/`all` yok sayılır |
+| `/temalar`, `/tema/[id]`, `/{apex,aegis}-us-portfoyu` | açık / bayrakla 404 | 404 |
 
-Yeni route, env, bağımlılık ya da DB değişikliği yok. Yüzey yalnız küçülüyor.
+Yeni route, env, bağımlılık ya da DB değişikliği yok. Güvenlik denetçisi iki PR'da da çalışır.
 
-## Veritabanı (UYGULANMAYACAK, isteğe bağlı, kullanıcı SQL Editor'da çalıştırır)
-Bu iş tablolara dokunmaz. İleride düşürmek istenirse önce sayım ve yedek alınır:
-
+## Veritabanı (UYGULANMAZ; isteğe bağlı, sonra, kullanıcı SQL Editor'da)
+Bu iş hiçbir tabloya yazmaz. İleride temizlik istenirse sıra şu:
+1. Arşiv alınır (yukarıdaki arşiv dosyası).
+2. CSV yedeği alınır.
+3. Ancak yedek doğrulandıktan sonra:
 ```sql
--- 1) Sayım (kaydet)
-SELECT 'apex_us_positions' t, count(*) FROM public.apex_us_positions
-UNION ALL SELECT 'apex_us_history',   count(*) FROM public.apex_us_history
-UNION ALL SELECT 'apex_us_decisions', count(*) FROM public.apex_us_decisions
-UNION ALL SELECT 'aegis_us_positions', count(*) FROM public.aegis_us_positions
-UNION ALL SELECT 'aegis_us_history',   count(*) FROM public.aegis_us_history
-UNION ALL SELECT 'aegis_us_decisions', count(*) FROM public.aegis_us_decisions;
--- 1b) Betimleyici sonucu arşivle (borsa müdürü): scripts/sicil-olcum/apex_us.sql ve aegis_us.sql bir kez koşulur,
---     çıktı docs/ altına kaydedilir — kötü sonuç da kayıtta kalır.
--- 2) Yedek: Supabase Table Editor → her tablo "Export to CSV" (ya da pg_dump -t ...)
--- 3) Yalnız yedek doğrulandıktan sonra (politikalar ve indeksler tabloyla birlikte düşer):
 -- DROP TABLE public.apex_us_decisions, public.apex_us_history, public.apex_us_positions,
---            public.aegis_us_decisions, public.aegis_us_history, public.aegis_us_positions;
+--            public.aegis_us_decisions, public.aegis_us_history, public.aegis_us_positions, public.swing_sicil;
+-- DELETE FROM public.scan_cache WHERE market='US';  -- future_scores, signal_performance aynı; önce count(*)
+-- DELETE FROM public.ai_cache WHERE key LIKE 'tema-news-%';
 ```
-`scan_cache` / `future_scores` içindeki market='US' satırlarına **dokunulmaz**: temalar, hisse-analiz ve GelecekSirketler
-okuyor. Tablolar düşürülürse `scripts/sicil-olcum/{apex_us,aegis_us}.sql` de silinir. Migration dosyaları kalır.
+Tablolar düşürülürse `scripts/sicil-olcum/{apex_us,aegis_us,swing_sicil}.sql` de silinir. BIST market filtreleri yine kalır
+(`market IS NULL` satırları).
 
-## Kırılma riskleri
-1. **Ölü link / 404:** İki sayfaya tek link `AiPortfoyleriScreen.tsx:174,190`, düzenle listesinde. Middleware, sitemap,
-   next.config ve AppShell'de US portföy yolu yok (yukarıda kanıtlı). Make.com, TradingView ve Stripe tüketicileri bu
-   yolları kullanmıyor (`docs/GUVENLIK.md` dış tüketiciler).
-2. **G-1 yapısal testi:** `cron-guard.test.ts:268` `>= 40` sabiti. Bugün tam 40 olduğu için silme sonrası kırmızı olur, `>= 38`
-   yapılır (B seçeneğinde `>= 36`). `vercel.json` testi (`:281-298`) etkilenmez (US yolları orada yok). Dev sayısı (4)
-   değişmez.
-3. **İlke testi:** `bilinen-ihlaller.json` 5 anahtar azalmazsa test kırmızı olur ("liste yalnız küçülür" kuralı bunu zorunlu kılar).
-4. **Test sayısı:** Silinen test dosyası ya da `it` yok. `npm test` toplam test sayısı **değişmez**, yalnız iki sabit güncellenir.
-5. **Sıralama / G-1 çakışması:** Bu dal G-1'in (PR #19, merge edilmedi) üstünde. G-1 bu iki cron dosyasını değiştiriyor
-   (`git diff main...HEAD`: apex-us +3/−9, aegis-us +3/−7). G-1 runbook'u (`2026-12-g1-deploy-runbook.md:103`) deploy sonrası
-   24 saat bu yollardaki **401** sayısını izlemeyi istiyor. Bu iş önce çıkarsa 401 yerine 404 görülür ve gözlem bozulur.
-   **Önerim:** PR tabanı #19 merge olana dek `claude/g1-cron-kapisi`. Merge ise G-1 deploy'u (15 Ara 10:15–11:00 UTC)
-   ve 24 saatlik izleme bittikten sonra, en erken 16 Ara 11:00 UTC. **Koşul (yazılım müdürü):** izlemede bu yollarda Vercel
-   dışından 401 görülürse merge durur ve kullanıcıya sorulur ("dış çağıran yok" iddiasının tek ampirik sınavı bu sayım).
-   #19 merge edilince PR tabanı `main`'e alınır; modify/delete çatışmasında çözüm silmektir.
-6. **Changelog:** `ENABLE_US` kapalıyken kullanıcıya görünen bir şey değişmiyor. Sayfalar zaten 404, kart zaten gizli.
-   **Önerim:** `changelog.json` girişi yok. Vercel'de `NEXT_PUBLIC_ENABLE_US=true` ise (doğrulanamadı) iki kart kaybolur.
-   O zaman patch girişi gerekir (Açık soru 3).
-7. **Lint/tsc:** Repoda ESLint yapılandırması yok ve `tsconfig` `noUnusedLocals` kapalı → `fmtUSD`, `ENABLE_US` import'u gibi artıkları hiçbir araç yakalamaz. Kabul ölçütü 1'deki grep bunu kapsar.
+## Parçalama (iki PR, sıra A → B; iki müdür de onaylıyor)
+- **Geri alma:** A bayrakla geri açılır, B revert ister.
+- **Sıralama şartı:** A cron yollarına dokunmuyor, B G-1 izlemesindeki yolları siliyor.
+- **Denetçi seti:** A için dürüstlük ve mimari. B için güvenlik, veri, mimari ve istatistik (H10 arşivi).
+- **Boyut:** B yaklaşık 6,1 bin satır siliyor ve 43 dosyayı düzenliyor; A yaklaşık 12 dosya.
+- **Çakışma:** ortak dosya yalnız `NavbarClient.tsx` (A `:27,:49`, B `:25`). A önce gider, B onun üstüne rebase edilir.
+
+## Sıralama ve G-1 çakışması
+Bu worktree G-1'in (PR #19, `claude/g1-cron-kapisi`, merge edilmedi) üstünde duruyor (`f89cdc2`). `main`'e her merge bir
+production deploy'u demek.
+- **PR-B (önceki spec'ten aynen):** G-1 deploy'u (15 Ara 10:15-11:00 UTC) ve 24 saatlik izleme bitmeden merge edilmez;
+  **en erken 16 Ara 2026 ~11:00 UTC**.
+  - Gerekçe: runbook bu yollardaki 401'leri izliyor (`2026-12-g1-deploy-runbook.md:103`) ve `swing-sicil`'den 200 bekliyor
+    (`:106,119-121`).
+  - Koşul: izlemede bu yollara Vercel dışından 401 gelirse merge durur ve kullanıcıya sorulur.
+  - Çakışan dosyalar (G-1 de değiştiriyor): `cron/{apex-us,aegis-us,scan-us,future-scores,swing-sicil}`, `dev/swing-sicil`,
+    `cron-guard.test.ts`, 3 denetim belgesi, `BOSLUK-GUNLUGU.md`.
+  - PR tabanı #19 merge olana dek `claude/g1-cron-kapisi`, sonra `main`. Modify/delete çatışmasında çözüm silmektir.
+- **PR-A:** Açık soru 6'da iki görüş var. **Varsayılan sıra (yazılımın güvenli sırası):** G-1'in 24 saatlik izlemesi
+  kapandıktan sonra (≥ 16 Ara ~11:00 UTC), PR-B'den önce, ayrı bir deploy.
 
 ## Kabul ölçütleri
-1. `grep -rniE "apex[ _-]?us|aegis[ _-]?us|news-priced-in|fetchQuoteUS" app components lib middleware.ts vercel.json next.config.mjs`
-   → **0 satır**. (`supabase/migrations/`, `scripts/sicil-olcum/`, `docs/` hariç tutulur, gerekçe yukarıda.)
-   Ek: `grep -nE "fmtUSD|ENABLE_US|apexUS|aegisUS" components/new/AiPortfoyleriScreen.tsx` → **0 satır**.
-2. `ls app/apex-us-portfoyu app/aegis-us-portfoyu app/api/apex-us-portfolio app/api/aegis-us-portfolio app/api/cron/apex-us app/api/cron/aegis-us lib/apex-us-engine.ts lib/aegis-us-engine.ts lib/news-priced-in.ts` → hepsi "yok".
-3. `npx tsc --noEmit`, `npm test`, `npm run build` yeşil (repoda lint yapılandırması yok). CI `kontrol` yeşil.
-4. `git diff --stat <taban>...HEAD` içinde şu yollar **yok**: `app/apex-portfoyu/`, `app/api/apex-portfolio/`,
-   `app/api/cron/apex-portfolio/`, `lib/apex-engine.ts`, `app/yapay-zeka-portfoyu/`, `app/api/ai-portfolio/`,
-   `app/api/cron/ai-portfolio/`, `app/api/weekly-picks/`, `app/api/cron/weekly-picks*/`, `app/api/cron/portfolio-alerts/`,
-   `lib/us-market-guard.ts`, `lib/time-align.ts`, `vercel.json`, `supabase/`.
-5. G-1 testleri: `find app/api/cron -name route.ts | wc -l` = **38**; `cron-guard.test.ts:268` alt sınırı `>= 38` olarak güncellenir ve test yeşil. "b" ve "c" testleri yeşil.
-   İlke testinde `G1 — cron başlığı tavanı = 0` yeşil.
-6. `bilinen-ihlaller.json` I1'de yalnız 5 anahtar eksilmiş, başka değer değişmemiş (diff yalnız silinen satırlar).
-7. Yerel dev, `NEXT_PUBLIC_ENABLE_US` tanımsız: `/ai-portfoyler` 3 kart gösterir (Haftanın Seçimleri, Aegis, APEX).
-   Ağ sekmesinde `/api/*-us-portfolio` isteği yok. `/apex-us-portfoyu`, `/aegis-us-portfoyu`, `/api/apex-us-portfolio`
-   ve `/api/aegis-us-portfolio` için **404**.
-8. `NEXT_PUBLIC_ENABLE_US=true` ile build: `/ai-portfoyler` yine 3 kart. Bayrağın artık US portföy etkisi kalmaz.
-9. Envanter belgelerindeki ilgili satırlar "silindi (2026-12-14)" notunu taşır (düzenle listesindeki 5 belge).
+**PR-A**
+1. `npx tsc --noEmit`, `npm test`, `npm run build` yeşil (repoda lint yapılandırması yok); CI `kontrol` yeşil.
+2. Yerel dev'de `/ai-portfoyler` 200 döner ve bakım başlığı görünür. Ağ sekmesinde
+   `/api/weekly-picks|ai-portfolio|apex-portfolio` isteği yok. Üç detay sayfası 307 ile `/ai-portfoyler`'e yönlenir.
+3. `curl -i localhost:3000/api/weekly-picks` (ve diğer ikisi) → `503`; gövdede `"maintenance":true` ve "kanıtlanmadan yeniden
+   gösterilmeyecek" metni var. Gövdede "Kısa süre içinde" yok. Viop ve firsatlar gövdesi değişmemiş.
+4. Masaüstü sidebar, mobil Diğer penceresi ve eski Navbar'da (ör. `/emtia-endeks`) "AI Portföyleri" ve "Haftanın
+   Seçimleri" yok.
+5. `/bugun` masaüstü şeridinde "AI Portföyleri", "Haftanın seçimleri" ve "Detay →" yok, 3 istek de yok. `/bugun` oturumlu
+   bir sayfa: `E2E_EMAIL` varsa yerelde, yoksa Vercel preview'da doğrulanır; ikisi de yoksa "doğrulanamadı" yazılır.
+6. **Tek bayrak:** yerelde `aiPortfoyler: false` yapılınca hub'daki 3 kart, nav linkleri, Bugün şeridi ve API 200 geri
+   gelir. Bu değişiklik commit edilmez. Kabul 7'deki test de yeşil kalır.
+7. Yeni `lib/__tests__/ai-portfoy-gizleme.test.ts` (statik kaynak denetimi, cron-guard deseni). Bayrağın **değerini değil
+   bağlantısını** sınar:
+   - 3 API route'unda GET'in **ilk deyimi** `isUnderMaintenance('aiPortfoyler')` kontrolü (Yahoo/Supabase çağrısı ondan
+     sonra gelir).
+   - 3 layout, `AppShell.tsx`, `NavbarClient.tsx` ve `BugunScreen.tsx` bayrağı okuyor.
+   - 5 AI portföy cron dosyasında `aiPortfoyler` geçmiyor.
+8. `git diff --stat` içinde `app/api/cron/` ve `vercel.json` yok. `CLAUDE.md`'de "cron'lar sürer, veri betimleyici, geri
+   açma şartı (a)-(d)" notu var.
+
+**PR-B**
+
+9. Kabul 1 aynen geçerli. `find app/api/cron -name route.ts | wc -l` = **35**, `ls app/api/dev` = 3, `vercel.json` 53 girdi.
+   `cron-guard` a/b/c testleri ve ilke testindeki `G1 — cron başlığı tavanı = 0` yeşil.
+10. SİL tablosundaki 29 yolun hiçbiri yok.
+11. H10 arşivi tamam:
+    - Karar commit'i arşiv commit'inden **önce** (`git log`).
+    - `DENEY-DEFTERI.md:24` ve `:35` güncel.
+    - Arşiv dosyasında 3 SQL çıktısı, durum bazında açık pozisyon sayısı, `rule_version`, `847c59e` ve "yorumlanmaz" etiketi
+      var.
+    - Koşulamadıysa "koşulamadı" yazılı ve kullanıcı bunu onaylamış.
+12. **`abd-izi.test.ts`.**
+    - Kapsam: `app components lib middleware.ts next.config.mjs vercel.json`, `__tests__` hariç. "Taranan dosya sayısı > 0"
+      iddiası var.
+    - Başlık yorumu: "Bu bir kapsam kararı testidir (2026-12 ABD kaldırma). Yeni ABD spec'i bu testi kaldırır. `\/tema\/`
+      yasağı ileride bir BIST tema sayfasını da engeller; bilinçlidir."
+    - 0 eşleşme beklenen desen:
+      `/us-symbols|yahoo-us|us-market-guard|isUSSymbol|fetchOHLCVUS|fetchQuoteUS|US_SYMBOL|ENABLE_US|getUSMarketStatus|abdTatilMi|ABD_TATILLERI|apex[-_]us|aegis[-_]us|scan-us|firsatlar-us|swing[-_](sicil|setup)|news-priced-in|tema-(performans|haberleri)|theme-descriptions|market=US|\^GSPC|\/temalar|\/tema\//i`
+    - `'US'` literali yalnız izin listesindeki dosyalarda geçer: `lib/ekonomi-takvimi.ts`, `app/haberler/TabTakvim.tsx`.
+13. `evaluate-engine` için önce test yazılır: `lib/__tests__/evaluate-engine-market.test.ts` — "signal_performance
+    sorgusu `.or('market.eq.BIST,market.is.null')` çağırır".
+    - `runEvaluateEngine` istemciyi içeride kuruyor (`:196`). Mock için isteğe bağlı bir `supabase` parametresi eklenir;
+      varsayılanı `createAdminClient()`.
+    - PR-B deploy'undan sonra: ilk 17:00 UTC `evaluate` koşusu 200 döner ve `signal_performance` güncellenir.
+14. `grep -rn "market.eq.BIST,market.is.null" app lib | wc -l` = **11**. `curl '/api/screener?market=all'` ve `?market=US`
+    yalnız BIST satırı döndürür.
+15. `bilinen-ihlaller.json` diff'i yalnız satır silme ya da sayı azaltmadan oluşur.
+16. Yerel dev:
+    - `/temalar`, `/tema/AI`, `/apex-us-portfoyu`, `/api/tema-performans` → 404.
+    - `/yatirim-radari`'da ABD düğmesi yok; Gündem Merkezi'nde (`/haberler`) ABD sekmesi yok.
+    - `/hisse/THYAO` (oturumlu; Kabul 5'teki kural) bugünkü gibi çalışır. `/hisse/AAPL` çökmeden "veri bulunamadı" gösterir.
+17. `git diff --stat` içinde `lib/apex-engine.ts`,
+    `app/api/cron/{apex-portfolio,ai-portfolio,weekly-picks*,portfolio-alerts,future-scores-bist}/` ve `supabase/` yok.
+18. "PR-B öncesi SELECT" sonucu PR açıklamasında yazılı. Sonuç sıfırdan büyükse Açık soru 7'nin cevabı uygulanmış.
 
 ## Etkilenen dosyalar
-Sil: yukarıdaki 12 dosya (8 route/sayfa dosyası + 2 layout + 2 motor + `news-priced-in`; tam liste "SİL" tablosunda).
-Düzenle: `components/new/AiPortfoyleriScreen.tsx`, `lib/yahoo-us.ts`, `lib/flags.ts`, `lib/us-symbols.ts` (yorum),
-`lib/__tests__/fixtures/bilinen-ihlaller.json`, `lib/__tests__/cron-guard.test.ts`, 4 denetim belgesi,
-`scripts/sicil-olcum/README.md`. İş bitince `CLAUDE.md` "Güncel durum" güncellenir.
+**PR-A (11 kod + 1 test):**
+- `lib/maintenance.ts` (anahtar bazında başlık + `aiPortfoyler` + `AI_PORTFOY_BAKIM_BODY`)
+- `app/ai-portfoyler/page.tsx`
+- `app/{apex-portfoyu,yapay-zeka-portfoyu,haftalik-secimler}/layout.tsx`
+- `app/api/{weekly-picks,ai-portfolio,apex-portfolio}/route.ts`
+- `components/new/AppShell.tsx`, `components/NavbarClient.tsx`, `components/new/BugunScreen.tsx`
+- Yeni test: `lib/__tests__/ai-portfoy-gizleme.test.ts`
+- Belgeler: `changelog.json`; `CLAUDE.md` (Aktif bayraklar tablosu + iç not: "AI portföy cron'ları sürer, veri betimleyici,
+  geri açma şartı Amaç 1 (a)-(d)")
 
-**Çalışacak denetçiler:** mimari (ölü kod, ortak modül kararları, `fetchQuoteUS`) · güvenlik (4 route silinmesi; route
-değiştiği için zorunlu) · doğrulayıcı (tsc/test/build + ölçüt 7-8 yerel 404 kontrolü) · dürüstlük (kısa: yalnız
-fixture azalması ve kart metni silinmesi, yeni metin yok). **Atlanabilir:** veri (BIST hesabı ve sicil SQL'i değişmiyor),
-istatistik (performans/sicil iddiası yok). Atlananlar özette yazılır.
+**PR-B (29 silme + 43 düzenleme + 2 yeni test: `abd-izi`, `evaluate-engine-market`):**
+- `CLAUDE.md:17` ve `:109`
+- `DENEY-DEFTERI.md:11,20-24,35`
+- `docs/MIMARI.md:46` (market filtresi: "ABD kodu silindi, DB satırları duruyor, filtre kalır")
+- `docs/denetim/2026-12-guvenlik-envanteri.md`: `:34,42` ve satırlar #1 `:70`, #5 `:74`, #20 `:89`, #24 `:93`, #38 `:107`,
+  #51 `:120`, #55 `:124`, #63 `:132`, #72 `:141`, #123-124 `:192-193`
+- `docs/denetim/2026-12-mimari-envanteri.md:33,36,38,53,74,142`
+- `docs/denetim/2026-12-durustluk-envanteri.md:128-129,142`
+- `docs/denetim/2026-12-ozet.md:75,109`
+- `docs/denetim/2026-12-g1-deploy-runbook.md` (yalnız sona kapanış notu)
+- `scripts/sicil-olcum/BOSLUK-GUNLUGU.md:27`, `scripts/sicil-olcum/README.md:13`
+- Yeni `docs/denetim/2026-12-abd-sicil-arsivi.md`
+- `changelog.json`
+- Manuel: Vercel'den `NEXT_PUBLIC_ENABLE_US` silinir
+
+**Changelog** (kategori: `yeni|iyilestirme|duzeltme`, `app/api/changelog/latest/route.ts:39`; Make.com üzerinden Telegram'a
+gider):
+- **PR-A** (patch, `iyilestirme`): "AI Portföyleri bölümü şimdilik kapatıldı: portföylerin al/sat kararları doğru ölçülmüş
+  bir geçmişle kanıtlanmadı. Kanıtlanmadan yeniden gösterilmeyecek. Bu portföylerdeki al/sat ve stop kararları artık
+  güncellenmiyor ve gösterilmiyor."
+- **PR-B** (patch, `iyilestirme`): "Temalar sayfaları, ABD hisse detay sayfaları (ör. /hisse/AAPL) ve Gündem Merkezi'ndeki
+  ABD haber sekmesi kaldırıldı; Temalar'daki ABD verisi Haziran 2026'dan kalmaydı. Uygulama şimdilik yalnız Borsa
+  İstanbul'a odaklanıyor."
+
+**Çalışacak denetçiler:**
+- **PR-A:** dürüstlük, mimari, güvenlik (3 API'nin yanıtı değişiyor), doğrulayıcı. Veri ve istatistik atlanır.
+- **PR-B:** mimari, güvenlik, veri (`evaluate-engine`, `screener`, `future-scores`), dürüstlük (changelog, H10 notu),
+  **istatistik** (H10 arşivinde yorum ve "yorumlanmaz" etiketi var), doğrulayıcı.
 
 ## Açık sorular (yalnız kullanıcının cevaplayabileceği)
-1. **Kapsam:** A (dar, önerilen) mı, B (A + `scan-us` + `future-scores` US + `firsatlar-us`) mi? C ayrı spec ister.
-2. **Sıralama:** Merge, G-1 deploy'u ve 24 saatlik izleme bitene dek (en erken 16 Ara 11:00 UTC) beklesin mi? Önerim: evet.
-3. Vercel Production'da `NEXT_PUBLIC_ENABLE_US` tanımlı mı? Tanımsız ya da `false` ise changelog girişi yok.
-4. Temalar sayfalarının bayat US verisi (Ek bulgu) ayrı iş olarak borsa müdürüne açılsın mı?
+1. **Parçalama:** iki PR (A gizleme → B ABD). İki müdür de evet diyor.
+2. **Nav:** AI Portföyleri linki bayrağa bağlı olarak tamamen kalkar ("Bakımda" rozeti yok). İki müdür de bunu öneriyor.
+3. **Doğrudan URL:** hub'da bakım ekranı, detaylarda hub'a 307. İki müdür de bunu öneriyor.
+4. **Günün Seçimi ve Haftanın Seçimi (uzun vade)** gizlenmez; sicilsiz etiketleri Faz 2 dürüstlük işi. İki müdür de bunu
+   öneriyor.
+5. **ABD makrosu** (FRED, US10Y, VIX, DXY, ABD takvim olayları; `lib/risk-engine.ts:50-56`) kalır. İki müdür de bunu öneriyor.
+6. **PR-A zamanlaması. Müdürler çelişiyor; kararı siz vereceksiniz.**
+   - **Borsa müdürü:** G-1 merge'ünden hemen sonra. Gerekçe: Bugün şeridi her gün sicilsiz getiri ve "BIST'i geçti" oranı
+     gösteriyor; her gün gecikme İ1/İ9 maruziyeti demek.
+   - **Yazılım müdürü:** G-1'in 24 saatlik izlemesi kapandıktan sonra (≥ 16 Ara ~11:00 UTC), PR-B'den önce, ayrı deploy.
+     Gerekçe:
+     - G-1'den önce merge edilirse son production deploy değişir ve runbook `:25` B7 ön koşulu geçersiz olur.
+     - İzleme sırasında merge edilirse ve G-1 geri alınırsa:
+       - §8(a) Instant Rollback (`:239`) G-1 öncesi dağıtıma döner, PR-A'yı da sessizce geri alır; portföyler yeniden
+         açılır.
+       - §8(b) revert (`:240`) `lib/maintenance.ts` üzerinde PR-A ile çakışır.
+   - **Spec'teki varsayılan yazılımın sırası;** onay verirseniz borsa sırasına geçilir.
+7. **ABD sembolü tutan kullanıcılar** (portföy, izleme listesi, fiyat alarmı, sinyal takibi, kayıtlı sinyal): "PR-B öncesi
+   SELECT" sıfırdan büyük çıkarsa ne yapılsın? Seçenekler: (a) changelog ve uygulama içi notla duyurup satırları DB'de
+   bırakmak, (b) PR-B'yi bu kullanıcılar bilgilendirilene kadar ertelemek, (c) başka bir yol. Sonuç 0 ise soru düşer.
