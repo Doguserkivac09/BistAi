@@ -11,3 +11,16 @@ export const ON_KAPI_VAATLERI: ReadonlyArray<{ metin: string; isaret: 'ai' | 'no
   { metin: 'Gecikmeli BIST verisi (Yahoo); tarama hafta içi günde 3 kez', isaret: 'nokta' },
   { metin: 'Fon analizi (TEFAS/BES) ve portföy takibi', isaret: 'nokta' },
 ]
+
+/**
+ * Karşılama'da kaydedilen `risk_profile` değerinin Profil'deki etiketi (D-1, İ3).
+ * Değer yalnız gösterilir; hiçbir ekranı ya da öneriyi değiştirmez (Karşılama metni bunu söyler).
+ * Tanınmayan ya da boş değer → "Seçilmedi" (sabit "Dengeli" gösterilmez).
+ */
+const RISK_ETIKETLERI: Record<string, string> = { temkinli: 'Temkinli', dengeli: 'Dengeli', atilgan: 'Atılgan' }
+
+export function riskProfilEtiketi(deger: unknown): string {
+  return typeof deger === 'string' && Object.prototype.hasOwnProperty.call(RISK_ETIKETLERI, deger)
+    ? RISK_ETIKETLERI[deger]
+    : 'Seçilmedi'
+}

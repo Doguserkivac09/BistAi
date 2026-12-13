@@ -11,7 +11,7 @@
 
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
 import sitemap from '@/app/sitemap'
@@ -123,6 +123,37 @@ describe('D-1 kapsam 9 — karşılama', () => {
 
   it('app/karsilama/layout.tsx "kişiselleştir" vaadi taşımaz', () => {
     assert.equal(kucuk(oku('app/karsilama/layout.tsx')).includes('kişiselleştir'), false)
+  })
+
+  it('risk profili Profil ekranında gerçek kayıttan gösterilir, sabit "Dengeli" yazılmaz', async () => {
+    const { riskProfilEtiketi } = await import('@/lib/on-kapi-metinleri')
+    assert.equal(riskProfilEtiketi('temkinli'), 'Temkinli')
+    assert.equal(riskProfilEtiketi('dengeli'), 'Dengeli')
+    assert.equal(riskProfilEtiketi('atilgan'), 'Atılgan')
+    assert.equal(riskProfilEtiketi(undefined), 'Seçilmedi')
+    assert.equal(riskProfilEtiketi('bilinmeyen'), 'Seçilmedi')
+    assert.equal(riskProfilEtiketi(42), 'Seçilmedi')
+    const profil = oku('components/new/ProfilScreen.tsx')
+    assert.doesNotMatch(profil, /label="Risk profili"\s+value="Dengeli"/)
+    assert.match(profil, /riskProfilEtiketi\(/)
+  })
+
+  it('"ekranlar buna göre değişmez" iddiası korunur: risk_profile/interests yalnız Karşılama (yazma), Profil ve etiket yardımcısı (gösterim) dosyalarında geçer', () => {
+    const izinli = new Set([KARSILAMA, 'components/new/ProfilScreen.tsx', VAAT_MODULU])
+    const gez = (dizin: string): string[] =>
+      readdirSync(join(kok, dizin)).flatMap((ad) => {
+        const yol = `${dizin}/${ad}`
+        if (ad === 'node_modules' || ad === '__tests__' || ad.startsWith('.')) return []
+        return statSync(join(kok, yol)).isDirectory() ? gez(yol) : /\.(t|j)sx?$/.test(ad) ? [yol] : []
+      })
+    const ihlal = ['app', 'lib', 'components']
+      .flatMap(gez)
+      .filter((f) => !izinli.has(f) && /\b(risk_profile|interests)\b/.test(oku(f)))
+    assert.deepEqual(ihlal, [], 'Seçim başka bir yerde okunuyorsa Karşılama metni ("şimdilik ekranlar buna göre değişmez") güncellenmeli')
+  })
+
+  it('Yardım, düzenlenemeyen risk profilini "nasıl değiştiririm" diye göstermez', () => {
+    assert.doesNotMatch(oku('components/new/YardimScreen.tsx'), /Risk profilimi nasıl değiştiririm/)
   })
 
   it('profil kaydı alanları (risk_profile, interests, onboarded) duruyor', () => {
