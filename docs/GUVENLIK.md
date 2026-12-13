@@ -56,5 +56,12 @@ karşılaştırması da `.gitignore`'daki dosyalara (`.env.local`) ve repo dış
 |---|---|---|
 | Make.com (Telegram yama notu) | `/api/changelog/latest` (eski: `/api/signals/latest`) | `SOCIAL_API_KEY` (`x-api-key` / `?apiKey`) |
 | TradingView alarmı | `/api/tradingview-alert` | `?key=` (TradingView header gönderemez — belgeli zorunluluk) |
-| Vercel cron | `vercel.json`'daki `/api/cron/*` | `CRON_SECRET` (Bearer) |
+| Vercel cron | `vercel.json`'daki `/api/cron/*` (+ `/api/dev/*`, elle) | `CRON_SECRET` — yalnız birebir `Authorization: Bearer <sır>`; tek kapı `lib/auth/guards.ts` `requireCron` (sır yoksa 503) |
 | Stripe | `/api/stripe/webhook` | imza |
+
+**Cron notu (G-1, D31):** `x-vercel-cron` başlığı **yetki değildir** — her istemci gönderebilir. Cron ve dev
+uçlarında tek yetki `requireCron`'dur: her handler'ın ilk deyimi, `bistGuard`/bakım kontrolü/ilk `await`'ten
+önce. Sır yoksa ya da baş/son boşluk içeriyorsa uç kapalıdır (503 + değer içermeyen log); ortam
+(`NODE_ENV`) ayrımı yoktur, yerelde de `.env.local`'da `CRON_SECRET` gerekir. Bakımdaki `/api/firsatlar`'ın iç
+ölçüm istisnası `isCronAuthorized`, iç çağrı başlığı `cronAuthHeader()`. `lib/__tests__/cron-guard.test.ts`
+(yapısal) ve ilke testi (başlık tavanı 0) bunu korur.

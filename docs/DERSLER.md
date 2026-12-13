@@ -61,6 +61,12 @@
   `VERCEL_PROJECT_PRODUCTION_URL` yedeği. (`firsat_picks` hiç dolmamıştı)
 - **D24 — Tablo adı ≠ migration adı.** Tablo varlığını dosya adından çıkarma; dosyanın içine ve
   canlı şemaya bak (`portfolios` diye bir tablo yok, gerçek ad `portfolyo_pozisyonlar`). (Migration denetimi)
+- **D31 — Vercel cron başlığı kimlik değildir.** `x-vercel-cron: 1` herkesin gönderebileceği keyfi bir
+  başlık; 39 cron onu tek başına yetki sayıyordu (e-posta, AI portföy kararı, bütçesiz Claude, 300 sn tarama
+  dışarıdan tetiklenebilirdi). Ayrıca `NODE_ENV` atlaması yerelde kapıyı açıyor, `.replace('Bearer ', '')`
+  öneki zorunlu tutmuyor, `===` sabit zamanlı değil. Tek kapı `lib/auth/guards.ts` `requireCron`: yalnız
+  birebir `Authorization: Bearer <CRON_SECRET>`, sabit zamanlı, sır yoksa kapalı (503), her handler'ın ilk
+  deyimi. Yapısal test + ilke tavanı (başlık kodda yorum dahil 0) geri dönüşü engeller. (G-1, 2026-12-13)
 
 ## İstatistik
 

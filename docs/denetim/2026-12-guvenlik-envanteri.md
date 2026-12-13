@@ -14,7 +14,7 @@
 
 | # | Önem | İlke | Bulgu | Düzeltme | Kırılabilecek tüketici |
 |---|---|---|---|---|---|
-| 1 | KRİTİK | G1 | 40 cron route'unun 39'u `x-vercel-cron: 1` başlığını tek başına yetki sayıyor (istisna `cron/macro-refresh`). Dışarıdan taklit edilebilir → e-posta gönderimi, AI portföy kararı, Claude çağrısı, 300 sn tarama. | Başlık dalını sil; tek `lib/cron-auth.ts`: yalnız `Authorization: Bearer CRON_SECRET`, `timingSafeEqual`, sır yoksa kapalı. | Vercel cron — önce prod'da `CRON_SECRET` tanımlı mı doğrula (`macro-refresh` yalnız Bearer ile başarılı koşuyorsa tanımlı). |
+| 1 | KRİTİK | G1 | 40 cron route'unun 39'u `x-vercel-cron: 1` başlığını tek başına yetki sayıyor (istisna `cron/macro-refresh`). Dışarıdan taklit edilebilir → e-posta gönderimi, AI portföy kararı, Claude çağrısı, 300 sn tarama. | Başlık dalını sil; tek `lib/cron-auth.ts`: yalnız `Authorization: Bearer CRON_SECRET`, `timingSafeEqual`, sır yoksa kapalı. | Vercel cron — önce prod'da `CRON_SECRET` tanımlı mı doğrula (`macro-refresh` yalnız Bearer ile başarılı koşuyorsa tanımlı). <br>**🔵 KISMİ (2026-12-13):** G-1 kodda — `lib/auth/guards.ts` `requireCron` (yalnız birebir `Bearer <sır>`, SHA-256 + `timingSafeEqual`, sır yoksa 503); 40 cron + 4 dev ucu ilk deyimde kapı; başlık dalları silindi; yapısal statik test + ilke tavanı. Dal `claude/g1-cron-kapisi`, **merge/deploy M-1/M-2 bekliyor**. Not: `macro-refresh` de öneki zorunlu tutmuyordu (`.replace`), yani M-2'deki 200 önek kanıtı değildir (spec Y3). |
 | 2 | KRİTİK | G8 | `next` 14.2.35: 26 bildirim (3 kritik: Image Optimization kimliksiz RCE ×2; 9 yüksek). `images.remotePatterns` tanımlı → `/_next/image` açık. `postcss` yüksek. | Next 15.5+/16 yükseltme spec'i. Arada `images.unoptimized: true` (repoda `next/image` kullanımı 0). | yok (major: async `params`, önbellek varsayılanları) |
 | 3 | YÜKSEK | G3 | `profiles` UPDATE politikasında sütun kısıtı yok: kullanıcı anon anahtar + kendi oturumuyla `tier`, `tier_expires_at`, `stripe_*`, `subscription_status` yazabilir. SELECT `using (true)` → Stripe kimlikleri herkese açık. *(canlıda doğrulanamadı)* | Hassas sütunlarda REVOKE UPDATE ya da reddeden BEFORE UPDATE trigger'ı; herkese açık okumayı view'a daralt. | yok (webhook service-role) |
 | 4 | YÜKSEK | G4 | `/api/explain`: istemcinin sinyal nesnesi temizlenmeden prompt'a ve 24 sa paylaşılan `ai_cache` anahtarına giriyor → önbellek zehirlenmesi + prompt enjeksiyonu. Aynı desen `sectors/ai-summary`, `tarama/ai-summary`. | Sinyali sunucuda yeniden oku; istemciden yalnız `sembol` + `signal_type` (izin listesi). | yok |
@@ -36,7 +36,7 @@
 - **[NOT] G4** `chat/route.ts:259,316-318` istemcinin `assistant` mesajları sınırsız ve rol doğrulamasız modele gidiyor.
 - **[NOT] G6** İzlenen dosyalarda ve erişilebilen git geçmişinde (sığ klon, 62 commit) sır yok; `NEXT_PUBLIC_` sır yok. Sır karşılaştırmaları `===` (sabit zamanlı değil).
 - **[NOT] G10** `stripe/checkout:51`, `stripe/portal:36` dönüş URL'si `Origin` başlığından → yalnız `NEXT_PUBLIC_SITE_URL` (Stripe şu an pasif).
-- **[NOT] G9 temiz** `dev/*` prod'da 403 ya da yalnız Bearer ✓.
+- **[NOT] G9 temiz** `dev/*` prod'da 403 ya da yalnız Bearer ✓. *(Düzeltme, G-1 2026-12-13: `repair-evaluations` ve `swing-sicil` prod dışında kimliksiz açıktı, `eval-status` sır sormuyordu → dördü de `requireCron`; `eval-status` prod 403'ü korur. 🔵 merge bekliyor.)*
 - **[NOT] G1** `cron/aegis-us`, `cron/apex-us`, `cron/future-scores`, `cron/scan-us` `vercel.json`'da yok (yalnız elle). `middleware.ts:41-55` `/hisse/*` sayfasını oturuma bağlıyor ama `/api/hisse-analiz` açık — niyet kararı gerekli.
 
 ## RLS durumu (migration'lardan; canlıda doğrulanacak)
@@ -51,6 +51,7 @@ Sorunlu: `profiles` ✗, `reports` ✗, `signal_performance` ? (çelişkili), `c
 Sınıflar: **HA** herkese açık okuma · **OG** oturum gerekli · **SÖ** sahibine özel · **CR** cron ·
 **WH** webhook/paylaşılan sır · **DH** dahili/dev. Satır numaraları ilgili `route.ts`'e; RL = bellek içi `checkRateLimit`.
 Tüm CR satırlarında "olması gereken" = **yalnız Bearer CRON_SECRET** (bulgu 1).
+**🔵 G-1 (2026-12-13):** CR ve DH-dev satırlarındaki "mevcut kontrol" sütunu düzeltme ÖNCESİDİR; kodda artık her handler'ın ilk deyimi `requireCron` (sır yoksa 503). Merge/deploy M-1/M-2 bekliyor.
 
 | # | Route | Sınıf | Mevcut kontrol | Olması gereken | Dış tüketici |
 |---|---|---|---|---|---|
@@ -73,50 +74,50 @@ Tüm CR satırlarında "olması gereken" = **yalnız Bearer CRON_SECRET** (bulgu
 | 17 | community/posts/[id]/comments/[commentId] | SÖ | getUser :29 + author_id :39, RL :19 | SÖ | — |
 | 18 | community/posts/[id]/like | SÖ | getUser :20/:52 | SÖ + RL | — |
 | 19 | community/posts/[id]/report | OG | getUser :31, RL :22 | OG | — |
-| 20 | cron/aegis-us | CR | Bearer veya x-vercel-cron :67-69 (vercel.json'da yok) | yalnız Bearer | elle |
-| 21 | cron/ai-portfolio | CR | Bearer veya x-vercel-cron :55-57 | yalnız Bearer | Vercel cron |
-| 22 | cron/alerts | CR | Bearer veya x-vercel-cron :48-51 (e-posta) | yalnız Bearer | Vercel cron |
-| 23 | cron/apex-portfolio | CR | Bearer veya x-vercel-cron :36-38 | yalnız Bearer | Vercel cron |
-| 24 | cron/apex-us | CR | Bearer veya x-vercel-cron :73-75 (vercel.json'da yok) | yalnız Bearer | elle |
-| 25 | cron/baby-candidates | CR | Bearer veya x-vercel-cron :50-54 | yalnız Bearer | Vercel cron |
-| 26 | cron/baby-picks-evaluate | CR | Bearer veya x-vercel-cron :37-39 | yalnız Bearer | Vercel cron |
-| 27 | cron/baby-picks-snapshot | CR | Bearer veya x-vercel-cron :36-38 | yalnız Bearer | Vercel cron |
-| 28 | cron/bank-health | CR | Bearer veya x-vercel-cron :38-41 | yalnız Bearer | Vercel cron |
-| 29 | cron/bulten | CR | Bearer veya x-vercel-cron :179-183 (Claude + e-posta, bütçesiz) | yalnız Bearer + ai-budget | Vercel cron |
-| 30 | cron/combo-stats | CR | Bearer veya x-vercel-cron :34-37 | yalnız Bearer | Vercel cron |
-| 31 | cron/earnings-notify | CR | Bearer veya x-vercel-cron :35-37 (bildirim) | yalnız Bearer | Vercel cron |
-| 32 | cron/earnings-quality | CR | Bearer veya x-vercel-cron :30-33 | yalnız Bearer | Vercel cron |
-| 33 | cron/evaluate | CR | Bearer veya x-vercel-cron :22-30 | yalnız Bearer | Vercel cron |
-| 34 | cron/firsat-picks-evaluate | CR | Bearer veya x-vercel-cron :45-47 | yalnız Bearer | Vercel cron |
-| 35 | cron/firsat-picks-snapshot | CR | Bearer veya x-vercel-cron :36-38 | yalnız Bearer | Vercel cron |
-| 36 | cron/firsatlar-fundamentals | CR | Bearer veya x-vercel-cron :38-41 | yalnız Bearer | Vercel cron |
-| 37 | cron/fund-scan | CR | Bearer veya x-vercel-cron :40-42 | yalnız Bearer | Vercel cron |
-| 38 | cron/future-scores | CR | Bearer veya x-vercel-cron :42-46 (vercel.json'da yok) | yalnız Bearer | elle |
-| 39 | cron/future-scores-bist | CR | Bearer veya x-vercel-cron :39-43 | yalnız Bearer | Vercel cron |
-| 40 | cron/growth-momentum-bist | CR | Bearer veya x-vercel-cron :38-42 | yalnız Bearer | Vercel cron |
-| 41 | cron/gunun-secimi | CR | Bearer veya x-vercel-cron :30-32 (Claude bütçesiz) | yalnız Bearer | Vercel cron |
-| 42 | cron/haftanin-secimi-uzun | CR | Bearer veya x-vercel-cron :38-40 (Claude bütçesiz) | yalnız Bearer | Vercel cron |
-| 43 | cron/long-term | CR | Bearer veya x-vercel-cron :52-56 | yalnız Bearer | Vercel cron |
-| 44 | cron/macro | CR | Bearer veya x-vercel-cron :22-25 | yalnız Bearer | Vercel cron |
-| 45 | cron/macro-refresh | CR | **yalnız Bearer** :21-24 ✓ | ✓ | Vercel cron |
-| 46 | cron/news-catalyst | CR | Bearer veya x-vercel-cron :40-43 | yalnız Bearer | Vercel cron |
-| 47 | cron/portfolio-alerts | CR | Bearer veya x-vercel-cron :47-49 | yalnız Bearer | Vercel cron |
-| 48 | cron/price-alerts | CR | Bearer veya x-vercel-cron :15-20 (e-posta) | yalnız Bearer | Vercel cron |
-| 49 | cron/scan | CR | Bearer veya x-vercel-cron :53-57 | yalnız Bearer | Vercel cron |
-| 50 | cron/scan-cache | CR | Bearer veya x-vercel-cron :73-77 (300 sn) | yalnız Bearer | Vercel cron |
-| 51 | cron/scan-us | CR | Bearer veya x-vercel-cron :52-54 (vercel.json'da yok) | yalnız Bearer | elle |
-| 52 | cron/scanner-evaluate | CR | Bearer veya x-vercel-cron :21-26 | yalnız Bearer | Vercel cron |
-| 53 | cron/sector-medians | CR | Bearer veya x-vercel-cron :27-30 | yalnız Bearer | Vercel cron |
-| 54 | cron/smart-signal | CR | Bearer veya x-vercel-cron :31-34 | yalnız Bearer | Vercel cron |
-| 55 | cron/swing-sicil | CR | Bearer veya x-vercel-cron :30-32 | yalnız Bearer | Vercel cron |
-| 56 | cron/veri-arsivi | CR | Bearer veya x-vercel-cron :35-37 | yalnız Bearer | Vercel cron |
-| 57 | cron/viop-scan | CR | Bearer veya x-vercel-cron :48-51 | yalnız Bearer | Vercel cron |
-| 58 | cron/weekly-picks | CR | Bearer veya x-vercel-cron :54-56 | yalnız Bearer | Vercel cron |
-| 59 | cron/weekly-picks-close | CR | Bearer veya x-vercel-cron :26-28 | yalnız Bearer | Vercel cron |
-| 60 | dev/eval-status | DH | prod → 403 :20 ✓ | ✓ | — |
-| 61 | dev/repair-evaluations | DH | yalnız Bearer :41-44 ✓ | ✓ | elle |
-| 62 | dev/scoring-ab | DH | yalnız Bearer :33-34 ✓ | ✓ | elle |
-| 63 | dev/swing-sicil | DH | yalnız Bearer :16-18 ✓ | ✓ | elle |
+| 20 | cron/aegis-us | CR | Bearer veya x-vercel-cron :67-69 (vercel.json'da yok) | yalnız Bearer → 🔵 G-1 | elle |
+| 21 | cron/ai-portfolio | CR | Bearer veya x-vercel-cron :55-57 | yalnız Bearer → 🔵 G-1 | Vercel cron |
+| 22 | cron/alerts | CR | Bearer veya x-vercel-cron :48-51 (e-posta) | yalnız Bearer → 🔵 G-1 | Vercel cron |
+| 23 | cron/apex-portfolio | CR | Bearer veya x-vercel-cron :36-38 | yalnız Bearer → 🔵 G-1 | Vercel cron |
+| 24 | cron/apex-us | CR | Bearer veya x-vercel-cron :73-75 (vercel.json'da yok) | yalnız Bearer → 🔵 G-1 | elle |
+| 25 | cron/baby-candidates | CR | Bearer veya x-vercel-cron :50-54 | yalnız Bearer → 🔵 G-1 | Vercel cron |
+| 26 | cron/baby-picks-evaluate | CR | Bearer veya x-vercel-cron :37-39 | yalnız Bearer → 🔵 G-1 | Vercel cron |
+| 27 | cron/baby-picks-snapshot | CR | Bearer veya x-vercel-cron :36-38 | yalnız Bearer → 🔵 G-1 | Vercel cron |
+| 28 | cron/bank-health | CR | Bearer veya x-vercel-cron :38-41 | yalnız Bearer → 🔵 G-1 | Vercel cron |
+| 29 | cron/bulten | CR | Bearer veya x-vercel-cron :179-183 (Claude + e-posta, bütçesiz) | yalnız Bearer (🔵 G-1) + ai-budget (G-4) | Vercel cron |
+| 30 | cron/combo-stats | CR | Bearer veya x-vercel-cron :34-37 | yalnız Bearer → 🔵 G-1 | Vercel cron |
+| 31 | cron/earnings-notify | CR | Bearer veya x-vercel-cron :35-37 (bildirim) | yalnız Bearer → 🔵 G-1 | Vercel cron |
+| 32 | cron/earnings-quality | CR | Bearer veya x-vercel-cron :30-33 | yalnız Bearer → 🔵 G-1 | Vercel cron |
+| 33 | cron/evaluate | CR | Bearer veya x-vercel-cron :22-30 | yalnız Bearer → 🔵 G-1 | Vercel cron |
+| 34 | cron/firsat-picks-evaluate | CR | Bearer veya x-vercel-cron :45-47 | yalnız Bearer → 🔵 G-1 | Vercel cron |
+| 35 | cron/firsat-picks-snapshot | CR | Bearer veya x-vercel-cron :36-38 | yalnız Bearer → 🔵 G-1 | Vercel cron |
+| 36 | cron/firsatlar-fundamentals | CR | Bearer veya x-vercel-cron :38-41 | yalnız Bearer → 🔵 G-1 | Vercel cron |
+| 37 | cron/fund-scan | CR | Bearer veya x-vercel-cron :40-42 | yalnız Bearer → 🔵 G-1 | Vercel cron |
+| 38 | cron/future-scores | CR | Bearer veya x-vercel-cron :42-46 (vercel.json'da yok) | yalnız Bearer → 🔵 G-1 | elle |
+| 39 | cron/future-scores-bist | CR | Bearer veya x-vercel-cron :39-43 | yalnız Bearer → 🔵 G-1 | Vercel cron |
+| 40 | cron/growth-momentum-bist | CR | Bearer veya x-vercel-cron :38-42 | yalnız Bearer → 🔵 G-1 | Vercel cron |
+| 41 | cron/gunun-secimi | CR | Bearer veya x-vercel-cron :30-32 (Claude bütçesiz) | yalnız Bearer → 🔵 G-1 | Vercel cron |
+| 42 | cron/haftanin-secimi-uzun | CR | Bearer veya x-vercel-cron :38-40 (Claude bütçesiz) | yalnız Bearer → 🔵 G-1 | Vercel cron |
+| 43 | cron/long-term | CR | Bearer veya x-vercel-cron :52-56 | yalnız Bearer → 🔵 G-1 | Vercel cron |
+| 44 | cron/macro | CR | Bearer veya x-vercel-cron :22-25 | yalnız Bearer → 🔵 G-1 | Vercel cron |
+| 45 | cron/macro-refresh | CR | **yalnız Bearer** :21-24, ama `.replace('Bearer ', '')` öneki zorunlu tutmuyor, `!==` | yalnız Bearer → 🔵 G-1 | Vercel cron |
+| 46 | cron/news-catalyst | CR | Bearer veya x-vercel-cron :40-43 | yalnız Bearer → 🔵 G-1 | Vercel cron |
+| 47 | cron/portfolio-alerts | CR | Bearer veya x-vercel-cron :47-49 | yalnız Bearer → 🔵 G-1 | Vercel cron |
+| 48 | cron/price-alerts | CR | Bearer veya x-vercel-cron :15-20 (e-posta) | yalnız Bearer → 🔵 G-1 | Vercel cron |
+| 49 | cron/scan | CR | Bearer veya x-vercel-cron :53-57 | yalnız Bearer → 🔵 G-1 | Vercel cron |
+| 50 | cron/scan-cache | CR | Bearer veya x-vercel-cron :73-77 (300 sn) | yalnız Bearer → 🔵 G-1 | Vercel cron |
+| 51 | cron/scan-us | CR | Bearer veya x-vercel-cron :52-54 (vercel.json'da yok) | yalnız Bearer → 🔵 G-1 | elle |
+| 52 | cron/scanner-evaluate | CR | Bearer veya x-vercel-cron :21-26 | yalnız Bearer → 🔵 G-1 | Vercel cron |
+| 53 | cron/sector-medians | CR | Bearer veya x-vercel-cron :27-30 | yalnız Bearer → 🔵 G-1 | Vercel cron |
+| 54 | cron/smart-signal | CR | Bearer veya x-vercel-cron :31-34 | yalnız Bearer → 🔵 G-1 | Vercel cron |
+| 55 | cron/swing-sicil | CR | Bearer veya x-vercel-cron :30-32 | yalnız Bearer → 🔵 G-1 | Vercel cron |
+| 56 | cron/veri-arsivi | CR | Bearer veya x-vercel-cron :35-37 | yalnız Bearer → 🔵 G-1 | Vercel cron |
+| 57 | cron/viop-scan | CR | Bearer veya x-vercel-cron :48-51 | yalnız Bearer → 🔵 G-1 | Vercel cron |
+| 58 | cron/weekly-picks | CR | Bearer veya x-vercel-cron :54-56 | yalnız Bearer → 🔵 G-1 | Vercel cron |
+| 59 | cron/weekly-picks-close | CR | Bearer veya x-vercel-cron :26-28 | yalnız Bearer → 🔵 G-1 | Vercel cron |
+| 60 | dev/eval-status | DH | prod → 403 :20; yerelde sır sormuyor | 🔵 G-1: `requireCron` + prod 403 | — |
+| 61 | dev/repair-evaluations | DH | Bearer :41-44, prod dışında açık | 🔵 G-1: `requireCron` | elle |
+| 62 | dev/scoring-ab | DH | yalnız Bearer :33-34 (`!==`) | 🔵 G-1: `requireCron` | elle |
+| 63 | dev/swing-sicil | DH | Bearer :16-18, prod dışında açık | 🔵 G-1: `requireCron` | elle |
 | 64 | earnings-quality | HA | yok (service-role ile `ai_cache` yazar; İş Yatırım) | HA + RL | — |
 | 65 | earnings-scan | HA | yok | HA | — |
 | 66 | ekonomi-takvimi | OG | getUser :139, RL :131 (AI bütçesiz) | OG + ai-budget | — |
@@ -187,9 +188,10 @@ Tüm CR satırlarında "olması gereken" = **yalnız Bearer CRON_SECRET** (bulgu
 | 131 | watchlist | SÖ | getUser :13/:28/:49 | ✓ | — |
 | 132 | weekly-picks | HA | yok (Yahoo fan-out :80) | HA + RL | — |
 | 133 | yukselis-adaylari | HA | yok | HA | — |
+| 134 | chart-image/[symbol] (`route.tsx`, G-1'de eklendi) | HA | yok; sembol regex :14; `runtime = 'edge'`; istek başına Yahoo `fetchOHLCV` :19; RL yok | HA + RL (G5) | kodda tüketici yok (grep `chart-image` app/components/lib = 0) |
 
 **Sınıf özeti (ana oturum sayımı):** HA 51 · OG 17 · SÖ 15 · CR 40 · WH 5 (yalnız `tradingview-alert` ve
-`stripe/webhook` sır yoksa kapalı/imzalı) · DH 5 = **133**. Yetki kontrolü olmadan yazan: `earnings-quality`,
+`stripe/webhook` sır yoksa kapalı/imzalı) · DH 5 = **133** (+ G-1'de eklenen `chart-image` `.tsx` route'u, HA → **134**). Yetki kontrolü olmadan yazan: `earnings-quality`,
 `tema-haberleri`, `hisse-analiz` (`ai_cache`), sır yoksa `evaluate-signals`, `changelog/latest`, `signals/latest`; pratikte
 39 cron. Yetkisiz kullanıcı verisi döndüren route bulunmadı (asıl açığa çıkma yolu RLS: `profiles`, `reports`, `signal_performance`).
 
