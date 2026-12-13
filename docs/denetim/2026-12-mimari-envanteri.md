@@ -151,3 +151,6 @@ davranış değiştiren adım önce gözlem modunda; her yeni tek-kaynak modül�
 | `app/layout.tsx` `openGraph.url: BASE_URL` alt sayfalara miras kalıyor (her sayfanın OG url'i kök görünür) | açık | sayfa bazlı `openGraph.url` ya da kökte `url` kaldırılır |
 | Sitemap'te oturumsuz ziyaretçiye 307 (`/giris`) dönen ~622 adres (`/hisse/*` 619 + oturumlu statik sayfalar) | açık — **ürün kararı** | hangi sayfaların herkese açık/indekslenir olacağına kullanıcı karar verir |
 | Open-redirect: `GirisScreen.tsx:43` ve `auth/callback:19` `safeNext` `/\` önekini reddetmiyor | güvenlik envanterinde (bulgu 10) | `new URL(raw, origin).origin === origin` |
+| `on-kapi.test.ts` risk_profile/interests bekçisi `middleware.ts`, `scripts/`, toplu `user_metadata` aktarımını (ör. LLM bağlamı) ve `auth.admin` okumasını görmez (bugün `user_metadata` yalnız `.onboarded` için okunuyor) | açık | kalıba `user_metadata` (`.onboarded` dışı) ve `middleware.ts` eklenir |
+| `ProfilScreen.tsx:46-48` `getUser()` hata dönerse "Seçilmedi" görünür — hata ile seçimsizlik ayrılmıyor (bulgu 9 sınıfı) | açık | `error` varsa "—" |
+| Giriş/Kayıt `ON_KAPI_VAATLERI.map` render bloğu iki ekranda aynı; BASE_URL kırpma `layout`, `sitemap` + test kalıbında | açık | ortak küçük bileşen; kırpma adım 4 `getSiteUrl()` ile tek yere (test :186 o adımda güncellenir) |

@@ -14,7 +14,7 @@
 
 ## En önemli 10 bulgu
 
-1. **Landing sayfası uydurma sinyalleri "canlı" diye gösteriyor** _(🔵 UYGULANDI 2026-12-13, D-1 (c): dosya silindi, denetim bekliyor)_ _(düzeltme 2026-12-13: yüzey 2026-09-09'dan, `2a256af`, beri erişilemez — `middleware.ts:39-41` `/`→`/giris`; zarar potansiyel, uydurma veri pakette duruyor)_ — `LandingPage.tsx:42-48` sabit `MOCK_SIGNALS` (AL/SAT, "Bt %71 · 14 sinyal", güven %78) `:844-852`'de "Canlı Önizleme · gerçek zamanlı · Şu an aktif olan sinyaller" başlığıyla. İ3 + İ1 + D29 + İ5. Ayrıca `:53-57` "295 hisse" (evren 619), "7/24 Canlı Analiz" (günde 3 tarama).
+1. **Landing sayfası uydurma sinyalleri "canlı" diye gösteriyor** _(✅ TAMAMLANDI 2026-12-13, D-1 (c): dosya silindi; iki müdür ONAY)_ _(düzeltme 2026-12-13: yüzey 2026-09-09'dan, `2a256af`, beri erişilemez — `middleware.ts:39-41` `/`→`/giris`; zarar potansiyel, uydurma veri pakette duruyor)_ — `LandingPage.tsx:42-48` sabit `MOCK_SIGNALS` (AL/SAT, "Bt %71 · 14 sinyal", güven %78) `:844-852`'de "Canlı Önizleme · gerçek zamanlı · Şu an aktif olan sinyaller" başlığıyla. İ3 + İ1 + D29 + İ5. Ayrıca `:53-57` "295 hisse" (evren 619), "7/24 Canlı Analiz" (günde 3 tarama).
 2. **Hisse Detay "✦ AI Sinyal" kartı** — `HisseDetayScreen.tsx:489-494` AL/SAT'ı "Pozitif/Zayıf/Riskli" diye yeniden adlandırıyor; `:575-591` "✦ AI" + Güven % + büyük yeşil Hedef, risk küçük (İ4). Kaynak AI değil, `lib/decision-engine.ts` (`hisse-analiz/route.ts:363,405`); kayıt yok. (Gözlem kartı spec'i: `docs/specs/2026-12-13-hisse-detay-gozlem-karti.md`.)
 3. **Temel sekmesi "GÜÇLÜ AL"** — `HisseDetayScreen.tsx:876` `invScore.ratingLabel.toUpperCase()`; AI ile yazılan `summary` (:881) etiketsiz (İ6). (Görev 8 dürüstlük denetimi.)
 4. **"En güvenilir sinyal %X" rozeti hatalı veriden** — `HisseDetayScreen.tsx:422-439,636-652` ← `api/signal-stats/route.ts:30-36` ← `lib/edge-engine.ts:33-47`: düşüş sinyalleri ters sayılıyor (D1 çift çevirme hâlâ burada), `cutoff` ölü, market yok, 1000 satır tavanı, n<20'de "%0", kontrol/GA yok, en yüksek oranı seçmek seçim yanlılığı.
@@ -58,7 +58,7 @@
 
 | Yüzey | İhlal | Kaynak | Öneri | Öncelik |
 |---|---|---|---|---|
-| `/` LandingPage (2026-09'dan beri erişilemez; risk potansiyel) — 🔵 UYGULANDI (2026-12-13, D-1 seçenek (c); denetim bekliyor): `LandingPage.tsx` ve `/api/ticker` silindi, `app/page.tsx` yalnız `redirect('/giris')`; İ1 tabanı 268→261 | İ3/İ1/D29 `:42-48,517-575,844-852,869` · İ5/İ2 `:53-57` · İ6 `:948` "AI Kararı" · İ8 yok | uydurma | Tablo kalkar ya da gerçek gözlem + "örnek"; sayılar güncellenir | yüksek |
+| `/` LandingPage (2026-09'dan beri erişilemez; risk potansiyel) — ✅ TAMAMLANDI (2026-12-13, D-1 seçenek (c); iki müdür ONAY): `LandingPage.tsx` ve `/api/ticker` silindi, `app/page.tsx` yalnız `redirect('/giris')`; İ1 tabanı 268→261 | İ3/İ1/D29 `:42-48,517-575,844-852,869` · İ5/İ2 `:53-57` · İ6 `:948` "AI Kararı" · İ8 yok | uydurma | Tablo kalkar ya da gerçek gözlem + "örnek"; sayılar güncellenir | yüksek |
 | `/dashboard` | İ1 `DashboardClient.tsx:315-350` "Günün Seçimi AL" + hedef · ölü `/firsatlar` bağlantıları | `cron/gunun-secimi:80-93` | Kaldır / gözlem; `/bugun`'a yönlendir | yüksek |
 | `/yatirim-radari` uzun vade | İ1 `UzunVadeFirsatlar.tsx:162-172,332,448`, `SecimiKart.tsx:38-61,88-97,215` · İ6 `SecimiKart.tsx:162` · İ4 | `long-term-runner`, `cron/haftanin-secimi-uzun` | Temel gösterge tablosu; analist hedefi kaynağı + sayısı + tarih | yüksek |
 | `/yatirim-radari` gelecek | İ1/İ5 `GelecekSirketler.tsx:110,113,197,225` "Geleceği Parlak" | `lib/future-score.ts` | "Tematik büyüme göstergeleri" | yüksek |
