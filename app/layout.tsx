@@ -15,7 +15,8 @@ const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 const manrope = Manrope({ subsets: ['latin'], weight: ['400', '500', '600', '700', '800'], variable: '--font-manrope' });
 const jetbrains = JetBrains_Mono({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-jetbrains' });
 
-const BASE_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://investableedge.vercel.app';
+// metadataBase: OG url ve JSON-LD buna göre çözülür; canlı alan adı (sitemap.ts ile aynı kaynak).
+const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://bistai.vercel.app';
 
 export const viewport: Viewport = {
   themeColor: '#6366f1',
@@ -28,10 +29,10 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
   title: {
-    default: 'Investable Edge — BIST Hisselerinde AI Destekli Sinyal Analizi',
+    default: 'Investable Edge — Kural Tabanlı BIST Taraması, Yapay Zekâ ile Açıklama',
     template: '%s | Investable Edge',
   },
-  description: 'BIST hisselerini tarayın, teknik analiz sinyallerini ve yapay zeka açıklamalarını görün.',
+  description: 'BIST hisselerini kural tabanlı teknik taramayla izleyin; bulguların ne anlama geldiğini yapay zekâ sade dille açıklar.',
   keywords: ['BIST', 'hisse senedi', 'teknik analiz', 'sinyal', 'yapay zeka', 'borsa istanbul', 'borsa', 'yatırım'],
   authors: [{ name: 'Investable Edge' }],
   manifest: '/manifest.json',
@@ -53,17 +54,18 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'tr_TR',
     siteName: 'Investable Edge',
-    title: 'Investable Edge — BIST Hisselerinde AI Destekli Sinyal Analizi',
-    description: 'BIST hisselerini tarayın, teknik analiz sinyallerini ve yapay zeka açıklamalarını görün.',
+    title: 'Investable Edge — Kural Tabanlı BIST Taraması, Yapay Zekâ ile Açıklama',
+    description: 'BIST hisselerini kural tabanlı teknik taramayla izleyin; bulguların ne anlama geldiğini yapay zekâ sade dille açıklar.',
     url: BASE_URL,
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Investable Edge — BIST Hisselerinde AI Destekli Sinyal Analizi',
-    description: 'BIST hisselerini tarayın, teknik analiz sinyallerini ve yapay zeka açıklamalarını görün.',
+    title: 'Investable Edge — Kural Tabanlı BIST Taraması, Yapay Zekâ ile Açıklama',
+    description: 'BIST hisselerini kural tabanlı teknik taramayla izleyin; bulguların ne anlama geldiğini yapay zekâ sade dille açıklar.',
   },
   robots: { index: true, follow: true },
-  alternates: { canonical: '/' },
+  // Kökte canonical yok: buradaki '/' her alt sayfaya miras kalıp onları 307 dönen köke
+  // işaret ettiriyordu. Kendi canonical'ı olmayan sayfa kendi adresini gösterir (D-1).
 };
 
 export default function RootLayout({
@@ -86,7 +88,7 @@ export default function RootLayout({
               '@type': 'WebApplication',
               name: 'Investable Edge',
               url: BASE_URL,
-              description: 'BIST hisse senetleri için AI destekli teknik analiz ve sinyal tarama platformu.',
+              description: 'BIST hisse senetleri için kural tabanlı teknik tarama ve yapay zekâ ile açıklama platformu.',
               applicationCategory: 'FinanceApplication',
               operatingSystem: 'Web',
               offers: { '@type': 'Offer', price: '0', priceCurrency: 'TRY' },

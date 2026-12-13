@@ -16,10 +16,11 @@ import { Wordmark } from '@/components/new/brand';
 
 type RiskId = 'temkinli' | 'dengeli' | 'atilgan';
 
-const RISKS: { id: RiskId; label: string; ret: string; desc: string }[] = [
-  { id: 'temkinli', label: 'Temkinli', ret: '~%14/yıl', desc: 'Sermaye korunması önceliğim.' },
-  { id: 'dengeli', label: 'Dengeli', ret: '~%26/yıl', desc: 'Risk ve getiri arasında denge kurmak isterim.' },
-  { id: 'atilgan', label: 'Atılgan', ret: '~%41/yıl', desc: 'Yüksek getiri için dalgalanmaya varım.' },
+// Yalnız dalgalanma/kayıp toleransı tanımı — getiri rakamı ya da vaadi yok (D-1, İ4/İ5).
+const RISKS: { id: RiskId; label: string; desc: string }[] = [
+  { id: 'temkinli', label: 'Temkinli', desc: 'Dalgalanmanın düşük olmasını isterim; geçici değer kaybına toleransım az.' },
+  { id: 'dengeli', label: 'Dengeli', desc: 'Orta düzey dalgalanmayı ve sınırlı geçici değer kaybını kabul edebilirim.' },
+  { id: 'atilgan', label: 'Atılgan', desc: 'Sert dalgalanmayı ve büyük geçici değer kayıplarını taşıyabilirim.' },
 ];
 
 const SECTORS = [
@@ -132,7 +133,6 @@ export function KarsilamaScreen() {
                           <span className="rounded-[7px] bg-ink px-2.5 py-1 text-[10px] font-bold text-onink">Seçili</span>
                         )}
                       </div>
-                      <span className="font-mono text-[12px] font-semibold text-up lg:text-[13px]">{r.ret}</span>
                     </div>
                     <p className={`mt-1.5 text-[12px] font-medium leading-[1.5] lg:text-[13px] ${active ? 'text-t2' : 'text-t3'}`}>
                       {r.desc}

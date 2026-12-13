@@ -134,15 +134,15 @@ export function KayitScreen() {
           <div className="hidden flex-col gap-3 pt-2 lg:flex">
             <div className="flex items-center gap-3">
               <span className="font-mono text-[12px] font-bold text-ai-on-dark">✦</span>
-              <span className="text-[13px] font-semibold text-[#dfe2e8]">Kişiselleştirilmiş AI sinyalleri</span>
+              <span className="text-[13px] font-semibold text-[#dfe2e8]">Kural tabanlı tarama, yapay zekâ ile sade açıklama</span>
             </div>
             <div className="flex items-center gap-3">
               <span className="h-1.5 w-1.5 rounded-full bg-up-on-dark" />
-              <span className="text-[13px] font-semibold text-[#dfe2e8]">Gerçek zamanlı BIST verisi</span>
+              <span className="text-[13px] font-semibold text-[#dfe2e8]">Gecikmeli BIST verisi (Yahoo); tarama hafta içi günde 3 kez</span>
             </div>
             <div className="flex items-center gap-3">
               <span className="h-1.5 w-1.5 rounded-full bg-up-on-dark" />
-              <span className="text-[13px] font-semibold text-[#dfe2e8]">Risk profiline göre model portföyler</span>
+              <span className="text-[13px] font-semibold text-[#dfe2e8]">Fon ve portföy takibi</span>
             </div>
           </div>
         </div>

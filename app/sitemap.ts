@@ -1,19 +1,13 @@
 import type { MetadataRoute } from 'next';
 import { BIST_SYMBOLS } from '@/types';
 
-const BASE_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://investableedge.vercel.app';
-
 export default function sitemap(): MetadataRoute.Sitemap {
+  // Canlı alan adı (app/layout.tsx metadataBase ile aynı kaynak); fonksiyon içinde okunur ki test edilebilsin.
+  const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://bistai.vercel.app';
   const now = new Date();
 
-  // Statik sayfalar
+  // Statik sayfalar. Kök ('/') listelenmez: her zaman /giris ya da /bugun'a 307 döner.
   const staticRoutes: MetadataRoute.Sitemap = [
-    {
-      url: BASE_URL,
-      lastModified: now,
-      changeFrequency: 'weekly',
-      priority: 1.0,
-    },
     {
       url: `${BASE_URL}/tarama`,
       lastModified: now,
