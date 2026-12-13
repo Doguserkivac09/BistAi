@@ -31,6 +31,8 @@ export interface GuvenAraligi {
 export function farkGuvenAraligi(farklar: number[]): GuvenAraligi {
   const n = farklar.length
   if (n === 0) return { ort: 0, alt: 0, ust: 0, n: 0 }
+  // Tüm farklar aynıysa kayan nokta toplamı yerine değerin kendisi (sapma tam 0)
+  if (farklar.every((x) => x === farklar[0])) return { ort: farklar[0], alt: farklar[0], ust: farklar[0], n }
   const ort = farklar.reduce((a, b) => a + b, 0) / n
   const s = n > 1 ? Math.sqrt(farklar.reduce((a, x) => a + (x - ort) ** 2, 0) / (n - 1)) : 0
   const yari = (Z_95 * s) / Math.sqrt(n)
