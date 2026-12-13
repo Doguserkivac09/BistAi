@@ -68,6 +68,12 @@ Deploy sonrası her cron/dev ucu yalnız birebir `Authorization: Bearer <CRON_SE
   smoke (§3) 09:00'dan önce biter ve akşam sicil cronlarından (16:00 veri-arsivi, 22:30 swing-sicil) önce sorun görünür.
   07:00 `scan`, 07:30 `alerts`, 07:35 `portfolio-alerts` o gün **eski kodla** koşar.
 - **Yeni kodla ilk planlı koşu: 09:00 `scan-cache?part=1|2`. İlk izleme: 09:15** (Cron Jobs paneli + §4).
+- **Seçilen pencere (repo sahibi, 2026-12-14): Salı 15 Ara 2026, 10:15–11:00 UTC (13:15–14:00 TRT).** 07:40–08:30
+  repo sahibine uymadı. Bu pencerede tek cron 10:00 UTC `price-alerts`; **Vercel Hobby** planında cron'lar ilgili saatin
+  herhangi bir dakikasında tetiklenebildiğinden `price-alerts` deploy'dan sonra, **yeni kodla** koşabilir — smoke (§3) bu
+  yolu da kanıtlar; smoke tutmazsa anında rollback, en kötü durumda o günün fiyat alarmları bir kez gecikir. Sonraki cron
+  14:50 UTC `scan-cache` → rollback için ~3,5 saat boşluk. Supabase planlı bakımı 15 Ara 17:15–18:15 (TRT) çakışmaz.
+  **B7 kontrolü:** merge'den hemen önce `SELECT max(observation_date) FROM macro_data;` → `2026-12-15`.
 - O gün yeni kodla koşacak planlı cronlar (UTC, `vercel.json`): 09:00 ve 14:50 `scan-cache?part=1|2` · 09:05/14:58
   `portfolio-alerts` · 09:05/14:55 `viop-scan` (bakım: kapıdan sonra `skipped`) · 09:15 `gunun-secimi` · 09:30
   `news-catalyst` · 10:00 `price-alerts` · 14:55 `apex-portfolio` · 15:10 `smart-signal` · 15:40 `scanner-evaluate` ·
