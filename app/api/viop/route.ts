@@ -1,5 +1,5 @@
 /**
- * VIOP Okuma API (FAZ V1-3 — VIOP-TRADINGVIEW-PLAN.md)
+ * VIOP Okuma API (FAZ V1-3 — docs/planlar/VIOP-TRADINGVIEW-PLAN.md)
  *
  * ai_cache 'viop-scan:BIST' tek satırını okur + güncellik meta döndürür.
  * İstek anında Yahoo/broker fan-out YOK (cron precompute eder).

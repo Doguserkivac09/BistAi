@@ -4,7 +4,7 @@
 > Hiçbir A sonucu görülmeden kilitlendi. Aşağıdaki hiçbir tanım, eşik, dönem veya kural
 > sonuç görüldükten sonra DEĞİŞTİRİLEMEZ.
 >
-> Önceki deney: [DENEY-001](DENEY-001-CONFLUENCE-IC.md) (confluence → KILL).
+> Önceki deney: [DENEY-001](docs/planlar/DENEY-001-CONFLUENCE-IC.md) (confluence → KILL).
 > Tasarım: Claude ↔ ChatGPT tartışması, kullanıcı onayı (2026-09-11).
 
 ---

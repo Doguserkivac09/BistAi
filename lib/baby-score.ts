@@ -3,7 +3,7 @@
  *
  * Patlamanın SONUCUNU değil KURULUMUNU skorlar. 5 katman (additive, renormalize'li)
  * × 2 çarpan (kalite kapısı + aşırı-uzama kapısı). Saf, deterministik, test edilebilir.
- * Tüm eşik/formüller BEBEK-HISSELER-PROMPTU.md §7 (Model v2) ile birebir.
+ * Tüm eşik/formüller docs/planlar/BEBEK-HISSELER-PROMPTU.md §7 (Model v2) ile birebir.
  *
  *   scarcity 0.22 · accumulation 0.20 · ignition 0.18 · catalyst 0.15 · timing 0.25
  *   × qualityGate(0.40-1.0, DİSİPLİNLİ) × extendedGate(0.50-1.0)

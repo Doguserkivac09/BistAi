@@ -2,7 +2,7 @@
 
 > Bu dosya, kod tabanının motor/API/mimari düzeyinde denetiminden çıkan bulguları ve
 > bunları kapatacak iş planını içerir. Her faz bağımsız çalıştırılabilir bir prompt
-> olarak yazılmıştır — yeni bir Claude Code oturumuna "GUCLENDIRME-PROMPTU.md FAZ N'i
+> olarak yazılmıştır — yeni bir Claude Code oturumuna "docs/planlar/GUCLENDIRME-PROMPTU.md FAZ N'i
 > uygula" demek yeterlidir. Fazlar öncelik sırasındadır.
 
 ---
@@ -230,7 +230,7 @@ tanımını kullanıyor; ortak `lib/performance-metrics.ts`'e çıkar.
    listesi (`EKONOMI_EVENTS` hardcoded; beklenti/gerçekleşen elle). Çözüm yolu:
    TÜİK/TCMB veri yayın takvimi + FRED release calendar (ücretsiz API) + TradingEconomics
    calendar scrape (turkey-macro.ts'teki TE scrape deseni). Haftalık cron → ai_cache.
-   Gerçekleşen değerleri TE scrape'ten doldur. (DATA-AUDIT.md'deki kırmızı bayrak.)
+   Gerçekleşen değerleri TE scrape'ten doldur. (docs/planlar/DATA-AUDIT.md'deki kırmızı bayrak.)
 2. **Ölü kod:** `lib/confidence.ts` (import eden yok) sil; `/api/ml/*` + `lib/ml-features.ts`
    (UI çağıran yok, heuristik) — sil ya da `dev/` arkasına al; karar kullanıcıya sorulsun.
 3. **evaluate backlog görünürlüğü:** `cron/evaluate` günde 1×, `MAX_BATCH=200`; scan-cache

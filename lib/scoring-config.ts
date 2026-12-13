@@ -1,5 +1,5 @@
 /**
- * Skor Mimarisi v2 — merkezi konfigürasyon (SKOR-MIMARISI-PLAN.md).
+ * Skor Mimarisi v2 — merkezi konfigürasyon (docs/planlar/SKOR-MIMARISI-PLAN.md).
  *
  * Tez: composite skoru hisse-SEÇİCİ güçlerine indir. Skaler makro/rejim kesitte
  * sabittir (belli bir günde 619 hissede aynı sayı) → sıralamayı değiştiremez, yalnız

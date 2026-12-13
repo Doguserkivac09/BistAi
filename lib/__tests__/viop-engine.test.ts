@@ -1,5 +1,5 @@
 /**
- * VIOP Engine — kaldıraç/likidasyon/vade testleri (FAZ V1 — VIOP-TRADINGVIEW-PLAN.md)
+ * VIOP Engine — kaldıraç/likidasyon/vade testleri (FAZ V1 — docs/planlar/VIOP-TRADINGVIEW-PLAN.md)
  * Çalıştır: npm test
  *
  * Kapsam:

@@ -20,7 +20,7 @@ makro × sektör karışımı. Üç gözlem:
    SELEC %60 etkilenirken başka hisse %10-20 etkilenir. Bu çarpım kesitte **ayrıştırıcıdır**
    → gerçekten hisse seçer. TR'de siyasi şok kaynaklı sektör rotasyonu sert/ani olduğu için
    bu kanalın değeri gelişmiş piyasalardan **yüksek**.
-3. **Skaler makro verisi zayıf** (`DATA-AUDIT.md`: TCMB faizi/CDS/EVDS fallback/proxy).
+3. **Skaler makro verisi zayıf** (`docs/planlar/DATA-AUDIT.md`: TCMB faizi/CDS/EVDS fallback/proxy).
 
 **Sonuç — üç ayrı kanal:**
 

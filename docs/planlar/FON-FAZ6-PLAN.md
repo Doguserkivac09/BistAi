@@ -1,7 +1,7 @@
 # FON FAZ 6 — Detay Sayfası + Erken Uyarı Katmanı
 
 > Bu döküman **kodlama planıdır** — geliştirme oturumunda uygulanacak.
-> Oluşturulma: 2026-09-09 · Ön koşul: `FON-BACKFILL-PLAN.md` FAZ 0-5 (✅ tamam)
+> Oluşturulma: 2026-09-09 · Ön koşul: `docs/planlar/FON-BACKFILL-PLAN.md` FAZ 0-5 (✅ tamam)
 
 ---
 

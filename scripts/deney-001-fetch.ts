@@ -1,5 +1,5 @@
 /**
- * DENEY-001 — veri çekme (bkz. DENEY-001-CONFLUENCE-IC.md §1).
+ * DENEY-001 — veri çekme (bkz. docs/planlar/DENEY-001-CONFLUENCE-IC.md §1).
  *
  * Yahoo v8 chart, `period1=2000-01-01` → şimdi, `interval=1d`, ham OHLCV.
  * ⚠️ `range=10y` 2016-09'da başlıyor, `range=max` aylık muma düşüyor —

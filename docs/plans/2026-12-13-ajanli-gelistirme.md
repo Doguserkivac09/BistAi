@@ -65,7 +65,7 @@ Claude Code alt-ajan formatı (YAML frontmatter) · Supabase (yalnız okuma).
 
 ---
 
-### Görev 1: İlke belgeleri + bilgi tabanının yeniden düzenlenmesi
+### Task 1 (Görev 1): İlke belgeleri + bilgi tabanının yeniden düzenlenmesi
 
 **Dosyalar:**
 - Oluştur: `docs/ILKELER.md`, `docs/MIMARI.md`, `docs/GUVENLIK.md`, `docs/DERSLER.md`,
@@ -98,7 +98,7 @@ Claude Code alt-ajan formatı (YAML frontmatter) · Supabase (yalnız okuma).
 
 ---
 
-### Görev 2: İlke testi (İ1 karar etiketi + İ5 yasak kelime)
+### Task 2 (Görev 2): İlke testi (İ1 karar etiketi + İ5 yasak kelime)
 
 **Dosyalar:**
 - Oluştur: `lib/ilkeler/yasak-kelimeler.ts`, `lib/ilkeler/tarama.ts`,
@@ -152,7 +152,7 @@ Kararlar (spec §8.4'ü netleştirir):
 
 ---
 
-### Görev 3: Sicil eşiği (`lib/sicil.ts`)
+### Task 3 (Görev 3): Sicil eşiği (`lib/sicil.ts`)
 
 **Dosyalar:** Oluştur: `lib/sicil.ts`, `lib/__tests__/sicil.test.ts`
 
@@ -188,7 +188,7 @@ export const SICIL_DEFTERI: SicilKaydi[]
 
 ---
 
-### Görev 4: Uzman ajanlar (8) + ajan biçim testi
+### Task 4 (Görev 4): Uzman ajanlar (8) + ajan biçim testi
 
 **Dosyalar:**
 - Oluştur: `lib/__tests__/ajanlar.test.ts`, `.claude/agents/bistai-spec.md`,
@@ -223,7 +223,7 @@ export const SICIL_DEFTERI: SicilKaydi[]
 
 ---
 
-### Görev 5: Müdür ajanlar (2)
+### Task 5 (Görev 5): Müdür ajanlar (2)
 
 **Dosyalar:** Oluştur: `.claude/agents/bistai-borsa-muduru.md`, `.claude/agents/bistai-yazilim-muduru.md`;
 Değiştir: `lib/__tests__/ajanlar.test.ts` (beklenen küme 10).
@@ -248,7 +248,7 @@ BİRLEŞİK BULGULAR (öncelik sırasıyla):
 
 ---
 
-### Görev 6: CI + `main` koruma talimatı + bağımlılık düzeltmeleri
+### Task 6 (Görev 6): CI + `main` koruma talimatı + bağımlılık düzeltmeleri
 
 **Dosyalar:** Oluştur: `.github/workflows/ci.yml`, `docs/MAIN-KORUMASI.md`;
 Değiştir: `package.json`, `package-lock.json`.
@@ -266,7 +266,7 @@ Değiştir: `package.json`, `package-lock.json`.
 
 ---
 
-### Görev 7: CLAUDE.md'nin yeniden yazılması
+### Task 7 (Görev 7): CLAUDE.md'nin yeniden yazılması
 
 **Dosyalar:** Değiştir: `CLAUDE.md`
 
@@ -277,7 +277,7 @@ Değiştir: `package.json`, `package-lock.json`.
 
 ---
 
-### Görev 8: Deneme işi — sistemin uçtan uca ilk koşusu (yalnız spec)
+### Task 8 (Görev 8): Deneme işi — sistemin uçtan uca ilk koşusu (yalnız spec)
 
 **Dosyalar:** Oluştur: `docs/specs/2026-12-13-hisse-detay-gozlem-karti.md`
 
@@ -289,7 +289,7 @@ Değiştir: `package.json`, `package-lock.json`.
 
 ---
 
-### Görev 9: Pilot — üç envanter (uzmanlar)
+### Task 9 (Görev 9): Pilot — üç envanter (uzmanlar)
 
 **Dosyalar:** Oluştur: `docs/denetim/2026-12-guvenlik-envanteri.md`,
 `docs/denetim/2026-12-mimari-envanteri.md`, `docs/denetim/2026-12-durustluk-envanteri.md`,
@@ -309,7 +309,7 @@ yalnız biçimlendirme).
 
 ---
 
-### Görev 10: Müdür birleştirmesi ve kullanıcıya sunum
+### Task 10 (Görev 10): Müdür birleştirmesi ve kullanıcıya sunum
 
 **Dosyalar:** Oluştur: `docs/denetim/2026-12-ozet.md`
 

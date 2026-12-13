@@ -225,7 +225,7 @@ yüksek" yerine artık "kârlılığın başına daha pahalısın" diyor. 338/33
 | `computeGrowthMomentum` | uygulanmaz | Büyüme skoru YOK |
 | `decision-engine` `fundamentalVeto` | red-flag hiç tetiklenmez | **Veto YOK** |
 
-→ Banka **hiçbir temel kalite kapısından geçmiyor.** `FIRSATLAR-SUNUM-PLAN.md`'deki
+→ Banka **hiçbir temel kalite kapısından geçmiyor.** `docs/planlar/FIRSATLAR-SUNUM-PLAN.md`'deki
 "onaylı kurulum" katmanında banka ya sessizce elenir (BIST hacminin en büyük kısmı gider)
 ya da denetimsiz geçer (tuzağa açık kapı). İkisi de kabul edilemez.
 
@@ -329,7 +329,7 @@ Yukarıdaki analiz doğru ama **verisiz çalışmaz.**
 **Aday kaynaklar (spike edilecek, varsayılmayacak — KAP dersi):**
 - **BDDK** — banka bazında ve sektör geneli düzenli veri yayımlıyor; ücretsiz/kamuya açık.
   Bankalar için İş Yatırım'ın muadili, **en güçlü aday**.
-- **İş Yatırım** (`isyatirim.com.tr`) — `BILANCO-ONGORU-PLAN.md` B0-1'de zaten spike edilecek;
+- **İş Yatırım** (`isyatirim.com.tr`) — `docs/planlar/BILANCO-ONGORU-PLAN.md` B0-1'de zaten spike edilecek;
   banka şablonu da aynı koşuda ölçülür (**ek maliyet yok**).
 - Yahoo banka kalemleri — mevcut yığında sıfır entegrasyon maliyeti.
 
@@ -340,7 +340,7 @@ Yukarıdaki analiz doğru ama **verisiz çalışmaz.**
 
 ## FAZ K0 — Veri spike (GO/NO-GO) 🔴
 
-> `BILANCO-ONGORU-PLAN.md` B0-1 ile **BİRLİKTE** koşulmalı — aynı fetch, aynı örneklem.
+> `docs/planlar/BILANCO-ONGORU-PLAN.md` B0-1 ile **BİRLİKTE** koşulmalı — aynı fetch, aynı örneklem.
 
 - Örneklem: BIST'teki tüm bankalar + katılım bankaları (~17, `sectors.ts` `banka` + `sigorta_finans`).
 - Ölçülecek:
@@ -378,7 +378,7 @@ Mevcut ve **doğrulanmış** girdilerle banka verdict'i:
 ### K1-3: Karar motoruna bağla
 - `decision-engine.ts` `fundamental` girdisine banka rotası: `beneishSuspect`/`altmanDistress`
   yerine `bankFlags` okunur. **Banka artık veto katmanından geçiyor.**
-- `FIRSATLAR-SUNUM-PLAN.md` "onaylı kurulum" katmanı: banka `tier: 1` ile onaylı katmanda
+- `docs/planlar/FIRSATLAR-SUNUM-PLAN.md` "onaylı kurulum" katmanı: banka `tier: 1` ile onaylı katmanda
   kalır, rozet: *"Banka değerlendirmesi — kısmi veri"*.
 
 ### Doğrulama (K1)
@@ -420,7 +420,7 @@ Volatil gelir  = Ticari kâr/zarar + karşılık iptali
 - *Veri yoksa bu bayraklar üretilmez — tahmin edilmez, "ölçülemedi" denir.*
 
 ### K2-5: Banka verdict + rozetler
-`FIRSATLAR-SUNUM-PLAN.md` `deriveReasons()` sözlüğüne banka dili eklenir:
+`docs/planlar/FIRSATLAR-SUNUM-PLAN.md` `deriveReasons()` sözlüğüne banka dili eklenir:
 
 | Durum | Rozet | Ton |
 |---|---|---|
@@ -453,7 +453,7 @@ Canlı: en az 3 banka için gelir kırılımı elle doğrulanır (çekirdek vs t
 - **Hisse detay → Temel sekmesi:** banka için `FinansalSaglik` yerine **banka paneli**
   (gelir kırılımı köprüsü + NIM/CoR/NPL/Coverage/SYR + reel ROE + peer konumu).
   *Sanayi paneli değişmez.*
-- **Fırsatlar kartı:** K2-5 rozetleri (`FIRSATLAR-SUNUM-PLAN.md` S1 sözlüğüne eklenir).
+- **Fırsatlar kartı:** K2-5 rozetleri (`docs/planlar/FIRSATLAR-SUNUM-PLAN.md` S1 sözlüğüne eklenir).
 - **Veri kalitesi etiketi zorunlu:** `tier: 1` → *"kısmi veri"*, `tier: 2` → tam.
 
 ---

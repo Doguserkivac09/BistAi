@@ -1,5 +1,5 @@
 /**
- * Banka Sağlık Motoru — Kademe 1 (BANKA-MOTORU-PLAN.md FAZ K1).
+ * Banka Sağlık Motoru — Kademe 1 (docs/planlar/BANKA-MOTORU-PLAN.md FAZ K1).
  *
  * SORUN: `isFinancialSector` bankaları yakalayıp Piotroski/Altman/Beneish'i
  * "uygulanmaz" döndürüyordu → banka HİÇBİR temel kalite kapısından geçmiyordu

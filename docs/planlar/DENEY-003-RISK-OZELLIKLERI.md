@@ -4,8 +4,8 @@
 > Ayrılmış dönem (2021-09 → 2025-12) bu deneye kadar HİÇBİR özellik için hesaplanmadı.
 > Hiçbir sonuç görülmeden kilitlendi; sonuç görüldükten sonra hiçbir tanım/eşik/dönem değişmez.
 >
-> Önceki: [DENEY-001](DENEY-001-CONFLUENCE-IC.md) (confluence KILL) ·
-> [DENEY-002](DENEY-002-GERI-DONUS.md) (A: geri dönüş REDDEDİLDİ · B: keşif).
+> Önceki: [DENEY-001](docs/planlar/DENEY-001-CONFLUENCE-IC.md) (confluence KILL) ·
+> [DENEY-002](docs/planlar/DENEY-002-GERI-DONUS.md) (A: geri dönüş REDDEDİLDİ · B: keşif).
 
 ---
 

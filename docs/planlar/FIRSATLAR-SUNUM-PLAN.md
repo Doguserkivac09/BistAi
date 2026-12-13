@@ -152,7 +152,7 @@ girişi var vs yazsın."* Şu an:
 - **Sert red-flag'liler hiçbir katmanda görünmez.**
 - **Bankalar:** Piotroski/Altman uygulanmaz → şu an kör nokta. Geçici kural: banka
   **"temel teyidi uygulanmadı"** etiketiyle onaylı katmanda kalır; kalıcı çözüm
-  `BANKA-MOTORU-PLAN.md`'de.
+  `docs/planlar/BANKA-MOTORU-PLAN.md`'de.
 
 ### Doğrulama (S0)
 Bilinen Beneish-şüpheli bir sembol listede **görünmüyor**; boş/az sonuç durumu zarif;
@@ -296,7 +296,7 @@ kararları tasarıma bırakılmıştır.
 | Risk | Azaltma |
 |---|---|
 | Eşik çok sert → liste sürekli boş | `MIN_PUBLISH_SCORE` tek sabitte, kolay ayarlanır; boş durum zaten dürüst mesaj |
-| Bankalar sessizce elenir | Açık "teyit uygulanmadı" etiketi + `BANKA-MOTORU-PLAN.md` |
+| Bankalar sessizce elenir | Açık "teyit uygulanmadı" etiketi + `docs/planlar/BANKA-MOTORU-PLAN.md` |
 | Rozet enflasyonu | Sert 4 sınırı + öncelik sırası + test |
 | Uyarıların gizlenmesi | Kural: en az 1 warn varsa mutlaka görünür (testli) |
 | Sadeleştirirken bilgi kaybı | Detay görünümünde tam liste (progressive disclosure) |
