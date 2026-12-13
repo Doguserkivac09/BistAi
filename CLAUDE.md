@@ -23,7 +23,7 @@ Evren: 619 BIST sembolü (+ ABD listesi bazı ekranlarda).
 | `docs/ILKELER.md` | **İ1–İ9** ürün ilkeleri. En önemlisi **İ1: sicili olmayan karar etiketi yok** — AL/SAT/TUT yalnız ileriye dönük kaydı olan, n ≥ 30, komisyon dahil kıyasa göre farkın %95 aralık alt ucu > 0 olan kurallarda (`lib/sicil.ts`). Diğerleri gözlem gösterir. |
 | `docs/MIMARI.md` | M1–M8 mimari ilkeler + yerleşik desenler (yeni ekran, tema, cron+`ai_cache`, market filtresi) |
 | `docs/GUVENLIK.md` | G1–G10 güvenlik ilkeleri + dış tüketiciler (Make.com, TradingView, cron, Stripe) |
-| `docs/DERSLER.md` | D1–D29 geçmiş hata kök nedenleri (çift çevirme, US sızıntısı, birim hatası...) |
+| `docs/DERSLER.md` | D1, D2… geçmiş hata kök nedenleri (numara sırayla artar) (çift çevirme, US sızıntısı, birim hatası...) |
 | `DENEY-DEFTERI.md` | Her hipotez test edilmeden ÖNCE buraya. 16 hipotezden 0'ı doğrulandı; ayrılmış dönem tüketildi. |
 
 `npm test` içindeki **ilke testi** yeni AL/SAT etiketini ve manipülatif dili otomatik yakalar;

@@ -4,6 +4,7 @@ import {
   TR_TATILLERI, ABD_TATILLERI, TR_YARIM_GUNLER,
   trTatilMi, abdTatilMi, trYarimGunMu,
   getBISTMarketStatus, getUSMarketStatus, shouldRunBistCron,
+  gerekliTakvimYillari,
 } from '../time-align';
 import { shouldRunUSCron } from '../us-market-guard';
 
@@ -97,14 +98,14 @@ describe('ABD tatil takvimi', () => {
 });
 
 describe('takvimde olmayan yıl', () => {
-  it('2031: console.error ile uyarır, tatil saymaz (veri toplama durmaz)', () => {
+  it('2099: console.error ile uyarır, tatil saymaz (veri toplama durmaz)', () => {
     const err = mock.method(console, 'error', () => {});
     try {
-      assert.equal(trTatilMi('2031-01-01'), false);
-      assert.equal(abdTatilMi('2031-01-01'), false);
+      assert.equal(trTatilMi('2099-01-01'), false);
+      assert.equal(abdTatilMi('2099-01-01'), false);
       assert.ok(err.mock.calls.length >= 1, 'console.error çağrılmalı');
       const mesajlar = err.mock.calls.map((c) => String(c.arguments[0]));
-      assert.ok(mesajlar.some((m) => m.includes('[takvim]') && m.includes('2031')), mesajlar.join(' | '));
+      assert.ok(mesajlar.some((m) => m.includes('[takvim]') && m.includes('2099')), mesajlar.join(' | '));
     } finally {
       err.mock.restore();
     }
@@ -113,11 +114,11 @@ describe('takvimde olmayan yıl', () => {
   it('aynı yıl için uyarı her çağrıda tekrarlanmaz', () => {
     const err = mock.method(console, 'error', () => {});
     try {
-      trTatilMi('2032-01-01');
-      trTatilMi('2032-01-02');
-      trYarimGunMu('2032-01-03');
-      const tr2032 = err.mock.calls.filter((c) => String(c.arguments[0]).includes('2032'));
-      assert.equal(tr2032.length, 1);
+      trTatilMi('2098-01-01');
+      trTatilMi('2098-01-02');
+      trYarimGunMu('2098-01-03');
+      const tr2098 = err.mock.calls.filter((c) => String(c.arguments[0]).includes('2098'));
+      assert.equal(tr2098.length, 1);
     } finally {
       err.mock.restore();
     }
@@ -125,12 +126,15 @@ describe('takvimde olmayan yıl', () => {
 });
 
 describe('bitiş bekçisi — takvim yıl dolmadan uzatılmalı', () => {
+  it('gerekliTakvimYillari: 31 Ekim → [y], 1 Kasım ve 31 Aralık → [y, y+1] (UTC)', () => {
+    assert.deepEqual(gerekliTakvimYillari(new Date('2027-10-31T23:59:59Z')), [2027]);
+    assert.deepEqual(gerekliTakvimYillari(new Date('2027-11-01T00:00:00Z')), [2027, 2028]);
+    assert.deepEqual(gerekliTakvimYillari(new Date('2027-12-31T23:59:59Z')), [2027, 2028]);
+    assert.deepEqual(gerekliTakvimYillari(new Date('2028-01-01T00:00:00Z')), [2028]);
+  });
+
   it('Kasım/Aralık ise gelecek yılın, değilse bu yılın TR ve ABD listesi tanımlı', () => {
-    const simdi = new Date();
-    const ay = simdi.getUTCMonth(); // 0 = Ocak
-    const yil = simdi.getUTCFullYear();
-    const gerekli = ay >= 10 ? [yil, yil + 1] : [yil];
-    for (const y of gerekli) {
+    for (const y of gerekliTakvimYillari(new Date())) {
       assert.ok(TR_TATILLERI[y]?.length, `TR ${y} tatil listesi yok — lib/time-align.ts (Borsa İstanbul duyurusu)`);
       assert.ok(TR_YARIM_GUNLER[y] !== undefined, `TR ${y} yarım gün listesi yok — lib/time-align.ts`);
       assert.ok(ABD_TATILLERI[y]?.length, `ABD ${y} tatil listesi yok — lib/time-align.ts (NYSE takvimi)`);

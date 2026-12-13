@@ -154,6 +154,15 @@ export function abdTatilMi(tarih: string | Date): boolean {
 }
 
 /**
+ * Bitiş bekçisi: takvimde tanımlı olması gereken yıllar. Kasım–Aralık'ta (UTC) gelecek yıl da
+ * gerekir — yıl dolmadan liste uzatılsın (D30). Test: lib/__tests__/tatil-takvimi.test.ts
+ */
+export function gerekliTakvimYillari(simdi: Date): number[] {
+  const yil = simdi.getUTCFullYear();
+  return simdi.getUTCMonth() >= 10 ? [yil, yil + 1] : [yil];
+}
+
+/**
  * BIST piyasa durumunu kontrol eder.
  * BIST: Pazartesi-Cuma 10:00-18:10 (TR saati, UTC+3)
  */
