@@ -1,5 +1,5 @@
 /**
- * VIOP baz (basis) + proxy türetme testleri (FAZ V0 — VIOP-TRADINGVIEW-PLAN.md)
+ * VIOP baz (basis) + proxy türetme testleri (FAZ V0 — docs/planlar/VIOP-TRADINGVIEW-PLAN.md)
  * Çalıştır: npm test
  *
  * Kapsam:

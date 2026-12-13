@@ -1,5 +1,5 @@
 /**
- * DENEY-002 B — KEŞİF (karar vermez). Spesifikasyon: DENEY-002-GERI-DONUS.md §3 (kilit 6ec4270).
+ * DENEY-002 B — KEŞİF (karar vermez). Spesifikasyon: docs/planlar/DENEY-002-GERI-DONUS.md §3 (kilit 6ec4270).
  * A sonucu (ff99495) commit'lendikten SONRA koşulur (§0.1/3).
  *
  * YALNIZ 2011-01-01 → 2021-08-31. Ayrılmış dönem (2021-09 → 2025-12) için hiçbir özellik

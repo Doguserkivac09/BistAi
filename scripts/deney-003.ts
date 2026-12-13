@@ -1,6 +1,6 @@
 /**
  * DENEY-003 — DENEY-002 B adaylarının AYRILMIŞ dönemde doğrulanması.
- * Spesifikasyon: DENEY-003-RISK-OZELLIKLERI.md (kilit fe2cdf2). Sonuç görülmeden kilitlenir.
+ * Spesifikasyon: docs/planlar/DENEY-003-RISK-OZELLIKLERI.md (kilit fe2cdf2). Sonuç görülmeden kilitlenir.
  *
  * Karar dönemi 2021-09-01 → 2025-12-31 (bu deneye kadar hiçbir özellik için hesaplanmadı).
  * 2026 yalnız KEŞİF olarak raporlanır, karara giremez (§8).

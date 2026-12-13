@@ -128,7 +128,7 @@ türetilebilir, ek sorgu yok) → `computeFundMetrics`'e `benchmark` olarak ver 
 ### 2️⃣ ~~BES backfill~~ ✅ TAMAM
 240 tam gün, 0 hata, 364 fon skorlanıyor (bkz. hata #9).
 
-### 3️⃣ FAZ 6 — **ayrı plana taşındı → [`FON-FAZ6-PLAN.md`](FON-FAZ6-PLAN.md)**
+### 3️⃣ FAZ 6 — **ayrı plana taşındı → [`docs/planlar/FON-FAZ6-PLAN.md`](docs/planlar/FON-FAZ6-PLAN.md)**
 
 Kullanıcı geri bildirimi sonrası kapsam büyüdü: detay sayfası + **erken uyarı katmanı**
 (PHE vakası: fiyat 5 günde −%60, ama yatırımcı kaçışı haftalar ÖNCE başlamış — verimizde

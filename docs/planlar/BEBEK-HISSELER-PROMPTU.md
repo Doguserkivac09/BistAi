@@ -2,8 +2,8 @@
 
 > Bu dosya, GUNDG / KTLEV / ODINE / HEDEF tipi "1 yılda patlayan" hisselerin **patlamadan
 > ÖNCEKİ** kurulumunu (setup) sistematik olarak yakalayacak yeni bir sayfanın tam spec'idir.
-> `GUCLENDIRME-PROMPTU.md` formatıyla yazılmıştır — yeni bir Claude Code oturumuna
-> "BEBEK-HISSELER-PROMPTU.md FAZ N'i uygula" demek yeterlidir.
+> `docs/planlar/GUCLENDIRME-PROMPTU.md` formatıyla yazılmıştır — yeni bir Claude Code oturumuna
+> "docs/planlar/BEBEK-HISSELER-PROMPTU.md FAZ N'i uygula" demek yeterlidir.
 >
 > **Amaç:** Yükselişin *sonucunu* değil, *kurulumunu* skorlamak. Momentum kovalamıyoruz —
 > sıkışmış yayı (coiled spring) gevşemeden önce buluyoruz.
@@ -36,7 +36,7 @@ kombinasyon**. Önem sırasıyla:
 
 ---
 
-## 1. Çalışma Kuralları (GUCLENDIRME-PROMPTU.md ile aynı)
+## 1. Çalışma Kuralları (docs/planlar/GUCLENDIRME-PROMPTU.md ile aynı)
 
 1. Her değişiklik sonrası `npx tsc --noEmit` + `npm run build` temiz olmalı.
 2. **Yeni migration'dan kaçın** — `ai_cache` tek-satır JSON deseni (`long-term:BIST`,

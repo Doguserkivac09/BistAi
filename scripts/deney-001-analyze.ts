@@ -1,5 +1,5 @@
 /**
- * DENEY-001 — analiz. Spesifikasyon: DENEY-001-CONFLUENCE-IC.md (kilit 267a17e).
+ * DENEY-001 — analiz. Spesifikasyon: docs/planlar/DENEY-001-CONFLUENCE-IC.md (kilit 267a17e).
  * Bu betik spesifikasyonu UYGULAR; hiçbir eşik/ufuk/dönem burada seçilmez.
  *
  * Uygulama ayrıntıları (spesifikasyonun tanımlamadığı, sonuca bakmadan sabitlenen):

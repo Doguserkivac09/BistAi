@@ -1,5 +1,5 @@
 /**
- * DENEY-002 A — H2 doğrulaması. Spesifikasyon: DENEY-002-GERI-DONUS.md (kilit 6ec4270).
+ * DENEY-002 A — H2 doğrulaması. Spesifikasyon: docs/planlar/DENEY-002-GERI-DONUS.md (kilit 6ec4270).
  *
  * YALNIZ REV5 hesaplanır, YALNIZ 2001–2010 (veri kapısıyla). §0.1 duvarı gereği başka
  * hiçbir özellik bu dönemde hesaplanmaz. Ortak altyapı DENEY-001 ile birebir.

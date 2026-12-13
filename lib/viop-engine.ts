@@ -1,5 +1,5 @@
 /**
- * VIOP Analiz Motoru — kaldıraç-farkındalıklı (FAZ V1 — VIOP-TRADINGVIEW-PLAN.md).
+ * VIOP Analiz Motoru — kaldıraç-farkındalıklı (FAZ V1 — docs/planlar/VIOP-TRADINGVIEW-PLAN.md).
  *
  * Spot decision-engine'i KLONLAMAZ. Teknik katmanı (RSI/trend/formasyon) `lib/signals.ts`'ten
  * YENİDEN KULLANIR (hesap enstrümandan bağımsız) ama karar/skor/risk AYRI:

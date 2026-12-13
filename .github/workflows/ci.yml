@@ -1,0 +1,63 @@
+# BistAi otomatik kontrol — docs/specs/2026-12-13-ajanli-gelistirme-design.md §8
+# `main` korumasında zorunlu kontrol olarak "kontrol" işi seçilir (docs/MAIN-KORUMASI.md).
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  kontrol:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Build sır gerektirmez; şema doğrulaması (lib/env.ts) için sahte değerler.
+      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-anon-key-000000000000
+      SUPABASE_SERVICE_ROLE_KEY: ci-service-key-000000000000
+      NEXT_PUBLIC_SITE_URL: https://example.com
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # sır taraması tüm geçmişe bakar
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Bağımlılıklar
+        run: npm ci
+
+      - name: Tip kontrolü
+        run: npx tsc --noEmit
+
+      - name: Birim testler + ilke testi
+        run: npm test
+
+      - name: İhlal tabanı yalnız küçülür (hedef dala göre)
+        env:
+          HEDEF: ${{ github.base_ref || 'main' }}
+        run: |
+          TABAN=lib/__tests__/fixtures/bilinen-ihlaller.json
+          if git cat-file -e "origin/$HEDEF:$TABAN" 2>/dev/null; then
+            git show "origin/$HEDEF:$TABAN" > "$RUNNER_TEMP/eski-taban.json"
+            npx tsx scripts/taban-kontrol.ts "$RUNNER_TEMP/eski-taban.json"
+          else
+            echo "Hedef dalda ($HEDEF) taban yok — ilk kurulum, karşılaştırma atlandı."
+          fi
+
+      - name: Build
+        run: npm run build
+
+      - name: Bağımlılık açığı kapısı (yüksek/kritik, bilinen açıklar hariç)
+        run: npm audit --omit=dev --json | npx tsx scripts/audit-kontrol.ts
+
+      - name: Sır taraması
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

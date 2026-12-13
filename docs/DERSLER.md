@@ -1,0 +1,76 @@
+# Öğrenilen Dersler — Kontrol Listesi
+
+> `bistai-veri-denetcisi` her değişikliği bu listedeki maddelere karşı sırayla sorar.
+> Kaynak: `docs/arsiv/CLAUDE-tarihce-2026.md` (bölüm adı parantezde). Yeni bir hata kök
+> nedeni bulunduğunda buraya `D<n>` olarak eklenir; madde silinmez.
+
+## Veri ve hesap
+
+- **D1 — `return_*` çift çevirme.** `signal_performance.return_*` evaluate-engine'de zaten
+  yön-düzeltmeli yazılır. Okurken **asla yön çevirme**. (`firsat_picks.ret_*` ise HAM fiyat
+  getirisidir; orada `netReturn` çevirmesi doğru.) 8 okuma noktası short isabetini ters
+  gösteriyordu. (BAKIM MODU — çift çevirme)
+- **D2 — Market filtresi / US sızıntısı.** BIST sorgusunda `market` filtresi yoksa Supabase
+  1000 satır tavanında US satırları BIST'i iter. Her BIST sorgusu `market.eq.BIST,market.is.null`
+  + açık `.limit()`. İstatistiklerde de (win-rate) aynı filtre. (FAZ 0, BUG-1, BUG-B)
+- **D3 — Akımı fon büyüklüğünden hesaplama.** Büyüklük fiyatla değişir → yükselen piyasada sahte
+  "para girişi". Tek doğru kaynak `tedPaySayisi` (pay adedi). (FON MOTORU, ders 1)
+- **D4 — Risk ölçülemiyorsa "risk-ayarlı skor" üretme.** 11 gözlemle Sharpe null → 631 fonun
+  tamamı 70. Evrenin tamamında aynı değeri veren gösterge bilgi taşımaz. (FON MOTORU, ders 2)
+- **D5 — Kötü koşu iyi store'u ezmesin.** Kısmi çekimde alan boş gelince eşik tüm evreni eledi,
+  store 631 → 0. Veri yokluğu "eşiğin altında" demek değildir; boş/kısmi sonuç yazılmaz. (FON MOTORU, ders 3)
+- **D6 — Sessiz boş yanıt.** TEFAS tarih penceresi >31 gün → hata değil boş; BES `sfonTurKod`
+  yok sayılır; `fonKod` yanlış alan adı → 200 + boş liste. "Boş" çoğu zaman "yanlış sordun"dur;
+  boş yanıtı başarı sayma. (FON MOTORU, ders 4)
+- **D7 — Uç değer / veri hatası.** GMSTR +%1.090 sektör ortalamasını şişirdi → günlük değişim
+  üst sınırı (`MAX_GUNLUK_DEGISIM=25`) + ortalama yerine medyan. (Bugün v3)
+- **D8 — Bayat kaynak fiyatı.** Yahoo XU100 için 11 Eyl fiyatı dönüp 15 Eyl taramasıyla çelişti →
+  `asOfDate` tarih kapısı; farklı kaynakları birleştirirken tarihleri karşılaştır. (Bugün v3)
+- **D9 — Birim ve çarpan.** VIOP endeks çarpanı 10 yerine 0,1 → notional 100 kat; ons-USD'yi
+  gram-TL yerine kullanmak ~40 kat. Kaldıraçlı/parasal her sayıda birimi resmi kaynakla doğrula. (VIOP)
+- **D10 — Nominal vs reel.** BIST büyüme/getiri enflasyonla reelleştirilir (TÜFE + Fisher);
+  nominal büyüme reel küçülme olabilir (FROTO). (Büyüyen Şirketler, Future Score)
+- **D11 — Fiyat türevi alan arşivlenmez.** Piyasa değeri, F/K, PD/DD, 52H her gün değişir → hash
+  bozulur, sahte revizyon. (VERİ ARŞİVİ, kural 1)
+- **D12 — Bayatlık sırası.** Liste hep baştan gezilirse bütçe kesildiğinde sondakiler hiç
+  işlenmez (sessiz kalıcı eksik). En uzun süredir işlenmeyen önce. (VERİ ARŞİVİ, kural 2)
+- **D13 — Peer karşılaştırmada küçük örneklem.** Sektörde <5 emsal → medyan sapar, skor 100'e
+  clamp'lenir; güvenilmez peer bileşiğe katılmaz. (FAZ 1)
+- **D14 — Yanlış komisyon birimi.** Decimal getiriden yüzde komisyon düşmek (0.05 − 0.4) winRate'i
+  %3'e çökertti. Getiri ve komisyon aynı birimde (decimal 0.004). (FAZ 2)
+- **D15 — Look-ahead / geriye dönük temel veri.** Bugünkü bilanço tablosu düzeltilmiş rakamı
+  taşır, o gün piyasanın bildiğini değil → geriye dönük temel-veri backtest'i yapısal olarak
+  sahtedir; açıklanma tarihi olmadan kullanılmaz. (VERİ ARŞİVİ)
+- **D16 — Kesitte sabit faktör sıralamayı değiştirmez.** Skaler makro skoru 619 hissede aynı →
+  hisse seçmeye katkısı ~0; kapı olarak kullanılır. (SKOR-MIMARISI-PLAN)
+
+## Kaynak ve altyapı
+
+- **D17 — tr-locale küçük harf.** `'TEKNİK'.toLowerCase()` birleşik noktalı `i̇` üretir; Türkçe
+  metinde `toLocaleLowerCase('tr')`. (Haber katalisti)
+- **D18 — WAF engeli 429 değildir.** Retry engeli pekiştirir; devre kesici + jitterlı gecikme;
+  hacimli iş kullanıcının ev IP'sinden yapılmaz. (FON MOTORU, ders 6)
+- **D19 — Bot korumalı kaynak aşılmaz.** KAP aktif bot tespiti kullanıyor → aşılmaya
+  çalışılmaz; meşru kanal aranır. (Kaynak fizibilitesi)
+- **D20 — Cron timeout.** Evren büyüyünce koşu limitin altında görünür ama yoğun saatte aşar →
+  sonunda yazan iş tamamen kaybolur. `?part=` bölme, `maxDuration` açık, `remaining` sayacı. (scan-cache 17:50, evaluate)
+- **D21 — Vercel cron GET gönderir.** POST export eden cron route hiç çalışmaz. (future-scores)
+- **D22 — yahoo-finance2 doğrulama.** Çağrı başına `validateResult` reddedilir → tüm fetch'ler
+  fırlar, skorlar sabit 50 kalır; instance seviyesinde `validation.logErrors=false`. (Future Score)
+- **D23 — Site URL yedeği.** `NEXT_PUBLIC_SITE_URL` yoksa iç istek localhost'a gider;
+  `VERCEL_PROJECT_PRODUCTION_URL` yedeği. (`firsat_picks` hiç dolmamıştı)
+- **D24 — Tablo adı ≠ migration adı.** Tablo varlığını dosya adından çıkarma; dosyanın içine ve
+  canlı şemaya bak (`portfolios` diye bir tablo yok, gerçek ad `portfolyo_pozisyonlar`). (Migration denetimi)
+
+## İstatistik
+
+- **D25 — Çoklu test.** Aynı veride kural defalarca ayarlanırsa biri tesadüfen tutar. Her hipotez
+  `DENEY-DEFTERI.md`'ye **önceden** yazılır; toplam deneme sayısına göre düzeltilir. (DENEY-DEFTERI)
+- **D26 — Ayrılmış dönem tüketildi.** 2021-09 → 2025-12 bir kez kullanıldı; yeni iddia yalnız
+  ileriye dönük kayıt veya yeni veri kaynağıyla. (DENEY-DEFTERI)
+- **D27 — "Kârlı mı" yanlış soru.** Yükselen piyasada rastgele giriş de kârlı; ölçüt kontrol
+  grubuna / endekse göre fark. (Swing sicili)
+- **D28 — İstatistiksel anlamlı ≠ ekonomik anlamlı.** VOL20 IC sağlam ama brüt fark komisyonun
+  altında. Komisyon dahil net fark ölçülür. (DENEY-003)
+- **D29 — Küçük örneklemde oran gösterme.** "n=2 ile %100" yanıltır; `MIN_SAMPLE` altında rakam
+  yerine "kayıt birikiyor". (Fırsat sicili)

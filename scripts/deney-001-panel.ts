@@ -1,5 +1,5 @@
 /**
- * DENEY-001 — panel üretimi (DENEY-001-CONFLUENCE-IC.md §1, §4.1). Kilit: 267a17e.
+ * DENEY-001 — panel üretimi (docs/planlar/DENEY-001-CONFLUENCE-IC.md §1, §4.1). Kilit: 267a17e.
  *
  * Her hisse-gün t için CANLI `detectAllSignals` yalnız `candles[t-251..t]` üzerinde
  * çalışır (canlı taramayla aynı 252 mumluk pencere). Saklanan: sinyal listesi

@@ -158,7 +158,7 @@ Girdiler (öncelik sırası — en güçlüden zayıfa):
 4. **Capex → kapasite** — kullanıcının örneği: *"yeni yatırım yaptı, kârı sonraki döneme yansıyacak"*.
    `capex/amortisman > 1.5` ve `ΔnetPPE` yüksek → kapasite devreye giriyor, gecikmeli gelir etkisi.
 5. **Faaliyet kaldıracı projeksiyonu** (B1-3'ten).
-6. **Kur/faiz duyarlılığı** — `SKOR-MIMARISI-PLAN.md` FAZ 2'deki `lib/exposure-map.ts`
+6. **Kur/faiz duyarlılığı** — `docs/planlar/SKOR-MIMARISI-PLAN.md` FAZ 2'deki `lib/exposure-map.ts`
    **yeniden kullanılır** (ihracatçı/borçlu/ithalatçı). İki plan burada kesişir.
 
 **Çıktı:** `{ direction: 'iyi'|'kötü'|'nötr', confidence, drivers[], horizon }` — **sayı yok.**
