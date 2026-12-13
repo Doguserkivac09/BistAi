@@ -2,6 +2,17 @@
   "stage": "Pre-Alpha",
   "versions": [
     {
+      "version": "0.3.2",
+      "date": "2026-12-13",
+      "type": "patch",
+      "items": [
+        {
+          "category": "duzeltme",
+          "text": "Giriş, kayıt ve karşılama ekranlarındaki doğrulanamayan vaatler ve getiri rakamları kaldırıldı; erişilemeyen eski ana sayfa silindi."
+        }
+      ]
+    },
+    {
       "version": "0.3.0",
       "date": "2026-09-16",
       "type": "minor",
