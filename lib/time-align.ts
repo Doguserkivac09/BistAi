@@ -23,30 +23,144 @@ export type MarketStatus = 'open' | 'closed' | 'pre_market' | 'after_hours' | 'w
 
 // ── Piyasa Saatleri ─────────────────────────────────────────────────
 
-// Türkiye tatil günleri (2026 takvimi — resmi tatiller)
-const TR_HOLIDAYS_2026 = [
-  '2026-01-01', // Yılbaşı
-  '2026-03-25', '2026-03-26', '2026-03-27', // Ramazan Bayramı (tahmini)
-  '2026-04-23', // Ulusal Egemenlik
-  '2026-05-01', // İşçi Bayramı
-  '2026-05-19', // Gençlik Bayramı
-  '2026-06-01', // Kurban Bayramı son günü
-  '2026-07-15', // Demokrasi Bayramı
-  '2026-08-30', // Zafer Bayramı
-  '2026-10-29', // Cumhuriyet Bayramı
-];
+// ── Tatil takvimi (yıl anahtarlı) ───────────────────────────────────
+//
+// Her yıl Kasım bitmeden bir sonraki yılın TR ve ABD listesi eklenmelidir;
+// `lib/__tests__/tatil-takvimi.test.ts` içindeki bitiş bekçisi testi Kasım/Aralık'ta
+// gelecek yıl tanımlı değilse kırmızı olur (D30). "Tahmini" tarih yazılmaz — kaynak yorumu zorunlu.
+// Tarihler ilgili piyasanın yerel takvim günüdür (TR: Europe/Istanbul, ABD: America/New_York).
 
-export const US_HOLIDAYS_2026 = [
-  '2026-01-01', // New Year
-  '2026-01-19', // MLK Day
-  '2026-02-16', // Presidents Day
-  '2026-04-03', // Good Friday
-  '2026-05-25', // Memorial Day
-  '2026-07-03', // Independence Day (observed)
-  '2026-09-07', // Labor Day
-  '2026-11-26', // Thanksgiving
-  '2026-12-25', // Christmas
-];
+/**
+ * Borsa İstanbul tam gün kapalı günler.
+ * Hafta sonuna denk gelen bayram günleri de listede durur (zararsız, kaynakla birebir).
+ */
+export const TR_TATILLERI: Readonly<Record<number, readonly string[]>> = {
+  // Kaynak: Borsa İstanbul 2026 resmî tatil duyurusu
+  // https://borsaistanbul.com/duyuru/15282/2026-yili-resmi-tatil-gunleri-nedeniyle-borsa-piyasa-ve-pazarlarinda-uygulanacak-islem-tescil-ve-takas-esaslari-hk
+  // https://www.borsaistanbul.com/files/borclanma-araclari-piyasasi-borsa-istanbul-para-piyasasi-ve-swap-piyasasi-2026-yili-tatil-tablosu.pdf
+  2026: [
+    '2026-01-01', // Yılbaşı
+    '2026-03-20', '2026-03-21', '2026-03-22', // Ramazan Bayramı
+    '2026-04-23', // Ulusal Egemenlik ve Çocuk Bayramı
+    '2026-05-01', // Emek ve Dayanışma Günü
+    '2026-05-19', // Atatürk'ü Anma, Gençlik ve Spor Bayramı
+    '2026-05-27', '2026-05-28', '2026-05-29', '2026-05-30', // Kurban Bayramı
+    '2026-07-15', // Demokrasi ve Millî Birlik Günü
+    '2026-08-30', // Zafer Bayramı
+    '2026-10-29', // Cumhuriyet Bayramı
+  ],
+  // Kaynak: Diyanet 2027 dini günler takvimi (ör.
+  // https://www.milligazete.com.tr/diyanet-2026-2027-dini-gunler-takvimi-uc-aylar-hangi-gun-kandiller-ne-zaman-ilk-oruc-ne-zaman-bayram-hangi-tarihte)
+  // + sabit resmî tatiller. Borsa İstanbul 2027 duyurusu yayımlanınca teyit edilecek (genelde Aralık başı).
+  2027: [
+    '2027-01-01', // Yılbaşı
+    '2027-03-09', '2027-03-10', '2027-03-11', // Ramazan Bayramı
+    '2027-04-23', // Ulusal Egemenlik ve Çocuk Bayramı
+    '2027-05-01', // Emek ve Dayanışma Günü
+    '2027-05-16', '2027-05-17', '2027-05-18', '2027-05-19', // Kurban Bayramı (+ 19 Mayıs)
+    '2027-07-15', // Demokrasi ve Millî Birlik Günü
+    '2027-08-30', // Zafer Bayramı
+    '2027-10-29', // Cumhuriyet Bayramı
+  ],
+};
+
+/**
+ * Borsa İstanbul yarım gün (arife) işlem günleri — tam tatil DEĞİL.
+ * Bilinen sınır: `getBISTMarketStatus` yarım günde erken kapanışı yansıtmaz
+ * (pay piyasası kapanış saati için kesin kaynak yok); yalnız veri + `trYarimGunMu` sunulur.
+ */
+export const TR_YARIM_GUNLER: Readonly<Record<number, readonly string[]>> = {
+  // Kaynak: Borsa İstanbul 2026 duyurusu (yukarıdaki bağlantılar)
+  2026: ['2026-03-19', '2026-05-26', '2026-10-28'],
+  // Kaynak: Diyanet 2027 takvimi (yukarıda) — Borsa İstanbul 2027 duyurusu yayımlanınca teyit edilecek.
+  // Kurban arifesi 2027-05-15 Cumartesi'ye denk geldiği için listede yok.
+  2027: ['2027-03-08', '2027-10-28'],
+};
+
+/** NYSE/NASDAQ tam gün kapalı günler. */
+export const ABD_TATILLERI: Readonly<Record<number, readonly string[]>> = {
+  // Kaynak: NYSE Holidays & Trading Hours (https://www.nyse.com/markets/hours-calendars)
+  2026: [
+    '2026-01-01', // New Year's Day
+    '2026-01-19', // Martin Luther King Jr. Day
+    '2026-02-16', // Washington's Birthday
+    '2026-04-03', // Good Friday
+    '2026-05-25', // Memorial Day
+    '2026-06-19', // Juneteenth
+    '2026-07-03', // Independence Day (observed)
+    '2026-09-07', // Labor Day
+    '2026-11-26', // Thanksgiving Day
+    '2026-12-25', // Christmas Day
+  ],
+  2027: [
+    '2027-01-01', // New Year's Day
+    '2027-01-18', // Martin Luther King Jr. Day
+    '2027-02-15', // Washington's Birthday
+    '2027-03-26', // Good Friday
+    '2027-05-31', // Memorial Day
+    '2027-06-18', // Juneteenth (observed)
+    '2027-07-05', // Independence Day (observed)
+    '2027-09-06', // Labor Day
+    '2027-11-25', // Thanksgiving Day
+    '2027-12-24', // Christmas Day (observed)
+  ],
+};
+
+const uyarilanYillar = new Set<string>();
+
+/** Takvimde olmayan yıl: sessiz geçme yok — yıl başına bir kez console.error, tatil yok sayılır. */
+function yilListesi(
+  tablo: Readonly<Record<number, readonly string[]>>,
+  piyasa: 'TR' | 'ABD',
+  tarih: string,
+): readonly string[] {
+  const yil = Number(tarih.slice(0, 4));
+  const liste = tablo[yil];
+  if (liste) return liste;
+  const anahtar = `${piyasa}-${yil}`;
+  if (!uyarilanYillar.has(anahtar)) {
+    uyarilanYillar.add(anahtar);
+    console.error(`[takvim] ${yil} tatil listesi yok (${piyasa}) — lib/time-align.ts`);
+  }
+  return [];
+}
+
+/** Date → TR takvim günü; string ('YYYY-MM-DD') olduğu gibi kabul edilir. */
+function trGunu(tarih: string | Date): string {
+  return typeof tarih === 'string' ? tarih : formatDate(toTRTime(tarih));
+}
+
+/** Date → ABD (ET) takvim günü; string ('YYYY-MM-DD') olduğu gibi kabul edilir. */
+function abdGunu(tarih: string | Date): string {
+  return typeof tarih === 'string' ? tarih : formatDate(toETTime(tarih));
+}
+
+/** Borsa İstanbul tam gün tatil mi? Date verilirse TR saatine çevrilir. */
+export function trTatilMi(tarih: string | Date): boolean {
+  const g = trGunu(tarih);
+  return yilListesi(TR_TATILLERI, 'TR', g).includes(g);
+}
+
+/** Borsa İstanbul yarım gün (arife) mi? Tam tatil değildir. */
+export function trYarimGunMu(tarih: string | Date): boolean {
+  const g = trGunu(tarih);
+  return yilListesi(TR_YARIM_GUNLER, 'TR', g).includes(g);
+}
+
+/** NYSE/NASDAQ tam gün tatil mi? Date verilirse ET saatine çevrilir. */
+export function abdTatilMi(tarih: string | Date): boolean {
+  const g = abdGunu(tarih);
+  return yilListesi(ABD_TATILLERI, 'ABD', g).includes(g);
+}
+
+/**
+ * Bitiş bekçisi: takvimde tanımlı olması gereken yıllar. Kasım–Aralık'ta (UTC) gelecek yıl da
+ * gerekir — yıl dolmadan liste uzatılsın (D30). Test: lib/__tests__/tatil-takvimi.test.ts
+ */
+export function gerekliTakvimYillari(simdi: Date): number[] {
+  const yil = simdi.getUTCFullYear();
+  return simdi.getUTCMonth() >= 10 ? [yil, yil + 1] : [yil];
+}
 
 /**
  * BIST piyasa durumunu kontrol eder.
@@ -59,7 +173,7 @@ export function getBISTMarketStatus(now?: Date): MarketStatus {
   const dateStr = formatDate(trTime);
 
   if (day === 0 || day === 6) return 'weekend';
-  if (TR_HOLIDAYS_2026.includes(dateStr)) return 'holiday';
+  if (trTatilMi(dateStr)) return 'holiday';
 
   const hours = trTime.getHours();
   const minutes = trTime.getMinutes();
@@ -81,7 +195,7 @@ export function getUSMarketStatus(now?: Date): MarketStatus {
   const dateStr = formatDate(etTime);
 
   if (day === 0 || day === 6) return 'weekend';
-  if (US_HOLIDAYS_2026.includes(dateStr)) return 'holiday';
+  if (abdTatilMi(dateStr)) return 'holiday';
 
   const hours = etTime.getHours();
   const minutes = etTime.getMinutes();
@@ -174,7 +288,7 @@ export function countTradingDaysBetween(from: Date, to: Date): number {
   while (d <= to) {
     const day     = d.getDay();
     const dateStr = formatDate(d);
-    if (day !== 0 && day !== 6 && !TR_HOLIDAYS_2026.includes(dateStr)) {
+    if (day !== 0 && day !== 6 && !trTatilMi(dateStr)) {
       count++;
     }
     d.setDate(d.getDate() + 1);
@@ -191,14 +305,14 @@ export function getLastBusinessDay(
   from?: Date
 ): Date {
   const d = from ? new Date(from) : new Date();
-  const holidays = market === 'bist' ? TR_HOLIDAYS_2026 : US_HOLIDAYS_2026;
+  const tatilMi = market === 'bist' ? trTatilMi : abdTatilMi;
 
   // Max 10 gün geriye git
   for (let i = 0; i < 10; i++) {
     const day = d.getDay();
     const dateStr = formatDate(d);
 
-    if (day !== 0 && day !== 6 && !holidays.includes(dateStr)) {
+    if (day !== 0 && day !== 6 && !tatilMi(dateStr)) {
       return d;
     }
     d.setDate(d.getDate() - 1);
@@ -229,7 +343,7 @@ export function shouldRunBistCron(now?: Date): { shouldRun: boolean; reason: str
   if (day === 0) {
     return { shouldRun: true, reason: `Pazar — Pazartesi açılışı için hazırlık` };
   }
-  if (!TR_HOLIDAYS_2026.includes(dateStr)) {
+  if (!trTatilMi(dateStr)) {
     return { shouldRun: true, reason: `Normal iş günü (${dateStr})` };
   }
 
@@ -239,7 +353,7 @@ export function shouldRunBistCron(now?: Date): { shouldRun: boolean; reason: str
   const tomorrowDay = tomorrowTR.getDay();
   const tomorrowStr = formatDate(tomorrowTR);
   const tomorrowIsTradingDay =
-    tomorrowDay !== 0 && tomorrowDay !== 6 && !TR_HOLIDAYS_2026.includes(tomorrowStr);
+    tomorrowDay !== 0 && tomorrowDay !== 6 && !trTatilMi(tomorrowStr);
 
   if (tomorrowIsTradingDay) {
     return { shouldRun: true, reason: `Tatil son günü — yarın (${tomorrowStr}) BIST açılıyor` };

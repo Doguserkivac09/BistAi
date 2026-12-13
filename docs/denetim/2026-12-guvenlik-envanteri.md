@@ -8,7 +8,8 @@
 
 **Ana oturum kontrolleri:** `x-vercel-cron` dalı 39 cron dosyasında var (grep doğrulandı) ·
 `lib/rate-limit.ts:85` önce `cf-connecting-ip` okuyor (doğrulandı) · route sayısı
-`find app/api -name route.ts | wc -l` = 133 = tablo satırı (ajan `commodity`'yi atlamıştı, ana oturum ekledi).
+`find app/api -name route.ts | wc -l` = 133 = tablo satırı (ajan `commodity`'yi atlamıştı, ana oturum ekledi);
+D-1 ile `/api/ticker` silindi (2026-12-13) → **132**.
 
 ## Özet — en önemli 10 bulgu
 
@@ -36,6 +37,7 @@
 - **[NOT] G4** `chat/route.ts:259,316-318` istemcinin `assistant` mesajları sınırsız ve rol doğrulamasız modele gidiyor.
 - **[NOT] G6** İzlenen dosyalarda ve erişilebilen git geçmişinde (sığ klon, 62 commit) sır yok; `NEXT_PUBLIC_` sır yok. Sır karşılaştırmaları `===` (sabit zamanlı değil).
 - **[NOT] G10** `stripe/checkout:51`, `stripe/portal:36` dönüş URL'si `Origin` başlığından → yalnız `NEXT_PUBLIC_SITE_URL` (Stripe şu an pasif).
+- **[NOT] G10 (D-1 denetimi, 2026-12-13)** `components/new/GirisScreen.tsx:43` `redirect` ve `app/auth/callback/route.ts:19` `safeNext` yalnız `/` ile başlayıp `//` ile başlamamayı kontrol ediyor; `/\evil.com` gibi ters eğik çizgili önek geçer (tarayıcılar `\`'yi `/` sayar). Bulgu 10'daki düzeltme: `new URL(raw, origin).origin === origin`.
 - **[NOT] G9 temiz** `dev/*` prod'da 403 ya da yalnız Bearer ✓. *(Düzeltme, G-1 2026-12-13: `repair-evaluations` ve `swing-sicil` prod dışında kimliksiz açıktı, `eval-status` sır sormuyordu → dördü de `requireCron`; `eval-status` prod 403'ü korur. 🔵 merge bekliyor.)*
 - **[NOT] G1** `cron/aegis-us`, `cron/apex-us`, `cron/future-scores`, `cron/scan-us` `vercel.json`'da yok (yalnız elle). `middleware.ts:41-55` `/hisse/*` sayfasını oturuma bağlıyor ama `/api/hisse-analiz` açık — niyet kararı gerekli.
 - **[NOT] G1/G-2** *(G-1 incelemesi, 2026-12-13)* Yapısal cron kapısı testi (`lib/__tests__/cron-guard.test.ts`) yalnız
@@ -56,7 +58,7 @@
 `alert_history`, `ai_chat_usage` (SELECT own); `posts`/`comments`/`likes` (authenticated okuma, own yazma).
 Sorunlu: `profiles` ✗, `reports` ✗, `signal_performance` ? (çelişkili), `chat_sessions` ? (repoda yok).
 
-## Route yetki tablosu (133)
+## Route yetki tablosu (132 — D-1 sonrası; satır 126 silindi olarak işaretli)
 
 Sınıflar: **HA** herkese açık okuma · **OG** oturum gerekli · **SÖ** sahibine özel · **CR** cron ·
 **WH** webhook/paylaşılan sır · **DH** dahili/dev. Satır numaraları ilgili `route.ts`'e; RL = bellek içi `checkRateLimit`.
@@ -190,7 +192,7 @@ Tüm CR satırlarında "olması gereken" = **yalnız Bearer CRON_SECRET** (bulgu
 | 123 | tema-haberleri | HA | yok (izin listesi :28; `ai_cache` yazar) | HA + RL | — |
 | 124 | tema-performans | HA | yok | HA | — |
 | 125 | ters-portfolyo | SÖ | getUser :214, RL :206 (AI bütçesiz) | SÖ + ai-budget | — |
-| 126 | ticker | HA | yok (sabit liste) | HA | — |
+| 126 | ~~ticker~~ silindi (2026-12-13, D-1) | ~~HA~~ | ~~yok (sabit liste)~~ | — | — |
 | 127 | tradingview-alert | WH | `?key` :36-41 (sır yoksa kapalı ✓), Telegram | ✓ (belgeli istisna) | **TradingView** |
 | 128 | user/alert-preferences | SÖ | getUser :23/:47 | ✓ | — |
 | 129 | uzun-vade-firsatlar | HA | yok | HA | — |
@@ -200,8 +202,8 @@ Tüm CR satırlarında "olması gereken" = **yalnız Bearer CRON_SECRET** (bulgu
 | 133 | yukselis-adaylari | HA | yok | HA | — |
 | 134 | chart-image/[symbol] (`route.tsx`; tabloya G-1'de eklendi — route eski, pilot sayımı `route.tsx`'i kaçırmıştı) | HA | yok; sembol regex :14; `runtime = 'edge'`; istek başına Yahoo `fetchOHLCV` :19; RL yok | HA + RL (G5) | kodda tüketici yok (grep `chart-image` app/components/lib = 0) |
 
-**Sınıf özeti (ana oturum sayımı):** HA 51 · OG 17 · SÖ 15 · CR 40 · WH 5 (yalnız `tradingview-alert` ve
-`stripe/webhook` sır yoksa kapalı/imzalı) · DH 5 = **133** (+ `chart-image` `.tsx` route'u, HA → **134**; tabloya G-1'de eklendi — route eski, pilot sayımı `route.tsx`'i kaçırmıştı). Yetki kontrolü olmadan yazan: `earnings-quality`,
+**Sınıf özeti (ana oturum sayımı; D-1 + G-1 sonrası):** HA 51 · OG 17 · SÖ 15 · CR 40 · WH 5 (yalnız `tradingview-alert` ve
+`stripe/webhook` sır yoksa kapalı/imzalı) · DH 5 = **133** (`route.ts` 132 + `chart-image` `route.tsx` 1; pilotta `route.ts` 133 sayılmıştı — D-1'de `ticker` silindi, G-1'de pilotun kaçırdığı `route.tsx` tabloya eklendi). Yetki kontrolü olmadan yazan: `earnings-quality`,
 `tema-haberleri`, `hisse-analiz` (`ai_cache`), sır yoksa `evaluate-signals`, `changelog/latest`, `signals/latest`; pratikte
 39 cron. Yetkisiz kullanıcı verisi döndüren route bulunmadı (asıl açığa çıkma yolu RLS: `profiles`, `reports`, `signal_performance`).
 

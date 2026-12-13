@@ -23,7 +23,7 @@ Evren: 619 BIST sembolü (+ ABD listesi bazı ekranlarda).
 | `docs/ILKELER.md` | **İ1–İ9** ürün ilkeleri. En önemlisi **İ1: sicili olmayan karar etiketi yok** — AL/SAT/TUT yalnız ileriye dönük kaydı olan, n ≥ 30, komisyon dahil kıyasa göre farkın %95 aralık alt ucu > 0 olan kurallarda (`lib/sicil.ts`). Diğerleri gözlem gösterir. |
 | `docs/MIMARI.md` | M1–M8 mimari ilkeler + yerleşik desenler (yeni ekran, tema, cron+`ai_cache`, market filtresi) |
 | `docs/GUVENLIK.md` | G1–G10 güvenlik ilkeleri + dış tüketiciler (Make.com, TradingView, cron, Stripe) |
-| `docs/DERSLER.md` | D1–D29 geçmiş hata kök nedenleri (çift çevirme, US sızıntısı, birim hatası...) |
+| `docs/DERSLER.md` | D1, D2… geçmiş hata kök nedenleri (numara sırayla artar) (çift çevirme, US sızıntısı, birim hatası...) |
 | `DENEY-DEFTERI.md` | Her hipotez test edilmeden ÖNCE buraya. 16 hipotezden 0'ı doğrulandı; ayrılmış dönem tüketildi. |
 
 `npm test` içindeki **ilke testi** yeni AL/SAT etiketini ve manipülatif dili otomatik yakalar;
@@ -94,6 +94,7 @@ Build `.env.local` olmadan sahte env ile geçer (ci.yml'deki set).
 - [ ] Supabase Google/Apple OAuth provider'ları
 - [ ] Stripe env anahtarları (hesap açılınca)
 - [ ] `scripts/fund-categories.ts BES 400` koşusu (yerel, ev IP'si)
+- [ ] Borsa İstanbul 2027 tatil duyurusu yayımlanınca `lib/time-align.ts` `TR_TATILLERI[2027]` / `TR_YARIM_GUNLER[2027]` teyidi (şu an Diyanet kaynaklı; ek idari izin/köprü günleri dahil)
 
 ## Güncel durum (ayrıntı: arşivdeki aynı adlı bölüm)
 
@@ -113,6 +114,7 @@ Haber etkisi (event-study) · Telegram yama notu (`/api/changelog/latest`) · Tr
 CDS ücretsiz kaynak yok (proxy etiketli) · yabancı takas ücretsiz kaynak yok.
 
 **Ajanlı geliştirme kuruluşu (2026-12-13):** ✅ ilkeler, 10 ajan, CI, ilke testi, pilot envanterler.
+**D-1 ön kapı (2026-12-13):** ✅ eski landing + `/api/ticker` silindi; giriş/kayıt/karşılama vaatleri tek kaynak (`lib/on-kapi-metinleri.ts`), getiri rakamları ve okunmayan seçim için "AI kişiselleştirme" vaadi kalktı; Profil risk profili kayıttan.
 **Düzeltme yol haritası:** `docs/denetim/2026-12-ozet.md` (Faz 1 güvenlik: cron başlık açığı → sır yoksa açık uçlar →
 RLS → AI bütçe → Next 15.5+ · Faz 2 dürüstlük: Landing uydurma sinyaller, Telegram, Hisse Detay hüküm kartları,
 LLM talimatları). **Sicil:** eşiği geçen kural yok; canlı ölçüm bekliyor (`scripts/sicil-olcum/`).

@@ -83,6 +83,19 @@ test.describe('Sayfa Sağlık Kontrolü (Smoke Tests)', () => {
 
 });
 
+// ── Ön kapı (oturumsuz) ───────────────────────────────────────────────
+// D-1: kök eski landing'i değil /giris'i gösterir. Oturumsuz bağlam: proje storageState'i
+// boşla ezilir, setup'a gerek yok →
+//   npx playwright test e2e/04-sayfa-sagligi.spec.ts --project=desktop-chrome --no-deps -g "Ön kapı"
+test.describe('Ön kapı (oturumsuz)', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test('/ oturumsuz ziyaretçiyi /giris\'e yönlendirir', async ({ page }) => {
+    await page.goto('/');
+    await expect(page).toHaveURL(/\/giris$/, { timeout: 15_000 });
+  });
+});
+
 // ── API Sağlık Kontrolleri ────────────────────────────────────────────
 test.describe('API Sağlık Kontrolü', () => {
 

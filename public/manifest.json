@@ -1,7 +1,7 @@
 {
-  "name": "Investable Edge — BIST Sinyal Analizi",
+  "name": "Investable Edge — Kural Tabanlı BIST Taraması",
   "short_name": "Investable Edge",
-  "description": "BIST hisselerinde AI destekli teknik analiz sinyalleri",
+  "description": "BIST hisseleri için kural tabanlı teknik tarama, yapay zekâ ile açıklama",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
