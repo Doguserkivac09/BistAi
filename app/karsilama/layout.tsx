@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Hoş geldin',
-  description: 'Risk profilini ve ilgi alanlarını seç; bistAI önerilerini sana göre kişiselleştirsin.',
+  description: 'Risk toleransını ve ilgi alanlarını seç.',
 };
 
 export default function KarsilamaLayout({ children }: { children: React.ReactNode }) {

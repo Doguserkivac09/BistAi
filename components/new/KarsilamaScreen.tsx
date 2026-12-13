@@ -18,9 +18,9 @@ type RiskId = 'temkinli' | 'dengeli' | 'atilgan';
 
 // Yalnız dalgalanma/kayıp toleransı tanımı — getiri rakamı ya da vaadi yok (D-1, İ4/İ5).
 const RISKS: { id: RiskId; label: string; desc: string }[] = [
-  { id: 'temkinli', label: 'Temkinli', desc: 'Dalgalanmanın düşük olmasını isterim; geçici değer kaybına toleransım az.' },
-  { id: 'dengeli', label: 'Dengeli', desc: 'Orta düzey dalgalanmayı ve sınırlı geçici değer kaybını kabul edebilirim.' },
-  { id: 'atilgan', label: 'Atılgan', desc: 'Sert dalgalanmayı ve büyük geçici değer kayıplarını taşıyabilirim.' },
+  { id: 'temkinli', label: 'Temkinli', desc: 'Dalgalanmanın düşük olmasını isterim; değer kaybına toleransım az.' },
+  { id: 'dengeli', label: 'Dengeli', desc: 'Orta düzey dalgalanmayı ve sınırlı değer kaybını kabul edebilirim.' },
+  { id: 'atilgan', label: 'Atılgan', desc: 'Sert dalgalanmayı ve büyük değer kayıplarını taşıyabilirim.' },
 ];
 
 const SECTORS = [
@@ -111,7 +111,7 @@ export function KarsilamaScreen() {
               <br className="lg:hidden" /> nedir?
             </h1>
             <p className="mt-2.5 text-[13px] font-medium leading-[1.5] text-t3 lg:text-[14px]">
-              AI önerilerini buna göre kişiselleştireceğiz.
+              Seçimin profilinde saklanır; şimdilik ekranlar buna göre değişmez.
             </p>
 
             <div className="mt-6 flex flex-col gap-3 lg:mt-[30px] lg:gap-[13px]">
@@ -168,7 +168,7 @@ export function KarsilamaScreen() {
               <br className="lg:hidden" /> ilgini çekiyor?
             </h1>
             <p className="mt-2.5 text-[13px] font-medium leading-[1.5] text-t3 lg:text-[14px]">
-              Radar ve fırsatları bunlara göre önceliklendiririz.
+              Seçimin profilinde saklanır; şimdilik ekranlar buna göre sıralanmaz.
             </p>
 
             <div className="mt-6 flex flex-wrap gap-2.5 lg:mt-[30px]">
@@ -191,17 +191,8 @@ export function KarsilamaScreen() {
 
             <div className="flex-1 lg:flex-none" />
 
-            {interests.length > 0 && (
-              <div className="mb-3 mt-4 flex items-center gap-2 rounded-[14px] border-[1.5px] border-ai-panel-border bg-ai-panel px-[15px] py-3.5 lg:mt-8">
-                <span className="font-mono text-[12px] font-bold text-ai">✦</span>
-                <span className="text-[12px] font-medium leading-[1.45] text-t2">
-                  {interests.length} sektör seçtin — AI bunlara göre seni yönlendirecek.
-                </span>
-              </div>
-            )}
-
             {/* Alt aksiyon: mobil tam genişlik; masaüstü Geri + 220px başla */}
-            <div className="flex items-center justify-between">
+            <div className="mt-6 flex items-center justify-between lg:mt-8">
               <button
                 onClick={goBack}
                 className="hidden items-center gap-2 text-[14px] font-bold text-t2 hover:text-ink lg:flex"

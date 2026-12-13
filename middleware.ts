@@ -34,8 +34,9 @@ export async function middleware(request: NextRequest) {
 
   // Oturum YOKSA kök → yeni tasarımın karşılama ekranı (/giris: koyu hero + form).
   // Bu kural eksikti: '/' yalnızca `user` dalında ele alınıyordu, anonim ziyaretçi
-  // aşağı düşüp app/page.tsx'i (ESKİ tasarım landing) görüyordu — redesign'ın
-  // dışında kalan tek giriş noktasıydı.
+  // aşağı düşüp app/page.tsx'i (o zamanki ESKİ tasarım landing) görüyordu — redesign'ın
+  // dışında kalan tek giriş noktasıydı. Eski landing 2026-12-13'te silindi (D-1);
+  // app/page.tsx artık yalnız /giris'e yönlendirir (bu kuralın yedeği).
   if (!user && pathname === '/') {
     return NextResponse.redirect(new URL('/giris', request.url));
   }

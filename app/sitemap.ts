@@ -3,7 +3,8 @@ import { BIST_SYMBOLS } from '@/types';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   // Canlı alan adı (app/layout.tsx metadataBase ile aynı kaynak); fonksiyon içinde okunur ki test edilebilsin.
-  const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://bistai.vercel.app';
+  // Sondaki '/' kırpılır: 'https://x.com/' + '/giris' → çift eğik çizgi olmasın.
+  const BASE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://bistai.vercel.app').replace(/\/$/, '');
   const now = new Date();
 
   // Statik sayfalar. Kök ('/') listelenmez: her zaman /giris ya da /bugun'a 307 döner.

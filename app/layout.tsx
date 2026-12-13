@@ -16,7 +16,8 @@ const manrope = Manrope({ subsets: ['latin'], weight: ['400', '500', '600', '700
 const jetbrains = JetBrains_Mono({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-jetbrains' });
 
 // metadataBase: OG url ve JSON-LD buna göre çözülür; canlı alan adı (sitemap.ts ile aynı kaynak).
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://bistai.vercel.app';
+// Sondaki '/' kırpılır (sitemap.ts ile aynı).
+const BASE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://bistai.vercel.app').replace(/\/$/, '');
 
 export const viewport: Viewport = {
   themeColor: '#6366f1',
