@@ -114,6 +114,7 @@ Haber etkisi (event-study) · Telegram yama notu (`/api/changelog/latest`) · Tr
 CDS ücretsiz kaynak yok (proxy etiketli) · yabancı takas ücretsiz kaynak yok.
 
 **Ajanlı geliştirme kuruluşu (2026-12-13):** ✅ ilkeler, 10 ajan, CI, ilke testi, pilot envanterler.
+**D-1 ön kapı (2026-12-13):** ✅ eski landing + `/api/ticker` silindi; giriş/kayıt/karşılama vaatleri tek kaynak (`lib/on-kapi-metinleri.ts`), getiri rakamları ve okunmayan seçim için "AI kişiselleştirme" vaadi kalktı; Profil risk profili kayıttan.
 **Düzeltme yol haritası:** `docs/denetim/2026-12-ozet.md` (Faz 1 güvenlik: cron başlık açığı → sır yoksa açık uçlar →
 RLS → AI bütçe → Next 15.5+ · Faz 2 dürüstlük: Landing uydurma sinyaller, Telegram, Hisse Detay hüküm kartları,
 LLM talimatları). **Sicil:** eşiği geçen kural yok; canlı ölçüm bekliyor (`scripts/sicil-olcum/`).

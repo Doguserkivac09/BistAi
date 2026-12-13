@@ -2,6 +2,21 @@
   "stage": "Pre-Alpha",
   "versions": [
     {
+      "version": "0.3.2",
+      "date": "2026-12-13",
+      "type": "patch",
+      "items": [
+        {
+          "category": "duzeltme",
+          "text": "Giriş, kayıt ve karşılama ekranlarındaki doğrulanamayan vaatler ve getiri rakamları kaldırıldı; erişilemeyen eski ana sayfa silindi."
+        },
+        {
+          "category": "duzeltme",
+          "text": "Profil'deki risk profili her zaman \"Dengeli\" görünüyordu; artık karşılamada seçtiğin değeri gösteriyor (seçim şimdilik hiçbir ekranı değiştirmiyor)."
+        }
+      ]
+    },
+    {
       "version": "0.3.1",
       "date": "2026-12-13",
       "type": "patch",

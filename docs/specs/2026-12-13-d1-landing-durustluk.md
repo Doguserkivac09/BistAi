@@ -1,5 +1,5 @@
 # D-1 — Landing sayfasındaki uydurma sinyaller ve doğrulanmamış iddialar
-> 2026-12-13 · Durum: MÜDÜR GÖRÜŞÜ ALINDI (iki DÜZELT, metin düzeltmeleri aşağıda) — kullanıcı onayı bekliyor · İsteyen: yol haritası D-1 (`docs/denetim/2026-12-ozet.md` Faz 2, "En çok yanıltan 3 yüzey" #1; `docs/denetim/2026-12-durustluk-envanteri.md` bulgu 1, tablo B `/` satırı)
+> 2026-12-13 · Durum: UYGULANDI (denetim bekliyor) — kullanıcı onayı: seçenek (c) + kapsam 8, 9, 10 + madde 12 (sitemap/robots) · dal `claude/d1-on-kapi` · İsteyen: yol haritası D-1 (`docs/denetim/2026-12-ozet.md` Faz 2, "En çok yanıltan 3 yüzey" #1; `docs/denetim/2026-12-durustluk-envanteri.md` bulgu 1, tablo B `/` satırı)
 
 ## Amaç
 Eski tasarımdaki ana sayfa (`components/LandingPage.tsx`), koda elle yazılmış 6 AL/SAT "sinyalini",

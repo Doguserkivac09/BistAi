@@ -12,6 +12,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase';
 import { Wordmark, AnimatedNightScene } from '@/components/new/brand';
+import { ON_KAPI_VAATLERI } from '@/lib/on-kapi-metinleri';
 
 function AppleIcon() {
   return (
@@ -132,18 +133,16 @@ export function KayitScreen() {
             </h1>
           </div>
           <div className="hidden flex-col gap-3 pt-2 lg:flex">
-            <div className="flex items-center gap-3">
-              <span className="font-mono text-[12px] font-bold text-ai-on-dark">✦</span>
-              <span className="text-[13px] font-semibold text-[#dfe2e8]">Kişiselleştirilmiş AI sinyalleri</span>
-            </div>
-            <div className="flex items-center gap-3">
-              <span className="h-1.5 w-1.5 rounded-full bg-up-on-dark" />
-              <span className="text-[13px] font-semibold text-[#dfe2e8]">Gerçek zamanlı BIST verisi</span>
-            </div>
-            <div className="flex items-center gap-3">
-              <span className="h-1.5 w-1.5 rounded-full bg-up-on-dark" />
-              <span className="text-[13px] font-semibold text-[#dfe2e8]">Risk profiline göre model portföyler</span>
-            </div>
+            {ON_KAPI_VAATLERI.map((v) => (
+              <div key={v.metin} className="flex items-center gap-3">
+                {v.isaret === 'ai' ? (
+                  <span className="font-mono text-[12px] font-bold text-ai-on-dark">✦</span>
+                ) : (
+                  <span className="h-1.5 w-1.5 rounded-full bg-up-on-dark" />
+                )}
+                <span className="text-[13px] font-semibold text-[#dfe2e8]">{v.metin}</span>
+              </div>
+            ))}
           </div>
         </div>
 

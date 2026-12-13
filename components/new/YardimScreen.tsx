@@ -23,7 +23,6 @@ const CATS = [
 const FAQS = [
   { q: 'AI sinyalleri neye göre üretiliyor?', href: '/yardim/sinyaller' },
   { q: 'Verdict (Uzak Dur / İzle / Değerlendir) ne anlama geliyor?', href: '/yardim/nasil-kullanilir' },
-  { q: 'Risk profilimi nasıl değiştiririm?', href: '/profil' },
   { q: 'Pozisyon büyüklüğünü nasıl belirlemeliyim?', href: '/yardim/risk-yonetimi' },
 ];
 

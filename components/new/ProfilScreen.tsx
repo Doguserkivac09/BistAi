@@ -9,6 +9,8 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useTheme } from '@/components/ThemeProvider';
+import { createClient } from '@/lib/supabase';
+import { riskProfilEtiketi } from '@/lib/on-kapi-metinleri';
 
 interface Profile {
   display_name: string | null;
@@ -32,6 +34,8 @@ export function ProfilScreen() {
   const [takip, setTakip] = useState<number | null>(null);
   const [bildirim, setBildirim] = useState(true);
   const [loading, setLoading] = useState(true);
+  // Karşılama'da kaydedilen seçim — yalnız gösterilir, hiçbir ekranı değiştirmez (D-1).
+  const [riskProfil, setRiskProfil] = useState<string | null>(null);
 
   useEffect(() => {
     fetch('/api/profile').then((r) => (r.ok ? r.json() : null)).then((d: Profile | null) => {
@@ -39,6 +43,9 @@ export function ProfilScreen() {
       setLoading(false);
     }).catch(() => setLoading(false));
     fetch('/api/portfolyo').then((r) => (r.ok ? r.json() : [])).then((a) => setPozisyon(Array.isArray(a) ? new Set(a.map((x: { sembol: string }) => x.sembol)).size : 0)).catch(() => {});
+    createClient().auth.getUser()
+      .then(({ data }) => setRiskProfil(riskProfilEtiketi(data.user?.user_metadata?.risk_profile)))
+      .catch(() => setRiskProfil(riskProfilEtiketi(undefined)));
     fetch('/api/watchlist').then((r) => (r.ok ? r.json() : [])).then((a) => setTakip(Array.isArray(a) ? a.length : 0)).catch(() => {});
   }, []);
 
@@ -79,7 +86,7 @@ export function ProfilScreen() {
       <div className="mt-6 overflow-hidden rounded-[18px] border border-hairline bg-panel">
         <ToggleRow label="Bildirimler" desc="Haftalık AI bülten + uyarılar" on={bildirim} onToggle={toggleBildirim} />
         <ThemeRow />
-        <Row label="Risk profili" value="Dengeli" />
+        <Row label="Risk profili" value={riskProfil ?? '…'} />
         <LinkRow label="Fiyat alarmları" href="/fiyat-alertler" />
         <LinkRow label="Yardım & Destek" href="/yardim" />
       </div>
