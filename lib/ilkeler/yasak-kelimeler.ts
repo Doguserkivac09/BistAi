@@ -37,3 +37,14 @@ export const ISTISNA_KALIPLAR: RegExp[] = [
  * veya kayıp garantisi verilmez") çok satıra bölünür.
  */
 export const OLUMSUZLAMA = /(değil|verilmez|edilmez|vermez|etmez|yoktur|taşımaz|sunmaz|memekte|mamakta)/
+
+/**
+ * Olumsuzlama gibi görünen ama vaadi geri almayan kalıplar — olumsuzlama aranmadan önce
+ * çıkarılır: ayrı cümledeki genel feragat ("Yatırım tavsiyesi değildir.") başlıktaki vaadi gizlememeli,
+ * "riski yoktur" ise kendisi bir vaattir.
+ */
+export const NOTR_OLUMSUZLAMA: RegExp[] = [
+  // Yalnız cümle/öğe başında: "…garantisi ya da yatırım tavsiyesi değildir" ortak olumsuzlamadır
+  /(?<=^|[.,;:!?>(]\s*)(yatırım\s+)?tavsiye(si)?\s+(niteliği\s+)?(değil(dir)?|taşımaz)/g,
+  /risk(i)?\s+(yok(tur)?|taşımaz)/g,
+]

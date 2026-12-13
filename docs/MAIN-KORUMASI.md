@@ -38,8 +38,10 @@ git push -u origin feat/<konu>
 ## 4. CI ne kontrol ediyor (`.github/workflows/ci.yml`)
 
 1. `npm ci` 2. `npx tsc --noEmit` 3. `npm test` (birim testler + **ilke testi**: yeni AL/SAT
-etiketi veya manipülatif dil → kırmızı; ajan dosyası biçimi) 4. `npm run build` (sahte env)
-5. Bağımlılık açığı kapısı 6. Sır taraması (gitleaks).
+etiketi veya manipülatif dil → kırmızı; ajan dosyası biçimi) 4. İhlal tabanı yalnız küçülür
+(`bilinen-ihlaller.json` hedef daldakinden büyükse kırmızı — `scripts/taban-kontrol.ts`)
+5. `npm run build` (sahte env) 6. Bağımlılık açığı kapısı (npm audit hata verirse de kırmızı —
+kapı kapalı başarısız olur) 7. Sır taraması (gitleaks).
 
 ## 5. Bilinen açıklar (bağımlılık kapısının istisnaları)
 

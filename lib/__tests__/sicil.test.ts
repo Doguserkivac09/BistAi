@@ -55,6 +55,16 @@ describe('sicilDurumu', () => {
     assert.equal(sicilDurumu({ ga: { ort: 0.01, alt: 0, ust: 0.02, n: 30 } }), 'anlamsiz')
   })
 
+  it('NaN içeren farklar geçerli sayılmaz (eksik fiyattan türeyen NaN etiketi yetkilendirmemeli)', () => {
+    const farklar = [...Array(39).fill(0.01).map((x: number, i: number) => x + i * 1e-4), Number.NaN]
+    assert.equal(sicilDurumu({ ga: farkGuvenAraligi(farklar) }), 'anlamsiz')
+  })
+
+  it('sonsuz değerli farklar geçerli sayılmaz', () => {
+    assert.equal(sicilDurumu({ ga: farkGuvenAraligi(Array(40).fill(Number.POSITIVE_INFINITY)) }), 'anlamsiz')
+    assert.equal(sicilDurumu({ ga: { ort: 1, alt: Number.NaN, ust: 2, n: 40 } }), 'anlamsiz')
+  })
+
   it('büyük örneklem ama alt uç negatif → anlamsız', () => {
     assert.equal(sicilDurumu({ ga: { ort: 0.001, alt: -0.002, ust: 0.004, n: 500 } }), 'anlamsiz')
   })

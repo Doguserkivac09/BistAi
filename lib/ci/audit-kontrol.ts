@@ -13,10 +13,20 @@ export const BILINEN_ACIKLAR: string[] = [
 
 interface AuditRaporu {
   vulnerabilities?: Record<string, { severity: string }>
+  message?: string
+  error?: unknown
 }
 
+/**
+ * Kapı kapalı başarısız olur: npm audit hata raporu verirse (kayıt defteri erişilemez vb.)
+ * veya rapor beklenen biçimde değilse "açık yok" sayılmaz.
+ */
 export function kabulEdilmeyenAciklar(rapor: AuditRaporu, bilinen: string[]): string[] {
-  return Object.entries(rapor.vulnerabilities ?? {})
+  const v = rapor.vulnerabilities
+  if (rapor.error !== undefined || typeof v !== 'object' || v === null) {
+    return [`npm audit raporu okunamadı${rapor.message ? `: ${rapor.message}` : ''}`]
+  }
+  return Object.entries(v)
     .filter(([ad, v]) => (v.severity === 'high' || v.severity === 'critical') && !bilinen.includes(ad))
     .map(([ad, v]) => `${ad} (${v.severity})`)
 }

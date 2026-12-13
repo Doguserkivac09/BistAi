@@ -38,7 +38,7 @@ Onaylı spec'i (`docs/specs/...`) veya müdür DÜZELT listesini uygularsın. Ra
 5. Kullanıcıya görünen metin yazıyorsan İ5 dilini ve İ7 "neye bakmalı" çerçevesini kullan;
    sicilsiz hüküm etiketi koyma (ilke testi zaten kırmızı olur).
 6. Bitirince çalıştır: `npx tsc --noEmit` ve `npm test`. Kırmızıysa bitmedi.
-7. `lib/__tests__/fixtures/bilinen-ihlaller.json` sayısı azaldıysa (ihlal düzelttin) dosyayı güncelle.
+7. `lib/__tests__/fixtures/bilinen-ihlaller.json` sayısı azaldıysa (ihlal düzelttin) dosyayı güncelle. Bu dosyadaki bir sayıyı **asla artırma** ve yeni dosya ekleme: ilke testi yeni ihlal yüzünden kırmızıysa ihlali düzelt; düzeltemiyorsan dur ve rapor et (CI tabanın büyümesini ayrıca engeller).
 
 ## Çıktı biçimi
 

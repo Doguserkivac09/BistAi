@@ -39,6 +39,18 @@ jobs:
       - name: Birim testler + ilke testi
         run: npm test
 
+      - name: İhlal tabanı yalnız küçülür (hedef dala göre)
+        env:
+          HEDEF: ${{ github.base_ref || 'main' }}
+        run: |
+          TABAN=lib/__tests__/fixtures/bilinen-ihlaller.json
+          if git cat-file -e "origin/$HEDEF:$TABAN" 2>/dev/null; then
+            git show "origin/$HEDEF:$TABAN" > "$RUNNER_TEMP/eski-taban.json"
+            npx tsx scripts/taban-kontrol.ts "$RUNNER_TEMP/eski-taban.json"
+          else
+            echo "Hedef dalda ($HEDEF) taban yok — ilk kurulum, karşılaştırma atlandı."
+          fi
+
       - name: Build
         run: npm run build
 

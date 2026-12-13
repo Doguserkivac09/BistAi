@@ -72,6 +72,23 @@ describe('İ5 — yasak kelime taraması', () => {
     assert.equal(taraYasakKelime('// roket gibi yükselir\nconst x = 1', 'a.tsx').length, 0)
   })
 
+  // Son inceleme (2026-12-13): feragat cümlesi başlıktaki vaadi gizliyordu.
+  it('başlıktaki vaadi alttaki "yatırım tavsiyesi değildir" feragati gizlemez', () => {
+    assert.equal(taraYasakKelime('<h1>Kesin kazanç!</h1>\n<p>Yatırım tavsiyesi değildir.</p>', 'a.tsx').length, 1)
+    assert.equal(taraYasakKelime('kaçınılmaz olarak yükselecek, tavsiye değildir', 'a.tsx').length, 1)
+  })
+
+  it('"garantisi ya da yatırım tavsiyesi değildir" ortak olumsuzlamasını ihlal saymaz', () => {
+    assert.equal(
+      taraYasakKelime('<p>geleceğe dönük getiri garantisi\nya da yatırım tavsiyesi değildir.</p>', 'a.tsx').length,
+      0,
+    )
+  })
+
+  it('"riski yoktur" vaadi olumsuzlama sayılmaz', () => {
+    assert.equal(taraYasakKelime('<p>Garantili getiri, kayıp riski yoktur</p>', 'a.tsx').length, 1)
+  })
+
   it('Türkçe büyük harfi (İ) yakalar', () => {
     assert.equal(taraYasakKelime('<span>KESİN KAZANÇ</span>', 'a.tsx').length, 1)
   })
@@ -95,6 +112,34 @@ describe('İ1 — karar etiketi taraması', () => {
     assert.equal(taraKararEtiketi("if (s >= 80) return 'Güçlü Al'", 'd.ts').length, 1)
     assert.equal(taraKararEtiketi("return 'Tut'", 'd.ts').length, 1)
     assert.equal(taraKararEtiketi('<b>Sat</b>', 'd.tsx').length, 1)
+  })
+
+  // Son inceleme (2026-12-13): karışık harf, bileşik etiket, çok satırlı JSX ve İngilizce etiketler kaçıyordu.
+  it("karışık harfli 'Güçlü AL' ve bileşik 'Güçlü AL sinyali' literal'ini yakalar", () => {
+    assert.equal(taraKararEtiketi("label: 'Güçlü AL'", 'e.ts').length, 1)
+    assert.equal(taraKararEtiketi("label = 'Güçlü AL uyumu'", 'e.ts').length, 1)
+    assert.equal(taraKararEtiketi("text: 'Güçlü AL sinyali — pozisyon açılabilir'", 'e.ts').length, 1)
+    assert.equal(taraKararEtiketi("const t = 'AL sinyali'", 'e.ts').length, 1)
+  })
+
+  it('satırlara bölünmüş JSX etiketini doğru satır numarasıyla yakalar', () => {
+    const r = taraKararEtiketi('<span>\n  AL\n</span>', 'e.tsx')
+    assert.equal(r.length, 1)
+    assert.equal(r[0].satir, 1)
+  })
+
+  it("'KISMI SAT' ve İngilizce BUY/SELL/STRONG_BUY etiketlerini yakalar", () => {
+    assert.equal(taraKararEtiketi("const a = 'KISMI SAT'", 'e.ts').length, 1)
+    assert.equal(taraKararEtiketi("if (x === 'BUY') y = 'SELL'", 'e.ts').length, 2)
+    assert.equal(taraKararEtiketi("case 'STRONG_BUY':", 'e.ts').length, 1)
+  })
+
+  it('LLM talimatındaki küçük harfli "al"/"sat" yasağını etiket saymaz', () => {
+    assert.equal(taraKararEtiketi('- Kesinlikle "al" veya "sat" tavsiyesi verme', 'e.ts').length, 0)
+  })
+
+  it("'Satın al' ve 'Satış' gibi metinleri etiket saymaz", () => {
+    assert.equal(taraKararEtiketi("const a = 'Satın al'; const b = 'Satış'; const c = 'Alım'", 'e.ts').length, 0)
   })
 
   it("'Altın' gibi uzun kelimeyi yine yakalamaz", () => {

@@ -40,6 +40,16 @@ okuma olabilir — envanter ayırır); rate limit yalnız 33 route'ta ve bellek 
 **Güvenlik testi sınırı:** denetim kod okuma + yerel/preview ortamda doğrulama ile yapılır.
 Canlı siteye saldırı benzeri test (yük, fuzz) yapılmaz.
 
+## Ajanların canlı veritabanı erişimi
+
+Kullanıcı izni yalnız **SELECT** (2026-12-13). `mcp__Supabase__execute_sql` ise her SQL'i
+çalıştırabilir; "yalnız SELECT" bugün yalnız ajan talimatıyla korunuyor. Ajanlar güvenilmeyen
+metin okur (topluluk gönderisi, haber, web), yani prompt enjeksiyonu canlıya yazmaya giden
+gerçek bir yoldur. Bu yüzden canlı projeye bağlanmadan önce Supabase MCP **salt okunur
+modda** (`read_only=true`, salt okunur Postgres rolüyle çalışır) ve yalnız BistAi projesine
+kapsamlı bağlanır (özet M-5). Dosya tarafındaki "salt okur" kuralının `git status`
+karşılaştırması da `.gitignore`'daki dosyalara (`.env.local`) ve repo dışına yazımı görmez.
+
 ## Dış tüketiciler (güvenlik değişikliğinde kırılmamalı)
 
 | Tüketici | Uç | Yetki |

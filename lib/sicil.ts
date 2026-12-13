@@ -55,7 +55,8 @@ export interface SicilOlcumu {
 
 export function sicilDurumu(o: Pick<SicilOlcumu, 'ga'>): SicilDurumu {
   if (o.ga.n < SICIL_MIN_N) return 'yetersiz-orneklem'
-  if (o.ga.alt <= 0) return 'anlamsiz'
+  // NaN/sonsuz (ör. eksik fiyattan türeyen fark) hiçbir zaman etiketi yetkilendirmez
+  if (!Number.isFinite(o.ga.alt) || o.ga.alt <= 0) return 'anlamsiz'
   return 'gecerli'
 }
 

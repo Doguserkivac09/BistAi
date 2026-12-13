@@ -7,7 +7,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 
-import { YASAK_KALIPLAR, ISTISNA_KALIPLAR, OLUMSUZLAMA } from './yasak-kelimeler'
+import { YASAK_KALIPLAR, ISTISNA_KALIPLAR, OLUMSUZLAMA, NOTR_OLUMSUZLAMA } from './yasak-kelimeler'
 
 export type IlkeKodu = 'I1' | 'I5'
 
@@ -18,11 +18,25 @@ export interface Ihlal {
   eslesme: string
 }
 
-/** İ1'den muaf dosyalar (sicil defterinden okuyan / etiketi yetkilendiren). */
-const I1_MUAF = new Set(['lib/sicil.ts'])
+/** İ1'den muaf dosyalar (sicil defterinden okuyan / etiketi yetkilendiren / tarayıcının kendisi). */
+const I1_MUAF = new Set(['lib/sicil.ts', 'lib/ilkeler/tarama.ts'])
 
-const KARAR_ETIKETI_KELIME = 'GÜÇLÜ AL|GÜÇLÜ SAT|AL|SAT|TUT|Güçlü Al|Güçlü Sat|Al|Sat|Tut'
-const KARAR_ETIKETI = new RegExp(`['"\`](${KARAR_ETIKETI_KELIME})['"\`]|>\\s*(${KARAR_ETIKETI_KELIME})\\s*<`, 'g')
+/**
+ * Karar etiketi: içeriği (Türkçe küçültülmüş, kırpılmış) tam olarak bir etiket olan
+ * string literal veya JSX metni; ya da "güçlü al…", "al sinyali…" ile başlayan bileşik metin.
+ * İngilizce karşılıklar (ABD ekranları) de etikettir.
+ */
+const ETIKET_TAM = /^(güçlü al|güçlü sat|kısmı al|kısmı sat|kismi al|kismi sat|al|sat|tut|buy|sell|strong[_ ]buy|strong[_ ]sell)$/
+const ETIKET_ON_EK = /^(güçlü al|güçlü sat|al sinyali|sat sinyali)(\s|$)/
+/** Tek satırlık string literal · JSX metni (satırlara bölünebilir; `{…}` ifadesi içermez). */
+const ADAY = /(['"`])([^'"`\n]{1,80})\1|>(\s*[^<>{}\n]{1,40}?\s*)</g
+
+function etiketMi(ham: string): boolean {
+  const icerik = ham.trim().toLocaleLowerCase('tr').replace(/\s+/g, ' ')
+  // Tümü küçük Türkçe "al"/"sat" ekranda etiket değil; LLM talimatındaki yasak ("al" veya "sat" verme)
+  if (icerik === ham.trim().replace(/\s+/g, ' ') && /^(güçlü |kısmı |kismi )?(al|sat|tut)(\s|$)/.test(icerik)) return false
+  return ETIKET_TAM.test(icerik) || ETIKET_ON_EK.test(icerik)
+}
 
 /** Blok yorumları satır sayısını koruyarak boşaltır. */
 function blokYorumlariSil(icerik: string): string {
@@ -58,6 +72,12 @@ function istisnaKapsiyor(satir: string, bas: number, son: number): boolean {
   })
 }
 
+/** Vaadi olumsuzlayan bir ek var mı? Feragat ve "riski yoktur" gibi kalıplar sayılmaz. */
+function olumsuzlanmis(satirKalani: string, sonraki: string): boolean {
+  const temizle = (t: string) => NOTR_OLUMSUZLAMA.reduce((acc, re) => acc.replace(new RegExp(re.source, 'g'), ' '), t)
+  return OLUMSUZLAMA.test(temizle(satirKalani)) || OLUMSUZLAMA.test(temizle(sonraki))
+}
+
 export function taraYasakKelime(icerik: string, dosya: string): Ihlal[] {
   const ihlaller: Ihlal[] = []
   const satirlar = kullaniciMetinSatirlari(icerik)
@@ -68,7 +88,7 @@ export function taraYasakKelime(icerik: string, dosya: string): Ihlal[] {
       for (const m of kucuk.matchAll(new RegExp(kalip.source, 'g'))) {
         const bas = m.index ?? 0
         if (istisnaKapsiyor(kucuk, bas, bas + m[0].length)) continue
-        if (neden === 'kesinlik' && (OLUMSUZLAMA.test(kucuk.slice(bas)) || OLUMSUZLAMA.test(sonraki))) continue
+        if (neden === 'kesinlik' && olumsuzlanmis(kucuk.slice(bas), sonraki)) continue
         ihlaller.push({ kural: 'I5', dosya, satir, eslesme: m[0] })
       }
     }
@@ -78,11 +98,15 @@ export function taraYasakKelime(icerik: string, dosya: string): Ihlal[] {
 
 export function taraKararEtiketi(icerik: string, dosya: string): Ihlal[] {
   if (I1_MUAF.has(dosya)) return []
+  // Satır numarasını koruyan, yorum ve import'u boşaltılmış tam metin (JSX satıra bölünebilir)
+  const satirlar = blokYorumlariSil(icerik).split('\n')
+  const temiz = satirlar.map((s) => (/^\s*import\s/.test(s) ? '' : satirYorumunuSil(s))).join('\n')
   const ihlaller: Ihlal[] = []
-  for (const { satir, metin } of kullaniciMetinSatirlari(icerik)) {
-    for (const m of metin.matchAll(KARAR_ETIKETI)) {
-      ihlaller.push({ kural: 'I1', dosya, satir, eslesme: m[0] })
-    }
+  for (const m of temiz.matchAll(ADAY)) {
+    const aday = m[2] ?? m[3] ?? ''
+    if (!etiketMi(aday)) continue
+    const satir = temiz.slice(0, m.index ?? 0).split('\n').length
+    ihlaller.push({ kural: 'I1', dosya, satir, eslesme: m[0].replace(/\s+/g, ' ') })
   }
   return ihlaller
 }

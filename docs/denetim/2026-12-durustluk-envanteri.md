@@ -10,7 +10,7 @@
 > "Şu an aktif olan sinyaller" (`:851`) başlığıyla gösteriliyor · `lib/claude.ts` `SYSTEM_PROMPT_V2`
 > "son cümle özet kararı" istiyor · `PiyasaScreen.tsx:467` "CDS 5Y" etiketi · `lib/investment-score.ts:477-483`
 > `'Güçlü Al'…'Güçlü Sat'` → Temel sekmesinde `toUpperCase()` (ilke testi bunu yakalamıyordu; Görev 8'de
-> tarama genişletildi, taban 75 → 142 ihlal / 17 dosya) — hepsi doğrulandı.
+> tarama genişletildi, taban 75 → 142 ihlal / 17 dosya; son incelemede karışık harf, bileşik etiket ve İngilizce BUY/SELL de eklendi → 268 / 42; ilk 142 tek tek, yeni eşleşmeler örneklemle doğrulandı — `lib/yahoo-fundamentals.ts` 2 yanlış pozitif tabanda).
 
 ## En önemli 10 bulgu
 

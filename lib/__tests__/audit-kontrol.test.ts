@@ -25,7 +25,17 @@ describe('kabulEdilmeyenAciklar', () => {
     assert.deepEqual(kabulEdilmeyenAciklar(rapor({ esbuild: 'low', foo: 'moderate' }), []), [])
   })
 
-  it('boş raporda boş döner', () => {
-    assert.deepEqual(kabulEdilmeyenAciklar({}, []), [])
+  it('açıksız geçerli raporda boş döner', () => {
+    assert.deepEqual(kabulEdilmeyenAciklar({ vulnerabilities: {} }, []), [])
+  })
+
+  it('npm audit hata raporu verirse (kayıt defterine ulaşılamadı) kapı kapalı kalır', () => {
+    const sonuc = kabulEdilmeyenAciklar({ message: 'request to registry failed', error: { code: 'ECONNREFUSED' } }, [])
+    assert.equal(sonuc.length, 1)
+    assert.match(sonuc[0], /okunamadı/)
+  })
+
+  it('vulnerabilities alanı olmayan raporda kapı kapalı kalır', () => {
+    assert.equal(kabulEdilmeyenAciklar({}, []).length, 1)
   })
 })
