@@ -2,6 +2,7 @@
  * Ürün ilkeleri — otomatik kontrol (docs/ILKELER.md)
  *  - İ5: kullanıcıya görünen metinde manipülatif dil yok
  *  - İ1: sicili olmayan karar etiketi literal'i ('AL'/'SAT'/'TUT'...) yeni eklenemez
+ *  - G1: Vercel cron başlığı yetki değildir — kodda (yorum dahil) sabit tavan 0
  *
  * Repo testi mevcut ihlalleri `fixtures/bilinen-ihlaller.json` tabanıyla karşılaştırır:
  * fazlası → yeni ihlal (kırmızı); eksiği → taban güncellenmeli (liste yalnız küçülür).
@@ -19,6 +20,7 @@ import {
   repoTara,
   ozetle,
 } from '../ilkeler/tarama'
+import { cronBasligiSay, kodDosyalari } from './yardimci/cron-kapisi'
 
 describe('İ5 — yasak kelime taraması', () => {
   it('aciliyet dilini yakalar', () => {
@@ -189,5 +191,25 @@ describe('Repo geneli — bilinen ihlaller tabanı', () => {
       [],
       `İhlal azaldı, lib/__tests__/fixtures/bilinen-ihlaller.json'u güncelle (liste yalnız küçülür):\n  ${eksik.join('\n  ')}`,
     )
+  })
+})
+
+// G-1 (docs/specs/2026-12-13-g1-cron-kapisi.md, Y5): başlık herkesçe taklit edilebilir, yetki değildir.
+// Tavan 0 ve sabit: bilinen-ihlaller.json'a girmez. Yorumlar da sayılır (yorum atlaması yok).
+describe('G1 — cron başlığı tavanı = 0', () => {
+  it('sayaç başlığı her biçimde yakalar, -schedule başlığını saymaz (negatif örnekler)', () => {
+    assert.equal(cronBasligiSay("const v = req.headers.get('x-vercel-cron') === '1'"), 1)
+    assert.equal(cronBasligiSay('// x-vercel-cron: 1 ile de çalışır'), 1)
+    assert.equal(cronBasligiSay('/* X-Vercel-Cron */'), 1)
+    assert.equal(cronBasligiSay("headers.get('x-vercel-cron-schedule')"), 0)
+  })
+
+  it('app/ lib/ components/ types/ middleware.ts içinde 0 geçiş', () => {
+    const kok = process.cwd()
+    const gecen = kodDosyalari(kok, ['app', 'lib', 'components', 'types', 'middleware.ts'])
+      .map((d) => [d, cronBasligiSay(readFileSync(join(kok, d), 'utf8'))] as const)
+      .filter(([, n]) => n > 0)
+      .map(([d, n]) => `${d} (${n})`)
+    assert.deepEqual(gecen, [], `Cron başlığı yetki değildir; tek kapı requireCron (docs/DERSLER.md D31):\n  ${gecen.join('\n  ')}`)
   })
 })
