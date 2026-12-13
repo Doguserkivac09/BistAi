@@ -5,7 +5,8 @@
  * eklediği yönlendirme başlıkları dahil) yetki değildir (docs/DERSLER.md D31).
  *  - Karşılaştırma sabit zamanlı: iki değerin SHA-256 özeti `timingSafeEqual` ile.
  *    Uzunluk farkında istisna fırlamaz, uzunluk zamanlamayla sızmaz.
- *  - Biçim birebir: önek büyük/küçük harf duyarlı, trim yok.
+ *  - Biçim birebir: önek büyük/küçük harf duyarlı; kod gelen başlığı trim etmez (baş/son boşluk Fetch
+ *    Headers katmanında normalize edilir).
  *  - Sır yoksa kapı KAPALI (503); ortam (geliştirme/üretim) ayrımı yok.
  *  - Sır ya da gelen başlık hiçbir log/yanıta yazılmaz (G6).
  *
