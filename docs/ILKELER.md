@@ -55,8 +55,10 @@ Yasak: aciliyet, kesinlik, sürü baskısı, abartılı hedef, korku pazarlamas�
 **Liste tek kaynak:** `lib/ilkeler/yasak-kelimeler.ts` (`YASAK_KALIPLAR`) — şu an:
 "son fırsat", "kaçırma(yın)", "hemen al", "kesin kazanç/getiri", "garanti", "%100 kazanç",
 "kaçınılmaz", "herkes alıyor", "roket", "x10", "uçuşa geç".
-İstisnalar (`ISTISNA_KALIPLAR`): "Garanti BBVA/Bankası", `GARAN`, "garanti edilmez/değildir",
-"kesin değildir". Kullanıcıya görünen metinde otomatik test arar.
+İstisnalar: banka adı ("Garanti BBVA/Bankası", `'Garanti'`, `GARAN`) ve **olumsuzlanmış
+kesinlik** — aynı ya da sonraki satırda "değil/verilmez/edilmez/…" varsa feragat metnidir
+("…garantisi değildir"). Kullanıcıya görünen metinde (app/, components/) otomatik test arar;
+karar etiketleri (İ1) ayrıca lib/ ve types/ altında ve JSX metninde (`>AL<`) aranır.
 
 ## İ6 — Yapay zekâ metni de aynı kurallara tabidir
 

@@ -1,0 +1,16 @@
+{
+  "I1": {
+    "app/api/emtia-analiz/route.ts": 12,
+    "app/api/hisse-analiz/route.ts": 1,
+    "app/api/mtf-analiz/route.ts": 26,
+    "app/emtia-endeks/page.tsx": 9,
+    "components/DashboardClient.tsx": 1,
+    "components/HisseAIYorum.tsx": 2,
+    "components/LandingPage.tsx": 7,
+    "components/MtfSinyalTablosu.tsx": 6,
+    "components/new/HisseDetayScreen.tsx": 7,
+    "lib/emtia-instruments.ts": 3,
+    "lib/hisse-ai-analiz.ts": 1
+  },
+  "I5": {}
+}
