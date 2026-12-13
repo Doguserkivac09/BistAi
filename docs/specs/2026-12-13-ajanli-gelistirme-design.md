@@ -1,6 +1,6 @@
 # Ajanlı Geliştirme Sistemi — Tasarım
 
-> Tarih: 2026-12-13 · Durum: TASLAK (onay bekliyor)
+> Tarih: 2026-12-13 · Durum: TASLAK v2 — mimari + güvenlik eklendi (onay bekliyor)
 > Kapsam: BistAi'nin bundan sonra projeye özel Claude Code ajanlarıyla, yazılı ürün
 > ilkelerine bağlı ve otomatik kontrollü biçimde geliştirilmesi.
 
@@ -29,16 +29,25 @@ dili buldu ("hüküm değil, gözlem") ama bu bir ekranın kararı, sistemin de�
 
 **Hedefler**
 - H1. Kısa, kontrol edilebilir bir **ürün ilkeleri** belgesi (`docs/ILKELER.md`).
-- H2. `.claude/agents/` altında **projeye özel 6 ajan** (bölüm 6).
-- H3. Her push'ta tip kontrolü + birim test + build çalıştıran **GitHub Actions**.
+- H2. `.claude/agents/` altında **projeye özel 8 ajan** (bölüm 6) — mimari ve güvenlik
+  denetçileri dahil (kullanıcı talebi, 2026-12-13).
+- H2b. Kısa, kontrol edilebilir **mimari ilkeleri** (`docs/MIMARI.md`, bölüm 5b) ve
+  **güvenlik ilkeleri** (`docs/GUVENLIK.md`, bölüm 5c).
+- H3. Tip kontrolü + birim test + ilke testi + build + bağımlılık açığı taraması
+  çalıştıran **GitHub Actions**, ve `main` dalında **zorunlu kontrol** (kullanıcı kararı,
+  2026-12-13: "durdursun") — kontroller yeşil olmadan `main`'e kod girmez.
 - H4. CLAUDE.md'nin **güncel durum + kurallar + iş akışı**na indirgenmesi; tarihçe ve
   öğrenilen dersler ayrı dosyalara.
-- H5. **Pilot:** dürüstlük + veri denetçilerinin tüm uygulamada bir kez koşması ve
-  sorunlu yüzeylerin **envanterinin** çıkması.
+- H5. **Pilot — üç envanter:** dürüstlük, mimari ve güvenlik denetçilerinin tüm
+  uygulamada bir kez koşması; her biri için önceliklendirilmiş **bulgu envanteri**
+  (bölüm 10).
 
 **Hedef olmayanlar (bu projede yapılmayacak)**
-- Envanterde çıkan ekranların düzeltilmesi. Her düzeltme kendi küçük spec'iyle, bu
-  sistemin akışından geçerek **sonraki işler** olarak yapılır.
+- Envanterlerde çıkan sorunların düzeltilmesi. Her düzeltme kendi spec'iyle, bu
+  sistemin akışından geçerek **sonraki işler** olarak yapılır (sıra: bölüm 10.1).
+- Mimarinin tek seferde baştan yazılması. Kullanıcı "tüm mimariyi incele ve düzelt"
+  dedi; inceleme bu projede, düzeltme **adım adım** ve her adım çalışır durumda
+  bırakılarak sonraki işlerde (büyük yeniden yazım = en yüksek bozulma riski).
 - Tam otomatik çok-ajanlı workflow betiği (yaklaşım 3). İleride büyük işler için eklenebilir.
 - GSD paketinin kaldırılması ya da değiştirilmesi — dosyalarına dokunulmaz.
 - E2E (Playwright) testlerinin CI'a alınması — oturum ve sır gerektiriyor; sonraki iş.
@@ -50,6 +59,9 @@ dili buldu ("hüküm değil, gözlem") ama bu bir ekranın kararı, sistemin de�
   dosya:satır ile, temiz çıktıyı da neye baktığını listeleyerek raporlamalı.
 - İlkeler belgesi uzun, soyut bir manifestoya dönüşüyor. Her ilke **bir denetçinin
   evet/hayır diye kontrol edebileceği** biçimde yazılmalı.
+- Güvenlik/mimari "düzeltmesi" çalışan bir özelliği sessizce bozuyor (ör. bir
+  endpoint'e auth eklenince Make.com/TradingView entegrasyonu kırılıyor). Her
+  güvenlik değişikliğinde dış tüketiciler listelenir.
 - Uyarı metni (disclaimer) eklemek dürüstlüğün yerine geçiyor. Feragat metni gerekli
   ama yeterli değil; ölçülmemiş etiketi feragatla kurtarmak yasak.
 
@@ -163,6 +175,68 @@ Yeni bir "avantaj"/edge iddiası ancak deney defterine **önceden kaydedilip** i
 dönük veya ayrılmış veride sınanarak ürüne girer (mevcut DENEY-DEFTERI kuralları;
 ayrılmış dönem 2021-09→2025-12 **tüketildi**).
 
+## 5b. Mimari ilkeler (`docs/MIMARI.md` içeriği)
+
+Keşif sırasında görülen durum (2026-12-13, kaba ölçüm): 133 API route, `lib/` 137 dosya /
+~31,7 bin satır; 2.000 satıra yaklaşan dosyalar (`lib/signals.ts` 2.095,
+`HisseDetailClient.tsx` 1.781, `SektorlerClient.tsx` 1.661); Supabase admin istemcisi
+69 dosyada ayrı ayrı kopyalanmış (`function createAdmin`); ~102 dosya service-role
+anahtarını doğrudan okuyor; eski ve yeni tasarım iki kabuk olarak yan yana; in-memory
+rate limiter (serverless'ta örnekler arası paylaşılmaz). Bunlar envanterde **ölçülerek**
+doğrulanır; aşağıdaki ilkeler denetçinin ölçütleridir:
+
+- **M1 Tek kaynak:** Aynı iş tek yerde yapılır (Supabase istemcileri, auth/cron kontrolü,
+  OHLCV erişimi, market filtresi, sinyal ufukları). Kopya → paylaşılan modül.
+- **M2 Katmanlar:** route = girdi doğrulama + yetki + servis çağrısı; iş mantığı `lib/`
+  içinde saf fonksiyon; veri erişimi ayrı. UI bileşeni veri hesaplamaz, sunar.
+- **M3 Dosya boyutu:** yeni dosya ~400 satırı geçmez; 800+ satırlık mevcut dosyalar
+  envantere "bölünmeli" olarak girer (dokunulduğunda bölünür, kendiliğinden değil).
+- **M4 Sessiz hata yok:** boş `catch {}` yok; veri kaynağı hatası tipli sonuç olarak
+  yukarı taşınır ve İ3 gereği kullanıcıya "veri yok" olarak görünür.
+- **M5 Doğrulanmış girdi:** her route dış girdisini şemayla doğrular (sembol, market,
+  tarih, sayısal aralık).
+- **M6 Ortam değişkenleri tek noktada** doğrulanır (`lib/env.ts`); eksik kritik anahtar
+  sessizce `undefined` ile devam etmez.
+- **M7 Ölü kod ve eski kabuk:** kullanılmayan route/bileşen envantere girer; eski
+  tasarım ekranları yeni kabuğa geçince eski kabuk kaldırılır.
+- **M8 Test:** saf hesap fonksiyonlarının birim testi olmadan yeni skor/sinyal mantığı
+  girmez.
+
+## 5c. Güvenlik ilkeleri (`docs/GUVENLIK.md` içeriği)
+
+Keşifte görülen durum (2026-12-13, kaba ölçüm): üretim bağımlılıklarında **14 açık
+(1 kritik, 8 yüksek)** (`npm audit --omit=dev`); `@anthropic-ai/claude-code` üretim
+bağımlılığı olarak listelenmiş; CSP / X-Frame-Options gibi güvenlik başlıkları yok;
+133 route'un ~52'sinde görünür bir yetki kontrolü yok (bir kısmı bilerek herkese açık
+okuma olabilir — envanter ayırır); rate limit yalnız 33 route'ta ve bellek içi;
+`app/api/dev/*` uçları üretimde; bazı uçlarda sır sorgu parametresinde (`?apiKey`,
+`?key` — TradingView zorunluluğu belgeli); Next.js 14 hattı. Denetçi ölçütleri:
+
+- **G1 Yetki her route'ta açık:** her route şu sınıflardan birine **açıkça** girer:
+  herkese açık okuma / oturum gerekli / sahibine özel / cron (CRON_SECRET) / webhook
+  (imzalı) / dahili. Sınıfsız route yok.
+- **G2 Service-role en az yetki:** service-role istemcisi yalnız sunucuda, yalnız
+  RLS'in yetmediği işlerde (cron, sistem tabloları) ve tek paylaşılan modül üzerinden.
+  Kullanıcı verisi kullanıcının oturumuyla + RLS ile okunur.
+- **G3 RLS:** kullanıcı verisi taşıyan her tabloda RLS açık ve politikası test edilmiş
+  (Supabase advisor + elle sorgu).
+- **G4 Girdi ve çıktı:** M5 doğrulaması; LLM'e giden kullanıcı metni prompt
+  enjeksiyonuna karşı sınırlandırılmış; hata mesajları iç ayrıntı sızdırmaz.
+- **G5 Kötüye kullanım koruması:** maliyetli uçlar (AI, Yahoo fan-out, tarama) için
+  örnekler arası paylaşılan rate limit + AI bütçe koruması.
+- **G6 Sırlar:** sır koda/repoya/loga girmez; sorgu parametresinde sır yalnız belgeli
+  zorunlulukta (TradingView) ve uzun/rastgele; `NEXT_PUBLIC_` önekiyle sır yok.
+- **G7 Başlıklar:** CSP, `X-Frame-Options`/`frame-ancestors`, `Referrer-Policy`,
+  `Permissions-Policy`, HSTS.
+- **G8 Bağımlılıklar:** üretimde kritik/yüksek açık yok (CI'da kontrol); geliştirme
+  araçları `devDependencies`'te; framework destek hattı içinde.
+- **G9 Dev/debug uçları** üretimde kapalı veya CRON_SECRET arkasında.
+- **G10 Kimlik akışları:** open-redirect, oturum çerezi ayarları, OAuth callback
+  doğrulaması.
+
+**Güvenlik testi sınırı:** denetim kod okuma + yerel/preview ortamda doğrulama ile yapılır.
+Canlı siteye saldırı benzeri test (yük, fuzz) yapılmaz.
+
 ## 6. Ajanlar
 
 Hepsi `.claude/agents/bistai-<ad>.md`. Her ajanın talimatı şunları içerir: rolü, ne
@@ -176,9 +250,11 @@ yapmayacakları. Denetçiler **salt okur** (Edit/Write yok).
 | `bistai-durustluk-denetcisi` | Diff'i ve kullanıcıya görünen metni İ1–İ8'e göre okur | ILKELER, `lib/sicil.ts` | Read, Grep, Glob, Bash (salt okuma) | Bulgu listesi (bölüm 6.1) |
 | `bistai-veri-denetcisi` | Hesap ve veri hatalarını arar: market filtresi sızıntısı, `return_*` çift çevirme, birim/çarpan, ileriye bakma (look-ahead), bayat veri, sessiz boş yanıt, fallback'in gerçek sanılması, kötü koşunun iyi store'u ezmesi | DERSLER, ilgili lib + API | Read, Grep, Glob, Bash (salt okuma, testleri çalıştırabilir) | Bulgu listesi |
 | `bistai-istatistik-denetcisi` | Yalnız performans/edge/sicil iddiası içeren değişikliklerde çağrılır: önceden kayıt, ayrılmış veri, çoklu test düzeltmesi, komisyon, kontrol grubu, örneklem yeterliliği, sicil tanımına (İ1) uygunluk | ILKELER, DENEY-DEFTERI | Read, Grep, Glob, Bash (salt okuma) | Bulgu listesi + "deney defterine satır açıldı mı?" |
+| `bistai-mimari-denetcisi` | Diff'i (veya pilotta tüm kodu) M1–M8'e göre okur: kopya mantık, katman ihlali, dev dosya, sessiz catch, doğrulanmamış girdi, ölü kod | MIMARI, CONVENTIONS, ilgili kod | Read, Grep, Glob, Bash (salt okuma, testleri çalıştırabilir) | Bulgu listesi |
+| `bistai-guvenlik-denetcisi` | G1–G10'a göre okur; her yeni/değişen route'un yetki sınıfını çıkarır; Supabase advisor ve RLS politikalarını salt okuma sorgularıyla kontrol eder; `npm audit` çalıştırır; güvenlik değişikliğinin kıracağı dış tüketicileri (Make.com, TradingView, cron) listeler | GUVENLIK, middleware, ilgili route'lar | Read, Grep, Glob, Bash (salt okuma), Supabase salt okuma | Bulgu listesi + route yetki tablosu |
 | `bistai-dogrulayici` | `npx tsc --noEmit`, `npm test`, `npm run build`; UI değiştiyse sayfayı Playwright ile açıp ekran görüntüsü + konsol hatası kontrolü (açık + koyu tema, mobil + masaüstü) | — | Bash, Read | Geçti/kaldı + gerçek komut çıktısı; kanıtsız "geçti" yok |
 
-### 6.1 Denetçi çıktı biçimi (üç denetçide ortak)
+### 6.1 Denetçi çıktı biçimi (beş denetçide ortak)
 ```
 SONUÇ: TEMİZ | DÜZELTME GEREKLİ | ENGELLEYİCİ
 BAKILAN: <hangi dosyalar/ilkeler kontrol edildi — temiz sonuçta da zorunlu>
@@ -201,16 +277,22 @@ için hızlı/ucuz model yeterli.
 **Büyük iş** (yeni ekran/özellik, skor/sinyal mantığı, veri kaynağı, AI talimatı):
 1. `bistai-spec` → spec → **kullanıcı onayı**
 2. `bistai-gelistirici` → kod + test
-3. Paralel: `bistai-durustluk-denetcisi` + `bistai-veri-denetcisi`
-   (+ performans iddiası varsa `bistai-istatistik-denetcisi`)
+3. Paralel: `bistai-durustluk-denetcisi` + `bistai-veri-denetcisi` +
+   `bistai-mimari-denetcisi` + `bistai-guvenlik-denetcisi`
+   (+ performans iddiası varsa `bistai-istatistik-denetcisi`).
+   Hafifletme: değişiklik kullanıcı metnine dokunmuyorsa dürüstlük, route/auth/
+   bağımlılık/env/DB'ye dokunmuyorsa güvenlik denetçisi atlanabilir — atlandığı
+   özette yazılır.
 4. Bulgular düzeltilir → gerekirse ilgili denetçi tekrar
 5. `bistai-dogrulayici`
 6. Kullanıcıya özet (ne değişti, denetçi sonuçları, doğrulama çıktısı) → **push onayı**
+   → özellik dalına push → PR → CI yeşil → `main`'e merge (bölüm 8.1)
 7. `changelog.json` girişi + CLAUDE.md "güncel durum" güncellemesi
 
 **Küçük iş** (tek dosyalık düzeltme, stil, metin): spec yok; geliştir → doğrulayıcı.
 Kullanıcıya görünen **metin** değiştiyse dürüstlük denetçisi de çalışır;
-**hesap/veri** değiştiyse veri denetçisi de çalışır.
+**hesap/veri** değiştiyse veri denetçisi de çalışır; **route, auth, bağımlılık, env
+veya veritabanı** değiştiyse güvenlik denetçisi de çalışır.
 
 **Sınıflandırma kuralı:** emin değilsen büyük iş say.
 
@@ -241,6 +323,19 @@ değilse doğrulayıcı o sayfa için **"doğrulanamadı — sebep"** yazar; "ge
      listeyi boşaltır.
 5. `npm run build` (sahte env değerleriyle; build sır gerektiriyorsa builder minimum
    env setini belirler).
+6. `npm audit --omit=dev --audit-level=high` — üretim bağımlılığında yüksek/kritik açık
+   varsa kırmızı. *(Mevcut 14 açık nedeniyle bu adım ilk gün kırmızı olur; ya kurulumla
+   birlikte `npm audit fix` uygulanır — kırıcı olmayan düzeltmeler — ya da bu adım
+   "bilinen açıklar" listesiyle başlar. Builder önce `audit fix`'i dener.)*
+7. Sır taraması (ör. gitleaks) — repoya sır girmesini engeller.
+
+### 8.1 `main` koruması (kullanıcı kararı: "durdursun")
+- GitHub'da `main` için branch protection: PR zorunlu, CI kontrolleri zorunlu, force-push
+  kapalı. **Repo sahibinin (Doğuş) GitHub ayarından yapması gereken manuel adım** —
+  builder adım adım talimatı `docs/` altına yazar, kendisi yapamaz.
+- Git akışı değişir: doğrudan `main`'e push yerine özellik dalı → PR → yeşil CI → merge.
+  CLAUDE.md Git bölümü buna göre yeniden yazılır.
+- Vercel: preview deploy'lar PR'larda zaten oluşur; production yalnız `main` merge'ünde.
 
 ## 9. Bilgi tabanının yeniden düzenlenmesi
 
@@ -252,14 +347,27 @@ değilse doğrulayıcı o sayfa için **"doğrulanamadı — sebep"** yazar; "ge
 | `docs/arsiv/CLAUDE-tarihce-2026.md` | CLAUDE.md'nin bugünkü tam hâli (silinmez, taşınır) |
 | `docs/planlar/` | Kökteki plan/prompt `.md` dosyaları (`git mv`; CLAUDE.md ve kod içi referanslar güncellenir). `README*.md`, `CLAUDE.md`, `DENEY-DEFTERI.md` kökte kalır |
 
-## 10. Pilot — dürüstlük envanteri
+## 10. Pilot — üç envanter
 
-Sistem kurulduktan sonra `bistai-durustluk-denetcisi` ve `bistai-veri-denetcisi` tüm
-kullanıcıya açık yüzeylerde (sayfalar + AI talimatları + Telegram/changelog mesajları)
-bir kez koşar. Çıktı: `docs/denetim/2026-12-durustluk-envanteri.md`:
+Sistem kurulduktan sonra denetçiler tüm uygulamada bir kez koşar (paralel). Çıktılar
+`docs/denetim/` altında:
+
+- `2026-12-mimari-envanteri.md` — M1–M8 bulguları; her satırda dosya, ölçüm (satır
+  sayısı, kopya sayısı vb.), önerilen adım, risk, tahmini boyut. Ayrıca **hedef mimari
+  taslağı**: katmanlar, paylaşılan modüller, eski kabuğun kaldırılma sırası.
+- `2026-12-guvenlik-envanteri.md` — G1–G10 bulguları + **133 route'un tam yetki
+  tablosu** (route, sınıf, mevcut kontrol, olması gereken, dış tüketici) + RLS durumu
+  tablo tablo + bağımlılık açıkları. Önem derecesi: kritik / yüksek / orta / düşük.
+- `2026-12-durustluk-envanteri.md` — aşağıdaki tablo
+  (`bistai-durustluk-denetcisi` + `bistai-veri-denetcisi`; kapsam: sayfalar + AI
+  talimatları + Telegram/changelog mesajları):
 
 | Yüzey | Ne gösteriyor | İhlal edilen ilke | Sicil var mı / eşiği geçiyor mu | Önerilen değişiklik | Öncelik |
 |---|---|---|---|---|---|
+
+**Veritabanı erişimi (kullanıcı izni, 2026-12-13):** canlı Supabase **yalnız okuma**
+(SELECT) sorgularıyla ölçülebilir; hiçbir yazma, migration veya şema değişikliği yok.
+Ölçüm sorguları tekrarlanabilsin diye `scripts/sicil-olcum/` altına commit edilir.
 
 Özellikle sicil sorusu cevaplanmalı: `weekly_picks` (Haftanın Seçimleri), AI
 portföyleri (`ai_portfolio_*`, apex, aegis), `firsat_picks`, `baby_picks`,
@@ -267,15 +375,27 @@ portföyleri (`ai_portfolio_*`, apex, aegis), `firsat_picks`, `baby_picks`,
 **ölçülerek** (tahminle değil) yazılır. Bu ölçüm `bistai-istatistik-denetcisi`
 tarafından yapılır.
 
-Envanter kullanıcıya sunulur; düzeltmeler öncelik sırasıyla ayrı işler olarak bu
+Envanterler kullanıcıya sunulur; düzeltmeler öncelik sırasıyla ayrı işler olarak bu
 sistemin akışından geçer.
+
+### 10.1 Düzeltme sırası (önerim)
+1. **Kritik/yüksek güvenlik** (açık route, RLS eksiği, dev uçları, kritik bağımlılık) —
+   kullanıcı verisi ve maliyet riski en yüksek olan.
+2. **Dürüstlük** — sicilsiz AL/SAT etiketlerinin gözleme dönmesi, AI talimatları.
+3. **Mimari temel** — tek kaynak modülleri (Supabase istemcisi, yetki yardımcıları, env),
+   çünkü sonraki her düzeltmeyi ucuzlatır.
+4. **Orta/düşük güvenlik + kalan mimari** (dev dosyaların bölünmesi, eski kabuk) —
+   dokunuldukça.
 
 ## 11. Başarı ölçütleri
 
-- 6 ajan dosyası repoda; her biri bir deneme işinde çağrılıp beklenen biçimde çıktı verdi.
+- 8 ajan dosyası repoda; her biri bir deneme işinde çağrılıp beklenen biçimde çıktı verdi.
 - CI yeşil; kasıtlı bir ihlal (yasak kelime / yeni AL literal'i) eklenince kırmızı oluyor.
 - CLAUDE.md ≤ ~200 satır; hiçbir bilgi kaybolmadı (arşivde).
-- Envanter belgesi var, her satırda sicil durumu ölçülmüş.
+- Üç envanter belgesi var; dürüstlük envanterinde sicil durumu ölçülmüş, güvenlik
+  envanterinde 133 route'un tamamı sınıflandırılmış.
+- `main` koruması için talimat yazılmış; repo sahibi uyguladıktan sonra doğrudan `main`
+  push'u reddediliyor.
 - **Deneme işi:** sistem küçük bir gerçek iş üzerinde uçtan uca denenir (öneri: hisse
   detaydaki AL kartının gözleme dönüştürülmesi için spec yazımı — yalnız spec, uygulama
   envanter sonrası).
@@ -293,3 +413,4 @@ sistemin akışından geçer.
 
 - F3 fon uyarısının İ1 istisnasıyla kalması benim kararım (bölüm 5, İ1) — itiraz
   edilirse gözleme döner.
+- `main` koruması manuel adımı (bölüm 8.1) repo sahibine düşer.
