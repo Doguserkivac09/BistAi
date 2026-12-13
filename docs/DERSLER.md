@@ -61,6 +61,12 @@
   `VERCEL_PROJECT_PRODUCTION_URL` yedeği. (`firsat_picks` hiç dolmamıştı)
 - **D24 — Tablo adı ≠ migration adı.** Tablo varlığını dosya adından çıkarma; dosyanın içine ve
   canlı şemaya bak (`portfolios` diye bir tablo yok, gerçek ad `portfolyo_pozisyonlar`). (Migration denetimi)
+- **D30 — Yıl sonu dolan sabit takvim.** `TR_HOLIDAYS_2026` yalnız bir yılı kapsıyordu ve bayram
+  tarihleri "tahmini" yazılmıştı (Ramazan 25-27 Mart; gerçek 20-22 Mart) → 1 Ocak 2027'den
+  itibaren `bistGuard`/piyasa durumu tatil tanımayacaktı, ABD listesinde Juneteenth eksikti.
+  Önlem: yıl anahtarlı tablo (`TR_TATILLERI`, `ABD_TATILLERI`, `lib/time-align.ts`) + her yıl
+  için kaynak yorumu (tahmin yazılmaz) + takvimde olmayan yılda `console.error` + Kasım/Aralık'ta
+  gelecek yıl tanımlı değilse kırmızı olan bitiş bekçisi testi (`tatil-takvimi.test.ts`). (G-0)
 
 ## İstatistik
 

@@ -20,7 +20,7 @@ yakalarsın. Sayı yanlışsa ekran ne kadar dürüst olursa olsun kullanıcı y
 
 ## Zorunlu okuma
 
-1. `docs/DERSLER.md` — her madde bir soru (D1–D29)
+1. `docs/DERSLER.md` — her madde bir soru (tüm D-kodları; liste büyür)
 2. `docs/ILKELER.md` — İ2, İ3
 3. Değişen dosyalar + çağırdıkları/çağıranlar (`grep -rn <fonksiyon>`)
 
