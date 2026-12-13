@@ -21,7 +21,8 @@ export interface Ihlal {
 /** İ1'den muaf dosyalar (sicil defterinden okuyan / etiketi yetkilendiren). */
 const I1_MUAF = new Set(['lib/sicil.ts'])
 
-const KARAR_ETIKETI = /['"`](GÜÇLÜ AL|GÜÇLÜ SAT|AL|SAT|TUT)['"`]|>\s*(GÜÇLÜ AL|GÜÇLÜ SAT|AL|SAT|TUT)\s*</g
+const KARAR_ETIKETI_KELIME = 'GÜÇLÜ AL|GÜÇLÜ SAT|AL|SAT|TUT|Güçlü Al|Güçlü Sat|Al|Sat|Tut'
+const KARAR_ETIKETI = new RegExp(`['"\`](${KARAR_ETIKETI_KELIME})['"\`]|>\\s*(${KARAR_ETIKETI_KELIME})\\s*<`, 'g')
 
 /** Blok yorumları satır sayısını koruyarak boşaltır. */
 function blokYorumlariSil(icerik: string): string {

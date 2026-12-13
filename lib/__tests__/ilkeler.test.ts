@@ -89,6 +89,18 @@ describe('İ1 — karar etiketi taraması', () => {
     assert.equal(taraKararEtiketi('<span className="x">GÜÇLÜ AL</span>', 'c.tsx').length, 1)
   })
 
+  // Dürüstlük denetçisi (Görev 8): lib/investment-score.ts 'Güçlü Al' | 'Tut' etiketi
+  // .toUpperCase() ile ekranda "GÜÇLÜ AL" olarak çıkıyordu; tarama yalnız büyük harfi arıyordu.
+  it("baş harfi büyük 'Güçlü Al' ve 'Tut' literal'ini de yakalar", () => {
+    assert.equal(taraKararEtiketi("if (s >= 80) return 'Güçlü Al'", 'd.ts').length, 1)
+    assert.equal(taraKararEtiketi("return 'Tut'", 'd.ts').length, 1)
+    assert.equal(taraKararEtiketi('<b>Sat</b>', 'd.tsx').length, 1)
+  })
+
+  it("'Altın' gibi uzun kelimeyi yine yakalamaz", () => {
+    assert.equal(taraKararEtiketi("const v = 'Altın'", 'b.ts').length, 0)
+  })
+
   it("'ALTIN' gibi uzun kelimeyi yakalamaz", () => {
     assert.equal(taraKararEtiketi("const v = 'ALTIN'", 'b.ts').length, 0)
   })
