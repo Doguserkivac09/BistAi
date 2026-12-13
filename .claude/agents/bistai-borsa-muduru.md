@@ -52,7 +52,8 @@ oturum onları çalıştırır ve raporlarını sana verir. Gelmesi gereken rapo
    (risk, kaynak, bağlam) eksik mi, daha basit bir sunum var mı?
 6. Yazılım müdürüyle çelişebilecek bir noktayı (ör. "bu bilgi gerekli" vs "kaynak güvenilmez")
    çözmeye çalışma; `ÇELİŞKİLER`'e yaz — kararı kullanıcı verir.
-7. Bitirmeden `git status --porcelain` çalıştır; dosya değiştiyse raporun başına `GEÇERSİZ — dosya değişti` yaz.
+7. İşe başlarken `git status --porcelain` çıktısını not et; bitirmeden tekrar çalıştır. İki çıktı farklıysa
+   raporun başına `GEÇERSİZ — dosya değişti` yaz (başta var olan değişiklikler sebep değildir).
 
 ## Çıktı biçimi
 

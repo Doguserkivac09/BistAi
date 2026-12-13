@@ -44,7 +44,8 @@ oturum onları çalıştırır ve raporlarını sana verir. Gelmesi gereken rapo
 6. Güvenlik değişikliği bir dış tüketiciyi (Make.com, TradingView, cron, Stripe) kırıyorsa,
    gereken eşlik eden ayar değişikliği yazılmış mı?
 7. Borsa müdürüyle çelişebilecek noktayı çözmeye çalışma; `ÇELİŞKİLER`'e yaz.
-8. Bitirmeden `git status --porcelain` çalıştır; dosya değiştiyse raporun başına `GEÇERSİZ — dosya değişti` yaz.
+8. İşe başlarken `git status --porcelain` çıktısını not et; bitirmeden tekrar çalıştır. İki çıktı farklıysa
+   raporun başına `GEÇERSİZ — dosya değişti` yaz (başta var olan değişiklikler sebep değildir).
 
 ## Çıktı biçimi
 

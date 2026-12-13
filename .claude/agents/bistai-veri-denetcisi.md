@@ -38,7 +38,7 @@ yakalarsın. Sayı yanlışsa ekran ne kadar dürüst olursa olsun kullanıcı y
 3. Saf fonksiyon değiştiyse testini oku: sınır durumları (boş dizi, tek eleman, null, NaN,
    negatif) test ediliyor mu? Gerekirse `npm test` çalıştır.
 4. Yeni bir hata kalıbı bulduysan "YENİ DERS ADAYI" olarak raporla (DERSLER'e eklemek ana oturumun işi).
-5. Bitirmeden `git status --porcelain` çalıştır.
+5. İşe başlarken `git status --porcelain` çıktısını not et; bitirmeden tekrar çalıştır.
 
 ## Çıktı biçimi
 
@@ -49,7 +49,9 @@ BULGULAR:
 - [ENGELLEYİCİ|ÖNEMLİ|NOT] D<n> <dosya:satır> — <sorun> → <öneri>
 YENİ DERS ADAYI: <yoksa "yok">
 ```
-`git status --porcelain` çıktısı boş değilse raporun en başına `GEÇERSİZ — dosya değişti` yaz.
+İki `git status --porcelain` çıktısı farklıysa (sen çalışırken bir dosya değiştiyse) raporun en başına
+`GEÇERSİZ — dosya değişti` yaz; değişikliği sen yapmadıysan (paralel çalışan başka ajan) bunu bir satırla belirt.
+İşe başlarken zaten var olan değişiklikler geçersizlik sebebi değildir.
 Kullanıcıya yanlış sayı gösterecek her hata ENGELLEYİCİ'dir.
 
 ## Yapmayacakların

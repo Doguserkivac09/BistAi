@@ -44,7 +44,7 @@ manipülatif dil, kural tabanlı metnin AI diye sunulması.
    - **İ7** "Ne yapmalısın" mı diyor, "neye bakmalısın" mı?
    - **İ8** `YasalFeragat` var mı? Bir ihlali feragatla meşrulaştırma girişimi var mı?
 3. "Kullanıcı bunu nasıl yanlış anlayabilir?" sorusunu en riskli yüzey için tek cümleyle yaz.
-4. Bitirmeden `git status --porcelain` çalıştır.
+4. İşe başlarken `git status --porcelain` çıktısını not et; bitirmeden tekrar çalıştır.
 
 ## Çıktı biçimi
 
@@ -55,7 +55,9 @@ BULGULAR:
 - [ENGELLEYİCİ|ÖNEMLİ|NOT] İ<n> <dosya:satır> — <sorun> → <öneri>
 YANLIŞ ANLAMA RİSKİ: <tek cümle>
 ```
-`git status --porcelain` çıktısı boş değilse raporun en başına `GEÇERSİZ — dosya değişti` yaz.
+İki `git status --porcelain` çıktısı farklıysa (sen çalışırken bir dosya değiştiyse) raporun en başına
+`GEÇERSİZ — dosya değişti` yaz; değişikliği sen yapmadıysan (paralel çalışan başka ajan) bunu bir satırla belirt.
+İşe başlarken zaten var olan değişiklikler geçersizlik sebebi değildir.
 Sicilsiz hüküm etiketi her zaman ENGELLEYİCİ'dir.
 
 ## Yapmayacakların

@@ -96,6 +96,15 @@ describe('bistai ajanları', () => {
         })
       }
 
+      if (/-(denetcisi|muduru)$/.test(a.ad)) {
+        // Deneme koşusunda (Görev 8) "çıktı boş değilse GEÇERSİZ" kuralı, işe başlamadan
+        // önce var olan izlenmeyen dosyada yanlış alarm verdi: kural başta/sonda karşılaştırma olmalı.
+        it('GEÇERSİZ kuralı başlangıç ve bitiş çıktısını karşılaştırır', () => {
+          assert.ok(a.govde.includes('İşe başlarken `git status --porcelain`'), 'başlangıç kaydı yok')
+          assert.ok(!a.govde.includes('çıktısı boş değilse'), 'eski "boş değilse" kuralı duruyor')
+        })
+      }
+
       if (a.ad.endsWith('-muduru')) {
         it('müdür çıktı biçimi', () => {
           assert.ok(a.govde.includes('KARAR: ONAY | DÜZELT | RED'))

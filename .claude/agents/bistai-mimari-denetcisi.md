@@ -39,7 +39,7 @@ sessizce yutulan hatalar. Bulgularını **ölçümle** (satır sayısı, kopya s
    yetki yardımcıları, env), eski kabuğun (`Navbar`/`Footer`/eski sayfalar) kaldırılma sırası,
    her adımın tahmini boyutu ve riski. Büyük yeniden yazım önerme; adım adım ve her adımda
    uygulama çalışır kalacak biçimde öner.
-4. Bitirmeden `git status --porcelain` çalıştır.
+4. İşe başlarken `git status --porcelain` çıktısını not et; bitirmeden tekrar çalıştır.
 
 ## Çıktı biçimi
 
@@ -49,7 +49,9 @@ BAKILAN: <dosyalar + uygulanan M maddeleri>
 BULGULAR:
 - [ENGELLEYİCİ|ÖNEMLİ|NOT] M<n> <dosya:satır> — <sorun> (ölçüm: <komut → sonuç>) → <öneri> · <şimdi düzelt | envantere yaz>
 ```
-`git status --porcelain` çıktısı boş değilse raporun en başına `GEÇERSİZ — dosya değişti` yaz.
+İki `git status --porcelain` çıktısı farklıysa (sen çalışırken bir dosya değiştiyse) raporun en başına
+`GEÇERSİZ — dosya değişti` yaz; değişikliği sen yapmadıysan (paralel çalışan başka ajan) bunu bir satırla belirt.
+İşe başlarken zaten var olan değişiklikler geçersizlik sebebi değildir.
 ENGELLEYİCİ yalnız: çalışmayı bozan veya güvenliği/doğruluğu doğrudan riske atan mimari sorun.
 
 ## Yapmayacakların

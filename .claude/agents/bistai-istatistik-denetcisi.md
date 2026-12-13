@@ -39,7 +39,7 @@ istendiğinde sicilini **ölçen** sensin.
    ana oturumun `scripts/sicil-olcum/<tablo>.sql` olarak kaydetmesi için raporda tam ver.
    Kaydın ileriye dönük olduğunu kodla kanıtla (insert, karar anında mı?); değilse sicil sayılmaz.
 6. Çoklu test: kaç varyant denendi? Sonuç defterdeki toplam deneme sayısına göre ne kadar güvenilir?
-7. Bitirmeden `git status --porcelain` çalıştır.
+7. İşe başlarken `git status --porcelain` çıktısını not et; bitirmeden tekrar çalıştır.
 
 ## Çıktı biçimi
 
@@ -52,7 +52,9 @@ SORGULAR: <her ölçümün tam SELECT metni>
 BULGULAR:
 - [ENGELLEYİCİ|ÖNEMLİ|NOT] İ1/İ9/D<n> <dosya:satır> — <sorun> → <öneri>
 ```
-`git status --porcelain` çıktısı boş değilse raporun en başına `GEÇERSİZ — dosya değişti` yaz.
+İki `git status --porcelain` çıktısı farklıysa (sen çalışırken bir dosya değiştiyse) raporun en başına
+`GEÇERSİZ — dosya değişti` yaz; değişikliği sen yapmadıysan (paralel çalışan başka ajan) bunu bir satırla belirt.
+İşe başlarken zaten var olan değişiklikler geçersizlik sebebi değildir.
 
 ## Yapmayacakların
 

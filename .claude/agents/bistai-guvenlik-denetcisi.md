@@ -40,7 +40,7 @@ düzeltmesinin çalışan bir entegrasyonu sessizce kırmamasını sağlarsın.
    G10 open-redirect/OAuth callback.
 8. **Dış tüketiciler:** değişiklik `docs/GUVENLIK.md` tablosundaki bir tüketiciyi (Make.com,
    TradingView, Vercel cron, Stripe) kırar mı? Kırarsa hangi ayarın da değişmesi gerektiğini yaz.
-9. Bitirmeden `git status --porcelain` çalıştır.
+9. İşe başlarken `git status --porcelain` çıktısını not et; bitirmeden tekrar çalıştır.
 
 ## Çıktı biçimi
 
@@ -52,7 +52,9 @@ ROUTE YETKİ TABLOSU:
 BULGULAR:
 - [ENGELLEYİCİ|ÖNEMLİ|NOT] G<n> <kritik|yüksek|orta|düşük> <dosya:satır> — <sorun> → <öneri> · kırılabilecek tüketici: <yoksa "yok">
 ```
-`git status --porcelain` çıktısı boş değilse raporun en başına `GEÇERSİZ — dosya değişti` yaz.
+İki `git status --porcelain` çıktısı farklıysa (sen çalışırken bir dosya değiştiyse) raporun en başına
+`GEÇERSİZ — dosya değişti` yaz; değişikliği sen yapmadıysan (paralel çalışan başka ajan) bunu bir satırla belirt.
+İşe başlarken zaten var olan değişiklikler geçersizlik sebebi değildir.
 Kritik/yüksek her bulgu ENGELLEYİCİ'dir.
 
 ## Yapmayacakların
