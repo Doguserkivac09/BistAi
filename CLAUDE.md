@@ -87,6 +87,7 @@ Build `.env.local` olmadan sahte env ile geçer (ci.yml'deki set).
 ## Bekleyen manuel adımlar (kullanıcı tarafı)
 
 - [ ] GitHub `main` koruması — `docs/MAIN-KORUMASI.md` (Doğuş)
+- [ ] Denetim manuel adımları M-1…M-6 — `docs/denetim/2026-12-ozet.md` (Vercel `CRON_SECRET`, Make.com, Supabase SELECT'leri, MCP erişimi)
 - [ ] Supabase: `20260910_fund_real_category.sql` çalıştırılmadı (diğer tüm migration'lar canlıda — 2026-09-10 denetimi)
 - [ ] Make.com senaryosu `/api/signals/latest` → `/api/changelog/latest` (Telegram yama notu)
 - [ ] Vercel env: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `TRADINGVIEW_WEBHOOK_SECRET` (TradingView köprüsü uçtan uca test edilmedi)
@@ -111,9 +112,11 @@ Haber etkisi (event-study) · Telegram yama notu (`/api/changelog/latest`) · Tr
 **Bilinen veri sınırları:** KAP bot korumalı (aşılmaz) · TCMB EVDS ölü (TR makro: TradingEconomics) ·
 CDS ücretsiz kaynak yok (proxy etiketli) · yabancı takas ücretsiz kaynak yok.
 
-**Ajanlı geliştirme kuruluşu (2026-12-13):** ilkeler, 10 ajan, CI, ilke testi tamam;
-sıradaki: üç envanter (güvenlik/mimari/dürüstlük) → `docs/denetim/`.
-**Bilinen kritik güvenlik borcu:** Next.js 14 hattı (kritik açıklar, yalnız 15.5.x+ ile kapanır) — `docs/MAIN-KORUMASI.md` "Bilinen açıklar".
+**Ajanlı geliştirme kuruluşu (2026-12-13):** ✅ ilkeler, 10 ajan, CI, ilke testi, pilot envanterler.
+**Düzeltme yol haritası:** `docs/denetim/2026-12-ozet.md` (Faz 1 güvenlik: cron başlık açığı → sır yoksa açık uçlar →
+RLS → AI bütçe → Next 15.5+ · Faz 2 dürüstlük: Landing uydurma sinyaller, Telegram, Hisse Detay hüküm kartları,
+LLM talimatları). **Sicil:** eşiği geçen kural yok; canlı ölçüm bekliyor (`scripts/sicil-olcum/`).
+Deneme spec'i `docs/specs/2026-12-13-hisse-detay-gozlem-karti.md` müdürlerden DÜZELT aldı.
 
 ## Görev tamamlama kuralı
 
