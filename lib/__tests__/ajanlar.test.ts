@@ -23,6 +23,8 @@ const BEKLENEN = [
   'bistai-istatistik-denetcisi',
   'bistai-mimari-denetcisi',
   'bistai-guvenlik-denetcisi',
+  'bistai-borsa-muduru',
+  'bistai-yazilim-muduru',
 ].sort()
 
 const BASLIKLAR = [
