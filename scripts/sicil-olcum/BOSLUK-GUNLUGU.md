@@ -30,9 +30,11 @@
 | `firsat_picks` / `baby_picks` değerlendirme | **telafi edilemez** | ufuk fiyatı koşu anının `scan_cache.last_close`'u |
 | `weekly_picks` kapanış | **telafi edilemez** | son mum kapanışı |
 | `signal_performance` değerlendirme (`evaluate`) | tam | geçmiş mumdan (120 günlük pencere) |
-| `signal_performance` girişi (`scan` 07:00, `scan-cache` 04:30/09:00/14:50 UTC) | aynı gün: tam · ertesi gün: **kalıcı kayıp** | aynı gün elle tetikleme güvenli (`scan/route.ts` upsert `ignoreDuplicates`; `scan-cache/route.ts` aynı gün kayıt kontrolü); ertesi gün kaçan günün girişleri ölçümde **eksik** sayılır, günlüğe yazılır |
+| `signal_performance` girişi (`scan` 07:00, `scan-cache` 04:30/09:00/14:50 UTC) | aynı gün: **kısmi** · ertesi gün: **kalıcı kayıp** | açılıştan (07:00 UTC) sonra tetiklenirse sinyal yarım mumdan, giriş anlık fiyattan → o günün girişleri işaretlenir; aynı gün elle tetikleme kayıt açısından güvenli (`scan/route.ts` upsert `ignoreDuplicates`; `scan-cache/route.ts` aynı gün kayıt kontrolü); ertesi gün kaçan günün girişleri ölçümde **eksik** sayılır, günlüğe yazılır |
 | `scanner_signals` değerlendirme (`scanner-evaluate`) | 1g: tam · 1s: sinyal barı ≤ ~55 gün önceyse tam · 15/30 dk: sinyal barı ≤ 3 işlem günü önceyse tam | eşiği aşan boşlukta o aralıktaki 15/30 dk (1s için > 55 gün) sinyallerin değerlendirmesi **geçersiz**, ölçümde dışlanır (varsayılan **evet**). Neden: `lib/yahoo.ts:79-82` 15m/30m `range: '5d'`, 1h `'60d'`; `lib/scanner-evaluate.ts:95-96` `filter(c > barMs)` pencere bardan sonra başlıyorsa yanlış mumları alıp `evaluated=true` yazar (kod düzeltmesi: yol haritası V-1). 3 işlem gününden uzun duruşta 15/30 dk için satır **zorunlu** |
-| `ai_portfolio` / `apex_portfolio` karar serileri | **telafi edilemez** | karar koşu anının verisi; kaçan gün günlüğe; seri betimleyici (`README.md`), dışlama varsayılan **evet** |
+| `ai_portfolio` karar serisi | **telafi edilemez** | karar koşu anının verisi; kaçan gün günlüğe; seri betimleyici (`README.md`), dışlama varsayılan **evet** |
+| `apex_portfolio` karar serisi (**sicil serisi**) | **telafi edilemez** | karar koşu anının verisi; komisyonlu+kıyaslı sicil (`apex_portfolio.sql`); kaçan gün dışlama **evet (mekanik)** |
+| `macro_snapshots.bist100` (**sicil kıyası**) | yalnız aynı gün 07:00 UTC'den önce · sonrası/ertesi gün: **kıyas kayar** | `regularMarketPrice` anlık fiyat, upsert üzerine yazar; sicil SQL'leri "D+1 snapshot = D kapanışı" okur → kaçan/geç tetiklenen gün için o günün giriş/çıkışlarında kıyas kayık, dışlama varsayılan **evet** |
 
 ## Günlük
 
