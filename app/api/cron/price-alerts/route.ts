@@ -8,17 +8,10 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { requireCron } from '@/lib/auth/guards';
 import { createClient } from '@supabase/supabase-js';
 import { fetchQuote } from '@/lib/yahoo';
 import { bistGuard } from '@/lib/bist-guard';
-
-function isAuthorized(req: NextRequest) {
-  const isVercelCron = req.headers.get('x-vercel-cron') === '1';
-  const CRON_SECRET = process.env.CRON_SECRET;
-  const token = req.headers.get('authorization')?.replace('Bearer ', '')?.trim();
-  const isManualAuth = CRON_SECRET && token && token === CRON_SECRET;
-  return isVercelCron || isManualAuth;
-}
 
 type PriceAlert = {
   id: string;
@@ -82,9 +75,8 @@ async function sendPriceAlertEmail(
 }
 
 export async function GET(request: NextRequest) {
-  if (!isAuthorized(request)) {
-    return NextResponse.json({ error: 'Yetkisiz.' }, { status: 401 });
-  }
+  const red = requireCron(request);
+  if (red) return red;
 
   const guard = bistGuard();
   if (guard) return guard;

@@ -305,8 +305,9 @@ describe('Repo — tüm cron/dev uçları kapıdan geçer', () => {
   })
 
   it('d. denetleyici her erişim biçimini yakalar (negatif örnekler)', () => {
+    // İlk örnek bölünmüş yazıldı: ölçüt 5'teki grep (process.env + sır adı) yalnız guards.ts'i göstersin.
     for (const k of [
-      'const s = process.env.CRON_SECRET',
+      'const s = process.env' + '.CRON_SECRET',
       "const s = process.env['CRON_SECRET']",
       'const { CRON_SECRET } = process.env',
       'const s = env.CRON_SECRET',

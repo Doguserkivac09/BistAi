@@ -9,13 +9,12 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { requireCron } from '@/lib/auth/guards';
 import { createClient } from '@supabase/supabase-js';
 import Anthropic from '@anthropic-ai/sdk';
 import { bistGuard } from '@/lib/bist-guard';
 import type { LongTermResult } from '@/app/api/uzun-vade-firsatlar/route';
 import type { HaftaninSecimiData } from '@/app/api/haftanin-secimi/route';
-
-const CRON_SECRET = process.env.CRON_SECRET;
 
 function createAdmin() {
   return createClient(
@@ -35,11 +34,8 @@ function getWeekKey(date: Date): string {
 }
 
 export async function GET(req: NextRequest) {
-  const isVercel = req.headers.get('x-vercel-cron') === '1';
-  const token    = req.headers.get('authorization')?.replace('Bearer ', '').trim();
-  if (!isVercel && !(CRON_SECRET && token === CRON_SECRET)) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
+  const red = requireCron(req);
+  if (red) return red;
 
   // Pazar günü de çalışsın (Pazartesi açılışı için veri hazır olsun)
   // Ama Cumartesi atla

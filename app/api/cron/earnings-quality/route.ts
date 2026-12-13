@@ -8,6 +8,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { requireCron } from '@/lib/auth/guards';
 import { createClient } from '@supabase/supabase-js';
 import { runEarningsQuality, storeEarningsFlags } from '@/lib/earnings-quality-runner';
 import { fetchTurkeyInflation } from '@/lib/turkey-macro';
@@ -16,7 +17,6 @@ import { bistGuard } from '@/lib/bist-guard';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 300;
 
-const CRON_SECRET = process.env.CRON_SECRET;
 const MIN_ADV_TL = 5_000_000; // illikit mikro-cap'te bilanço analizi gürültü
 
 function admin() {
@@ -27,11 +27,8 @@ function admin() {
 }
 
 export async function GET(request: NextRequest) {
-  const isVercelCron = request.headers.get('x-vercel-cron') === '1';
-  const token = request.headers.get('authorization')?.replace('Bearer ', '');
-  if (!isVercelCron && !(CRON_SECRET && token === CRON_SECRET)) {
-    if (process.env.NODE_ENV === 'production') return NextResponse.json({ error: 'Yetkisiz.' }, { status: 401 });
-  }
+  const red = requireCron(request);
+  if (red) return red;
   const guard = bistGuard();
   if (guard) return guard;
 

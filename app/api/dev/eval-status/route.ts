@@ -2,11 +2,12 @@
  * DEV ONLY: signal_performance tablo durumunu gösterir.
  * GET /api/dev/eval-status
  *
- * Production'da çalışmaz — NODE_ENV=development zorunlu.
+ * Production'da çalışmaz (403). Yerelde de Bearer <CRON_SECRET> ister (requireCron önce).
  * Evaluate engine'in sağlıklı çalışıp çalışmadığını kontrol eder.
  */
 
 import { NextResponse } from 'next/server';
+import { requireCron } from '@/lib/auth/guards';
 import { createClient } from '@supabase/supabase-js';
 
 function createAdminClient() {
@@ -16,7 +17,10 @@ function createAdminClient() {
   return createClient(url, key);
 }
 
-export async function GET() {
+export async function GET(req: Request) {
+  const red = requireCron(req);
+  if (red) return red;
+
   if (process.env.NODE_ENV === 'production') {
     return NextResponse.json({ error: 'Sadece development ortamında kullanılabilir.' }, { status: 403 });
   }

@@ -10,14 +10,13 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { requireCron } from '@/lib/auth/guards';
 import { createClient } from '@supabase/supabase-js';
 import { usMarketGuard } from '@/lib/us-market-guard';
 import { runSwingSicil } from '@/lib/swing-sicil-runner';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 300;
-
-const CRON_SECRET = process.env.CRON_SECRET;
 
 function createAdmin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -27,11 +26,8 @@ function createAdmin() {
 }
 
 export async function GET(request: NextRequest) {
-  const isVercelCron = request.headers.get('x-vercel-cron') === '1';
-  const token = request.headers.get('authorization')?.replace('Bearer ', '').trim();
-  if (!isVercelCron && !(CRON_SECRET && token === CRON_SECRET) && process.env.NODE_ENV === 'production') {
-    return NextResponse.json({ error: 'Yetkisiz.' }, { status: 401 });
-  }
+  const red = requireCron(request);
+  if (red) return red;
 
   const guard = usMarketGuard();
   if (guard) return guard;

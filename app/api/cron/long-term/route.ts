@@ -6,8 +6,7 @@
  * Yahoo'ya gitmez.
  *
  * GET /api/cron/long-term[?part=1|2|3]
- *  - Vercel Cron: x-vercel-cron header
- *  - Manuel: Authorization: Bearer <CRON_SECRET>
+ * Yetki: Authorization: Bearer <CRON_SECRET> (Vercel cron ve elle çağrı; lib/auth/guards.ts requireCron)
  *
  * ⚠️ TIMEOUT: sembol başına 2 Yahoo çağrısı (quoteSummary + fundamentalsTimeSeries)
  * — growth-momentum'un İKİ KATI iş. Evren ?part=1|2|3 ile ÜÇE bölünür (Pzt
@@ -19,6 +18,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server'
+import { requireCron } from '@/lib/auth/guards'
 import { createClient } from '@supabase/supabase-js'
 import { bistGuard } from '@/lib/bist-guard'
 import { BIST_SYMBOLS } from '@/types'
@@ -29,7 +29,6 @@ import { runLongTermScan } from '@/lib/long-term-runner'
 export const dynamic = 'force-dynamic'
 export const maxDuration = 300
 
-const CRON_SECRET = process.env.CRON_SECRET
 /** 20g ortalama TL hacmi bunun altındaysa Yahoo'ya hiç gidilmez */
 const MIN_ADV_TL = 5_000_000
 
@@ -49,15 +48,8 @@ function calcAdvTL(candles: OHLCVCandle[]): number | null {
 }
 
 export async function GET(request: NextRequest) {
-  const isVercelCron = request.headers.get('x-vercel-cron') === '1'
-  const token = request.headers.get('authorization')?.replace('Bearer ', '')
-  const isManualAuth = CRON_SECRET && token === CRON_SECRET
-
-  if (!isVercelCron && !isManualAuth) {
-    if (process.env.NODE_ENV === 'production') {
-      return NextResponse.json({ error: 'Yetkisiz.' }, { status: 401 })
-    }
-  }
+  const red = requireCron(request)
+  if (red) return red
 
   const guard = bistGuard()
   if (guard) return guard

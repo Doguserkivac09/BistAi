@@ -12,7 +12,8 @@
  */
 
 import { NextResponse, type NextRequest } from 'next/server';
-import { isUnderMaintenance, isInternalCronRequest, MAINTENANCE_BODY } from '@/lib/maintenance';
+import { isUnderMaintenance, MAINTENANCE_BODY } from '@/lib/maintenance';
+import { isCronAuthorized } from '@/lib/auth/guards';
 import { createClient } from '@supabase/supabase-js';
 import { getMacroFull } from '@/lib/macro-service';
 import { getSector, getSectorId, SECTOR_REPRESENTATIVES, type SectorId } from '@/lib/sectors';
@@ -244,9 +245,10 @@ function computeWinRates(
 // eventRisks haritasından okunur (lib/news-impact deriveEventRisk).
 
 export async function GET(req: NextRequest) {
-  // ⛔ BAKIM: kamuya içerik servis edilmez. Tek istisna CRON_SECRET taşıyan iç ölçüm
+  // ⛔ BAKIM: kamuya içerik servis edilmez. Tek istisna cron Bearer'ı taşıyan iç ölçüm
   // (fırsat sicili snapshot'ı) — geri açma kararının verisi birikmeye devam etmeli.
-  if (isUnderMaintenance('firsatlar') && !isInternalCronRequest(req)) {
+  // Sır tanımlı değilse istisna da yok (isCronAuthorized false → bakım gövdesi).
+  if (isUnderMaintenance('firsatlar') && !isCronAuthorized(req)) {
     return NextResponse.json(MAINTENANCE_BODY, { status: 503 });
   }
   try {

@@ -10,6 +10,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { requireCron } from '@/lib/auth/guards';
 import { createClient } from '@supabase/supabase-js';
 import { fetchOHLCV } from '@/lib/yahoo';
 import { detectAllSignals, computeConfluence } from '@/lib/signals';
@@ -54,7 +55,6 @@ function calcLastRSI(candles: OHLCVCandle[], period = 14): number | null {
   return Math.round((100 - 100 / (1 + rs)) * 100) / 100;
 }
 
-const CRON_SECRET  = process.env.CRON_SECRET;
 // Tam evren (part'sız): 20'li batch — ~31 batch, ~215s.
 // Part modunda iki invocation AYNI ANDA koşar → birleşik eşzamanlılık patlamasın
 // diye parça başına 12'li batch (2×12=24 ≈ eski 20'ye yakın; parça ~26 batch, ~150s).
@@ -70,15 +70,8 @@ function createAdminClient() {
 }
 
 export async function GET(request: NextRequest) {
-  const isVercelCron = request.headers.get('x-vercel-cron') === '1';
-  const token = request.headers.get('authorization')?.replace('Bearer ', '');
-  const isManualAuth = CRON_SECRET && token === CRON_SECRET;
-
-  if (!isVercelCron && !isManualAuth) {
-    if (process.env.NODE_ENV === 'production') {
-      return NextResponse.json({ error: 'Yetkisiz.' }, { status: 401 });
-    }
-  }
+  const red = requireCron(request);
+  if (red) return red;
 
   const guard = bistGuard();
   if (guard) return guard;

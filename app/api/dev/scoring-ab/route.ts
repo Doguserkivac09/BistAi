@@ -14,13 +14,12 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { requireCron } from '@/lib/auth/guards';
 import { createClient } from '@supabase/supabase-js';
 import { buildEvents, runAb, type AbSignalRow } from '@/lib/scoring-ab';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
-
-const CRON_SECRET = process.env.CRON_SECRET;
 
 function createAdminClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -30,10 +29,8 @@ function createAdminClient() {
 }
 
 export async function GET(request: NextRequest) {
-  const token = request.headers.get('authorization')?.replace('Bearer ', '');
-  if (!CRON_SECRET || token !== CRON_SECRET) {
-    return NextResponse.json({ error: 'Yetkisiz.' }, { status: 401 });
-  }
+  const red = requireCron(request);
+  if (red) return red;
 
   const sp = request.nextUrl.searchParams;
   const days = Math.min(365, Math.max(1, Number(sp.get('days') ?? 90)));

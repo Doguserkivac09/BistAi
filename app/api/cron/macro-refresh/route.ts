@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireCron } from '@/lib/auth/guards';
 import { fetchAllMacroIndicators } from '@/lib/fred';
 import { fetchOHLCV } from '@/lib/yahoo';
 import { createClient } from '@supabase/supabase-js';
@@ -10,20 +11,14 @@ function getAdminSupabase() {
   return createClient(url, serviceKey);
 }
 
-const CRON_SECRET = process.env.CRON_SECRET;
-
 /**
  * Cron endpoint: Makro verileri FRED + Yahoo'dan çeker ve DB'ye yazar.
  * GET /api/cron/macro-refresh
  * Header: Authorization: Bearer <CRON_SECRET>
  */
 export async function GET(request: NextRequest) {
-  const authHeader = request.headers.get('authorization');
-  const token = authHeader?.replace('Bearer ', '');
-
-  if (!CRON_SECRET || !token || token !== CRON_SECRET) {
-    return NextResponse.json({ error: 'Yetkisiz.' }, { status: 401 });
-  }
+  const red = requireCron(request);
+  if (red) return red;
 
   try {
     const today = new Date().toISOString().split('T')[0];

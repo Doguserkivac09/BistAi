@@ -7,6 +7,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { requireCron } from '@/lib/auth/guards';
 import { createClient } from '@supabase/supabase-js';
 import { getMacroFull } from '@/lib/macro-service';
 import {
@@ -22,8 +23,6 @@ import { usMarketGuard } from '@/lib/us-market-guard';
 import { countTradingDaysBetween } from '@/lib/time-align';
 import { assessNewsPricedIn } from '@/lib/news-priced-in';
 import { fetchQuoteUS } from '@/lib/yahoo-us';
-
-const CRON_SECRET = process.env.CRON_SECRET;
 
 function admin() {
   return createClient(
@@ -64,11 +63,8 @@ function getAtrFromSignals(signalsJson: unknown): number | null {
 }
 
 export async function GET(req: NextRequest) {
-  const isVercel = req.headers.get('x-vercel-cron') === '1';
-  const token    = req.headers.get('authorization')?.replace('Bearer ', '').trim();
-  if (!isVercel && !(CRON_SECRET && token === CRON_SECRET)) {
-    if (process.env.NODE_ENV === 'production') return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
+  const red = requireCron(req);
+  if (red) return red;
 
   const guard = usMarketGuard();
   if (guard) return guard;

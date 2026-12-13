@@ -10,6 +10,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { requireCron } from '@/lib/auth/guards';
 import { createClient } from '@supabase/supabase-js';
 import { fetchOHLCV } from '@/lib/yahoo';
 import { detectAllSignals, computeConfluence } from '@/lib/signals';
@@ -19,8 +20,6 @@ import { bistGuard } from '@/lib/bist-guard';
 
 // 50 sembol / batch 5 / 400ms gecikme ≈ 25s — Vercel default (~15s) yetmiyor.
 export const maxDuration = 120;
-
-const CRON_SECRET = process.env.CRON_SECRET;
 
 // En likit top 50 BIST hissesi
 const TOP30_SYMBOLS = [
@@ -49,16 +48,8 @@ function createAdminClient() {
 }
 
 export async function GET(request: NextRequest) {
-  // Yetkilendirme: Vercel Cron otomatik header VEYA manuel Bearer token
-  const isVercelCron = request.headers.get('x-vercel-cron') === '1';
-  const token = request.headers.get('authorization')?.replace('Bearer ', '');
-  const isManualAuth = CRON_SECRET && token === CRON_SECRET;
-
-  if (!isVercelCron && !isManualAuth) {
-    if (process.env.NODE_ENV === 'production') {
-      return NextResponse.json({ error: 'Yetkisiz.' }, { status: 401 });
-    }
-  }
+  const red = requireCron(request);
+  if (red) return red;
 
   const guard = bistGuard();
   if (guard) return guard;

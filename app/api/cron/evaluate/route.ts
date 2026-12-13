@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireCron } from '@/lib/auth/guards';
 import { runEvaluateEngine } from '@/lib/evaluate-engine';
 import { bistGuard } from '@/lib/bist-guard';
 
@@ -11,25 +12,13 @@ export const maxDuration = 300;
  * Cron endpoint: Sinyal performans değerlendirmesi.
  * GET /api/cron/evaluate
  *
- * Yetkilendirme (ikisi de kabul edilir):
- *   1. Vercel Cron otomatik header: x-vercel-cron: 1
- *   2. Manuel çağrı: Authorization: Bearer <CRON_SECRET>
- *
- * CRON_SECRET env var tanımlı değilse sadece Vercel Cron header'ı çalışır.
+ * Yetki: Authorization: Bearer <CRON_SECRET> (Vercel cron ve elle çağrı; lib/auth/guards.ts requireCron)
+ * CRON_SECRET tanımlı değilse uç kapalıdır (503).
  */
 
 export async function GET(request: NextRequest) {
-  const isVercelCron = request.headers.get('x-vercel-cron') === '1';
-  const CRON_SECRET = process.env.CRON_SECRET;
-  const authToken = request.headers.get('authorization')?.replace('Bearer ', '');
-  const isManualAuth = CRON_SECRET && authToken === CRON_SECRET;
-
-  if (!isVercelCron && !isManualAuth) {
-    // Dev modunda auth'suz çalışmaya izin ver
-    if (process.env.NODE_ENV === 'production') {
-      return NextResponse.json({ error: 'Yetkisiz.' }, { status: 401 });
-    }
-  }
+  const red = requireCron(request);
+  if (red) return red;
 
   const guard = bistGuard();
   if (guard) return guard;

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireCron } from '@/lib/auth/guards';
 import { createClient } from '@supabase/supabase-js';
 import { fetchAllMacroQuotes } from '@/lib/macro-data';
 import { fetchAllTurkeyMacro } from '@/lib/turkey-macro';
@@ -15,16 +16,9 @@ import { calculateMacroScore } from '@/lib/macro-score';
  * Phase 4.5
  */
 
-const CRON_SECRET = process.env.CRON_SECRET;
-
 export async function GET(request: NextRequest) {
-  // Auth — dual: Vercel Cron header veya Bearer token
-  const isVercelCron = request.headers.get('x-vercel-cron') === '1';
-  const token = request.headers.get('authorization')?.replace('Bearer ', '')?.trim();
-  const isManualAuth = CRON_SECRET && token && token === CRON_SECRET;
-  if (!isVercelCron && !isManualAuth) {
-    return NextResponse.json({ error: 'Yetkisiz.' }, { status: 401 });
-  }
+  const red = requireCron(request);
+  if (red) return red;
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
