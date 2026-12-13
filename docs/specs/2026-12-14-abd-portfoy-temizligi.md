@@ -1,5 +1,5 @@
 # AI Portföylerinin gizlenmesi + ABD evreninin koddan kaldırılması
-> 2026-12-14 (rev. 3) · Durum: MÜDÜR GÖRÜŞÜ ALINDI (borsa DÜZELT · yazılım DÜZELT → düzeltildi) — kullanıcı onayı bekliyor ·
+> 2026-12-14 (rev. 4) · Durum: İKİ MÜDÜR ONAY (2. tur; borsa B1 metni + yazılım evaluate-engine imzası işlendi) — kullanıcı onayı bekliyor ·
 > İsteyen: kullanıcı (sözlü, 2026-12-13): "AI portföylerini vs kaldıralım şimdilik, onlara sonra döneriz. Şu an ABD verisine
 > hiç ihtiyacımız yok." Netleştirme: **1a** (AI Portföyleri ekrandan kalkar, cron'lar sürer, geri açma tek bayrak) · **2a**
 > (ABD'ye ait her şey koddan silinir, swing sicili dahil; DB kayıtları kalır, DROP yok).
@@ -82,8 +82,8 @@ yazılır: her anahtar için sayfa, API, cron ve nav davranışı. `aiPortfoyler
 **Bakım metni** (sayfa ve API gövdesi; dürüstlük denetçisine):
 - Başlık: "AI Portföyleri şimdilik kapalı"
 - Açıklama: "Bu portföylerin al/sat kararlarının başarısı, komisyon dahil ve endekse göre doğru ölçülmüş bir geçmişle henüz
-  kanıtlanmadı. Kanıtlanmadan yeniden gösterilmeyecek. Bu portföylerdeki al/sat ve stop kararları artık güncellenmiyor ve
-  gösterilmiyor."
+  kanıtlanmadı. Kanıtlanmadan yeniden gösterilmeyecek. Bu portföylerin al/sat ve stop kararları artık gösterilmiyor ve bildirilmiyor;
+  bu kararlara göre açılmış pozisyonlar için çıkış/stop bilgisi verilmeyecek."
 - Kurallar: tarih yok, "yakında" yok. "Arka planda kayıt tutmaya devam ediyor" ifadesi kullanıcıya gösterilmez; yalnız
   `CLAUDE.md`'de yer alır. Alternatifler: Fonlar, Piyasa, Bugün.
 
@@ -120,7 +120,7 @@ ayıklandı.
 | Dosya | Ne çıkar |
 |---|---|
 | `app/api/ohlcv/route.ts:3,27,57-69` | `market=US` dalı, `fetchOHLCVUS` |
-| `app/api/hisse-analiz/route.ts:19-20,107-129,215-231,309` | `isUS` dalı. `market.eq.BIST,market.is.null` (`:129`) koşulsuz kalır |
+| `app/api/hisse-analiz/route.ts:19-20,107-129,213-231,309` (`:213` yorumu dahil) | `isUS` dalı. `market.eq.BIST,market.is.null` (`:129`) koşulsuz kalır |
 | `app/api/hisse-ai-analiz/route.ts:8,47,81` | `market` parametresi |
 | `app/api/{earnings-quality:16,32 · forward-outlook:15,40 · peer-valuation:14,38}/route.ts` | `isUSSymbol` erken dönüşü |
 | `app/api/news-impact/route.ts:17,33-85` | `^GSPC`/S&P 500 dalı. Kıyas her zaman XU100 |
@@ -185,11 +185,11 @@ Yeni veri kaynağı eklenmiyor.
 `US_SYMBOL_LIST`'ten (538 sembol) `:us` dizisini üretir:
 ```sql
 WITH us(s) AS (SELECT unnest(ARRAY[/* :us */]::text[]))
-SELECT 'portfolyo_pozisyonlar' t, count(*), count(DISTINCT user_id) FROM public.portfolyo_pozisyonlar WHERE sembol IN (SELECT s FROM us)
-UNION ALL SELECT 'watchlist',      count(*), count(DISTINCT user_id) FROM public.watchlist      WHERE sembol IN (SELECT s FROM us)
-UNION ALL SELECT 'price_alerts',   count(*), count(DISTINCT user_id) FROM public.price_alerts   WHERE sembol IN (SELECT s FROM us)
-UNION ALL SELECT 'signal_tracker', count(*), count(DISTINCT user_id) FROM public.signal_tracker WHERE sembol IN (SELECT s FROM us)
-UNION ALL SELECT 'saved_signals',  count(*), count(DISTINCT user_id) FROM public.saved_signals  WHERE sembol IN (SELECT s FROM us);
+SELECT 'portfolyo_pozisyonlar' t, count(*), count(DISTINCT user_id) FROM public.portfolyo_pozisyonlar WHERE upper(trim(sembol)) IN (SELECT s FROM us)
+UNION ALL SELECT 'watchlist',      count(*), count(DISTINCT user_id) FROM public.watchlist      WHERE upper(trim(sembol)) IN (SELECT s FROM us)
+UNION ALL SELECT 'price_alerts',   count(*), count(DISTINCT user_id) FROM public.price_alerts   WHERE upper(trim(sembol)) IN (SELECT s FROM us)
+UNION ALL SELECT 'signal_tracker', count(*), count(DISTINCT user_id) FROM public.signal_tracker WHERE upper(trim(sembol)) IN (SELECT s FROM us)
+UNION ALL SELECT 'saved_signals',  count(*), count(DISTINCT user_id) FROM public.saved_signals  WHERE upper(trim(sembol)) IN (SELECT s FROM us);
 ```
 Sonuç sıfırdan büyükse bu kullanıcıların ABD satırları PR-B sonrasında fiyatsız ya da "veri yok" görünür. Kayıp
 kullanıcıya habersiz olmamalı; ne yapılacağına kullanıcı karar verir (Açık soru 7).
@@ -279,7 +279,8 @@ production deploy'u demek.
 2. Yerel dev'de `/ai-portfoyler` 200 döner ve bakım başlığı görünür. Ağ sekmesinde
    `/api/weekly-picks|ai-portfolio|apex-portfolio` isteği yok. Üç detay sayfası 307 ile `/ai-portfoyler`'e yönlenir.
 3. `curl -i localhost:3000/api/weekly-picks` (ve diğer ikisi) → `503`; gövdede `"maintenance":true` ve "kanıtlanmadan yeniden
-   gösterilmeyecek" metni var. Gövdede "Kısa süre içinde" yok. Viop ve firsatlar gövdesi değişmemiş.
+   gösterilmeyecek" ve "çıkış/stop bilgisi verilmeyecek" metni var. Gövdede "Kısa süre içinde" ve "güncellenmiyor" yok
+   (cron'lar sürdüğü için "güncellenmiyor" yanlış olur — borsa müdürü 2. tur). Viop ve firsatlar gövdesi değişmemiş.
 4. Masaüstü sidebar, mobil Diğer penceresi ve eski Navbar'da (ör. `/emtia-endeks`) "AI Portföyleri" ve "Haftanın
    Seçimleri" yok.
 5. `/bugun` masaüstü şeridinde "AI Portföyleri", "Haftanın seçimleri" ve "Detay →" yok, 3 istek de yok. `/bugun` oturumlu
@@ -316,8 +317,11 @@ production deploy'u demek.
     - `'US'` literali yalnız izin listesindeki dosyalarda geçer: `lib/ekonomi-takvimi.ts`, `app/haberler/TabTakvim.tsx`.
 13. `evaluate-engine` için önce test yazılır: `lib/__tests__/evaluate-engine-market.test.ts` — "signal_performance
     sorgusu `.or('market.eq.BIST,market.is.null')` çağırır".
-    - `runEvaluateEngine` istemciyi içeride kuruyor (`:196`). Mock için isteğe bağlı bir `supabase` parametresi eklenir;
-      varsayılanı `createAdminClient()`.
+    - `runEvaluateEngine` istemciyi `try` içinde kuruyor (`:203`). İmza `runEvaluateEngine(opts?: { supabase?: SupabaseClient })`;
+      `try` İÇİNDE `const supabase = opts?.supabase ?? createAdminClient();` (varsayılan parametre YAZILMAZ — env eksikken
+      hata `try` dışına fırlar ve izlenen `evaluate` cron'unun `{ error }` davranışı değişir). Çağıranlar
+      (`cron/evaluate:26`, `evaluate-signals:20`) değişmez. Mock zincirleme/thenable; test asıl sorguda (`:227`) `.or`
+      çağrısını sınar (yazılım müdürü 2. tur).
     - PR-B deploy'undan sonra: ilk 17:00 UTC `evaluate` koşusu 200 döner ve `signal_performance` güncellenir.
 14. `grep -rn "market.eq.BIST,market.is.null" app lib | wc -l` = **11**. `curl '/api/screener?market=all'` ve `?market=US`
     yalnız BIST satırı döndürür.
@@ -359,8 +363,8 @@ production deploy'u demek.
 **Changelog** (kategori: `yeni|iyilestirme|duzeltme`, `app/api/changelog/latest/route.ts:39`; Make.com üzerinden Telegram'a
 gider):
 - **PR-A** (patch, `iyilestirme`): "AI Portföyleri bölümü şimdilik kapatıldı: portföylerin al/sat kararları doğru ölçülmüş
-  bir geçmişle kanıtlanmadı. Kanıtlanmadan yeniden gösterilmeyecek. Bu portföylerdeki al/sat ve stop kararları artık
-  güncellenmiyor ve gösterilmiyor."
+  bir geçmişle kanıtlanmadı. Kanıtlanmadan yeniden gösterilmeyecek. Bu portföylerin al/sat ve stop kararları artık
+  gösterilmiyor ve bildirilmiyor; bu kararlara göre açılmış pozisyonlar için çıkış/stop bilgisi verilmeyecek."
 - **PR-B** (patch, `iyilestirme`): "Temalar sayfaları, ABD hisse detay sayfaları (ör. /hisse/AAPL) ve Gündem Merkezi'ndeki
   ABD haber sekmesi kaldırıldı; Temalar'daki ABD verisi Haziran 2026'dan kalmaydı. Uygulama şimdilik yalnız Borsa
   İstanbul'a odaklanıyor."
