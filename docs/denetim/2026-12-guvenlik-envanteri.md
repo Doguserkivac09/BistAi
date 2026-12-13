@@ -38,6 +38,16 @@
 - **[NOT] G10** `stripe/checkout:51`, `stripe/portal:36` dönüş URL'si `Origin` başlığından → yalnız `NEXT_PUBLIC_SITE_URL` (Stripe şu an pasif).
 - **[NOT] G9 temiz** `dev/*` prod'da 403 ya da yalnız Bearer ✓. *(Düzeltme, G-1 2026-12-13: `repair-evaluations` ve `swing-sicil` prod dışında kimliksiz açıktı, `eval-status` sır sormuyordu → dördü de `requireCron`; `eval-status` prod 403'ü korur. 🔵 merge bekliyor.)*
 - **[NOT] G1** `cron/aegis-us`, `cron/apex-us`, `cron/future-scores`, `cron/scan-us` `vercel.json`'da yok (yalnız elle). `middleware.ts:41-55` `/hisse/*` sayfasını oturuma bağlıyor ama `/api/hisse-analiz` açık — niyet kararı gerekli.
+- **[NOT] G1/G-2** *(G-1 incelemesi, 2026-12-13)* Yapısal cron kapısı testi (`lib/__tests__/cron-guard.test.ts`) yalnız
+  `app/api/{cron,dev}` altını tarar. Cron motorları (`lib/*-runner.ts`, `lib/evaluate-engine.ts` …) başka bir route'tan kapısız
+  import edilebilir — canlı örnek: `evaluate-signals` (sır yoksa açık POST, değerlendirme motorunu çağırır). → G-2'de import
+  kısıtı testi: cron motoru modülleri yalnız `app/api/{cron,dev}` ya da `requireCron`'lu route'tan import edilir.
+- **[NOT] G6/G10** *(G-1 incelemesi)* `firsat-picks-snapshot` (`route.ts:43-57`) `CRON_SECRET`'ı `Authorization: Bearer` ile
+  env'den kurulan URL'ye gönderiyor (`NEXT_PUBLIC_SITE_URL` → `VERCEL_PROJECT_PRODUCTION_URL` → `http://localhost`). Env yanlış/ele
+  geçirilmiş bir değere ayarlanırsa sır dışarı (ya da düz `http` üzerinden) gider. → istek yalnız `https` ve izinli host
+  (`NEXT_PUBLIC_SITE_URL` alanı / `bistai.vercel.app`) ise atılır; değilse atlanır ve loglanır (değer yazılmadan).
+- **[NOT] G6** *(G-1 incelemesi)* `requireCron` sırrın asgari uzunluğunu denetlemiyor (yalnız tanımlı/boşluksuz). Asgari uzunluk
+  kontrolü eklenirse **önce** M-1'de canlı sırrın uzunluğu teyit edilir (aksi halde tüm cronlar 503'e düşer).
 
 ## RLS durumu (migration'lardan; canlıda doğrulanacak)
 
@@ -188,10 +198,10 @@ Tüm CR satırlarında "olması gereken" = **yalnız Bearer CRON_SECRET** (bulgu
 | 131 | watchlist | SÖ | getUser :13/:28/:49 | ✓ | — |
 | 132 | weekly-picks | HA | yok (Yahoo fan-out :80) | HA + RL | — |
 | 133 | yukselis-adaylari | HA | yok | HA | — |
-| 134 | chart-image/[symbol] (`route.tsx`, G-1'de eklendi) | HA | yok; sembol regex :14; `runtime = 'edge'`; istek başına Yahoo `fetchOHLCV` :19; RL yok | HA + RL (G5) | kodda tüketici yok (grep `chart-image` app/components/lib = 0) |
+| 134 | chart-image/[symbol] (`route.tsx`; tabloya G-1'de eklendi — route eski, pilot sayımı `route.tsx`'i kaçırmıştı) | HA | yok; sembol regex :14; `runtime = 'edge'`; istek başına Yahoo `fetchOHLCV` :19; RL yok | HA + RL (G5) | kodda tüketici yok (grep `chart-image` app/components/lib = 0) |
 
 **Sınıf özeti (ana oturum sayımı):** HA 51 · OG 17 · SÖ 15 · CR 40 · WH 5 (yalnız `tradingview-alert` ve
-`stripe/webhook` sır yoksa kapalı/imzalı) · DH 5 = **133** (+ G-1'de eklenen `chart-image` `.tsx` route'u, HA → **134**). Yetki kontrolü olmadan yazan: `earnings-quality`,
+`stripe/webhook` sır yoksa kapalı/imzalı) · DH 5 = **133** (+ `chart-image` `.tsx` route'u, HA → **134**; tabloya G-1'de eklendi — route eski, pilot sayımı `route.tsx`'i kaçırmıştı). Yetki kontrolü olmadan yazan: `earnings-quality`,
 `tema-haberleri`, `hisse-analiz` (`ai_cache`), sır yoksa `evaluate-signals`, `changelog/latest`, `signals/latest`; pratikte
 39 cron. Yetkisiz kullanıcı verisi döndüren route bulunmadı (asıl açığa çıkma yolu RLS: `profiles`, `reports`, `signal_performance`).
 

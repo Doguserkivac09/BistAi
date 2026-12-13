@@ -12,14 +12,14 @@ Kapsam: `app/` (133 route, 63 sayfa), `lib/` (141 .ts, 31.933 satır), `componen
 
 ## En önemli 10 bulgu
 
-1. **(a) Cron yetkisi başlık sahteciliğine açık** — 40 cron'un 39'u `x-vercel-cron: 1` ile yetkili (güvenlik envanteri bulgu 1).
+1. **(a) Cron yetkisi başlık sahteciliğine açık** — 40 cron'un 39'u `x-vercel-cron: 1` ile yetkili (güvenlik envanteri bulgu 1). *(G-1, 2026-12-13: 40 cron + 4 dev `requireCron`'a geçti, `x-vercel-cron` tavanı 0 — 🔵 dal `claude/g1-cron-kapisi`, merge/deploy bekliyor.)*
 2. **(a) Sır yoksa açık uçlar** — `evaluate-signals`, `signals/latest`, `changelog/latest` (yan etkili), `scanner-stats`.
 3. **(a) Sahipsiz yazma ucu `/api/signal-performance`** — tek istemcisi `lib/performance.ts` ölü; oturumlu herkes global `signal_performance`'a istediği `entry_price/direction` ile service-role üzerinden yazabiliyor; `market` yazılmıyor (BIST istatistiğine karışır); `onConflict` 3 kolon, diğer yazıcılar 4.
 4. **(a) İstatistik sorguları karışık/kesik** — `/api/signal-stats` `days` ölü, market yok, limit yok (≤1000 satır); `cron/gunun-secimi` ve `/api/backtesting` market filtresiz; büyük tablolarda 15 sınırsız `select`.
 5. **(a) AI harcama koruması kısmi** — 16 `new Anthropic`, 5'i `ai-budget`'ta.
 6. **(a) 16 cron'da `maxDuration` yok** (`bulten`, `weekly-picks`, `ai-portfolio`, `apex-portfolio`…) — `cron/evaluate` 15 sn dersiyle aynı.
 7. **(b) Supabase/env tek kaynak değil** — 69 yerel admin istemcisi, 3 davranış (`!` 38 · fırlatan 21 · `null` 6); service-role 102 dosyada; `lib/env.ts` ölü; `process.env` 128 dosya / 35 anahtar; `ALPHAVANTAGE_API_KEY` ↔ `ALPHA_VANTAGE_API_KEY`; site URL 4 stratejiyle (`ters-portfolyo`, `chat` prod'da localhost'a düşebilir — `firsat_picks` boş kalma hatasının aynısı).
-8. **(b) Kopyalar** — cron yetki bloğu 44; sembol doğrulama 4 biçim (20 route'un ~9'unda yok); market filtresi 2 biçim; komisyon sabiti 11 kez (ondalık + yüzde); Yahoo v8 chart 6 yerde, 2 `yahoo-finance2` örneği.
+8. **(b) Kopyalar** — ~~cron yetki bloğu 44~~ *(G-1'de kapandı: tek `requireCron`; kalan 3 API-key `isAuthorized` kopyası → G-2)*; sembol doğrulama 4 biçim (20 route'un ~9'unda yok); market filtresi 2 biçim; komisyon sabiti 11 kez (ondalık + yüzde); Yahoo v8 chart 6 yerde, 2 `yahoo-finance2` örneği.
 9. **(c→b) Sessiz hatalar** — 159 sessiz `catch` (92 dosya) + 113 `.catch(() => varsayılan)` (64 dosya); veri katmanı hata durumunda `[]` → "veri yok" ile "hata" ayrılamıyor (İ3).
 10. **(c) Eski kabuk ve ölü kod** — 63 sayfanın 43'ü eski kabukta (35 gerçek sayfa, ~15,6 bin satır); 30 bileşen (~7,8 bin satır) yalnız eskiden erişiliyor; 11 ölü dosya; 63 hiç kullanılmayan export; çağıranı olmayan 24 route; 800+ satır 11 dosya; çekirdek hesap modülleri testsiz.
 
@@ -27,7 +27,7 @@ Kapsam: `app/` (133 route, 63 sayfa), `lib/` (141 .ts, 31.933 satır), `componen
 
 ### (a) Güvenlik / doğruluk riskine dokunanlar
 
-- [ÖNEMLİ] M1/G1 `app/api/cron/*/route.ts` (ör. `bulten:179`, `alerts:48`, `weekly-picks:54`) — `isVercelCron || Bearer`. → `requireCron()` yalnız Bearer, sır yoksa kapalı; önce Vercel'de `CRON_SECRET` doğrulanır. **Öncelik 1.**
+- [ÖNEMLİ] M1/G1 `app/api/cron/*/route.ts` (ör. `bulten:179`, `alerts:48`, `weekly-picks:54`) — `isVercelCron || Bearer`. → `requireCron()` yalnız Bearer, sır yoksa kapalı; önce Vercel'de `CRON_SECRET` doğrulanır. **Öncelik 1.** *(🔵 KISMİ, G-1 2026-12-13: kod dal `claude/g1-cron-kapisi`, merge/deploy bekliyor; runbook `docs/denetim/2026-12-g1-deploy-runbook.md`.)*
 - [ÖNEMLİ] M6/G1 `app/api/evaluate-signals/route.ts:14` — `!INTERNAL_TOKEN ||` → token yoksa açık POST, service-role ile `runEvaluateEngine()`; depoda çağıranı yok. → kaldır ya da `requireCron`.
 - [ÖNEMLİ] M6/G1 `signals/latest:32`, `changelog/latest:34`, `scanner-stats:38` — `if (!expected) return true`; `changelog/latest` `changelog_publish_log`'a yazıyor (:112/:134). → `requireApiKey` kapalı varsayılan.
 - [ÖNEMLİ] M5/M7 `app/api/signal-performance/route.ts:57-85` — yalnız alan varlığı kontrolü, service-role yazma, `market` yok, `onConflict` tutarsız (`cron/scan:137`, `cron/scan-us:238` 4 kolon); istemcisi ölü. → route + `lib/performance.ts` kaldır. **Öncelik 1.**
@@ -38,6 +38,9 @@ Kapsam: `app/` (133 route, 63 sayfa), `lib/` (141 .ts, 31.933 satır), `componen
 - [ÖNEMLİ] M2 — `maxDuration` yok: `macro`, `macro-refresh`, `price-alerts`, `portfolio-alerts`, `alerts`, `bulten`, `weekly-picks`, `weekly-picks-close`, `ai-portfolio`, `apex-portfolio`, `apex-us`, `aegis-us`, `gunun-secimi`, `haftanin-secimi-uzun`, `baby-picks-snapshot`, `baby-picks-evaluate`.
 - [ÖNEMLİ] M6 — `lib/data-providers.ts:117,138,197` yalnız `ALPHAVANTAGE_API_KEY`, `lib/alpha-vantage.ts:46` ikisi; site URL 4 strateji (`NEXT_PUBLIC_SITE_URL ?? localhost`: `ters-portfolyo:66`, `chat:143`, `stripe/*`; `NEXT_PUBLIC_APP_URL ?? investableedge.vercel.app`: `layout`, `sitemap`, `email-service`, `bulten`, `price-alerts`; `VERCEL_URL`: `haftanin-secimi-uzun:65`; `VERCEL_PROJECT_PRODUCTION_URL`: `firsat-picks-snapshot:49`). → tek `getSiteUrl()`.
 - [NOT] G — `app/api/scan-cache/route.ts:22` anon anahtarla okuyor; RLS anon okumaya izin veriyorsa bakımdaki fırsat verisi tarayıcıdan doğrudan okunabilir (API'deki 503 görünüşte koruma). → güvenlik doğrulaması.
+- [NOT] M1 *(G-1 incelemesi, 2026-12-13)* İki dosya gezici kopyası: `lib/__tests__/yardimci/cron-kapisi.ts:277-292` `kodDosyalari` (uzantı `/\.(m?[jt]sx?)$/`) ve `lib/ilkeler/tarama.ts:116-125` `dosyalariTopla` (uzantı `/\.tsx?$/`, kökler `app`/`components`/`lib`/`types` :130). Uzantı kümeleri farklı → aynı ağaçta farklı dosya kümeleri taranıyor. → tek gezici (`lib/ilkeler/` altında), uzantı kümesi parametre.
+- [NOT] M6 *(G-1 incelemesi)* `lib/env.ts:74` `ENV_TEMPLATE` dışa aktarılıyor ama hiçbir yerde import edilmiyor (ölü; `.env.local.example` ile ikinci kaynak). → adım 4'te silinir ya da şablon üretimine bağlanır.
+- [NOT] M7 *(G-1 incelemesi)* İlke taraması (`lib/ilkeler/tarama.ts:130`) ve `x-vercel-cron` tavanı (`lib/__tests__/ilkeler.test.ts:209`) `scripts/`'i kapsamıyor (sır taraması yalnız CI gitleaks). → tarama kümesine `scripts/` eklenebilir (önce mevcut ihlal sayımı, tavan yalnız küçülür).
 
 ### (b) Tek-kaynak modülleri (sonraki her düzeltmeyi ucuzlatır)
 
@@ -101,7 +104,7 @@ UI (`components/new/*`) yalnız API tüketir. İstemcide saf lib hesabı sunucud
 | `lib/env.ts` (canlandır) | tembel getter (erişimde eksikse hata, import anında değil); `getSiteUrl()`; AlphaVantage tek ad | 128 dosyada `process.env`, 4 site-URL stratejisi |
 | `lib/supabase/admin.ts` | `server-only`; `getAdmin()`/`tryGetAdmin()` | 69 `createAdmin*` |
 | `lib/supabase/server.ts`, `browser.ts` | mevcutlar taşınır, eski yol yeniden dışa aktarım | 3 yerel `@supabase/ssr` |
-| `lib/auth/guards.ts` | `requireUser`, `requireCron` (yalnız Bearer, `timingSafeEqual`, sır yoksa kapalı), `requireApiKey`, `requireDevOrCron` | 44 cron bloğu, 5 `isAuthorized`, 33 satır içi `getUser` |
+| `lib/auth/guards.ts` | `requireUser`, `requireCron` (yalnız Bearer, `timingSafeEqual`, sır yoksa kapalı — **G-1'de eklendi**), `requireApiKey` · ~~`requireDevOrCron`~~ gereksiz kaldı — G-1 dev uçlarına da `requireCron` uyguladı | ~~44 cron bloğu~~ (G-1), 3 API-key `isAuthorized` (+ `tradingview-alert` kendi webhook kontrolü), 33 satır içi `getUser` |
 | `lib/http/validate.ts` | zod: `parseSymbol`, `parseMarket`, `parseIntRange`, `parseTimeframe`, `parseBody` → 400 | 4 sembol biçimi, tipsiz gövdeler |
 | `lib/db/market-filter.ts` | `applyMarket(q, 'BIST'|'US')` | 22 elle filtre + filtresizler |
 | `lib/sources/yahoo/` | tek chart istemcisi, tek tembel `yahoo-finance2`, `DataResult` | 6 fetch, 2 örnek |
@@ -116,8 +119,8 @@ davranış değiştiren adım önce gözlem modunda; her yeni tek-kaynak modül�
 
 | # | Adım | Boyut | Risk | Ön koşul |
 |---|---|---|---|---|
-| 0 | İlke testine tavan sayaçlar (`createAdmin`, `process.env`, `x-vercel-cron`, `new Anthropic`, sessiz `catch`) | S | düşük | — |
-| 1 | `lib/auth/guards.ts` + 40 cron + 4 dev + 3 API-key + `evaluate-signals`; eksik 16 `maxDuration` | S–M | orta (`CRON_SECRET` yoksa tüm cron 401) | **kullanıcı:** Vercel'de `CRON_SECRET` ve `SOCIAL_API_KEY` doğrula; 1a gözlem/log, 1b başlık kapanır |
+| 0 | İlke testine tavan sayaçlar (`createAdmin`, `process.env`, `x-vercel-cron`, `new Anthropic`, sessiz `catch`) — **🔵 KISMİ (G-1):** `x-vercel-cron` tavanı 0 eklendi; diğer 4 sayaç kaldı | S | düşük | — |
+| 1 | `lib/auth/guards.ts` + 40 cron + 4 dev + 3 API-key + `evaluate-signals`; eksik 16 `maxDuration` — **🔵 KISMİ (G-1):** cron kısmı (40 cron + 4 dev, `requireCron`) yapıldı, merge bekliyor; kalan: 3 API-key `isAuthorized` kopyası + `evaluate-signals` (G-2), 16 `maxDuration` (G-1b) | S–M | orta (`CRON_SECRET` yoksa tüm cron 503) | **kullanıcı:** Vercel'de `CRON_SECRET` ve `SOCIAL_API_KEY` doğrula; 1a gözlem/log, 1b başlık kapanır |
 | 2 | Sahipsiz uçlar: `/api/signal-performance` + `lib/performance.ts` sil; `evaluate-signals`, `scan-cache`, `tarama/ai-summary` sil/guard | S | düşük | dış çağıran yok onayı |
 | 3 | `lib/supabase/*` + 69 kopya göçü | M | düşük | 0 |
 | 4 | `lib/env.ts` (tembel) + `getSiteUrl()` + AlphaVantage adı | S | düşük–orta | 3 |
