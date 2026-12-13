@@ -2,6 +2,17 @@
   "stage": "Pre-Alpha",
   "versions": [
     {
+      "version": "0.3.1",
+      "date": "2026-12-13",
+      "type": "patch",
+      "items": [
+        {
+          "category": "duzeltme",
+          "text": "Borsa durumu göstergesindeki 2026 bayram tarihleri tahminiydi ve bazıları yanlıştı; Borsa İstanbul takvimine göre düzeltildi. 2027 tatilleri ve ABD borsasının eksik tatili (Juneteenth) eklendi."
+        }
+      ]
+    },
+    {
       "version": "0.3.0",
       "date": "2026-09-16",
       "type": "minor",

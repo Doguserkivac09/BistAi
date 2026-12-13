@@ -11,7 +11,7 @@
  */
 
 import { NextResponse } from 'next/server';
-import { US_HOLIDAYS_2026 } from './time-align';
+import { abdTatilMi } from './time-align';
 
 function formatDateUS(d: Date): string {
   const y  = d.getFullYear();
@@ -28,7 +28,7 @@ function isUSTradingDay(d: Date): boolean {
   const et  = toETTime(d);
   const day = et.getDay();
   const ds  = formatDateUS(et);
-  return day !== 0 && day !== 6 && !US_HOLIDAYS_2026.includes(ds);
+  return day !== 0 && day !== 6 && !abdTatilMi(ds);
 }
 
 export function shouldRunUSCron(now?: Date): { shouldRun: boolean; reason: string } {
@@ -39,7 +39,7 @@ export function shouldRunUSCron(now?: Date): { shouldRun: boolean; reason: strin
 
   if (day === 6) return { shouldRun: false, reason: `Cumartesi — US Borsası kapalı (${ds})` };
   if (day === 0) return { shouldRun: true,  reason: 'Pazar — Pazartesi açılışı için hazırlık' };
-  if (!US_HOLIDAYS_2026.includes(ds)) return { shouldRun: true, reason: `Normal US iş günü (${ds})` };
+  if (!abdTatilMi(ds)) return { shouldRun: true, reason: `Normal US iş günü (${ds})` };
 
   // ABD tatil günü: yarın US trading day mi?
   const tomorrowUTC = new Date(d.getTime() + 24 * 60 * 60 * 1000);
