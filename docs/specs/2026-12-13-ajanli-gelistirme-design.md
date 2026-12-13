@@ -1,6 +1,6 @@
 # Ajanlı Geliştirme Sistemi — Tasarım
 
-> Tarih: 2026-12-13 · Durum: TASLAK v2 — mimari + güvenlik eklendi (onay bekliyor)
+> Tarih: 2026-12-13 · Durum: ONAYLANDI (2026-12-13) — v3: müdür katmanı eklendi
 > Kapsam: BistAi'nin bundan sonra projeye özel Claude Code ajanlarıyla, yazılı ürün
 > ilkelerine bağlı ve otomatik kontrollü biçimde geliştirilmesi.
 
@@ -29,8 +29,8 @@ dili buldu ("hüküm değil, gözlem") ama bu bir ekranın kararı, sistemin de�
 
 **Hedefler**
 - H1. Kısa, kontrol edilebilir bir **ürün ilkeleri** belgesi (`docs/ILKELER.md`).
-- H2. `.claude/agents/` altında **projeye özel 8 ajan** (bölüm 6) — mimari ve güvenlik
-  denetçileri dahil (kullanıcı talebi, 2026-12-13).
+- H2. `.claude/agents/` altında **projeye özel 10 ajan** (bölüm 6): 8 uzman + 2 müdür
+  (borsa müdürü, yazılım müdürü — kullanıcı talebi, 2026-12-13; bölüm 6.3).
 - H2b. Kısa, kontrol edilebilir **mimari ilkeleri** (`docs/MIMARI.md`, bölüm 5b) ve
   **güvenlik ilkeleri** (`docs/GUVENLIK.md`, bölüm 5c).
 - H3. Tip kontrolü + birim test + ilke testi + build + bağımlılık açığı taraması
@@ -268,6 +268,51 @@ yok; Bash yalnız okuma/test komutları için — bu talimatla sağlanır, izin 
 değil (`.claude/settings.json` GSD kancalarını taşıyor, dokunulmaz). Denetçi bir dosyayı
 değiştirmişse (`git status` ile görülür) çıktısı geçersiz sayılır.
 
+### 6.3 Müdür katmanı (kullanıcı talebi, 2026-12-13)
+
+Uzman ajanlar raporlarını alanlarının müdürüne verir; müdür raporları birleştirir,
+çelişkileri çözer, önceliklendirir ve **tek bir karar** üretir.
+
+```
+                    Ana oturum (koordinatör — kullanıcıyla konuşan)
+                     │                                   │
+          bistai-borsa-muduru                  bistai-yazilim-muduru
+   (yatırımcı için doğru, dürüst,           (sağlam, güvenli, bakımı
+    finansal olarak anlamlı mı?)             kolay, doğrulanmış mı?)
+          │                                            │
+   ├ bistai-durustluk-denetcisi              ├ bistai-gelistirici
+   ├ bistai-veri-denetcisi                   ├ bistai-mimari-denetcisi
+   └ bistai-istatistik-denetcisi             ├ bistai-guvenlik-denetcisi
+                                             └ bistai-dogrulayici
+          bistai-spec → iki müdürün de onayından geçer
+```
+
+**Teknik kısıt ve çözüm:** Claude Code'da bir alt ajan başka bir alt ajanı **başlatamaz**.
+Bu yüzden müdürler astlarını kendileri çağırmaz: ana oturum uzmanları (paralel) çalıştırır,
+çıktılarını ilgili müdüre verir; müdür "rapor alan ve karar veren" rolündedir. Hiyerarşi
+raporlama zincirinde gerçektir, başlatma zincirinde değil.
+
+**`bistai-borsa-muduru`** — borsa/yatırım uzmanı. Bakar: bu özellik yatırımcının işini
+gerçekten kolaylaştırıyor mu, İ1–İ9 ihlali var mı, finansal mantık doğru mu (BIST
+özellikleri: seans saatleri, tavan/taban, T+2 takas, komisyon/BSMV, temettü/bölünme
+düzeltmesi, enflasyon/reel getiri, VIOP teminat/fiziki teslimat), kullanıcı bunu
+yanlış anlayıp zarar görebilir mi. Spec aşamasında da görüş verir (ürün sahibi gözü).
+Araçlar: salt okuma. Çıktı: `KARAR: ONAY | DÜZELT | RED` + gerekçe + astlardan gelen
+bulguların birleştirilmiş, önceliklendirilmiş listesi.
+
+**`bistai-yazilim-muduru`** — yazılım uzmanı. Bakar: mimari/güvenlik/doğrulama raporlarını
+birleştirir, ENGELLEYİCİ'leri ayırır, geliştirilene gerçekten spec'teki şeyin yapılıp
+yapılmadığını kontrol eder, teknik borç kararını verir (şimdi düzelt / envantere yaz).
+Araçlar: salt okuma. Çıktı: borsa müdürüyle aynı biçim.
+
+**Karar kuralı:** iki müdürden biri RED veya DÜZELT diyorsa iş kullanıcıya "bitti" diye
+sunulmaz; ana oturum düzeltmeyi geliştiriciye geri yollar. Müdürler arasında çelişki
+varsa (ör. borsa müdürü "bu bilgi gerekli", yazılım müdürü "bu veri kaynağı güvenilmez")
+ana oturum ikisini de kullanıcıya özetler, **kararı kullanıcı verir**.
+
+**Küçük işte** müdür katmanı atlanır (uzman → doğrulayıcı yeterli); pilot envanterlerde
+müdürler kendi alanlarının envanterini birleştirip önceliklendirir.
+
 ### 6.2 Model seçimi
 Builder'a kalmış; öneri: denetçiler ve spec için güçlü model (kalite kritik), doğrulayıcı
 için hızlı/ucuz model yeterli.
@@ -275,16 +320,17 @@ için hızlı/ucuz model yeterli.
 ## 7. İş akışı (CLAUDE.md'ye yazılacak)
 
 **Büyük iş** (yeni ekran/özellik, skor/sinyal mantığı, veri kaynağı, AI talimatı):
-1. `bistai-spec` → spec → **kullanıcı onayı**
+1. `bistai-spec` → spec → iki müdürün görüşü → **kullanıcı onayı**
 2. `bistai-gelistirici` → kod + test
 3. Paralel: `bistai-durustluk-denetcisi` + `bistai-veri-denetcisi` +
-   `bistai-mimari-denetcisi` + `bistai-guvenlik-denetcisi`
+   `bistai-mimari-denetcisi` + `bistai-guvenlik-denetcisi` + `bistai-dogrulayici`
    (+ performans iddiası varsa `bistai-istatistik-denetcisi`).
    Hafifletme: değişiklik kullanıcı metnine dokunmuyorsa dürüstlük, route/auth/
    bağımlılık/env/DB'ye dokunmuyorsa güvenlik denetçisi atlanabilir — atlandığı
    özette yazılır.
-4. Bulgular düzeltilir → gerekirse ilgili denetçi tekrar
-5. `bistai-dogrulayici`
+4. Uzman raporları müdürlere: borsa müdürü (dürüstlük + veri + istatistik),
+   yazılım müdürü (mimari + güvenlik + doğrulayıcı) → ONAY / DÜZELT / RED
+5. DÜZELT/RED → geliştiriciye geri → ilgili uzman + müdür tekrar
 6. Kullanıcıya özet (ne değişti, denetçi sonuçları, doğrulama çıktısı) → **push onayı**
    → özellik dalına push → PR → CI yeşil → `main`'e merge (bölüm 8.1)
 7. `changelog.json` girişi + CLAUDE.md "güncel durum" güncellemesi
@@ -389,7 +435,7 @@ sistemin akışından geçer.
 
 ## 11. Başarı ölçütleri
 
-- 8 ajan dosyası repoda; her biri bir deneme işinde çağrılıp beklenen biçimde çıktı verdi.
+- 10 ajan dosyası repoda; her biri bir deneme işinde çağrılıp beklenen biçimde çıktı verdi.
 - CI yeşil; kasıtlı bir ihlal (yasak kelime / yeni AL literal'i) eklenince kırmızı oluyor.
 - CLAUDE.md ≤ ~200 satır; hiçbir bilgi kaybolmadı (arşivde).
 - Üç envanter belgesi var; dürüstlük envanterinde sicil durumu ölçülmüş, güvenlik
