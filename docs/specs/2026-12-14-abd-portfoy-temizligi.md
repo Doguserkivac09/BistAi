@@ -226,7 +226,7 @@ kullanıcıya habersiz olmamalı; ne yapılacağına kullanıcı karar verir (A�
     `docs/denetim/2026-12-abd-sicil-arsivi.md`'ye yazılır.
     - Açık pozisyonlar (`AKTIF = bekliyor/acik/cikiyor`, `lib/swing-sicil-runner.ts:30`; en uzun tutma 60 mum,
       `lib/swing-setup.ts:47`) durum bazında sayılır ve hem arşive hem deftere yazılır.
-    - Kapanmış örneklem sağdan sansürlüdür. Kod 2026-09-11'de devreye girdi (`847c59e`) ve karar anına (2026-12-13) kadar yaklaşık 65 işlem günü çalıştı; en uzun tutma 60 mum olduğundan süre dolumuna (`sure-doldu`) yalnız ilk birkaç günün sinyalleri ulaşabilirdi. Bu yüzden kapanmış örneklem yapısı gereği kısa sürede kapanan pozisyonlara kayar; hâlâ açık olanlar (sorgu 4) cron durduğu için hiç kapanmayacak. Bu sayılardan kural hakkında olumlu ya da olumsuz sonuç çıkarılmaz. Çıkış nedeni ve tutma süresi dağılımı: sorgu 5.
+    - Kapanmış örneklem sağdan sansürlüdür. Kod en erken 2026-09-11'de yazıldı (`847c59e`; gerçek ilk sinyal tarihi: sorgu 1 `ilk` sütunu) ve karar anına (2026-12-13) kadar en çok ~65 işlem günü çalışmış olabilir; en uzun tutma 60 mum olduğundan süre dolumuna (`sure-doldu`) yalnız ilk birkaç günün sinyalleri ulaşabilirdi. Bu yüzden kapanmış örneklem yapısı gereği kısa sürede kapanan pozisyonlara kayar; hâlâ açık olanlar (sorgu 4) cron durduğu için hiç kapanmayacak. Bu sayılardan kural hakkında olumlu ya da olumsuz sonuç çıkarılmaz. Çıkış nedeni ve tutma süresi dağılımı: sorgu 5.
       Bu yüzden **"yorumlanmaz"** etiketi zorunludur. `swing_sicil.sql` 'gecerli' dönse bile kural
       `SICIL_DEFTERI`'ne girmez. Arşive ayrıca çıkış nedeni sayım sorgusu ve kesim sorgusu (merge öncesi + deploy sonrası)
       girer; metinler `docs/denetim/2026-12-abd-sicil-arsivi.md` (rev. 4.1, borsa müdürü DÜZELT A3).

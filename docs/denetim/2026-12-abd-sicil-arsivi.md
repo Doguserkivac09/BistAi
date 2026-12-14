@@ -34,7 +34,7 @@ Kod PR-B ile silindi; son hali `git show 847c59e:lib/swing-setup.ts` ve `git sho
 
 ## Yorum kuralı
 
-- **"Yorumlanmaz" etiketi zorunludur.** Kapanmış örneklem sağdan sansürlüdür. Kod 2026-09-11'de devreye girdi (`847c59e`) ve karar anına (2026-12-13) kadar yaklaşık 65 işlem günü çalıştı; en uzun tutma 60 mum olduğundan süre dolumuna (`sure-doldu`) yalnız ilk birkaç günün sinyalleri ulaşabilirdi. Bu yüzden kapanmış örneklem yapısı gereği kısa sürede kapanan pozisyonlara kayar; hâlâ açık olanlar (sorgu 4) cron durduğu için hiç kapanmayacak. Bu sayılardan kural hakkında olumlu ya da olumsuz sonuç çıkarılmaz. Çıkış nedeni ve tutma süresi dağılımı: sorgu 5.
+- **"Yorumlanmaz" etiketi zorunludur.** Kapanmış örneklem sağdan sansürlüdür. Kod en erken 2026-09-11'de yazıldı (`847c59e`; gerçek ilk sinyal tarihi: sorgu 1 `ilk` sütunu) ve karar anına (2026-12-13) kadar en çok ~65 işlem günü çalışmış olabilir; en uzun tutma 60 mum olduğundan süre dolumuna (`sure-doldu`) yalnız ilk birkaç günün sinyalleri ulaşabilirdi. Bu yüzden kapanmış örneklem yapısı gereği kısa sürede kapanan pozisyonlara kayar; hâlâ açık olanlar (sorgu 4) cron durduğu için hiç kapanmayacak. Bu sayılardan kural hakkında olumlu ya da olumsuz sonuç çıkarılmaz. Çıkış nedeni ve tutma süresi dağılımı: sorgu 5.
 - **`swing_sicil.sql` `'gecerli'` dönse bile kural `SICIL_DEFTERI`'ne girmez** ve ürün yüzeyinde hüküm etiketi taşımaz (İ1).
 - APEX ABD ve Aegis ABD serileri zaten sicil sayılmıyordu (kıyas/giriş eksikliği; `scripts/sicil-olcum/README.md`):
   çıktıları yalnız betimleyicidir.
@@ -144,11 +144,12 @@ GROUP BY kind, exit_reason ORDER BY kind, exit_reason;
 SELECT max(updated_at), max(signal_date),
        count(*) FILTER (WHERE signal_date > '2026-12-13') AS karar_sonrasi_sinyal,
        count(*) FILTER (WHERE signal_date > '2026-12-13' AND status = 'kapali') AS karar_sonrasi_kapali,
+       count(*) FILTER (WHERE status = 'kapali' AND exit_date > '2026-12-13') AS karar_sonrasi_kapanan,
        count(*) FILTER (WHERE status = 'kapali') AS kapali_toplam
 FROM public.swing_sicil WHERE market = 'US';
 ```
 
-Deploy sonrası `max(updated_at)` deploy anından sonra olmamalı. Karar sonrası (2026-12-13'ten sonraki) sinyaller sorgu 1 (2)'de ayrılmaz, çünkü o sorgu `scripts/sicil-olcum/swing_sicil.sql`'in birebir kopyasıdır ve değiştirilmez; `karar_sonrasi_kapali` 0 değilse SONUÇ'a not düşülür. Merge öncesi ile deploy sonrası arasındaki `kapali_toplam` farkı da yazılır.
+Deploy sonrası `max(updated_at)` deploy anından sonra olmamalı. Karar sonrası (2026-12-13'ten sonraki) sinyaller sorgu 1 (2)'de ayrılmaz, çünkü o sorgu `scripts/sicil-olcum/swing_sicil.sql`'in birebir kopyasıdır ve değiştirilmez; `karar_sonrasi_kapali` 0 değilse SONUÇ'a not düşülür. Merge öncesi ile deploy sonrası arasındaki `kapali_toplam` farkı da yazılır. Karardan önce açılıp karardan sonra kapanan pozisyonlar `karar_sonrasi_kapanan` ile ayrıca yazılır.
 
 ### 7. ABD tarama verisinin son tarihi (changelog `duzeltme` maddesi için)
 
