@@ -103,6 +103,9 @@ yazılır: her anahtar için sayfa, API, cron ve nav davranışı. `aiPortfoyler
 
 **Maliyet:** Kapsamdaki 5 cron'un hiçbiri Anthropic kullanmıyor. Gizlemenin AI maliyetine etkisi yok.
 
+**Teknik ön koşul (geri açmada; Amaç 1'deki (a)-(d) ürün şartlarına ek, onları değiştirmez):** `/api/weekly-picks`'in Yahoo
+fan-out'una paylaşılan RL (güvenlik envanteri #132; yazılım müdürü, PR-A DÜZELT).
+
 ### PR-B: ABD envanteri
 Tarama: `grep -rniE "us-symbols|yahoo-us|us-market-guard|ENABLE_US|isUSSymbol|fetchOHLCVUS|'US'|\bABD\b|nasdaq|nyse|S&P|GSPC|swing|_us|-us"`
 (`app components lib scripts e2e middleware.ts`). Her silinecek modül için ayrıca importer araması yapıldı. Makro sonuçlar

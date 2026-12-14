@@ -33,6 +33,7 @@
  *   nav   → link TAMAMEN GİZLENİR (AppShell sidebar + Diğer, eski Navbar); Bugün
  *           şeridindeki portföy blokları ve 3 istek de kalkar
  *   Geri açma şartı (dördü birden): spec 2026-12-14-abd-portfoy-temizligi, Amaç 1 (a)-(d).
+ *   Teknik ön koşul: weekly-picks fan-out'una paylaşılan RL (güvenlik envanteri #132).
  *
  * ── VIOP (2026-09-10, kullanıcı kararı) ──────────────────────────────────────
  * VIOP ekranı kaldıraçlı türev kontratları için `Giriş / Stop / Hedef /

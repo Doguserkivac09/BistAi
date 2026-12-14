@@ -57,9 +57,9 @@ Tüm CR satırlarında "olması gereken" = **yalnız Bearer CRON_SECRET** (bulgu
 | # | Route | Sınıf | Mevcut kontrol | Olması gereken | Dış tüketici |
 |---|---|---|---|---|---|
 | 1 | aegis-us-portfolio | HA | yok (Yahoo fan-out) | HA + paylaşılan RL | — |
-| 2 | ai-portfolio | HA | yok | HA | — |
+| 2 | ai-portfolio | HA | bakım :23 (503, ilk deyim) | HA | — |
 | 3 | alerts | HA | RL :22 | HA | — |
-| 4 | apex-portfolio | HA | yok | HA | — |
+| 4 | apex-portfolio | HA | bakım :23 (503, ilk deyim) | HA | — |
 | 5 | apex-us-portfolio | HA | yok (Yahoo fan-out) | HA + RL | — |
 | 6 | baby-picks-performance | HA | yok | HA | — |
 | 7 | backtesting | OG | getUser :107, RL :98 (service-role, tüm tablo) | OG + RL + sunucu önbelleği | — |
@@ -187,7 +187,7 @@ Tüm CR satırlarında "olması gereken" = **yalnız Bearer CRON_SECRET** (bulgu
 | 129 | uzun-vade-firsatlar | HA | yok | HA | — |
 | 130 | viop | OG | bakım :23 + getUser :30 | ✓ | — |
 | 131 | watchlist | SÖ | getUser :13/:28/:49 | ✓ | — |
-| 132 | weekly-picks | HA | yok (Yahoo fan-out :80) | HA + RL | — |
+| 132 | weekly-picks | HA | bakım :34 (503, ilk deyim) | HA + RL | — |
 | 133 | yukselis-adaylari | HA | yok | HA | — |
 
 **Sınıf özeti (ana oturum sayımı; D-1 sonrası):** HA 50 · OG 17 · SÖ 15 · CR 40 · WH 5 (yalnız `tradingview-alert` ve
