@@ -63,8 +63,23 @@ describe('hisseBaslikEylemleri — BIST dışı sayfada düğmeler (kullanıcı 
       altSatir: true,
     })
   })
-  it('kapsamDisi → alarm, aracı kurum, Portföye Ekle ve alt satır gizli; izleme yıldızı KALIR', () => {
-    assert.deepEqual(hisseBaslikEylemleri(true), {
+  it('BIST hissesi izlemede olsa da olmasa da yıldız görünür', () => {
+    assert.equal(hisseBaslikEylemleri(false, false).izleme, true)
+    assert.equal(hisseBaslikEylemleri(false, true).izleme, true)
+  })
+  it('kapsamDisi + izlemede değil → alarm, aracı kurum, Portföye Ekle, alt satır VE izleme yıldızı gizli', () => {
+    const beklenen = {
+      fiyatAlarmi: false,
+      araciKurum: false,
+      portfoyeEkle: false,
+      izleme: false,
+      altSatir: false,
+    }
+    assert.deepEqual(hisseBaslikEylemleri(true), beklenen)
+    assert.deepEqual(hisseBaslikEylemleri(true, false), beklenen)
+  })
+  it('kapsamDisi + sayfa açıldığında izlemede → yalnız izleme yıldızı kalır (çıkarma yolu)', () => {
+    assert.deepEqual(hisseBaslikEylemleri(true, true), {
       fiyatAlarmi: false,
       araciKurum: false,
       portfoyeEkle: false,
@@ -81,8 +96,13 @@ describe('HisseDetayScreen — başlık eylemleri hisseBaslikEylemleri ile koşu
     return readFileSync(join(process.cwd(), 'components/new/HisseDetayScreen.tsx'), 'utf8')
   }
 
-  it('eylemler kapsamDisi kararından türetilir', async () => {
-    assert.match(await kaynak(), /const eylemler = hisseBaslikEylemleri\(kapsamDisi\)/)
+  it('eylemler kapsamDisi kararından ve açılıştaki izleme durumundan türetilir', async () => {
+    const k = await kaynak()
+    assert.match(k, /const eylemler = hisseBaslikEylemleri\(kapsamDisi, izlemedeyken\)/)
+    // izlemedeyken açılıştaki prop'tan başlar ve yalnız true'ya kilitlenir (aynı oturumda geri eklenebilsin)
+    assert.match(k, /const \[izlemedeyken, setIzlemedeyken\] = useState\(isInWatchlist\)/)
+    assert.match(k, /if \(watching\) setIzlemedeyken\(true\)/)
+    assert.doesNotMatch(k, /setIzlemedeyken\(false\)/, 'izlemedeyken false\'a dönmemeli')
   })
   it('PriceAlertButton ve BrokerLinkButton yalnız koşullu render edilir', async () => {
     const k = await kaynak()
@@ -103,12 +123,14 @@ describe('HisseDetayScreen — başlık eylemleri hisseBaslikEylemleri ile koşu
     }
     assert.match(k, /addOpen\s*&&\s*eylemler\.portfoyeEkle\s*&&/)
   })
-  it('izleme yıldızı koşulsuz kalır; alt satır (kısa ad + sektör) eylemler.altSatir ile koşullu', async () => {
+  it('izleme yıldızı eylemler.izleme ile koşullu; alt satır (kısa ad + sektör) eylemler.altSatir ile koşullu', async () => {
     const k = await kaynak()
-    const yildiz = k.indexOf('aria-label="İzleme listesi"')
-    assert.ok(yildiz > 0, 'izleme düğmesi bulunamadı')
-    const oncesi = k.slice(k.lastIndexOf('\n', k.lastIndexOf('<button', yildiz)) , yildiz)
-    assert.doesNotMatch(oncesi, /eylemler\./, 'izleme düğmesi koşula bağlanmamalı')
+    const yildizlar = [...k.matchAll(/aria-label="İzleme listesi"/g)]
+    assert.equal(yildizlar.length, 1, 'izleme düğmesi tek yerde olmalı')
+    const yildiz = yildizlar[0].index ?? 0
+    const dugme = k.lastIndexOf('<button', yildiz)
+    const oncesi = k.slice(Math.max(0, dugme - 80), yildiz)
+    assert.match(oncesi, /\{eylemler\.izleme\s*&&\s*\(?\s*<button\b/, 'izleme düğmesi eylemler.izleme ile koşullu olmalı')
     assert.match(k, /eylemler\.altSatir\s*&&\s*`\$\{analiz\?\.shortName \?\? '…'\}/)
   })
 })

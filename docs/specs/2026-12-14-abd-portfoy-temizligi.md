@@ -358,7 +358,8 @@ production deploy'u demek.
     - Aynı koşulda (kullanıcı kararı 2026-12-14; `lib/hisse-kapsam.ts` `hisseBaslikEylemleri`, test
       `lib/__tests__/hisse-kapsam.test.ts`): (a) fiyat alarmı düğmesi (`PriceAlertButton`) gösterilmez, yeni alarm
       kurulamaz — mevcut alarmları silme yolu (alarm listesi ekranı) değişmez; (b) "Portföye Ekle" (mobil + masaüstü) ve
-      `BrokerLinkButton` gösterilmez; (c) izleme yıldızı kalır — kullanıcı eski ABD kaydını çıkarabilir; (d) başlık alt
+      `BrokerLinkButton` gösterilmez; (c) izleme yıldızı yalnız sembol sayfa açıldığında izleme listesindeyse görünür (yalnız çıkarma; aynı oturumda
+      geri eklenebilir) — kullanıcı kararı 2026-12-14; (d) başlık alt
       satırında "…" ve " · Diğer" gösterilmez, alt satır boş kalır. BIST hisselerinde hiçbir şey değişmez. Sunucu tarafı
       sembol doğrulaması (portfolyo/price-alerts/watchlist) ayrı iş, güvenlik denetimli (mimari envanter PR-B tablosu).
 17. `git diff --stat` içinde `lib/apex-engine.ts`,

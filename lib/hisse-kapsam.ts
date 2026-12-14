@@ -37,7 +37,7 @@ export interface HisseBaslikEylemleri {
   araciKurum: boolean;
   /** "Portföye Ekle" düğmeleri + hızlı ekleme penceresi */
   portfoyeEkle: boolean;
-  /** İzleme listesi yıldızı */
+  /** İzleme listesi yıldızı (BIST dışında yalnız açılışta izlemedeyse — çıkarma yolu) */
   izleme: boolean;
   /** Başlık alt satırı (kısa ad · sektör) */
   altSatir: boolean;
@@ -45,15 +45,18 @@ export interface HisseBaslikEylemleri {
 
 /**
  * Kullanıcı kararı (2026-12-14): BIST dışı ve verisi boş sembolde yeni alarm/portföy kaydı
- * açılmasın ve "… · Diğer" gibi boş bilgi gösterilmesin. İzleme yıldızı kalır — kullanıcı eski
- * ABD kaydını listeden çıkarabilmeli. Sunucu tarafı sembol doğrulaması ayrı iştir (envanter).
+ * açılmasın ve "… · Diğer" gibi boş bilgi gösterilmesin. İzleme yıldızı yalnız ÇIKARMA için
+ * kalır: sembol sayfa açıldığında izleme listesindeyse görünür (eski ABD kaydı çıkarılabilsin),
+ * değilse gizlenir (yeni BIST dışı kayıt açılmasın). `izlemedeyken` çağıranda açılıştaki durumdan
+ * başlar ve yalnız true'ya kilitlenir — yanlışlıkla çıkaran kullanıcı aynı oturumda geri ekleyebilir.
+ * BIST hissesinde yıldız her zaman görünür. Sunucu tarafı sembol doğrulaması ayrı iştir (envanter).
  */
-export function hisseBaslikEylemleri(kapsamDisi: boolean): HisseBaslikEylemleri {
+export function hisseBaslikEylemleri(kapsamDisi: boolean, izlemedeyken?: boolean): HisseBaslikEylemleri {
   return {
     fiyatAlarmi: !kapsamDisi,
     araciKurum: !kapsamDisi,
     portfoyeEkle: !kapsamDisi,
-    izleme: true,
+    izleme: !kapsamDisi || izlemedeyken === true,
     altSatir: !kapsamDisi,
   };
 }

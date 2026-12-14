@@ -220,6 +220,9 @@ export function HisseDetayScreen({ sembol, isInWatchlist, savedSignalTypes }: Hi
   const [analiz, setAnaliz] = useState<HisseAnalizResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [watching, setWatching] = useState(isInWatchlist);
+  // Sayfa açıldığında izlemedeyse true; yalnız true'ya kilitlenir (BIST dışı sembolde yıldız = çıkarma yolu, aynı oturumda geri eklenebilir)
+  const [izlemedeyken, setIzlemedeyken] = useState(isInWatchlist);
+  useEffect(() => { if (watching) setIzlemedeyken(true); }, [watching]);
   const [watchBusy, setWatchBusy] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
 
@@ -367,8 +370,8 @@ export function HisseDetayScreen({ sembol, isInWatchlist, savedSignalTypes }: Hi
     mumSayisi: candles.length + dailyCandles.length,
     fiyat: currentPrice,
   });
-  // BIST dışı sayfada yeni alarm/portföy kaydı ve "… · Diğer" alt satırı yok; izleme yıldızı kalır (kullanıcı kararı 2026-12-14)
-  const eylemler = hisseBaslikEylemleri(kapsamDisi);
+  // BIST dışı sayfada yeni alarm/portföy kaydı ve "… · Diğer" alt satırı yok; izleme yıldızı yalnız açılışta izlemedeyse (kullanıcı kararı 2026-12-14)
+  const eylemler = hisseBaslikEylemleri(kapsamDisi, izlemedeyken);
   const changePercent = analiz?.changePercent ?? (
     lastDaily && prevDaily && prevDaily.close ? ((lastDaily.close - prevDaily.close) / prevDaily.close) * 100 : null
   );
@@ -996,9 +999,11 @@ export function HisseDetayScreen({ sembol, isInWatchlist, savedSignalTypes }: Hi
           <div className="flex items-center gap-2">
             {eylemler.araciKurum && <BrokerLinkButton sembol={sembol} />}
             {eylemler.fiyatAlarmi && <PriceAlertButton sembol={sembol} currentPrice={currentPrice ?? undefined} />}
-            <button onClick={toggleWatch} disabled={watchBusy} aria-label="İzleme listesi" aria-pressed={watching} className="disabled:opacity-50">
-              <StarIcon filled={watching} />
-            </button>
+            {eylemler.izleme && (
+              <button onClick={toggleWatch} disabled={watchBusy} aria-label="İzleme listesi" aria-pressed={watching} className="disabled:opacity-50">
+                <StarIcon filled={watching} />
+              </button>
+            )}
           </div>
           {/* Masaüstü: portföy aksiyonları topbar'da (emir dili değil, işlevsel) */}
           <div className="hidden items-center gap-2.5 lg:flex">
