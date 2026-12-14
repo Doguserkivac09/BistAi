@@ -9,8 +9,12 @@
 1. **Karar commit'i:** `DENEY-DEFTERI.md` H10 satırı "durduruldu — 2026-12-13 kullanıcı kararı, sonuca bakılmadan;
    gerekçe: kapsam (ABD evreni kaldırılıyor)" olarak işaretlendi. Commit: `docs(deney): H10 swing sicili durduruldu — sonuca
    bakılmadan, kapsam kararı` (dal `claude/abd-temizligi`; bu arşiv dosyasından önceki commit, `git log` ile doğrulanır).
-   Bu commit atıldığında `swing_sicil` tablosuna hiçbir sorgu koşulmamıştı.
-2. **Arşiv:** aşağıdaki üç SQL bir kez koşulur, çıktı olduğu gibi SONUÇ bölümüne yapıştırılır.
+   Bu commit atıldığında ajanlar swing_sicil'e sorgu koşmamıştı (kanıt: spec bc04fdf 'swing_sicil güncel n: Ölçülmedi';
+   commit sırası). /api/dev/swing-sicil özet ucu 2026-09-11'den beri CRON_SECRET ile erişilebilirdi; kullanıcının bakıp
+   bakmadığı kayıtlı değil (isteğe bağlı kullanıcı beyanı: <tarih>). Durdurma, ABD evreninin tamamını kaldırma kararının
+   parçasıdır, H10'a özgü değildir.
+2. **Arşiv:** aşağıdaki sorgular (1–7) bir kez koşulur, çıktı olduğu gibi SONUÇ bölümüne yapıştırılır. Kesim sorgusu (6)
+   merge öncesi ve deploy sonrası birer kez koşulur.
 3. Deney yeniden başlarsa **yeni H satırı** açılır; buradaki kayıtlarla birleştirilmez.
 
 ## Kimlik
@@ -30,9 +34,9 @@ Kod PR-B ile silindi; son hali `git show 847c59e:lib/swing-setup.ts` ve `git sho
 
 ## Yorum kuralı
 
-- **"Yorumlanmaz" etiketi zorunludur.** Deney erken durduruldu; kapanmış örneklem seçilidir (yalnız erken çıkış sinyali
-  alan pozisyonlar kapandı, 60 mumu dolduranlar ve hâlâ açık olanlar dışarıda). Bu sayılardan kural hakkında olumlu ya
-  da olumsuz sonuç çıkarılmaz.
+- **"Yorumlanmaz" etiketi zorunludur.** Kapanmış örneklem sağdan sansürlüdür: kısa tutulan (çoğu −DI/+DI kesişimiyle
+  çıkan) pozisyonlar fazla temsil edilir; uzun tutulanlar açık kaldı ve cron silindiği için hiç kapanmayacak. Bu
+  sayılardan kural hakkında olumlu ya da olumsuz sonuç çıkarılmaz. (Çıkış nedeni dağılımı: sorgu 5.)
 - **`swing_sicil.sql` `'gecerli'` dönse bile kural `SICIL_DEFTERI`'ne girmez** ve ürün yüzeyinde hüküm etiketi taşımaz (İ1).
 - APEX ABD ve Aegis ABD serileri zaten sicil sayılmıyordu (kıyas/giriş eksikliği; `scripts/sicil-olcum/README.md`):
   çıktıları yalnız betimleyicidir.
@@ -127,12 +131,50 @@ GROUP BY rule_version, kind, status
 ORDER BY rule_version, kind, status;
 ```
 
+### 5. Kapanmışların çıkış nedeni sayımı (H10)
+
+```sql
+SELECT kind, exit_reason, count(*), min(bars_held), max(bars_held)
+FROM public.swing_sicil
+WHERE market='US' AND rule_version='durum-v1-1d-di' AND status='kapali'
+GROUP BY kind, exit_reason ORDER BY kind, exit_reason;
+```
+
+### 6. Kesim sorgusu (H10) — merge öncesi ve deploy sonrası birer kez
+
+```sql
+SELECT max(updated_at), max(signal_date), count(*) FILTER (WHERE signal_date > '2026-12-13') AS karar_sonrasi_sinyal
+FROM public.swing_sicil WHERE market='US';
+```
+
+Deploy sonrası `max(updated_at)` deploy anından sonra olmamalı. Karar sonrası (2026-12-13'ten sonraki) sinyaller ayrıca
+sayılır, kapanmış örnekleme karıştırılmaz.
+
+### 7. ABD tarama verisinin son tarihi (changelog `duzeltme` maddesi için)
+
+```sql
+SELECT max(scanned_at) FROM scan_cache WHERE market='US';
+```
+
+Sonuç gelirse changelog 0.3.4 `duzeltme` maddesi "Temalar sayfalarındaki ABD verileri <AY YIL> tarihinden beri
+güncellenmiyordu ama güncelmiş gibi gösteriliyordu; Temalar sayfaları kaldırıldı." olur (spec, Changelog notu).
+
 ## SONUÇ
 
 > ⏳ **Kullanıcı SQL Editor'da çalıştıracak — merge öncesi doldurulur.**
 > Her sorgunun çıktısı olduğu gibi (tablo biçiminde) aşağıya yapıştırılır; koşum tarihi ve saati (UTC) yazılır.
 > Koşulamazsa "koşulamadı" yazılır ve kullanıcı onayı not edilir (spec Kabul 11).
 > **Etiket: yorumlanmaz.**
+
+**Yazım kuralları:**
+- Her sorgu bir kez koşulur; tekrar edilirse iki çıktı da kalır (D25).
+- Olumlu ve olumsuz sonuç aynı biçimde yazılır.
+- `DENEY-DEFTERI.md` H10 satırına yalnız sayılar girer: kapanmış sinyal n, kapanmış kontrol n, durum bazında açık n,
+  kesim tarihi. Ortalama, aralık ve `sicil_durumu` yazılmaz.
+- n < 30 → "kayıt yetersiz, oran yorumlanmaz" (D29).
+- `sicil_durumu` sütununun altına "bu arşivde anlamsız" yazılır.
+- **Kalıcı not:** kural ~150 örtük testten sonra seçildi (H9 "önceden kayıtlı: Hayır"); kontrol grubu sinyal başına aynı
+  gün 5 giriş → bağımsız değil, Welch aralığı dar; 0,4 puan komisyon bir varsayımdır.
 
 ### 1. swing_sicil.sql — (1) durum
 
@@ -150,11 +192,30 @@ _(boş)_
 
 _(boş)_
 
+> Not: Komisyon düşülmedi; S&P kıyası (spy.at(-5)) ile portföy getirisi (önceki görüntü) dönem olarak uyumsuz; prevVal=0
+> haftaları weekly_return=0 ile dolduruluyor; sicil_durumu sütunu geçersiz.
+
 ### 3. aegis_us.sql — (2) kapanmış işlem
 
 _(boş)_
 
 ### 4. Açık pozisyonlar (durum bazında)
+
+_(boş)_
+
+### 5. Çıkış nedeni sayımı
+
+_(boş)_
+
+### 6. Kesim sorgusu — merge öncesi
+
+_(boş)_
+
+### 6. Kesim sorgusu — deploy sonrası
+
+_(boş)_
+
+### 7. scan_cache ABD son tarama
 
 _(boş)_
 

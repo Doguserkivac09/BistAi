@@ -24,7 +24,7 @@
 | Seri | Telafi | Not |
 |---|---|---|
 | `veri_arsivi` | aynı gün: tam · sonraki gün: damga kayar | revizyonun `ilk_gorulme`'si geç koşu anıdır |
-| `swing_sicil` | ≤ 2 işlem günü kendiliğinden · ≥ 3 gün kalıcı | son 3 mum taranır. **Durduruldu, boşluk değil** (H10, 2026-12-13 kullanıcı kararı; cron 2026-12-14 PR-B ile silindi). Durdurma sonrası kayıt yokluğu günlüğe yazılmaz |
+| `swing_sicil` | ≤ 2 işlem günü kendiliğinden · ≥ 3 gün kalıcı | son 3 mum taranır. **Durduruldu, boşluk değil** (H10, 2026-12-13 kullanıcı kararı): cron PR-B deploy'u ile durdu (<tarih>). Durdurma sonrası kayıt yokluğu günlüğe yazılmaz |
 | `fund_prices` / `fund_scan_days` | tam | artımlı |
 | `firsat_picks` / `baby_picks` snapshot | **telafi edilemez** | yalnız o hafta hiç kayıt yoksa elle tetiklenir |
 | `firsat_picks` / `baby_picks` değerlendirme | **telafi edilemez** | ufuk fiyatı koşu anının `scan_cache.last_close`'u |

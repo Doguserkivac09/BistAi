@@ -1,5 +1,5 @@
 # AI Portföylerinin gizlenmesi + ABD evreninin koddan kaldırılması
-> 2026-12-14 (rev. 4) · Durum: İKİ MÜDÜR ONAY (2. tur; borsa B1 metni + yazılım evaluate-engine imzası işlendi) — KULLANICI ONAYI (2026-12-14: "Önerine göre devam edelim" — açık kararlar 1-6 önerilen biçimde; 6 = PR-A G-1 izlemesi kapandıktan sonra, ≥16 Ara ~11:00 UTC; 7 SELECT sonucu bekliyor, PR-B için) ·
+> 2026-12-14 (rev. 4.1 — ölçüm düzeltmesi + müdür DÜZELT (2026-12-14)) · Durum: İKİ MÜDÜR ONAY (2. tur; borsa B1 metni + yazılım evaluate-engine imzası işlendi) — KULLANICI ONAYI (2026-12-14: "Önerine göre devam edelim" — açık kararlar 1-6 önerilen biçimde; 6 = PR-A G-1 izlemesi kapandıktan sonra, ≥16 Ara ~11:00 UTC; 7 SELECT sonucu bekliyor, PR-B için) ·
 > **Uygulama:** 🔵 KISMİ — PR-A uygulandı (2026-12-14; dal `claude/ai-portfoy-gizleme`). PR-B: 🔵 KISMİ — PR-B uygulandı (2026-12-14; dal `claude/abd-temizligi`, push/merge edilmedi); H10 arşiv SONUÇ'u ve kullanıcı ABD sembol SELECT'i bekliyor (`docs/denetim/2026-12-abd-sicil-arsivi.md`).
 > İsteyen: kullanıcı (sözlü, 2026-12-13): "AI portföylerini vs kaldıralım şimdilik, onlara sonra döneriz. Şu an ABD verisine
 > hiç ihtiyacımız yok." Netleştirme: **1a** (AI Portföyleri ekrandan kalkar, cron'lar sürer, geri açma tek bayrak) · **2a**
@@ -63,7 +63,8 @@
   - Ekonomik takvimdeki ABD olayları (`lib/ekonomi-takvimi.ts`, `TabTakvim.tsx:17`).
 - **Market filtresi** (`market.eq.BIST,market.is.null`, bugün 10 satır; D2) **kalır**. DB'de `market='US'` satırları duruyor.
 - **Filtresiz sorgulardaki D2 riski** bu işle kapanmaz: `cron/gunun-secimi:57`, `backtesting:125,139`, `scan-cache:35`
-  (mimari envanter `:35`). Yeni ABD satırı yazılmayacak, ama eskileri DB'de kalıyor.
+  (mimari envanter `:35`), `signal-stats/route.ts:33` (kullanıcıya görünen İ2; mimari envanter `:34`), `cron/weekly-picks:81`
+  (rev. 4.1, borsa müdürü DÜZELT C). Yeni ABD satırı yazılmayacak, ama eskileri DB'de kalıyor.
 - **Tarihçeye dokunulmaz:** DB tabloları, `supabase/migrations/*`, `docs/arsiv/`, `docs/planlar/`, `docs/DERSLER.md`.
 - `scripts/sicil-olcum/{apex_us,aegis_us,swing_sicil}.sql` kalır (yalnız SELECT; tablolar durdukça geçerli).
 
@@ -225,11 +226,15 @@ kullanıcıya habersiz olmamalı; ne yapılacağına kullanıcı karar verir (A�
     `docs/denetim/2026-12-abd-sicil-arsivi.md`'ye yazılır.
     - Açık pozisyonlar (`AKTIF = bekliyor/acik/cikiyor`, `lib/swing-sicil-runner.ts:30`; en uzun tutma 60 mum,
       `lib/swing-setup.ts:47`) durum bazında sayılır ve hem arşive hem deftere yazılır.
-    - Kapanmış örneklem seçilidir (yalnız erken çıkanlar). Bu yüzden **"yorumlanmaz"** etiketi zorunludur.
-      `swing_sicil.sql` 'gecerli' dönse bile kural `SICIL_DEFTERI`'ne girmez.
+    - Kapanmış örneklem sağdan sansürlüdür: kısa tutulan (çoğu −DI/+DI kesişimiyle çıkan) pozisyonlar fazla temsil edilir;
+      uzun tutulanlar açık kaldı ve cron silindiği için hiç kapanmayacak. Bu sayılardan kural hakkında olumlu ya da olumsuz
+      sonuç çıkarılmaz. Bu yüzden **"yorumlanmaz"** etiketi zorunludur. `swing_sicil.sql` 'gecerli' dönse bile kural
+      `SICIL_DEFTERI`'ne girmez. Arşive ayrıca çıkış nedeni sayım sorgusu ve kesim sorgusu (merge öncesi + deploy sonrası)
+      girer; metinler `docs/denetim/2026-12-abd-sicil-arsivi.md` (rev. 4.1, borsa müdürü DÜZELT A3).
   - **(c) Kimlik.** Arşivde `rule_version = 'durum-v1-1d-di'` ile `lib/swing-setup.ts` ve `lib/swing-sicil-runner.ts`'in son
     commit'i (`847c59e`) yer alır. Deney yeniden başlarsa **yeni H satırı** açılır; eski kayıtlarla birleştirilmez.
-  - **(d) Boşluk günlüğü.** `BOSLUK-GUNLUGU.md:27` satırına "durduruldu, boşluk değil" notu düşülür.
+  - **(d) Boşluk günlüğü.** `BOSLUK-GUNLUGU.md:27` satırına "durduruldu, boşluk değil" notu düşülür; tarih: "cron PR-B
+    deploy'u ile durdu (<tarih>)" (deploy günü doldurulur; rev. 4.1).
 - **İ5, changelog:** Metin aşağıda; dürüstlük denetçisinden geçer.
 - **İ7, İ8:** Etki yok.
 
@@ -255,7 +260,15 @@ Bu iş hiçbir tabloya yazmaz. İleride temizlik istenirse sıra şu:
 -- DROP TABLE public.apex_us_decisions, public.apex_us_history, public.apex_us_positions,
 --            public.aegis_us_decisions, public.aegis_us_history, public.aegis_us_positions, public.swing_sicil;
 -- DELETE FROM public.scan_cache WHERE market='US';  -- future_scores, signal_performance aynı; önce count(*)
--- DELETE FROM public.ai_cache WHERE key LIKE 'tema-news-%';
+-- DELETE FROM public.ai_cache WHERE cache_key LIKE 'tema-news-%';  -- (rev. 4.1: kolon adı cache_key)
+```
+**Öneri (rev. 4.1, borsa müdürü (d); uygulanmadı, kullanıcı kararı):** PR-B sonrası ayrı ve isteğe bağlı iş. Sıra: arşiv →
+CSV yedek → `count(*)` → DELETE.
+```sql
+-- DELETE FROM public.scan_cache    WHERE market='US';   -- önerilir
+-- DELETE FROM public.future_scores WHERE market='US';   -- önerilir
+-- signal_performance market='US' SİLİNMEZ (kod BIST filtresiyle düzeltildi; tarihçe kalır)
+-- DELETE FROM public.ai_cache WHERE cache_key LIKE 'tema-news-%';  -- silinebilir
 ```
 Tablolar düşürülürse `scripts/sicil-olcum/{apex_us,aegis_us,swing_sicil}.sql` de silinir. BIST market filtreleri yine kalır
 (`market IS NULL` satırları).
@@ -331,13 +344,16 @@ production deploy'u demek.
       (`cron/evaluate:26`, `evaluate-signals:20`) değişmez. Mock zincirleme/thenable; test asıl sorguda (`:227`) `.or`
       çağrısını sınar (yazılım müdürü 2. tur).
     - PR-B deploy'undan sonra: ilk 17:00 UTC `evaluate` koşusu 200 döner ve `signal_performance` güncellenir.
-14. `grep -rn "market.eq.BIST,market.is.null" app lib | wc -l` = **11**. `curl '/api/screener?market=all'` ve `?market=US`
+14. `grep -rn "market.eq.BIST,market.is.null" app lib --exclude-dir=__tests__ | wc -l` = **12** (10 eski + `evaluate-engine`
+    asıl sorgu + kalan backlog sayımı; rev. 4.1 ölçüm düzeltmesi, yazılım müdürü). `curl '/api/screener?market=all'` ve `?market=US`
     yalnız BIST satırı döndürür.
 15. `bilinen-ihlaller.json` diff'i yalnız satır silme ya da sayı azaltmadan oluşur.
 16. Yerel dev:
     - `/temalar`, `/tema/AI`, `/apex-us-portfoyu`, `/api/tema-performans` → 404.
     - `/yatirim-radari`'da ABD düğmesi yok; Gündem Merkezi'nde (`/haberler`) ABD sekmesi yok.
-    - `/hisse/THYAO` (oturumlu; Kabul 5'teki kural) bugünkü gibi çalışır. `/hisse/AAPL` çökmeden "veri bulunamadı" gösterir.
+    - `/hisse/THYAO` (oturumlu; Kabul 5'teki kural) bugünkü gibi çalışır. `/hisse/AAPL` çökmeden şu metni gösterir (sembol
+      `BIST_SYMBOLS`'ta değil VE veri boş; `notFound()` yok; "— ₺" ve "Sektör medyanı henüz hesaplanmadı" görünmez): "Bu sembol
+      için Borsa İstanbul verisi bulunamadı. Uygulama şimdilik yalnız Borsa İstanbul hisselerini kapsıyor." (rev. 4.1)
 17. `git diff --stat` içinde `lib/apex-engine.ts`,
     `app/api/cron/{apex-portfolio,ai-portfolio,weekly-picks*,portfolio-alerts,future-scores-bist}/` ve `supabase/` yok.
 18. "PR-B öncesi SELECT" sonucu PR açıklamasında yazılı. Sonuç sıfırdan büyükse Açık soru 7'nin cevabı uygulanmış.
@@ -373,9 +389,17 @@ gider):
 - **PR-A** (patch, `iyilestirme`): "AI Portföyleri bölümü şimdilik kapatıldı: portföylerin al/sat kararları doğru ölçülmüş
   bir geçmişle kanıtlanmadı. Kanıtlanmadan yeniden gösterilmeyecek. Bu portföylerin al/sat ve stop kararları artık
   gösterilmiyor ve bildirilmiyor; bu kararlara göre açılmış pozisyonlar için çıkış/stop bilgisi verilmeyecek."
-- **PR-B** (patch, `iyilestirme`): "Temalar sayfaları, ABD hisse detay sayfaları (ör. /hisse/AAPL) ve Gündem Merkezi'ndeki
-  ABD haber sekmesi kaldırıldı; Temalar'daki ABD verisi Haziran 2026'dan kalmaydı. Uygulama şimdilik yalnız Borsa
-  İstanbul'a odaklanıyor."
+- **PR-B** (patch, iki madde; rev. 4.1, borsa müdürü DÜZELT A1 — koddan kanıtlı sürüm):
+  - `duzeltme`: "Temalar sayfalarındaki ABD verilerinin hangi tarihe ait olduğu gösterilmiyordu; Temalar sayfaları kaldırıldı."
+    (kanıt: silinen `api/tema-performans/route.ts:146` `timestamp = new Date()`)
+  - `iyilestirme`: "Uygulama şimdilik yalnız Borsa İstanbul hisselerini kapsıyor: Büyüyen Şirketler'deki ABD seçeneği, ABD
+    hisse detay sayfaları (ör. /hisse/AAPL) ve Gündem Merkezi'ndeki ABD haber sekmesi kaldırıldı."
+  - **Not:** G-1 runbook SELECT'i (`SELECT max(scanned_at) FROM scan_cache WHERE market='US';`) <AY YIL> verirse `duzeltme`
+    maddesi "Temalar sayfalarındaki ABD verileri <AY YIL> tarihinden beri güncellenmiyordu ama güncelmiş gibi gösteriliyordu;
+    Temalar sayfaları kaldırıldı." olur. `NEXT_PUBLIC_ENABLE_US=true` çıkarsa ikinci maddeye "Gelecek Şirketleri'ndeki ABD
+    sekmesi" eklenir. Sembol SELECT'i > 0 ve Açık soru 7 (a) ise üçüncü `iyilestirme` maddesi: "İzleme listende, portföyünde
+    ya da alarmlarında ABD hissesi varsa kayıtların silinmedi, ancak bu hisseler için artık güncel fiyat ve analiz
+    alınamıyor." Tarih alanı merge günü güncellenir.
 
 **Çalışacak denetçiler:**
 - **PR-A:** dürüstlük, mimari, güvenlik (3 API'nin yanıtı değişiyor), doğrulayıcı. Veri ve istatistik atlanır.
