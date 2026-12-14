@@ -14,7 +14,7 @@ Repo: `github.com/Doguserkivac09/BistAi` · Canlı: `bistai.vercel.app` · Ekip:
 
 Stack: Next.js 14 App Router · TypeScript · React 18 · Tailwind · Supabase (Postgres + Auth) ·
 Vercel (cron dahil) · Anthropic Claude · Yahoo Finance, TEFAS, İş Yatırım, TradingEconomics, FRED.
-Evren: 619 BIST sembolü (+ ABD listesi bazı ekranlarda).
+Evren: 619 BIST sembolü. ABD hisse evreni 2026-12'de koddan kaldırıldı (DB'deki eski ABD satırları duruyor; BIST market filtresi kalır). ABD makro göstergeleri (FRED, US10Y, VIX, DXY) kalır.
 
 ## İlkeler — her işten önce
 
@@ -107,7 +107,7 @@ Eski tasarımda kalan sayfalar var (eski Navbar/Footer ile) — mimari envanterd
 
 **Motorlar:** Fon motoru (TEFAS 643 + BES 364 fon, 240 gün; yalnız F3 "sert düşüş" uyarısı
 doğrulandı) · Veri arşivi (`veri_arsivi`, point-in-time revizyon günlüğü, hafta içi 19:00) ·
-Gizli swing sicili (`swing_sicil`, ABD 1g, ürün yüzeyinde yok) · Fırsat sicili (`firsat_picks`) ·
+Swing sicili (H10, ABD 1g) durduruldu, kodu silindi — `swing_sicil` tablosu kalır, arşiv `docs/denetim/2026-12-abd-sicil-arsivi.md` · Fırsat sicili (`firsat_picks`) ·
 Temel analiz yığını (Piotroski/Altman/Beneish/DuPont, peer, GARP) · Uzun vade kompozit · Büyüyen şirketler ·
 Haber etkisi (event-study) · Telegram yama notu (`/api/changelog/latest`) · TradingView→Telegram köprüsü.
 

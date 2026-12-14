@@ -125,8 +125,8 @@ Supabase bağlantısı BistAi projesini görmüyor. Koda göre yapısal durum:
 | 4 | Haftanın Seçimleri | `weekly_picks` | Kısmen | giriş uyumsuz (≤72 sa sinyal fiyatı vs karar anı XU100) → sicil sayılmaz |
 | 5 | Aegis BIST sanal portföy | `ai_portfolio_*` | Kısmen | bayat giriş + `bist_return` hiç yazılmıyor + komisyon yok → sicil sayılmaz |
 | 6 | APEX BIST | `apex_portfolio_*` | Evet | ölçülebilir (işlem bazlı); kısmi satışta `cost_basis` güncellenmiyor → `realized_pnl_pct` aşağı taraflı |
-| 7 | APEX US | `apex_us_*` | cron `vercel.json`'da yok | kıyas serisi (SPY) DB'de yok → sicil sayılmaz |
-| 8 | Aegis US | `aegis_us_*` | cron yok | `sp500_return` hata → 0 (sahte alfa) → sicil sayılmaz |
+| 7 | APEX US | `apex_us_*` | cron `vercel.json`'da yok → **kodu silindi (2026-12-14, PR-B)**; tablo kalır | kıyas serisi (SPY) DB'de yok → sicil sayılmaz; betimleyici arşiv `docs/denetim/2026-12-abd-sicil-arsivi.md` |
+| 8 | Aegis US | `aegis_us_*` | cron yok → **kodu silindi (2026-12-14, PR-B)**; tablo kalır | `sp500_return` hata → 0 (sahte alfa) → sicil sayılmaz; betimleyici arşiv `docs/denetim/2026-12-abd-sicil-arsivi.md` |
 | 9 | Yükseliş Adayları | `baby_picks` | Büyük ölçüde | ölçülebilir; 26h ufku en erken ~2026-12-22 |
 | 10 | Smart-signal verdict | `ai_cache` | **Yok** | kayıt tablosu gerekir |
 | 11 | Tarama confluence skoru | `scan_cache` | dolaylı | skor bandı bazında kayıt yok |
@@ -139,7 +139,7 @@ Supabase bağlantısı BistAi projesini görmüyor. Koda göre yapısal durum:
 | 21 | Bilanço "kâğıt üstü" uyarısı | `ai_cache` | — | risk uyarısı istisnası için DENEY-DEFTERI ölçümü |
 | 22 | Fon risk-ayarlı sıralama | `fund_prices` | fiyat geçmişi var | `fon-sert-dusus` defterde (tek kayıt) |
 | 23 | TradingView tarayıcı (özel) | `scanner_signals` | Var | kişisel |
-| 24 | Swing sicili (gizli) | `swing_sicil` | Evet, önceden kayıtlı (H10), kontrol grubu + `rule_version` | model örnek; kapanmış <30 iken yorumlanmaz |
+| 24 | Swing sicili (gizli) | `swing_sicil` | Evet, önceden kayıtlı (H10), kontrol grubu + `rule_version` → **durduruldu** (2026-12-13 kullanıcı kararı, sonuca bakılmadan; kod 2026-12-14 PR-B ile silindi, tablo kalır) | erken durduruldu, kapanmış örneklem seçili → **yorumlanmaz**; `'gecerli'` dönse bile `SICIL_DEFTERI`'ne girmez. Arşiv `docs/denetim/2026-12-abd-sicil-arsivi.md` |
 
 **Sonuç: bugün eşiği geçen kural yok; `SICIL_DEFTERI`'ne karar kaydı eklenemez.** Ortak yapısal sorunlar:
 hiçbir sicil tablosunda (swing hariç) `rule_version` yok; ~38 kural×ufuk ölçülüyor ve hiçbiri DENEY-DEFTERI'nde önceden

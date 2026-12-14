@@ -1,6 +1,6 @@
 # AI Portföylerinin gizlenmesi + ABD evreninin koddan kaldırılması
 > 2026-12-14 (rev. 4) · Durum: İKİ MÜDÜR ONAY (2. tur; borsa B1 metni + yazılım evaluate-engine imzası işlendi) — KULLANICI ONAYI (2026-12-14: "Önerine göre devam edelim" — açık kararlar 1-6 önerilen biçimde; 6 = PR-A G-1 izlemesi kapandıktan sonra, ≥16 Ara ~11:00 UTC; 7 SELECT sonucu bekliyor, PR-B için) ·
-> **Uygulama:** 🔵 KISMİ — PR-A uygulandı (2026-12-14; dal `claude/ai-portfoy-gizleme`, push/merge edilmedi, denetçi turu bekliyor). PR-B başlamadı.
+> **Uygulama:** 🔵 KISMİ — PR-A uygulandı (2026-12-14; dal `claude/ai-portfoy-gizleme`). PR-B: 🔵 KISMİ — PR-B uygulandı (2026-12-14; dal `claude/abd-temizligi`, push/merge edilmedi); H10 arşiv SONUÇ'u ve kullanıcı ABD sembol SELECT'i bekliyor (`docs/denetim/2026-12-abd-sicil-arsivi.md`).
 > İsteyen: kullanıcı (sözlü, 2026-12-13): "AI portföylerini vs kaldıralım şimdilik, onlara sonra döneriz. Şu an ABD verisine
 > hiç ihtiyacımız yok." Netleştirme: **1a** (AI Portföyleri ekrandan kalkar, cron'lar sürer, geri açma tek bayrak) · **2a**
 > (ABD'ye ait her şey koddan silinir, swing sicili dahil; DB kayıtları kalır, DROP yok).
@@ -107,6 +107,8 @@ yazılır: her anahtar için sayfa, API, cron ve nav davranışı. `aiPortfoyler
 fan-out'una paylaşılan RL (güvenlik envanteri #132; yazılım müdürü, PR-A DÜZELT).
 
 ### PR-B: ABD envanteri
+> 🔵 KISMİ — PR-B uygulandı (2026-12-14); H10 arşiv SONUÇ'u ve kullanıcı ABD sembol SELECT'i bekliyor. Merge en erken 16 Ara ~11:00 UTC (G-1 izlemesi).
+
 Tarama: `grep -rniE "us-symbols|yahoo-us|us-market-guard|ENABLE_US|isUSSymbol|fetchOHLCVUS|'US'|\bABD\b|nasdaq|nyse|S&P|GSPC|swing|_us|-us"`
 (`app components lib scripts e2e middleware.ts`). Her silinecek modül için ayrıca importer araması yapıldı. Makro sonuçlar
 ayıklandı.

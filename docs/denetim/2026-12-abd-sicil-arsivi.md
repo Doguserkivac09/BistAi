@@ -157,3 +157,55 @@ _(boş)_
 ### 4. Açık pozisyonlar (durum bazında)
 
 _(boş)_
+
+## Ek: PR-B öncesi kullanıcı sembol SELECT'i (spec "PR-B öncesi SELECT", Açık soru 7)
+
+> ⏳ **Kullanıcı SQL Editor'da çalıştıracak — sonuç PR açıklamasına yazılır (Kabul 18).** Sonuç sıfırdan büyükse
+> Açık soru 7'nin cevabı uygulanmadan PR-B merge edilmez.
+
+Dizi, `lib/us-symbols.ts` `US_SYMBOL_LIST`'ten üretildi (538 sembol, tekrarsız; dosya PR-B ile silindi, son hali
+`git show 57b68ee:lib/us-symbols.ts`). Yalnız SELECT.
+
+```sql
+WITH us(s) AS (SELECT unnest(ARRAY[
+  'AAPL','MSFT','NVDA','GOOGL','META','AVGO','CRM','ORCL','ADBE','ACN','IBM','TXN','QCOM','INTC','ADI','KLAC',
+  'LRCX','AMAT','MU','CDNS','SNPS','CSCO','HPE','HPQ','NTAP','CTSH','GRMN','KEYS','ANSS','AKAM','FFIV','CDW',
+  'VRSN','ZBRA','EPAM','JNPR','SAP','ASML','ANET','ADSK','WDC','GDDY','MPWR','MCHP','SWKS','GLW','TEL','APH',
+  'LLY','UNH','JNJ','MRK','ABBV','ABT','TMO','DHR','BMY','AMGN','GILD','ISRG','PFE','MDT','BSX','SYK','ZTS',
+  'CVS','HUM','CNC','CI','VRTX','REGN','BIIB','DXCM','BAX','BDX','EW','HOLX','IDXX','IQV','A','ALGN','MCK',
+  'CAH','ABC','RMD','MOH','ZBH','GEHC','PODD','EXAS','INCY','HSIC','LH','DGX','HCA','CRL','WAT','MTD','PKI',
+  'JPM','BAC','WFC','C','GS','MS','BLK','SCHW','AXP','COF','DFS','SYF','USB','TFC','PNC','BK','STT','ICE','CME',
+  'CBOE','SPGI','MCO','MSCI','V','MA','PYPL','FIS','FISV','GPN','NDAQ','KKR','BX','APO','PGR','ALL','TRV','CB',
+  'HIG','AFL','MET','PRU','MMC','AON','WTW','TROW','RF','HBAN','CFG','KEY','MTB','ZION','AJG','BRO','CINF','GL',
+  'RE','SEIC','XOM','CVX','COP','EOG','SLB','VLO','PSX','MPC','OXY','DVN','HAL','BKR','APA','OKE','KMI','WMB',
+  'ET','EQT','MRO','CTRA','RTX','BA','LMT','GE','HON','CAT','UPS','DE','NOC','GD','ITW','EMR','ETN','PH','ROK',
+  'CMI','FAST','ODFL','TDG','CARR','OTIS','IR','CTAS','SWK','GWW','LHX','RSG','WM','AME','FTV','LDOS','SAIC',
+  'XYL','PNR','CPRT','VRSK','AGCO','PWR','XPO','FDX','DAL','UAL','AAL','LUV','PCAR','HII','HEI','HWM','CHRW',
+  'JBHT','SAIA','GXO','GNRC','MAS','RRX','AMZN','TSLA','HD','MCD','NKE','LOW','SBUX','TGT','BKNG','YUM','CMG',
+  'HLT','MAR','GM','F','ORLY','AZO','ULTA','ROST','TJX','BBWI','EL','LULU','LVS','MGM','WYNN','RCL','CCL',
+  'NCLH','EXPE','ABNB','EBAY','DPZ','HAS','MAT','APTV','BWA','LKQ','DG','DLTR','BBY','RL','TPR','CPRI','WMT',
+  'COST','PG','KO','PEP','MO','PM','MDLZ','KMB','CL','GIS','HSY','TSN','ADM','BG','HRL','K','CAG','MKC','CHD',
+  'CLX','MNST','STZ','WBA','KR','SYY','DIS','NFLX','CMCSA','T','VZ','CHTR','TMUS','FOXA','LYV','OMC','IPG',
+  'PARA','WBD','LIN','APD','ECL','NEM','FCX','NUE','SHW','ALB','PPG','DD','CF','VMC','MLM','BLL','IP','PKG',
+  'AVY','CE','FMC','EMN','OLN','RPM','CTVA','WRK','SEE','SON','MOS','GPC','MHK','IT','BR','TRU','FNF','WU',
+  'CSGP','POOL','GEN','NVT','J','FICO','PAYC','TECH','IDCC','NWSA','MKL','CBSH','UMBF','EWBC','LECO','LFUS',
+  'EXPO','RGA','PRGO','CTLT','JAZZ','AMD','ARM','SMCI','MRVL','ON','NXPI','WOLF','PANW','CRWD','FTNT','ZS',
+  'OKTA','NET','S','CYBR','TENB','VRNS','QLYS','RBRK','CHKP','ESTC','DT','NOW','DDOG','SNOW','PLTR','WDAY',
+  'VEEV','HUBS','BILL','MDB','GTLB','NTNX','TWLO','ZM','DOCU','TTD','MNDY','DUOL','APP','U','TEAM','SNAP',
+  'PINS','RBLX','ROKU','SPOT','MELI','SHOP','SE','PDD','BIDU','JD','HOOD','SOFI','AFRM','UPST','NU','MSTR',
+  'COIN','SQ','MRNA','BNTX','ILMN','NVAX','PCVX','NBIX','ALNY','BMRN','EXEL','SRPT','ARWR','HIMS','RIVN','NIO',
+  'XPEV','LI','VRT','TEM','NBIS','CRDO','ALAB','AMBA','SMTC','PATH','NICE','CFLT','GRAB','GLBE','BRZE','SMAR',
+  'RXRX','LAZR','IOT','NEE','DUK','SO','D','AEP','XEL','WEC','CMS','ETR','EXC','CEG','SRE','ED','AWK','DTE',
+  'PCG','AES','VST','PLD','AMT','EQIX','SPG','O','PSA','WY','VICI','WELL','AVB','EQR','NNN','EXR','INVH','CCI',
+  'SBAC','RGTI','IONQ','QBTS','ARQQ','QUBT','RKLB','ASTS','LUNR','IRDM','PL','BKSY','SATS','VSAT','KTOS','AVAV',
+  'RDW','SPIR','GSAT','AI','BBAI','SOUN','IREN','JOBY','ACHR','MARA','RIOT','CLSK','BITF','CIFR','PLUG','FCEL',
+  'BE','PTON','BYND','LCID','FVRR','UPWK','ETSY','DLO','STNE','PAGS'
+]::text[]))
+SELECT 'portfolyo_pozisyonlar' t, count(*), count(DISTINCT user_id) FROM public.portfolyo_pozisyonlar WHERE upper(trim(sembol)) IN (SELECT s FROM us)
+UNION ALL SELECT 'watchlist',      count(*), count(DISTINCT user_id) FROM public.watchlist      WHERE upper(trim(sembol)) IN (SELECT s FROM us)
+UNION ALL SELECT 'price_alerts',   count(*), count(DISTINCT user_id) FROM public.price_alerts   WHERE upper(trim(sembol)) IN (SELECT s FROM us)
+UNION ALL SELECT 'signal_tracker', count(*), count(DISTINCT user_id) FROM public.signal_tracker WHERE upper(trim(sembol)) IN (SELECT s FROM us)
+UNION ALL SELECT 'saved_signals',  count(*), count(DISTINCT user_id) FROM public.saved_signals  WHERE upper(trim(sembol)) IN (SELECT s FROM us);
+```
+
+**Sonuç:** _(boş — kullanıcı çalıştıracak)_

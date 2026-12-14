@@ -2,6 +2,17 @@
   "stage": "Pre-Alpha",
   "versions": [
     {
+      "version": "0.3.4",
+      "date": "2026-12-14",
+      "type": "patch",
+      "items": [
+        {
+          "category": "iyilestirme",
+          "text": "Temalar sayfaları, ABD hisse detay sayfaları (ör. /hisse/AAPL) ve Gündem Merkezi'ndeki ABD haber sekmesi kaldırıldı; Temalar'daki ABD verisi Haziran 2026'dan kalmaydı. Uygulama şimdilik yalnız Borsa İstanbul'a odaklanıyor."
+        }
+      ]
+    },
+    {
       "version": "0.3.3",
       "date": "2026-12-14",
       "type": "patch",
