@@ -193,7 +193,7 @@ davranış değiştiren adım önce gözlem modunda; her yeni tek-kaynak modül�
 | `app/layout.tsx:2` `next/font/google` build sırasında ağ istiyor (ağsız CI/yerelde build kırılabilir) | açık | ayrı iş: `next/font/local` |
 | `portfolyo`, `price-alerts`, `watchlist` API'leri sembolü sunucu tarafında BIST listesine karşı doğrulamıyor (ABD sembolü eklenebilir; `portfolyo/route.ts:54-75`) | açık — kullanıcı kararı 2026-12-14: ayrı iş, güvenlik denetimli; UI tarafı PR-B'de gizlendi (`lib/hisse-kapsam.ts` `hisseBaslikEylemleri`: BIST dışı sayfada fiyat alarmı, aracı kurum, Portföye Ekle ve alt satır yok; izleme yıldızı yalnız sayfa açıldığında izlemedeyse — eski kayıt çıkarılabilsin) | ayrı iş (güvenlik dahil); sunucu doğrulamasında `lib/hisse-kapsam.ts` `BIST_KUMESI` yeniden kullanılır, kopya küme açılmaz. Mevcut ABD alarmlarını/kayıtlarını silme yolları (alarm listesi, portföy, izleme listesi) açık kalmalı |
 
-### BIST-only okuyucular spec'inden kalan notlar (2026-12-14, ayrı iş; `docs/specs/2026-12-14-bist-only-okuyucular.md` rev 2)
+### BIST-only okuyucular spec'inden kalan notlar (2026-12-14, ayrı iş; `docs/specs/2026-12-14-bist-only-okuyucular.md` rev 2–3)
 
 | Konu | Durum | Öneri |
 |---|---|---|
@@ -201,4 +201,5 @@ davranış değiştiren adım önce gözlem modunda; her yeni tek-kaynak modül�
 | M7 — `cron/apex-portfolio:93-106` `dynamicWinRate` hesaplanıyor ama hiç okunmuyor (grep: yalnız `:93`, `:104`) | açık | ölü değişken ve sorgusu silinir (yukarıdaki spec'le) |
 | `app/api/sinyal-gecmisi/route.ts:87-89,106-107` düşüş sinyalinde `return_7d < 0` başarı sayılıyor; `return_7d` zaten yön düzeltmeli → D1 çift çevirme (başarı/başarısızlık ters); komisyon düşülmüyor. Tüketici eski `HisseDetailClient.tsx:1409` (`components/SinyalGecmisi.tsx`) | açık | `success = return_7d > 0` her yönde (komisyonla `> 0.004`); edge-engine D1 düzeltmesiyle (`:34`) aynı iş olabilir. Dürüstlük envanterinde de |
 | `signal-performance` POST `onConflict` / global yazma | (a) `:33` maddesine eklendi | — |
+| `app/api/backtesting/route.ts:137-147` sayfa sorguları `.order()`suz; `.range()` sayfaları ayrı istekler olarak paralel → istekler arasında sıra sabit değil, sayfalar çakışabilir ya da satır atlanabilir (yinelenen/eksik sinyal → backtest istatistiği sapar). Sayım (`:124-128`) `direction` filtresi taşımıyor (`:144` yalnız sayfalara; fazladan boş sayfa, kayıp değil); sayım ve sayfalar ayrı anlarda okunuyor; PostgREST `max_rows` < 1000 ise her sayfa kesilir (bist-only spec rev 3) | açık | sayfalara benzersiz kararlı sıra (`.order('entry_time').order('id')`; `id` uuid PK `20260224_signal_performance.sql:4`), sayıma sayfalarla aynı filtreler; tercihen `id` imleçli sıralı sayfalama. bist-only işi yalnız market filtresini ekler. Sayılar değişebilir → borsa müdürü önce/sonra görür |
 

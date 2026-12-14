@@ -50,7 +50,7 @@ D-1 ile `/api/ticker` silindi (2026-12-13) → **132**. PR-B ile 11 route silind
   (`NEXT_PUBLIC_SITE_URL` alanı / `bistai.vercel.app`) ise atılır; değilse atlanır ve loglanır (değer yazılmadan).
 - **[NOT] G6** *(G-1 incelemesi)* `requireCron` sırrın asgari uzunluğunu denetlemiyor (yalnız tanımlı/boşluksuz). Asgari uzunluk
   kontrolü eklenirse **önce** M-1'de canlı sırrın uzunluğu teyit edilir (aksi halde tüm cronlar 503'e düşer).
-- **[ÖNEMLİ] G3/G5** *(bist-only okuyucular spec'i, 2026-12-14; önceden var)* `app/api/signal-performance/route.ts:71-87` oturumlu
+- **[ÖNEMLİ] G2/G4 (G3 bağlamı)** *(bist-only okuyucular spec'i, 2026-12-14; önceden var)* `app/api/signal-performance/route.ts:71-87` oturumlu
   her kullanıcıya service-role ile global `signal_performance`'a kendi seçtiği `sembol/direction/entry_price/entry_time` ile satır
   yazdırıyor (yalnız alan varlığı kontrolü). Satır `user_id` taşıyor ama global istatistik okuyucuları (`signal-stats`, `backtesting`,
   `cron/ai-portfolio` …) `user_id` filtrelemiyor → değerlendirilince BIST istatistiğine karışır (veri zehirleme). Route tablosu #110
@@ -187,7 +187,7 @@ Tüm CR satırlarında "olması gereken" = **yalnız Bearer CRON_SECRET** (bulgu
 | 107 | screener | HA | yok | HA | — |
 | 108 | sectors | HA | RL :32 | HA | — |
 | 109 | sectors/ai-summary | OG | getUser :101, RL :93 (AI bütçesiz, istemci girdili global önbellek) | OG + ai-budget + sunucu verisi | — |
-| 110 | signal-performance | OG | getUser :52, RL :45 (service-role, kendi user_id) | ✓ | — |
+| 110 | signal-performance | OG | getUser :52, RL :45 (service-role, kendi user_id) | ✓ → bkz. G2/G4 maddesi | — |
 | 111 | signal-stats | HA | yok | HA | — |
 | 112 | signal-stats-summary | HA | yok | HA | — |
 | 113 | signal-tracker | SÖ | getUser + user_id (service-role) | SÖ, oturum istemcisi | — |
