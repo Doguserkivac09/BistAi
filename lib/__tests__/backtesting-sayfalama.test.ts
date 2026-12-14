@@ -55,8 +55,13 @@ describe('backtesting route bağlantısı', () => {
     assert.equal(n, 2)
   })
 
-  it('route içinde elle yazılmış evaluated/entry_time/direction filtresi kalmadı', () => {
-    assert.doesNotMatch(src, /\.(eq|gte)\(\s*['"`](evaluated|entry_time|direction)['"`]/)
+  it('route içinde elle yazılmış PostgREST filtresi yok (hepsi yardımcıdan)', () => {
+    assert.doesNotMatch(src, /\.(eq|neq|gt|gte|lt|lte|in|is|or|not|match|like|ilike|contains|filter)\(\s*['"`{]/)
+  })
+
+  it('iki çağrı da aynı filtre nesnesini alır', () => {
+    const n = src.match(/backtestingFiltrele\([^;]*?,\s*filtre\s*,?\s*\)/g)?.length ?? 0
+    assert.equal(n, 2)
   })
 
   it('sayfa sorgusu benzersiz id ile sıralı', () => {
