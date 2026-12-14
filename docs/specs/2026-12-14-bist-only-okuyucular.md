@@ -1,9 +1,12 @@
 # BIST-only okuyucular: `signal_performance` / `scan_cache` / `future_scores` market filtresi tek yardımcıda
-> 2026-12-14 · Durum: TASLAK rev 2 (müdür DÜZELT uygulandı) · İsteyen: mimari envanter PR-B tablosu "Öncelik yüksek" + M1 notu
-> (`docs/denetim/2026-12-mimari-envanteri.md:184,188`) · Bağımlılık: PR-B (#21) merge'ünden sonra
+> 2026-12-14 · Durum: TASLAK rev 3 (tur 2 notları uygulandı) · İsteyen: mimari envanter PR-B tablosu "Öncelik yüksek" + M1 notu
+> (`docs/denetim/2026-12-mimari-envanteri.md:184,188`) · Bağımlılık: PR-A (#20) ve PR-B (#21) merge'ünden sonra
 > (dal `claude/bist-only-okuyucular`, `claude/abd-temizligi` üstünde; G-1 `requireCron` de bu dalın tabanında)
 > Rev 2: borsa + yazılım müdürü DÜZELT (2026-12-14). Değişen bölümler: kapsam sınıfları (D artık filtreli),
 > statik test tanımı, güvenlik, sıralama, SQL ekleri, changelog, kapsam dışı, açık sorular.
+> Rev 3: tur 2 — borsa müdürü DÜZELT (dar), yazılım müdürü ONAY + notlar (2026-12-14). Değişen bölümler: backtesting
+> sayfalama ("tamamı hedefleniyor"), `signal-tracker` yedeği (S10, Açık soru 4), S3b beş pencere + çalıştırma tarihi,
+> statik test sınır tanımı + öz-test 7–9, Kabul 5/8/9, Sıralama 1, Changelog backtesting satırı, açık sorular.
 
 ## Amaç
 PR-B ABD kodunu sildi. `signal_performance` içindeki eski `market='US'` satırları tarihçe olarak kalıyor
@@ -19,15 +22,19 @@ yatırımcı. Bu yüzeylerde BIST başlığı altında ABD verisi görünmemeli 
 içermiyor; oranları "güvenilir" yapmaz (aşağıda İ-riskleri).
 
 ## Bugün nasıl çalışıyor (dosya:satır)
-> Satır numaraları HEAD `9662e28`'e göre; PR-B merge + rebase sonrası geliştirici yeniden doğrular (Sıralama).
+> Satır numaraları HEAD `9662e28`'e göre (kod `82f5a8f`'e kadar değişmedi; aradaki commit'ler yalnız belge; rev 3'te
+> eklenen alıntılar `82f5a8f`'te doğrulandı). PR-A/PR-B merge + rebase sonrası geliştirici yeniden doğrular (Sıralama).
 - Yardımcı yok: `lib/db/` dizini yok. `docs/MIMARI.md:46` deseni metin olarak tarif ediyor.
 - `app/api/signal-stats/route.ts:33-36`: `evaluated=true`, market filtresi yok, `order` ve `limit` yok (PostgREST tavanında
   sırasız ilk ≤1000 satır). `cutoff` (`:30-31`) hesaplanıyor ama sorguda kullanılmıyor. Tüketiciler:
   `components/new/HisseDetayScreen.tsx:262` → sinyal oranları kartı (hesap `:428-445`, görünüm `:644-658`) ve eski
   `app/hisse/[sembol]/HisseDetailClient.tsx:370`.
-- `app/api/backtesting/route.ts:124-128` (sayım) ve `:137-143` (sayfalar): market filtresi yok; sayım + `PAGE_SIZE=1000`
-  ile pencerenin **tamamı** sayfalanıyor (`:121-143`). Pencere `days` (varsayılan 90, tavan 730 — `:30-36`; arayüzde
-  1Y/2Y seçenekleri `app/backtesting/page.tsx:516-517`). Tüketici: `app/backtesting/page.tsx:1207`.
+- `app/api/backtesting/route.ts:124-128` (sayım) ve `:137-145` (sayfalar): market filtresi yok. Sayım + `PAGE_SIZE=1000`
+  ile pencerenin **tamamı hedefleniyor** (`:121-147`), ama tamamının tekrarsız geldiği garanti değil: sayfa sorgularında
+  `.order()` yok ve `.range()` sayfaları ayrı istekler olarak paralel atılıyor (`:137-147`) → istekler arasında sıra sabit
+  olmadığından sayfalar çakışabilir ya da satır atlanabilir. Sayım `direction` filtresi taşımıyor (`:144` yalnız sayfalara
+  ekliyor → fazladan boş sayfa, kayıp değil). Kapsam dışı (aşağıda). Pencere `days` (varsayılan 90, tavan 730 — `:30-36`;
+  arayüzde beş seçenek 30G/90G/180G/1Y/2Y `app/backtesting/page.tsx:513-518`). Tüketici: `app/backtesting/page.tsx:1207`.
 - `app/api/cron/ai-portfolio/route.ts:79-92`: `dynamicWinRate` son 90 günün filtresiz satırlarından hesaplanıyor. Değer `:333` →
   `calcPositionSize(…, dynamicWinRate, 3.0, …)` (`lib/ai-portfolio-engine.ts:110-133`, yarım Kelly, tavan `MAX_POSITION_PCT=0.20`
   `:69`) yolundan pozisyon boyunu belirliyor. `app/api/cron/apex-portfolio/route.ts:93-106` aynı hesabı yapıyor ama değişken
@@ -55,9 +62,18 @@ Testler hariç **65** eşleşme (components'ta 0), dolaylı tablo adı kullanan 
 S5 çakışması varsa `signal-tracker` `priceMap`'i (`:42`) aynı sembolde son gelen satırı alır, yani BIST fiyatı yerine donmuş
 ABD fiyatı gösterebilir. `sinyal-gecmisi`'nde filtre ayırt edici değil (kullanıcı satırlarını yazan `signal-performance` POST'u
 `market` yazmıyor, varsayılan `'BIST'` alır `:71-87`), bu yüzden istisnaya gerek yok. `// market-izin: <gerekçe>` mekanizması
-gelecekteki istisnalar için testte kalır. **Yan etki:** BIST dışı sembol izleyen kullanıcıda `signal-tracker` güncel fiyatı
-donmuş `scan_cache` değeri yerine mevcut yedeğe düşer (`:45` `?? last_price ?? entry_price`). İkisi de bayat; yedeğin
-görünür kılınması kapsam dışı İ3 maddesi (aşağıda).
+gelecekteki istisnalar için testte kalır.
+
+**Yan etki (borsa müdürü tur 2, kodda doğrulandı):** filtre sonrası BIST `scan_cache`'te satırı olmayan her aktif takip kalemi
+(eski ABD sembolü ya da tahtadan çıkmış BIST sembolü) `signal-tracker/route.ts:45` `?? t.last_price ?? t.entry_price` yedeğine
+düşer. `signal_tracker.last_price` **hiçbir yerde yazılmıyor**: tabloya dokunan tek kod `signal-tracker/route.ts:28,69,106`;
+`last_price` yalnız `:45`'te okunuyor ve `20260517_signal_tracker.sql:20`'de tanımlı. Yedek fiilen `entry_price` → `return_pct = 0`
+(`:46-48`). `app/sinyal-takip/page.tsx:51-52` bu kalemi kaybedene sayar (`return_pct <= 0`), `:53-55` ortalamayı sıfıra çeker,
+`:170` `entry_price`'ı "Güncel Fiyat" diye TL olarak gösterir, `:135,174-175` kırmızı "0.00%". Bugün (filtresiz) aynı kalem
+donmuş ABD `last_close`'unu gösteriyor; filtre bunu sahte "değişim yok" değerine çevirir. Büyüklük S10 ile ölçülür:
+**S10 = 0** → PR'a not yeterli. **S10 > 0** → (a) bu işte BIST fiyatı olmayan kalem için `current_price/return_pct = null`,
+sayfada "fiyat yok", özet istatistikten (kazanan/kaybeden/ortalama) çıkarılır, dürüstlük denetçisi de çalışır; ya da (b) kullanıcı
+mevcut davranışı açıkça kabul eder. Karar Açık soru 4.
 
 \* **B sınıfı dipnotu (`.eq` → `.or`).** Fark yalnız `market IS NULL` satırlarında doğar. 16 `.eq` yerinin 13'ü `scan_cache`
 (market PK parçası, `20260522_scan_cache_market.sql:26`, NULL olamaz), 1'i `future_scores` (`20260523_future_scores.sql:6` NOT NULL)
@@ -83,10 +99,14 @@ engel değildir.**
   çevirdi → eşleşen kısıt olmadığından upsert 42P10 vermeli (muhtemelen her çağrı 500). Ayrıca oturumlu kullanıcı service-role
   ile global `signal_performance`'a kendi `entry_price/direction`'ıyla satır yazabiliyor; bu satırlar `user_id` taşısa da global
   okuyucular `user_id` filtrelemiyor (`signal-performance/route.ts:71-87`, ölü istemci `lib/performance.ts:24-34`). S9 doğrular.
-  Mevcut envanter: mimari `:17,:33`, yol haritası G-2.
+  Mevcut envanter: mimari `:17,:33`, güvenlik G2/G4 maddesi (`docs/denetim/2026-12-guvenlik-envanteri.md:53`), yol haritası G-2.
+- `backtesting` sayfalama doğruluğu: `.order()`suz paralel `.range()` sayfaları çakışabilir/atlayabilir (`:137-147`); sayım
+  (`:124-128`) `direction` filtresiz; PostgREST `max_rows` < 1000 ise her sayfa kesilir. Bu iş yalnız sayım + sayfalara aynı
+  `bistOnly(...)`'yi ekler. Mimari envanter (bist-only notları tablosu).
 - `community/posts:44` kaçışsız `q` → `.or(...)` (PostgREST filtre enjeksiyonu; önceden var, farklı tablo). Güvenlik envanteri.
-- Sınırsız `select`'ler / Supabase `max_rows` (envanter `:36`). `signal-tracker` sessiz fiyat yedeği
-  (`:45` `?? last_price ?? entry_price`, İ3). `gunun-secimi`'nin giriş/stop/hedef sunumu (İ1).
+- Sınırsız `select`'ler / Supabase `max_rows` (envanter `:36`). `gunun-secimi`'nin giriş/stop/hedef sunumu (İ1).
+- `signal-tracker` fiyat yedeği (`:45`, İ3): **S10 > 0 ve kullanıcı (a)'yı seçerse bu işe girer** (yukarıdaki yan etki
+  paragrafı, Kabul 9); aksi halde kapsam dışı, PR'a not.
 - DB'deki ABD satırlarının silinmesi (kullanıcı kararı, PR-B spec `:265-269`).
 
 ## Tek yardımcı tasarımı
@@ -115,6 +135,9 @@ export function bistOnly<Q extends { or(filters: string): Q }>(q: Q): Q { return
 | `ai_portfolio_history.opened_this_week` | tablo kolonu | Var | `20260507_ai_portfolio.sql:61`; yazan `cron/ai-portfolio:418` |
 | `ai_portfolio_positions.entry_year/entry_week` | tablo kolonu | Var | `20260507_ai_portfolio.sql:15-16` |
 | `weekly_picks.year/week_number` | tablo kolonu | Var | `20260506_weekly_picks.sql:10-11` |
+| `signal_tracker.user_id/sembol/entry_price/is_active` | tablo kolonu | Var | `20260517_signal_tracker.sql:7-8,12,17` (`is_active` `DEFAULT true`, NOT NULL değil; route `.eq('is_active', true)` `signal-tracker/route.ts:31`) |
+| `signal_tracker.last_price` | tablo kolonu | Var, **yazanı yok** | tanım `20260517_signal_tracker.sql:20`; tek kullanım okuma `signal-tracker/route.ts:45` |
+| Canlıda BIST fiyatı olmayan aktif takip kalemi | — | **Bilinmiyor** | S10 |
 | Canlıda ABD satır sayıları / son tarihler | — | **Bilinmiyor** (sorgu koşulmadı) | S1, S3, S3b |
 | `market` NOT NULL mı (canlı) | `information_schema` | **Bilinmiyor** | S2 (kayıt amaçlı) |
 | BIST etiketli ABD satırları (`0603` backfill riski) | — | **Bilinmiyor** | S7/S7b; `scripts/sicil-olcum/signal_performance.sql` aynı riski `us_only` ile dışlıyor |
@@ -134,10 +157,18 @@ WHERE table_schema='public' AND column_name='market' AND table_name IN ('signal_
 -- S3 signal-stats etkisi (pencere yok, evaluated): tip başına ABD payı → Hisse detay changelog koşulu
 SELECT signal_type, count(*) FILTER (WHERE market='US') us, count(*) toplam FROM signal_performance
 WHERE evaluated GROUP BY 1 HAVING count(*) FILTER (WHERE market='US') > 0 ORDER BY 2 DESC;
--- S3b backtesting etkisi (tam sayfalı; varsayılan 90 gün, 1Y, 2Y pencereleri) → Backtesting changelog koşulu
-SELECT count(*) FILTER (WHERE entry_time >= now() - interval '90 days')  d90,
+-- S3b backtesting etkisi: arayüzdeki beş pencerenin hepsi (page.tsx:513-518) → Backtesting changelog koşulu.
+--     ÇALIŞTIRMA TARİHİ PR'a yazılır: pencereler kayar. ABD taraması ~2026-05-21 (87bc1bd, scan_cache) / ~2026-06-02
+--     (fddbf62, signal_performance yazımı) – 2026-06-26 (e5bcfb2, scan-us vercel.json'dan çıktı) arasında çalıştı
+--     (bu commit'ler eski tarih zincirinde; HEAD'in kökü 2a256af 2026-09-09, onun vercel.json'unda scan-us yok)
+--     → d180 ~2026-12-23'ten sonra 0 olur.
+SELECT now()::date calisma_tarihi,
+       count(*) FILTER (WHERE entry_time >= now() - interval '30 days')  d30,
+       count(*) FILTER (WHERE entry_time >= now() - interval '90 days')  d90,
+       count(*) FILTER (WHERE entry_time >= now() - interval '180 days') d180,
        count(*) FILTER (WHERE entry_time >= now() - interval '365 days') d365,
-       count(*) FILTER (WHERE entry_time >= now() - interval '730 days') d730
+       count(*) FILTER (WHERE entry_time >= now() - interval '730 days') d730,
+       min(entry_time), max(entry_time)
 FROM signal_performance WHERE market='US' AND evaluated;
 -- S4 dynamicWinRate penceresi (90 gün): ABD satırı var mı + iki eşikle oran
 SELECT market, count(*) FILTER (WHERE return_7d IS NOT NULL) n,
@@ -165,6 +196,10 @@ SELECT year, week_number, opened_this_week, position_count FROM ai_portfolio_his
 SELECT year, week_number, count(*) picks FROM weekly_picks GROUP BY 1,2 ORDER BY 1 DESC, 2 DESC LIMIT 12;
 -- S9 kullanıcı POST'uyla yazılmış satırlar (signal-performance POST çalışıyor mu / global istatistiğe karışıyor mu)
 SELECT count(*), max(created_at) FROM signal_performance WHERE user_id IS NOT NULL;
+-- S10 signal-tracker: BIST fiyatı olmayan aktif takip kalemleri (filtre sonrası entry_price yedeğine → %0 düşecekler;
+--     tahtadan çıkmış BIST sembollerini de sayar). scan_cache ABD satırlarının silinmesinden bağımsız.
+SELECT count(*), count(DISTINCT user_id) FROM signal_tracker
+WHERE is_active AND sembol NOT IN (SELECT sembol FROM scan_cache WHERE market='BIST');
 ```
 
 ## İlke riskleri
@@ -172,7 +207,8 @@ SELECT count(*), max(created_at) FROM signal_performance WHERE user_id IS NOT NU
   BIST başlığı altında ABD verisi kullanıyor. Önlem: A + D sınıfı filtre. **Kullanıcıya görünen etki yüzey yüzey ayrı:**
   - Hisse detay: `signal-stats` sırasız 1000 satır tavanında okuyor; ABD satırları örnekleme girip girmediği belirsiz →
     S3 > 0 ise etki "karışabiliyordu". Önce/sonra kıyası gürültülü olur.
-  - Backtesting: pencere tam sayfalanıyor (`backtesting:121-143`) → S3b ilgili pencerede > 0 ise etki "karışıyordu".
+  - Backtesting: pencerenin tamamı hedefleniyor (`backtesting:121-147`; sırasız paralel sayfalar yüzünden tamamı garanti
+    değil, kapsam dışı madde) → S3b ilgili pencerede > 0 ise etki "karışıyordu".
   - Günün seçimi: S6a'da ABD satırı varsa aday havuzuna giriyordu ("karışabiliyordu"); S6b > 0 ise ABD sembolü seçilmiş ("karışıyordu").
   Bu iş oranları **doğru** ya da **güvenilir** yapmaz, yalnız ABD karışımını kaldırır; kart gözlem kartı spec'iyle kalkıyor.
   Hiçbir metin "artık güvenilir" ima etmez.
@@ -185,10 +221,13 @@ SELECT count(*), max(created_at) FROM signal_performance WHERE user_id IS NOT NU
   `weekly-picks:148` eşiği doğru (`> 0.004`), ama `ai-portfolio:89` ve `apex-portfolio:103` eşiği `> 0.4` (yani %40). Bu durumda
   ≥30 satır olduğunda `dynamicWinRate ≈ 0` çıkar, Kelly negatife düşer (`ai-portfolio-engine.ts:119`), `cappedSize < 1000` olur ve
   yeni pozisyon atlanır (`ai-portfolio:335`). Çıkarım doğruysa market filtresi `dynamicWinRate`'i pratikte değiştirmez (≈0 → ≈0).
-  Eşik **bu işte düzeltilmez** (kapsam dışı; R/R + Kelly ile ayrı spec). Hata döneminin portföy serisi performans olarak
-  gösterilmez (`lib/maintenance.ts` yorumu, Etkilenen dosyalar).
-- **İ3:** Yeni yedek eklenmez. `signal-tracker`'da BIST dışı izlenen sembol mevcut sessiz yedeğe düşer (D sınıfı yan etkisi);
-  yedeğin görünürlüğü kapsam dışı İ3 maddesi.
+  Eşik **bu işte düzeltilmez** (kapsam dışı; R/R + Kelly ile ayrı spec). Hata döneminin portföy serisinin performans olarak
+  gösterilmemesi **borsa müdürü önerisidir**; karar D14 spec'inde kullanıcı onayına gider. Bu işte yalnız `lib/maintenance.ts`
+  yorumunda ön koşul olarak not edilir (Kabul 8).
+- **İ3:** Yeni yedek eklenmez. Ama filtre, `signal-tracker`'da BIST fiyatı olmayan kalemi mevcut sessiz yedeğe düşürür ve
+  `last_price` hiç yazılmadığından yedek fiilen `entry_price` olur → sahte "%0 değişim", kaybeden sayımı, ortalamayı sıfıra çekme
+  (D sınıfı yan etki paragrafı). Önlem S10'a bağlı: 0 → not; > 0 → (a) `null` + "fiyat yok" + özetten çıkar (bu işte, dürüstlük
+  denetçisi çalışır) ya da (b) kullanıcının açık kabulü (Açık soru 4).
 - **D32:** Changelog ve PR metnindeki her etki cümlesi ilgili S çıktısına bağlıdır (Changelog bölümü). Çıktı 0 ise ya da S'ler
   çalıştırılmadıysa o yüzey için kullanıcıya görünen düzeltme iddia edilmez.
 
@@ -216,16 +255,20 @@ Kullanıcı açık izin verirse atlanır ve bu, kullanıcı özetinde yazılır 
     envanter `:41` "tek gezici" maddesine eklenir.
   - **Eşleşme:** `/\.from\(\s*(['"`])(signal_performance|scan_cache|future_scores)\1\s*\)/g` — tek/çift tırnak, backtick ve
     `.from(` sonrası satır kırma tanınır.
-  - **Pencere:** başlangıç = max(`.from` satırından 2 satır öncesinin başı, önceki `;`'den ya da önceki `.from(`'un (herhangi
-    bir tablo) sonundan sonraki konum); bitiş = min(`.from(...)`'tan sonraki ilk `;`, sonraki `.from(`'un (herhangi bir tablo)
-    başı, `.from` satırından 15 satır sonrasının sonu).
+  - **Sınır `.from`:** yalnız string literal argümanlı `.from('<herhangi tablo>')` çağrısı sınır sayılır
+    (`/\.from\(\s*(['"`])[^'"`\n]*\1\s*\)/`). `Array.from(` ve literal olmayan argümanlı `.from(` sınır **sayılmaz**
+    (ör. `backtesting/route.ts:137`, `firsatlar/route.ts:468,543` — üçü de pencere içinde kalır). Bir sınır `.from(...)`'un
+    **sonu** o çağrının kendi kapanış parantezidir (zincirin sonu değil).
+  - **Pencere:** başlangıç = max(`.from` satırından 2 satır öncesinin başı, önceki `;`'den ya da önceki sınır `.from(...)`'un
+    sonundan sonraki konum); bitiş = min(`.from(...)`'tan sonraki ilk `;`, sonraki sınır `.from(`'un başı, `.from` satırından
+    15 satır sonrasının sonu).
   - **Geçme koşulu** (biri yeterli):
     (a) pencerede `.from(`'dan önce bir `bistOnly(` var ve onun parantezi `.from(` konumunda hâlâ açık (parantez derinliği ile;
     Promise.all/sıkışık kodda komşu ifadenin kapanmış `bistOnly(...)`'ı sayılmaz);
     (b) yazma: `.from(...)`'un kapanış parantezinden sonra boşluk/satır sonu atlanınca gelen ilk zincir halkası `.insert(`,
     `.upsert(`, `.update(` ya da `.delete(` (başka nesnedeki `.delete(`/`.update(` sayılmaz);
     (c) pencerede `// market-izin: ` + ≥10 karakter gerekçe.
-    Mesaj dosya:satır listeler.
+    Mesaj dosya:satır listeler ve "`.from(...)` zincirini `bistOnly(` ile sar" der.
   - **Ek kurallar (repo geneli, kapsam dosyalarında):**
     - `market.eq.BIST,market.is.null` metni yalnız `lib/db/market-filter.ts`'te geçer.
     - Yasak: `/\.eq\(\s*['"`]market['"`]/`, `/\.filter\(\s*['"`]market['"`]/`, `/\.match\(\s*\{[^}]*\bmarket\b/`.
@@ -243,6 +286,12 @@ Kullanıcı açık izin verirse atlanır ve bu, kullanıcı özetinde yazılır 
     4. Yazma: `.from('scan_cache')\n  .upsert(rows)` → geçer; `sb.from('scan_cache').select('*'); map.delete(k)` → bulgu.
     5. Çok satırlı sarma: `bistOnly(\n  supabase\n    .from("scan_cache")` ve `.from(\n  \`signal_performance\`\n)` → eşleşir ve geçer.
     6. Yasak kalıplar: `.eq("market", 'BIST')`, `.filter('market','eq','BIST')`, `.match({ market: 'BIST' })` → bulgu.
+    7. Parantez kuralı, aynı ifade: `Promise.all([bistOnly(qA), sb.from('scan_cache').select('y')])` → bulgu (`bistOnly(`
+       pencerede ama `.from(` konumunda kapanmış).
+    8. Parantez kuralı, noktalı virgülsüz ardışık satırlar: `const q1 = bistOnly(base)\nconst q2 = sb.from('scan_cache').select('y')`
+       → bulgu.
+    9. Sınır tanımı: `Array.from({ length: n }, (_, i) => {\n  let q = bistOnly(supabase\n    .from('signal_performance')` → geçer
+       (`Array.from(` sınır sayılmaz, pencereyi kesmez).
 - Mevcut `evaluate-engine-market.test.ts` yeşil kalmalı (`.or` çağrısı aynı metinle sürer).
 
 ## Kabul ölçütleri
@@ -252,28 +301,40 @@ Kullanıcı açık izin verirse atlanır ve bu, kullanıcı özetinde yazılır 
    `sinyal-gecmisi:74,96`) — toplam 25 — `bistOnly(` ile sarılı. `backtesting` sayım ve sayfa sorguları aynı filtreyi taşır (D2 Ek).
 3. Kodda `// market-izin:` yorumu **0**; statik test `IZIN_SAYISI = 0`'ı doğrular, mekanizma testte durur. C sınıfına dokunulmaz.
 4. `npx tsc --noEmit`, `npm test` (iki yeni test + öz-test fixture'ları dahil) ve `npm run build` yeşil.
-5. ABD satırlarının elendiğinin kanıtı: birim testi (`bistOnly` filtre metni) + statik test (her okuyucu sarılı) + S3 çıktısı.
-   İsteğe bağlı elle kontrol: preview'da `/api/signal-stats` yanıtında S5/S7'de görülen yalnız-ABD sembolleri yok.
+5. Kanıt: birim testi (`bistOnly` filtre metni) + statik test (her okuyucu sarılı). S3 çıktısı ya da "kullanıcı henüz
+   çalıştırmadı" bağlam olarak PR'a yazılır. İsteğe bağlı elle kontrol: preview'da `/api/signal-stats` yanıtında S5/S7'de görülen yalnız-ABD sembolleri yok.
 6. `docs/MIMARI.md:46` yardımcıyı adıyla anar. Envanter `:184,188` satırları ✅ / 🔵 ile işaretlenir.
-7. PR açıklamasında S1–S9 (S3b, S6a/b, S7b dahil) çıktıları ya da "kullanıcı henüz çalıştırmadı" yazar. Etki cümleleri bu
-   çıktılara yüzey yüzey dayanır (Changelog).
-8. `lib/maintenance.ts` `aiPortfoyler` yorum bloğunda (`:24-36`, "Geri açma şartı" satırı `:35`'in altına) şu anlamda tek satır var:
-   "Geri açma şartı ayrıca: D14 eşik + R/R/Kelly ayrı spec'i; hata dönemi serisi performans olarak gösterilmez." Yalnız yorum,
-   davranış değişmez.
+7. PR açıklamasında S1–S10 (S3b beş pencere + çalıştırma tarihi, S6a/b, S7b dahil) çıktıları ya da "kullanıcı henüz
+   çalıştırmadı" yazar. Etki cümleleri bu çıktılara yüzey yüzey dayanır (Changelog).
+8. `lib/maintenance.ts` `aiPortfoyler` yorum bloğunda `:36` ("Teknik ön koşul: …") satırının altına tek satır eklenir:
+   `Ek ön koşul (D14): eşik + R/R/Kelly ayrı spec'i; hata dönemi serisi performans olarak gösterilmez.` PR-A'nın yazdığı
+   satırlara (`:24-36`) dokunulmaz. Yalnız yorum, davranış değişmez.
+9. **Yalnız S10 > 0 ve kullanıcı (a)'yı seçerse:** `/api/signal-tracker` GET, BIST `scan_cache`'te fiyatı olmayan aktif kalem için
+   `current_price: null, return_pct: null` döner; fiyatı olan kalem için bugünkü hesap aynı (test: sahte veriyle biri BIST fiyatlı,
+   biri fiyatsız iki kalem → `[sayı, null]`). `last_price` hiç yazılmadığından `?? t.last_price ?? t.entry_price` yedek zinciri
+   kalkar. `/sinyal-takip` fiyatsız kalemde "Güncel Fiyat" yerine "fiyat yok", "Değişim" yerine "—" gösterir, kırmızı/yeşil renk
+   almaz; kazanan/kaybeden/ortalama (`page.tsx:51-55`) yalnız fiyatı olan kalemlerden hesaplanır. Dürüstlük denetçisi çalışır.
+   S10 = 0 ise ya da (b) seçilirse bu madde uygulanmaz; S10 sonucu (ve (b)'de kullanıcının kabulü) PR'a yazılır.
 
 ## Sıralama
-1. PR-B (#21) merge → bu dal `main`'e rebase → bu spec'teki **tüm satır numaraları yeniden doğrulanır** (Kapsam tablosu, A/B/C/D).
-2. S5, S6b, S7, S7b kullanıcı tarafından `scan_cache` ABD satırları silinmeden **önce** çalıştırılır.
+1. PR-A (#20) ve PR-B (#21) merge → bu dal `git rebase --onto main <eski PR-B ucu>` ile taşınır (bugün PR-B ucu `397e072`;
+   squash merge sonrası PR-A/PR-B/G-1 yığını yeniden oynatılmaz, yalnız bu dalın kendi commit'leri taşınır) → bu spec'teki
+   **tüm satır numaraları yeniden doğrulanır** (Kapsam tablosu, A/B/C/D).
+2. S5, S6b, S7, S7b kullanıcı tarafından `scan_cache` ABD satırları silinmeden **önce** çalıştırılır. S10 geliştirme başlamadan
+   önce gerekir (Kabul 9 kapsama girip girmediğini belirler).
 3. Faz 1 güvenlik işi koordinasyonu: G-1 (`requireCron`) bu dalın tabanında (`claude/g1-cron-kapisi` HEAD'in atası). G-1 ayrı PR
    olarak farklı biçimde (ör. squash) merge edilirse rebase'te `cron/*`/`dev/*` route'larının import bloğunda çakışma beklenir;
    bu iş guard satırlarına dokunmaz, çözümde guard `main`'deki haliyle kalır. Faz 1'in sonraki adımları (`requireApiKey`, RLS)
    aynı dosyalara dokunursa önce merge olan diğerini rebase eder.
-4. Commit'ler ayrı: (i) yardımcı + birim testi, (ii) A sınıfı, (iii) D sınıfı, (iv) B sınıfı (biçim, davranış aynı),
-   (v) statik test + öz-test, (vi) belgeler + `lib/maintenance.ts` yorumu.
+4. Commit'ler ayrı: (i) yardımcı + birim testi, (ii) A sınıfı, (iii) D sınıfı (+ Kabul 9 uygulanacaksa ayrı commit: test önce,
+   sonra `signal-tracker` + `sinyal-takip`), (iv) B sınıfı (biçim, davranış aynı), (v) statik test + öz-test, (vi) belgeler +
+   `lib/maintenance.ts` yorumu.
 
 ## Etkilenen dosyalar
 Yeni: `lib/db/market-filter.ts`, `lib/__tests__/market-filter.test.ts`, `lib/__tests__/market-filter-kapsam.test.ts`.
 Değişen (A+B+D, ~35 dosya): Kapsam tablosundaki route'lar + `lib/evaluate-engine.ts`; `lib/maintenance.ts` (yalnız yorum).
+Koşullu (Kabul 9, S10 > 0 ve (a)): `app/api/signal-tracker/route.ts` GET hesabı, `app/sinyal-takip/page.tsx` (tip `:16-17`
+nullable, özet `:51-55`, kart `:135-175`) + test.
 Belgeler: `docs/MIMARI.md`, `docs/denetim/2026-12-mimari-envanteri.md`, `CLAUDE.md` "Güncel durum". Gerekirse `changelog.json`.
 
 ## Changelog
@@ -282,17 +343,26 @@ sağlanmazsa ya da S'ler çalıştırılmadıysa changelog yazılmaz (iç düzel
 | Yüzey | Koşul | Örnek cümle |
 |---|---|---|
 | Hisse detay | S3 > 0 | "Hisse detayındaki sinyal oranlarına eski ABD kayıtları karışabiliyordu; artık yalnız Borsa İstanbul kayıtları sayılıyor." |
-| Backtesting | S3b `d365` > 0 (borsa müdürü) | "Backtesting sayfasındaki sonuçlara eski ABD kayıtları karışıyordu; artık yalnız Borsa İstanbul kayıtları sayılıyor." `d365 = 0` ama `d730 > 0` ise cümle "2 yıllık görünümde" diye daraltılır (arayüz 2Y sunuyor, `page.tsx:517`). |
+| Backtesting | S3b'de beş pencereden (d30/d90/d180/d365/d730) en az biri > 0 | `d90 > 0` (varsayılan görünüm) ise genel cümle: "Backtesting sonuçlarına eski ABD kayıtları karışıyordu; artık yalnız Borsa İstanbul kayıtları sayılıyor." `d90 = 0` ise yalnız > 0 olan pencereler arayüzdeki adlarıyla (30 gün / 90 gün / 180 gün / 1 yıl / 2 yıl, `page.tsx:513-518`) yazılır; ör. "Backtesting'in uzun dönem görünümlerine (180 gün / 1 yıl / 2 yıl) eski ABD kayıtları karışıyordu; artık yalnız Borsa İstanbul kayıtları sayılıyor." Pencere listesi S3b'nin çalıştırıldığı güne göredir (tarih PR'a yazılır; 180 gün ~2026-12-23'ten sonra 0). |
+| Sinyal takip (eski sayfa) | Kabul 9 uygulandıysa | "Sinyal takipte güncel fiyatı bulunamayan kalemler artık %0 değişim yerine 'fiyat yok' olarak gösteriliyor ve özet sayılara katılmıyor." (dürüstlük denetçisi metni görür) |
 | Günün seçimi (eski panel) | S6a'da `US` > 0 | "Eski paneldeki Günün seçimi aday havuzuna eski ABD taramaları karışabiliyordu; artık yalnız Borsa İstanbul taranıyor." S6b > 0 ise "karışıyordu". |
 Kurallar: kart adı ("En güvenilir sinyal") kullanılmaz; oranların artık güvenilir ya da doğru olduğu ima edilmez (hesap
 yöntemi değişmedi; D1/1000 tavanı ayrı iş). İsteğe bağlı ek: "Oranların hesaplanma biçimi değişmedi."
 
 ## Açık sorular (yalnız kullanıcının cevaplayabileceği)
-1. S1–S9 (S3b, S6a/S6b, S7b, S8 ekleri dahil) SELECT'lerini SQL Editor'da çalıştırıp sonuçları paylaşabilir misin? Changelog
-   ve etki cümleleri bunlara bağlı. **S5, S6b, S7, S7b `scan_cache` ABD satırları silinmeden önce** çalışmalı.
+1. S1–S10 (S3b'nin beş penceresi d30/d90/d180/d365/d730 + çalıştırma tarihi, S6a/S6b, S7b, S8, S10 dahil) SELECT'lerini
+   SQL Editor'da çalıştırıp sonuçları paylaşabilir misin? Changelog ve etki cümleleri bunlara bağlı. **S5, S6b, S7, S7b
+   `scan_cache` ABD satırları silinmeden önce** çalışmalı; S10 geliştirmeden önce gerekir.
    PostgREST `max_rows` değerine panelden bakabilirsen o da PR'a yazılır.
 2. S7 > 0 çıkarsa (BIST etiketli ABD satırları), bu satırlar için ne yapılsın: (a) kodda ek sembol dışlaması,
    (b) DB'de `market` düzeltmesi (migration'ı sen çalıştırırsın), (c) şimdilik kayda geçip bırakmak?
    **Önerim:** (b), ayrı küçük iş.
 3. Güvenlik denetimi kısa biçimde yapılsın mı, yoksa atlanmasına açık izin veriyor musun? **Önerim:** kısa denetim yapılsın
    (değişen route sayısı ~30; kontrol yalnız diff'te import + `bistOnly(` dışında satır olmaması).
+4. S10 > 0 çıkarsa (BIST fiyatı olmayan aktif takip kalemleri filtre sonrası "%0 değişim / kaybeden" görünecek) ne yapılsın:
+   (a) bu işte bu kalemler için fiyat `null`, sayfada "fiyat yok", özet istatistikten çıkar (Kabul 9; `app/sinyal-takip/page.tsx`
+   kapsama girer, dürüstlük denetçisi çalışır), (b) mevcut davranışı açıkça kabul edip ayrı işe bırakmak?
+   **Önerim:** (a) — sahte "%0" İ3'e aykırı, değişiklik bir route + bir sayfa.
+
+**Bilgi notu (soru değil):** D14 ayrı spec'i açılana kadar AI portföy cron'ları (`cron/ai-portfolio`, `cron/apex-portfolio`)
+hatalı `> 0.4` eşiğiyle betimleyici veri biriktirmeye devam ediyor; PR-A bakım bayrağı nedeniyle ürün yüzeyinde yok.
