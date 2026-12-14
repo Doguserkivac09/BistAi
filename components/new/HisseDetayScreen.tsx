@@ -360,7 +360,7 @@ export function HisseDetayScreen({ sembol, isInWatchlist, savedSignalTypes }: Hi
   const lastDaily = dailyCandles[dailyCandles.length - 1];
   const prevDaily = dailyCandles[dailyCandles.length - 2];
   const currentPrice = analiz?.currentPrice ?? lastDaily?.close ?? null;
-  // BIST dışı sembol + veri yok → Genel/Teknik/Temel yerine kapsam mesajı ("— ₺" gösterilmez; Kabul 16)
+  // BIST dışı sembol + veri yok → Genel/Teknik/Temel yerine, Haberler'de haberlerin üstünde kapsam mesajı ("— ₺" gösterilmez; Kabul 16)
   const kapsamDisi = bistDisiVeriYok({
     sembol,
     yukleniyor: loading,
@@ -1042,18 +1042,23 @@ export function HisseDetayScreen({ sembol, isInWatchlist, savedSignalTypes }: Hi
           {!kapsamDisi && tab === 'teknik' && teknikPane}
           {!kapsamDisi && tab === 'temel' && temelPane}
           {tab === 'haberler' && (
-            <div className="rounded-[20px] bg-surface-dark p-4 lg:p-6">
-              <HisseDetailClient
-                key={tab}
-                sembol={sembol}
-                isInWatchlist={isInWatchlist}
-                savedSignalTypes={savedSignalTypes}
-                hideHero
-                hideTabBar
-                controlledTab={tab}
-                onRequestTab={onRequestInnerTab}
-                advanced={advanced}
-              />
+            <div className="flex flex-col gap-3">
+              {kapsamDisi && (
+                <p className="ie-glass rounded-[12px] px-[14px] py-[10px] text-[13px] font-medium text-ink">{KAPSAM_DISI_METNI}</p>
+              )}
+              <div className="rounded-[20px] bg-surface-dark p-4 lg:p-6">
+                <HisseDetailClient
+                  key={tab}
+                  sembol={sembol}
+                  isInWatchlist={isInWatchlist}
+                  savedSignalTypes={savedSignalTypes}
+                  hideHero
+                  hideTabBar
+                  controlledTab={tab}
+                  onRequestTab={onRequestInnerTab}
+                  advanced={advanced}
+                />
+              </div>
             </div>
           )}
         </div>

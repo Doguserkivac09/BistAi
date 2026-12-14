@@ -37,3 +37,18 @@ describe('bistDisiVeriYok', () => {
     )
   })
 })
+
+describe('HisseDetayScreen — Haberler sekmesinde kapsam mesajı (statik)', () => {
+  it('kapsamDisi iken Haberler sekmesinde KAPSAM_DISI_METNI haber bileşeninin ÜSTÜNDE', async () => {
+    const { readFileSync } = await import('node:fs')
+    const { join } = await import('node:path')
+    const kaynak = readFileSync(join(process.cwd(), 'components/new/HisseDetayScreen.tsx'), 'utf8')
+    const bas = kaynak.indexOf("tab === 'haberler' && (")
+    assert.ok(bas > 0, 'Haberler sekmesi bloğu bulunamadı')
+    const bilesen = kaynak.indexOf('<HisseDetailClient', bas)
+    assert.ok(bilesen > bas, 'Haberler bloğunda HisseDetailClient bulunamadı')
+    const arasi = kaynak.slice(bas, bilesen)
+    assert.match(arasi, /kapsamDisi\s*&&/, 'Haberler bloğunda kapsamDisi koşulu yok')
+    assert.match(arasi, /\{KAPSAM_DISI_METNI\}/, 'Haberler bloğunda metin haber bileşeninden önce yok')
+  })
+})
