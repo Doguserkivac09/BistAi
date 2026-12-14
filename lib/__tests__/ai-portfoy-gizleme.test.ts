@@ -5,8 +5,9 @@
  * yapılınca da bu test yeşil kalmalı. Sınadığı şey, her giriş noktasının bayrağa BAĞLI olması:
  *  - 3 okuma API'sinde GET'in ilk deyimi `isUnderMaintenance('aiPortfoyler')` kontrolü
  *    (Yahoo/Supabase çağrısı ondan sonra gelir) ve 503 + AI_PORTFOY_BAKIM_BODY döner.
- *  - Hub sayfası, 3 detay layout'u, AppShell, eski NavbarClient ve BugunScreen bayrağı okuyor;
- *    AI portföy linkleri/istekleri/şerit metinleri yalnız bayrağa bağlı bir dalın içinde.
+ *  - Hub sayfası, 3 detay layout'u, AppShell, eski NavbarClient ve BugunScreen bayrağa doğru
+ *    YÖNDE bağlı: linkler/istekler/şerit metinleri/AiPortfoyleriScreen yalnız bayrak KAPALIYKEN,
+ *    BakimEkrani ve 3 layout redirect'i yalnız bayrak AÇIKKEN erişilir (etkinDeger).
  *  - 5 AI portföy cron'u bayrağı OKUMAZ (1a: cron'lar sürer).
  * Çalıştır: npm test
  */
@@ -26,24 +27,98 @@ const ayristir = (yol: string) =>
 
 const BAYRAK = /aiPortfoyler/
 
-/** Düğüm, koşulunda `aiPortfoyler` geçen bir dalın İÇİNDE mi? (if/then-else, ?:, &&) */
-function bayragaBagli(node: ts.Node): boolean {
+/** `MAINTENANCE.aiPortfoyler` erişimi ya da `isUnderMaintenance('aiPortfoyler')` çağrısı mı? */
+function bayrakIfadesi(e: ts.Expression): boolean {
+  if (ts.isPropertyAccessExpression(e)) return e.name.text === 'aiPortfoyler' && e.expression.getText() === 'MAINTENANCE'
+  if (ts.isCallExpression(e)) {
+    const arg = e.arguments[0]
+    return e.expression.getText() === 'isUnderMaintenance' && !!arg && ts.isStringLiteral(arg) && arg.text === 'aiPortfoyler'
+  }
+  return false
+}
+
+/**
+ * `e` ifadesi `dogru` (truthy/falsy) değerlendiğinde bayrağın ZORUNLU değeri; çıkarılamıyorsa null.
+ * Her `!` polariteyi çevirir; `a && b` doğruysa iki taraf da doğrudur, `a || b` yanlışsa ikisi de yanlıştır.
+ */
+function zorunluDeger(e: ts.Expression, dogru: boolean): boolean | null {
+  if (ts.isParenthesizedExpression(e)) return zorunluDeger(e.expression, dogru)
+  if (ts.isPrefixUnaryExpression(e) && e.operator === ts.SyntaxKind.ExclamationToken) return zorunluDeger(e.operand, !dogru)
+  if (bayrakIfadesi(e)) return dogru
+  if (ts.isBinaryExpression(e)) {
+    const op = e.operatorToken.kind
+    if (op === ts.SyntaxKind.AmpersandAmpersandToken && dogru) return zorunluDeger(e.left, true) ?? zorunluDeger(e.right, true)
+    if (op === ts.SyntaxKind.BarBarToken && !dogru) return zorunluDeger(e.left, false) ?? zorunluDeger(e.right, false)
+  }
+  return null
+}
+
+/** Deyim her yolda çıkıyor mu (return/throw; blokta son deyim)? */
+function cikar(st: ts.Statement): boolean {
+  if (ts.isReturnStatement(st) || ts.isThrowStatement(st)) return true
+  if (ts.isBlock(st)) return st.statements.length > 0 && cikar(st.statements[st.statements.length - 1])
+  return false
+}
+
+/**
+ * Düğüme yalnız bayrağın hangi değerinde erişilir? true = yalnız AÇIKKEN, false = yalnız KAPALIYKEN,
+ * null = bayrağa bağlı değil, 'celiski' = iki yönlü koşul. Dallar: if-then (koşul) / else (tersi),
+ * `?:` whenTrue / whenFalse, `&&` sağ taraf, `||` sağ taraf, ve `if (bayrak) return …` sonrası deyimler.
+ */
+function etkinDeger(node: ts.Node): boolean | null | 'celiski' {
+  const kisit: boolean[] = []
+  const ekle = (v: boolean | null) => {
+    if (v !== null) kisit.push(v)
+  }
   let cocuk: ts.Node = node
   let ata: ts.Node | undefined = node.parent
   while (ata) {
-    if (ts.isIfStatement(ata) && cocuk !== ata.expression && BAYRAK.test(ata.expression.getText())) return true
-    if (ts.isConditionalExpression(ata) && cocuk !== ata.condition && BAYRAK.test(ata.condition.getText())) return true
-    if (
-      ts.isBinaryExpression(ata) &&
-      ata.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken &&
-      cocuk === ata.right &&
-      BAYRAK.test(ata.left.getText())
-    )
-      return true
+    if (ts.isIfStatement(ata)) {
+      if (cocuk === ata.thenStatement) ekle(zorunluDeger(ata.expression, true))
+      else if (cocuk === ata.elseStatement) ekle(zorunluDeger(ata.expression, false))
+    } else if (ts.isConditionalExpression(ata)) {
+      if (cocuk === ata.whenTrue) ekle(zorunluDeger(ata.condition, true))
+      else if (cocuk === ata.whenFalse) ekle(zorunluDeger(ata.condition, false))
+    } else if (ts.isBinaryExpression(ata) && cocuk === ata.right) {
+      if (ata.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken) ekle(zorunluDeger(ata.left, true))
+      if (ata.operatorToken.kind === ts.SyntaxKind.BarBarToken) ekle(zorunluDeger(ata.left, false))
+    } else if (ts.isBlock(ata) || ts.isSourceFile(ata)) {
+      // Erken çıkış: `if (k) return …` (else'siz) sonrasındaki deyimlere yalnız k yanlışken ulaşılır.
+      for (const st of ata.statements) {
+        if (st === cocuk) break
+        if (ts.isIfStatement(st) && !st.elseStatement && cikar(st.thenStatement)) ekle(zorunluDeger(st.expression, false))
+      }
+    }
     cocuk = ata
     ata = ata.parent
   }
-  return false
+  if (kisit.length === 0) return null
+  return kisit.every((v) => v === kisit[0]) ? kisit[0] : 'celiski'
+}
+
+const KAPALIYKEN = false // yalnız bayrak kapalıyken (bölüm açık) erişilmeli
+const ACIKKEN = true // yalnız bayrak açıkken (bakımda) erişilmeli
+
+function beklenen(sf: ts.SourceFile, d: ts.Node, deger: boolean) {
+  const { line } = sf.getLineAndCharacterOfPosition(d.getStart())
+  const gercek = etkinDeger(d)
+  assert.equal(
+    gercek,
+    deger,
+    `${sf.fileName}:${line + 1} "${d.getText().trim().slice(0, 60)}" yalnız bayrak ${deger ? 'AÇIKKEN' : 'KAPALIYKEN'} erişilmeli (bulunan: ${String(gercek)})`,
+  )
+}
+
+/** Verilen adlı JSX öğeleri (<Ad/> ya da <Ad>…</Ad>). */
+function jsxBul(sf: ts.SourceFile, ad: string): ts.Node[] {
+  const out: ts.Node[] = []
+  const gez = (n: ts.Node) => {
+    if (ts.isJsxSelfClosingElement(n) && n.tagName.getText() === ad) out.push(n)
+    else if (ts.isJsxElement(n) && n.openingElement.tagName.getText() === ad) out.push(n)
+    ts.forEachChild(n, gez)
+  }
+  gez(sf)
+  return out
 }
 
 /** Dosyada verilen metni içeren tüm string literal / JSX metin düğümleri. */
@@ -132,46 +207,45 @@ describe('AI Portföyleri — 3 okuma API: GET ilk deyimi bakım kontrolü', () 
   }
 })
 
-describe('AI Portföyleri — sayfalar bayrağa bağlı', () => {
-  it('hub: bakım ekranı bayrağa bağlı, AiPortfoyleriScreen yalnız bayrak kapalıyken', () => {
+describe('AI Portföyleri — sayfalar bayrağa doğru YÖNDE bağlı', () => {
+  it('hub: BakimEkrani yalnız açıkken, AiPortfoyleriScreen ve eski metadata yalnız kapalıyken', () => {
     const yol = 'app/ai-portfoyler/page.tsx'
     const sf = ayristir(yol)
     const src = sf.getFullText()
-    assert.match(src, /isUnderMaintenance\('aiPortfoyler'\)/)
     assert.match(src, /AI_PORTFOY_BAKIM_BODY\.title/, 'sayfa ve API aynı başlığı kullanmalı')
     assert.match(src, /AI_PORTFOY_BAKIM_BODY\.message/, 'sayfa ve API aynı açıklamayı kullanmalı')
-    // Metadata açıklaması bayrağa bağlı (ternary)
+    const bakim = jsxBul(sf, 'BakimEkrani')
+    const ekran = jsxBul(sf, 'AiPortfoyleriScreen')
+    assert.ok(bakim.length > 0 && ekran.length > 0, 'BakimEkrani ve AiPortfoyleriScreen ikisi de olmalı')
+    for (const d of bakim) beklenen(sf, d, ACIKKEN)
+    for (const d of ekran) beklenen(sf, d, KAPALIYKEN)
     const meta = dugumBul(sf, (t) => /Haftanın Seçimleri, Aegis, APEX/.test(t))
     assert.ok(meta.length > 0, 'eski metadata açıklaması (bayrak kapalıyken) duruyor olmalı')
-    for (const d of meta) assert.ok(bayragaBagli(d), 'metadata açıklaması bayrağa bağlı olmalı')
+    for (const d of meta) beklenen(sf, d, KAPALIYKEN)
   })
 
   for (const yol of DETAY_LAYOUT) {
-    it(`${yol}: bayrak açıkken hub'a redirect`, () => {
+    it(`${yol}: redirect('/ai-portfoyler') yalnız açıkken`, () => {
       const sf = ayristir(yol)
-      const src = sf.getFullText()
-      assert.match(src, /from 'next\/navigation'/)
+      assert.match(sf.getFullText(), /from 'next\/navigation'/)
       const hedef = dugumBul(sf, (t) => t === '/ai-portfoyler')
       assert.ok(hedef.length > 0, "redirect('/ai-portfoyler') yok")
       for (const d of hedef) {
-        assert.ok(bayragaBagli(d), 'redirect bayrağa bağlı olmalı')
         const cagri = d.parent
         assert.ok(ts.isCallExpression(cagri) && cagri.expression.getText() === 'redirect')
+        beklenen(sf, d, ACIKKEN)
       }
     })
   }
 })
 
-describe('AI Portföyleri — nav ve Bugün girişleri bayrağa bağlı', () => {
+describe('AI Portföyleri — nav ve Bugün girişleri yalnız bayrak KAPALIYKEN', () => {
   const kontrol = (yol: string, esles: (t: string) => boolean, enAz: number) => {
     const sf = ayristir(yol)
     assert.match(sf.getFullText(), /MAINTENANCE/, `${yol}: bayrak okunmuyor`)
     const dugumler = dugumBul(sf, esles)
     assert.ok(dugumler.length >= enAz, `${yol}: beklenen ≥${enAz} giriş, bulunan ${dugumler.length}`)
-    for (const d of dugumler) {
-      const { line } = sf.getLineAndCharacterOfPosition(d.getStart())
-      assert.ok(bayragaBagli(d), `${yol}:${line + 1} "${d.getText().trim()}" bayrağa bağlı değil`)
-    }
+    for (const d of dugumler) beklenen(sf, d, KAPALIYKEN)
   }
 
   it('AppShell: sidebar ve Diğer penceresindeki /ai-portfoyler linkleri', () => {
@@ -190,6 +264,27 @@ describe('AI Portföyleri — nav ve Bugün girişleri bayrağa bağlı', () => 
         /Haftanın seçimleri|AI Portföyleri|BIST'i geçti/.test(t),
       6,
     )
+  })
+})
+
+describe('AI Portföyleri — yön yardımcısı (etkinDeger) kendi testi', () => {
+  const dene = (kod: string, hedef: string) => {
+    const sf = ts.createSourceFile('x.tsx', kod, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+    const d = dugumBul(sf, (t) => t === hedef)
+    assert.equal(d.length, 1)
+    return etkinDeger(d[0])
+  }
+  it('if / else / ! / ?: / && / erken çıkış', () => {
+    assert.equal(dene("if (isUnderMaintenance('aiPortfoyler')) f('h')", 'h'), true)
+    assert.equal(dene("if (!isUnderMaintenance('aiPortfoyler')) f('h')", 'h'), false)
+    assert.equal(dene("if (MAINTENANCE.aiPortfoyler) {} else { f('h') }", 'h'), false)
+    assert.equal(dene("const a = MAINTENANCE.aiPortfoyler ? [] : ['h']", 'h'), false)
+    assert.equal(dene("const a = MAINTENANCE.aiPortfoyler ? ['h'] : []", 'h'), true)
+    assert.equal(dene("const a = !!MAINTENANCE.aiPortfoyler && x && 'h'", 'h'), true)
+    assert.equal(dene("const a = !MAINTENANCE.aiPortfoyler && x && 'h'", 'h'), false)
+    assert.equal(dene("function f() { if (isUnderMaintenance('aiPortfoyler')) { return 1 } return 'h' }", 'h'), false)
+    assert.equal(dene("const a = MAINTENANCE.viop ? 'h' : 1", 'h'), null)
+    assert.equal(dene("const a = MAINTENANCE.aiPortfoyler ? (!MAINTENANCE.aiPortfoyler && 'h') : 1", 'h'), 'celiski')
   })
 })
 
