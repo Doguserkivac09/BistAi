@@ -13,9 +13,6 @@ const KAYNAK_RENK: Record<string, string> = {
   'Hürriyet Ekonomi':  'bg-red-500/20 text-red-400',
   'Habertürk Ekonomi': 'bg-purple-500/20 text-purple-400',
   'Haber7 Ekonomi':    'bg-emerald-500/20 text-emerald-400',
-  'Yahoo Finance':     'bg-violet-500/20 text-violet-400',
-  'MarketWatch':       'bg-green-500/20 text-green-400',
-  'CNBC Markets':      'bg-blue-500/20 text-blue-400',
   'Investing.com':     'bg-amber-500/20 text-amber-400',
 };
 
