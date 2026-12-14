@@ -17,7 +17,7 @@
  * ── firsatlar ────────────────────────────────────────────────────────────────
  *   sayfa → BakimEkrani (200; /firsatlar, /gecmis-firsatlar)
  *   API   → `/api/firsatlar` 503 + MAINTENANCE_BODY; YALNIZ CRON_SECRET'lı istek okur
- *           (isInternalCronRequest — fırsat sicili snapshot'ı). `/api/gecmis-firsatlar` 503.
+ *           (fırsat sicili snapshot'ı; yetki kontrolü lib/maintenance.ts veya lib/auth/guards.ts). `/api/gecmis-firsatlar` 503.
  *   cron  → ERKEN ÇIKMAZ; tarama ve fırsat sicili (firsat_picks) birikmeye devam eder
  *   nav   → link KALIR, "Bakımda" rozetiyle (AppShell)
  *
