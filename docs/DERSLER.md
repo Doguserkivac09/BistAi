@@ -11,7 +11,7 @@
   getirisidir; orada `netReturn` çevirmesi doğru.) 8 okuma noktası short isabetini ters
   gösteriyordu. (BAKIM MODU — çift çevirme) Eksik kalan yer düzeltildi (2026-12-14):
   `/api/sinyal-gecmisi` liste + istatistik `asagi` için `return_7d < 0`'ı başarı sayıyordu →
-  ortak yardımcı `lib/sinyal-basari.ts` (başarı = `return_7d > 0`, yönden bağımsız).
+  ortak yardımcı `lib/sinyal-basari.ts` (başarı = `return_7d > 0`, yönden bağımsız). **Hâlâ açık:** `lib/edge-engine.ts` (`isWin` + `netOfCommission`, `/api/signal-stats` → "En güvenilir sinyal") aynı çift çevirmeyi taşıyor — mimari envanter adım 5.
 - **D2 — Market filtresi / US sızıntısı.** BIST sorgusunda `market` filtresi yoksa Supabase
   1000 satır tavanında US satırları BIST'i iter. Her BIST sorgusu `market.eq.BIST,market.is.null`
   + açık `.limit()`. İstatistiklerde de (win-rate) aynı filtre. (FAZ 0, BUG-1, BUG-B)

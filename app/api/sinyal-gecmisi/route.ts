@@ -98,8 +98,8 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     if (statsErr) throw statsErr;
 
     const all = allRows ?? [];
-    // return_7d varsa değerlendirilebilir (evaluated=true veya partial)
-    const evaluatedRows = all.filter((r) => r.return_7d != null);
+    // Payda ve pay aynı tanımdan: değerlendirilebilir = yardımcı null dönmüyor
+    const evaluatedRows = all.filter((r) => sinyalBasariliMi(r) !== null);
     const successRows = evaluatedRows.filter((r) => sinyalBasariliMi(r) === true);
 
     const stats: SignalStats = {
