@@ -21,12 +21,11 @@ const VERDICT_STYLE: Record<string, { border: string; bg: string; text: string }
   'pahali-gerceksiz': { border: 'border-red-500/40', bg: 'bg-red-500/10', text: 'text-red-300' },
 }
 
-export default function GelecekGorunumu({ sembol, market }: { sembol: string; market: 'BIST' | 'US' }) {
+export default function GelecekGorunumu({ sembol }: { sembol: string }) {
   const [data, setData] = useState<ApiResp | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    if (market === 'US') { setData({ available: false }); setLoading(false); return }
     let alive = true
     setLoading(true)
     fetch(`/api/forward-outlook?symbol=${encodeURIComponent(sembol)}`)
@@ -35,9 +34,8 @@ export default function GelecekGorunumu({ sembol, market }: { sembol: string; ma
       .catch(() => { if (alive) setData({ available: false }) })
       .finally(() => { if (alive) setLoading(false) })
     return () => { alive = false }
-  }, [sembol, market])
+  }, [sembol])
 
-  if (market === 'US') return null
   if (!loading && (!data || !data.available || !data.growthQuality)) return null
 
   return (

@@ -4,14 +4,13 @@
  * "AI Portföyleri" ekranı (design_handoff_kalan_ekranlar) — hi-fi, açık tema.
  * Model portföy kartları (ad + tagline + risk rozeti + getiri + pozisyon + İncele)
  * + risk filtresi çipleri + AI açıklama bandı. Masaüstü: 2 sütun kart gridi.
- * KORUNAN: gerçek portföy API'leri (weekly-picks, ai/apex/apex-us/aegis-us) +
- * ENABLE_US bayrağı + detay sayfa linkleri. Tasarımdaki "beklenen getiri" yerine
+ * KORUNAN: gerçek portföy API'leri (weekly-picks, ai-portfolio, apex-portfolio) +
+ * detay sayfa linkleri. Tasarımdaki "beklenen getiri" yerine
  * GERÇEK toplam getiri gösterilir (sahte veri yok).
  */
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ENABLE_US } from '@/lib/flags';
 
 type RiskLevel = 'dusuk' | 'orta' | 'yuksek';
 
@@ -46,7 +45,6 @@ const FILTERS: { id: 'all' | RiskLevel; label: string }[] = [
 ];
 
 const fmtTL = (v: number) => v.toLocaleString('tr-TR', { maximumFractionDigits: 0 }) + ' ₺';
-const fmtUSD = (v: number) => '$' + v.toLocaleString('en-US', { maximumFractionDigits: 0 });
 const fmtPct = (v: number | null | undefined, d = 2) =>
   v == null ? '—' : `${v >= 0 ? '+' : ''}${v.toFixed(d).replace('.', ',')}%`;
 
@@ -66,7 +64,6 @@ interface CardDef {
   risk: RiskLevel;
   riskNote?: string;
   href: string;
-  us?: boolean;
   main: number | null | undefined; // ana getiri
   mainLabel: string;
   rows: { k: string; v: React.ReactNode }[];
@@ -76,8 +73,6 @@ export function AiPortfoyleriScreen() {
   const [weekly, setWeekly] = useState<WeeklyStats | null>(null);
   const [aegis, setAegis] = useState<Summary | null>(null);
   const [apex, setApex] = useState<Summary | null>(null);
-  const [apexUS, setApexUS] = useState<Summary | null>(null);
-  const [aegisUS, setAegisUS] = useState<Summary | null>(null);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<'all' | RiskLevel>('all');
 
@@ -89,8 +84,7 @@ export function AiPortfoyleriScreen() {
       grab('/api/weekly-picks'),
       grab('/api/ai-portfolio'),
       grab('/api/apex-portfolio'),
-      ...(ENABLE_US ? [grab('/api/apex-us-portfolio'), grab('/api/aegis-us-portfolio')] : []),
-    ]).then(([w, ai, ap, apUS, aeUS]) => {
+    ]).then(([w, ai, ap]) => {
       if (w?.status === 'fulfilled') {
         const d = w.value as { stats?: { avgReturn?: number; outperformedRate?: number; totalWeeks?: number }; thisWeek?: unknown[] };
         // outperformedRate 0-1 (oran) veya 0-100 (yüzde) gelebilir — normalize et
@@ -106,8 +100,6 @@ export function AiPortfoyleriScreen() {
         r?.status === 'fulfilled' ? ((r.value as { summary?: Summary }).summary ?? null) : null;
       setAegis(summaryOf(ai));
       setApex(summaryOf(ap));
-      setApexUS(summaryOf(apUS));
-      setAegisUS(summaryOf(aeUS));
       setLoading(false);
     });
 
@@ -162,44 +154,8 @@ export function AiPortfoyleriScreen() {
           { k: 'Win rate', v: apex?.winRate != null ? `%${apex.winRate.toFixed(0)}` : '—' },
         ],
       },
-      ...(ENABLE_US
-        ? ([
-            {
-              key: 'apex-us',
-              name: 'APEX US',
-              flag: '🇺🇸',
-              tagline: 'ABD piyasasında agresif momentum — kesirli pay + haber analizi',
-              risk: 'yuksek',
-              riskNote: 'USD',
-              href: '/apex-us-portfoyu',
-              main: apexUS?.totalReturn,
-              mainLabel: 'Toplam getiri',
-              rows: [
-                { k: 'Toplam değer', v: apexUS ? fmtUSD(apexUS.totalValue) : '—' },
-                { k: 'Açık pozisyon', v: apexUS ? `${apexUS.positionCount} hisse` : '—' },
-                { k: 'Win rate', v: apexUS?.winRate != null ? `%${apexUS.winRate.toFixed(0)}` : '—' },
-              ],
-            },
-            {
-              key: 'aegis-us',
-              name: 'Aegis US',
-              flag: '🇺🇸',
-              tagline: 'ABD borsasında haftalık AI kararları — orta vadeli',
-              risk: 'orta',
-              riskNote: 'USD',
-              href: '/aegis-us-portfoyu',
-              main: aegisUS?.totalReturn,
-              mainLabel: 'Toplam getiri',
-              rows: [
-                { k: 'Toplam değer', v: aegisUS ? fmtUSD(aegisUS.totalValue) : '—' },
-                { k: 'Açık pozisyon', v: aegisUS ? `${aegisUS.positionCount} hisse` : '—' },
-                { k: 'Haftalık', v: <Ret v={aegisUS?.weeklyReturn} /> },
-              ],
-            },
-          ] as CardDef[])
-        : []),
     ],
-    [weekly, aegis, apex, apexUS, aegisUS]
+    [weekly, aegis, apex]
   );
 
   const visible = cards.filter((c) => filter === 'all' || c.risk === filter);

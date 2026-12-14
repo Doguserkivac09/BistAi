@@ -5,7 +5,7 @@
  * hedefler, faktörler) server-side toplar → Claude ile kapsamlı premium rapora sentezler.
  * ai_cache (sembol+gün) + AI bütçe koruması → tekrar açılışta ücretsiz/hızlı.
  *
- * GET /api/hisse-ai-analiz?symbol=GARAN[&market=US]
+ * GET /api/hisse-ai-analiz?symbol=GARAN
  */
 
 import { NextRequest, NextResponse } from 'next/server';
@@ -44,7 +44,6 @@ function buildFactors(f?: Record<string, number>): { name: string; value: number
 
 export async function GET(request: NextRequest) {
   const symbol = (request.nextUrl.searchParams.get('symbol') ?? '').trim().toUpperCase();
-  const market = request.nextUrl.searchParams.get('market') === 'US' ? 'US' : 'BIST';
   if (!symbol) return NextResponse.json({ error: 'Sembol gerekli.' }, { status: 400 });
 
   // 1) Oturum
@@ -62,7 +61,8 @@ export async function GET(request: NextRequest) {
   const db = admin();
   // TTL-bazlı tek satır (gün-bazlı DEĞİL — gün-bazlı anahtar raporu gece yarısına kadar
   // dondurup gün içi tazelenmesini engelliyordu). expires_at piyasa durumuna göre.
-  const cacheKey = `hisse-ai-analiz:${market}:${symbol}`;
+  // Anahtar biçimi korunur (mevcut ai_cache satırları geçerli kalsın).
+  const cacheKey = `hisse-ai-analiz:BIST:${symbol}`;
 
   // 3) Cache — taze satır varsa Claude'a hiç gitme
   if (db) {
@@ -78,7 +78,7 @@ export async function GET(request: NextRequest) {
   let analiz: HisseAnalizResponse | null = null;
   try {
     const origin = request.nextUrl.origin;
-    const r = await fetch(`${origin}/api/hisse-analiz?symbol=${encodeURIComponent(symbol)}&timeframe=1d${market === 'US' ? '&market=US' : ''}`, { cache: 'no-store' });
+    const r = await fetch(`${origin}/api/hisse-analiz?symbol=${encodeURIComponent(symbol)}&timeframe=1d`, { cache: 'no-store' });
     if (r.ok) analiz = await r.json();
   } catch { /* analiz null kalır */ }
   if (!analiz) return NextResponse.json({ error: 'Analiz verisi alınamadı.' }, { status: 502 });
@@ -124,7 +124,7 @@ export async function GET(request: NextRequest) {
   }
 
   // 7) Cache yaz — TTL piyasa durumuna göre (seans 3sa / açılış öncesi 1sa / kapalı 12sa)
-  const expiresAt = new Date(Date.now() + advancedReportTtlMs(market)).toISOString();
+  const expiresAt = new Date(Date.now() + advancedReportTtlMs()).toISOString();
   if (db) {
     await db.from('ai_cache').upsert({
       cache_key: cacheKey,

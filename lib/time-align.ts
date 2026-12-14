@@ -1,23 +1,14 @@
 /**
- * Time Alignment — farklı veri kaynaklarının zaman dilimi uyumluluğu.
+ * Time Alignment — Borsa İstanbul takvimi ve zaman hizalama.
  *
- * Sorun: Yahoo Finance (US market hours), TCMB (TR iş günleri),
- * FRED (aylık/çeyreklik, gecikmeli) farklı zamanlarda güncellenir.
- * Bu modül, veri tazeliğini kontrol eder ve stale veriyi işaretler.
+ * TR tatil/yarım gün listeleri, BIST piyasa durumu, BIST iş günü sayımı,
+ * BIST cron karar kuralı ve farklı frekanstaki serilerin hizalanması.
+ * (ABD takvimi ve veri tazeliği yardımcıları 2026-12 ABD kaldırmasıyla silindi.)
  *
  * Phase 8.2
  */
 
 // ── Türler ──────────────────────────────────────────────────────────
-
-export interface DataFreshness {
-  source: string;
-  lastUpdate: Date | null;
-  isStale: boolean;
-  staleSince: string | null;     // "2 saat önce" gibi human-readable
-  expectedFrequency: string;     // "15dk", "günlük", "aylık"
-  marketStatus: MarketStatus;
-}
 
 export type MarketStatus = 'open' | 'closed' | 'pre_market' | 'after_hours' | 'weekend' | 'holiday';
 
@@ -25,10 +16,10 @@ export type MarketStatus = 'open' | 'closed' | 'pre_market' | 'after_hours' | 'w
 
 // ── Tatil takvimi (yıl anahtarlı) ───────────────────────────────────
 //
-// Her yıl Kasım bitmeden bir sonraki yılın TR ve ABD listesi eklenmelidir;
+// Her yıl Kasım bitmeden bir sonraki yılın TR listesi eklenmelidir;
 // `lib/__tests__/tatil-takvimi.test.ts` içindeki bitiş bekçisi testi Kasım/Aralık'ta
 // gelecek yıl tanımlı değilse kırmızı olur (D30). "Tahmini" tarih yazılmaz — kaynak yorumu zorunlu.
-// Tarihler ilgili piyasanın yerel takvim günüdür (TR: Europe/Istanbul, ABD: America/New_York).
+// Tarihler Borsa İstanbul'un yerel takvim günüdür (Europe/Istanbul).
 
 /**
  * Borsa İstanbul tam gün kapalı günler.
@@ -77,41 +68,12 @@ export const TR_YARIM_GUNLER: Readonly<Record<number, readonly string[]>> = {
   2027: ['2027-03-08', '2027-10-28'],
 };
 
-/** NYSE/NASDAQ tam gün kapalı günler. */
-export const ABD_TATILLERI: Readonly<Record<number, readonly string[]>> = {
-  // Kaynak: NYSE Holidays & Trading Hours (https://www.nyse.com/markets/hours-calendars)
-  2026: [
-    '2026-01-01', // New Year's Day
-    '2026-01-19', // Martin Luther King Jr. Day
-    '2026-02-16', // Washington's Birthday
-    '2026-04-03', // Good Friday
-    '2026-05-25', // Memorial Day
-    '2026-06-19', // Juneteenth
-    '2026-07-03', // Independence Day (observed)
-    '2026-09-07', // Labor Day
-    '2026-11-26', // Thanksgiving Day
-    '2026-12-25', // Christmas Day
-  ],
-  2027: [
-    '2027-01-01', // New Year's Day
-    '2027-01-18', // Martin Luther King Jr. Day
-    '2027-02-15', // Washington's Birthday
-    '2027-03-26', // Good Friday
-    '2027-05-31', // Memorial Day
-    '2027-06-18', // Juneteenth (observed)
-    '2027-07-05', // Independence Day (observed)
-    '2027-09-06', // Labor Day
-    '2027-11-25', // Thanksgiving Day
-    '2027-12-24', // Christmas Day (observed)
-  ],
-};
-
 const uyarilanYillar = new Set<string>();
 
 /** Takvimde olmayan yıl: sessiz geçme yok — yıl başına bir kez console.error, tatil yok sayılır. */
 function yilListesi(
   tablo: Readonly<Record<number, readonly string[]>>,
-  piyasa: 'TR' | 'ABD',
+  piyasa: 'TR',
   tarih: string,
 ): readonly string[] {
   const yil = Number(tarih.slice(0, 4));
@@ -130,11 +92,6 @@ function trGunu(tarih: string | Date): string {
   return typeof tarih === 'string' ? tarih : formatDate(toTRTime(tarih));
 }
 
-/** Date → ABD (ET) takvim günü; string ('YYYY-MM-DD') olduğu gibi kabul edilir. */
-function abdGunu(tarih: string | Date): string {
-  return typeof tarih === 'string' ? tarih : formatDate(toETTime(tarih));
-}
-
 /** Borsa İstanbul tam gün tatil mi? Date verilirse TR saatine çevrilir. */
 export function trTatilMi(tarih: string | Date): boolean {
   const g = trGunu(tarih);
@@ -145,12 +102,6 @@ export function trTatilMi(tarih: string | Date): boolean {
 export function trYarimGunMu(tarih: string | Date): boolean {
   const g = trGunu(tarih);
   return yilListesi(TR_YARIM_GUNLER, 'TR', g).includes(g);
-}
-
-/** NYSE/NASDAQ tam gün tatil mi? Date verilirse ET saatine çevrilir. */
-export function abdTatilMi(tarih: string | Date): boolean {
-  const g = abdGunu(tarih);
-  return yilListesi(ABD_TATILLERI, 'ABD', g).includes(g);
 }
 
 /**
@@ -185,99 +136,6 @@ export function getBISTMarketStatus(now?: Date): MarketStatus {
 }
 
 /**
- * US piyasa durumunu kontrol eder.
- * NYSE/NASDAQ: Pazartesi-Cuma 09:30-16:00 (ET, UTC-5/-4)
- */
-export function getUSMarketStatus(now?: Date): MarketStatus {
-  const d = now ?? new Date();
-  const etTime = toETTime(d);
-  const day = etTime.getDay();
-  const dateStr = formatDate(etTime);
-
-  if (day === 0 || day === 6) return 'weekend';
-  if (abdTatilMi(dateStr)) return 'holiday';
-
-  const hours = etTime.getHours();
-  const minutes = etTime.getMinutes();
-  const totalMinutes = hours * 60 + minutes;
-
-  if (totalMinutes < 570) return 'pre_market';         // 09:30 öncesi
-  if (totalMinutes >= 960) return 'after_hours';        // 16:00 sonrası
-  return 'open';
-}
-
-// ── Veri Tazeliği Kontrolü ──────────────────────────────────────────
-
-interface FreshnessConfig {
-  source: string;
-  expectedFrequency: string;
-  maxStalenessMs: number;
-}
-
-const FRESHNESS_CONFIGS: Record<string, FreshnessConfig> = {
-  yahoo: {
-    source: 'Yahoo Finance',
-    expectedFrequency: '15dk',
-    maxStalenessMs: 30 * 60 * 1000,       // 30 dk — market açıkken
-  },
-  tcmb: {
-    source: 'TCMB EVDS',
-    expectedFrequency: 'günlük',
-    maxStalenessMs: 24 * 60 * 60 * 1000,  // 24 saat
-  },
-  fred: {
-    source: 'FRED (St. Louis Fed)',
-    expectedFrequency: 'aylık',
-    maxStalenessMs: 35 * 24 * 60 * 60 * 1000, // 35 gün
-  },
-};
-
-/**
- * Bir veri kaynağının tazeliğini kontrol eder.
- */
-export function checkFreshness(
-  sourceKey: 'yahoo' | 'tcmb' | 'fred',
-  lastUpdateTime: string | Date | null
-): DataFreshness {
-  const config = FRESHNESS_CONFIGS[sourceKey];
-  const marketStatus = sourceKey === 'yahoo'
-    ? getUSMarketStatus()
-    : sourceKey === 'tcmb'
-      ? getBISTMarketStatus()
-      : 'open'; // FRED her zaman "open" (aylık güncelleme)
-
-  if (!lastUpdateTime) {
-    return {
-      source: config.source,
-      lastUpdate: null,
-      isStale: true,
-      staleSince: 'hiç güncellenmedi',
-      expectedFrequency: config.expectedFrequency,
-      marketStatus,
-    };
-  }
-
-  const lastUpdate = new Date(lastUpdateTime);
-  const ageMs = Date.now() - lastUpdate.getTime();
-
-  // Piyasa kapalıyken staleness threshold'u gevşet
-  const effectiveMaxStale = (marketStatus !== 'open')
-    ? config.maxStalenessMs * 3
-    : config.maxStalenessMs;
-
-  const isStale = ageMs > effectiveMaxStale;
-
-  return {
-    source: config.source,
-    lastUpdate,
-    isStale,
-    staleSince: isStale ? humanizeAge(ageMs) : null,
-    expectedFrequency: config.expectedFrequency,
-    marketStatus,
-  };
-}
-
-/**
  * from (dahil değil) ile to (dahil) arasındaki BIST iş günü sayısı.
  * Whipsaw koruması için kullanılır.
  */
@@ -294,31 +152,6 @@ export function countTradingDaysBetween(from: Date, to: Date): number {
     d.setDate(d.getDate() + 1);
   }
   return count;
-}
-
-/**
- * Bir tarih dizisindeki en son iş gününü bulur.
- * Hafta sonu ve tatil günlerini atlar, bir önceki cuma/perşembeye gider.
- */
-export function getLastBusinessDay(
-  market: 'bist' | 'us',
-  from?: Date
-): Date {
-  const d = from ? new Date(from) : new Date();
-  const tatilMi = market === 'bist' ? trTatilMi : abdTatilMi;
-
-  // Max 10 gün geriye git
-  for (let i = 0; i < 10; i++) {
-    const day = d.getDay();
-    const dateStr = formatDate(d);
-
-    if (day !== 0 && day !== 6 && !tatilMi(dateStr)) {
-      return d;
-    }
-    d.setDate(d.getDate() - 1);
-  }
-
-  return d;
 }
 
 /**
@@ -402,22 +235,9 @@ function toTRTime(d: Date): Date {
   return new Date(d.toLocaleString('en-US', { timeZone: 'Europe/Istanbul' }));
 }
 
-function toETTime(d: Date): Date {
-  return new Date(d.toLocaleString('en-US', { timeZone: 'America/New_York' }));
-}
-
 function formatDate(d: Date): string {
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, '0');
   const day = String(d.getDate()).padStart(2, '0');
   return `${y}-${m}-${day}`;
-}
-
-function humanizeAge(ms: number): string {
-  const minutes = Math.floor(ms / 60000);
-  if (minutes < 60) return `${minutes} dk önce`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours} saat önce`;
-  const days = Math.floor(hours / 24);
-  return `${days} gün önce`;
 }

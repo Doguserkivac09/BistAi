@@ -41,7 +41,7 @@ function yasMetni(saat: number): string {
   return `${g} gün önce`
 }
 
-export default function HaberEtkisi({ sembol, market }: { sembol: string; market: 'BIST' | 'US' }) {
+export default function HaberEtkisi({ sembol }: { sembol: string }) {
   const [data, setData] = useState<ApiResp | null>(null)
   const [loading, setLoading] = useState(true)
   const [noiseOpen, setNoiseOpen] = useState(false)
@@ -56,7 +56,7 @@ export default function HaberEtkisi({ sembol, market }: { sembol: string; market
       .catch(() => { if (alive) setData({ available: false }) })
       .finally(() => { if (alive) setLoading(false) })
     return () => { alive = false }
-  }, [sembol, market])
+  }, [sembol])
 
   const important = data?.important ?? []
   const noise = data?.noise ?? []

@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react'
 import { Sparkles, TrendingUp, TrendingDown, AlertTriangle, Info } from 'lucide-react'
 import { scoreToColor, scoreToLabel } from '@/lib/future-score'
-import { ENABLE_US } from '@/lib/flags'
 
 interface FutureScore {
   sembol: string
@@ -20,31 +19,13 @@ interface FutureScore {
   scored_at: string
 }
 
-type Market = 'US' | 'BIST'
-
 interface ThemeTab {
   id: string
   label: string
   color: string
 }
 
-const US_THEMES: ThemeTab[] = [
-  { id: 'AI', label: '🤖 AI', color: 'from-blue-600 to-cyan-600' },
-  { id: 'Quantum', label: '⚛️ Quantum', color: 'from-purple-600 to-pink-600' },
-  { id: 'Space', label: '🚀 Space', color: 'from-indigo-600 to-blue-600' },
-  { id: 'Cybersecurity', label: '🔒 Cybersecurity', color: 'from-red-600 to-orange-600' },
-  { id: 'Defense', label: '🛡️ Defense', color: 'from-slate-600 to-gray-700' },
-  { id: 'Semis', label: '🔌 Semis', color: 'from-amber-600 to-yellow-600' },
-  { id: 'Biotech', label: '🧬 Biotech', color: 'from-green-600 to-emerald-600' },
-  { id: 'Crypto', label: '₿ Crypto', color: 'from-orange-500 to-amber-600' },
-  { id: 'EV', label: '🔋 EV', color: 'from-lime-600 to-green-600' },
-  { id: 'CleanEnergy', label: '♻️ CleanEnergy', color: 'from-teal-600 to-green-600' },
-  { id: 'Networking', label: '📡 Networking', color: 'from-sky-600 to-blue-600' },
-  { id: 'Datacenter', label: '🏢 Datacenter', color: 'from-violet-600 to-purple-600' },
-  { id: 'PowerInfra', label: '⚡ PowerInfra', color: 'from-yellow-500 to-orange-600' },
-]
-
-// BIST — mavi/yeşil palet (US'in turuncu/bordo'sundan ayrışır)
+// BIST — mavi/yeşil palet
 const BIST_THEMES: ThemeTab[] = [
   { id: 'Savunma & Teknoloji', label: '🛡️ Savunma & Teknoloji', color: 'from-blue-700 to-indigo-700' },
   { id: 'Enerji & Yenilenebilir', label: '⚡ Enerji & Yenilenebilir', color: 'from-emerald-700 to-teal-700' },
@@ -56,25 +37,16 @@ const BIST_THEMES: ThemeTab[] = [
 const STALE_DAYS = 7
 
 export default function GelecekSirketler() {
-  // US gizliyken (ölü kod) BIST-only başla; toggle gizlenir
-  const [market, setMarket] = useState<Market>(ENABLE_US ? 'US' : 'BIST')
-  const themes = market === 'BIST' ? BIST_THEMES : US_THEMES
-  const [activeTab, setActiveTab] = useState(ENABLE_US ? US_THEMES[0].id : BIST_THEMES[0].id)
+  const themes = BIST_THEMES
+  const [activeTab, setActiveTab] = useState(BIST_THEMES[0].id)
   const [scores, setScores] = useState<FutureScore[]>([])
   const [loading, setLoading] = useState(false)
-
-  // Market değişince ilgili ilk temaya geç
-  function switchMarket(m: Market) {
-    if (m === market) return
-    setMarket(m)
-    setActiveTab((m === 'BIST' ? BIST_THEMES : US_THEMES)[0].id)
-  }
 
   useEffect(() => {
     const fetchScores = async () => {
       setLoading(true)
       try {
-        const params = new URLSearchParams({ tema: activeTab, market, limit: '100' })
+        const params = new URLSearchParams({ tema: activeTab, limit: '100' })
         const res = await fetch('/api/future-scores?' + params.toString())
         const data = await res.json()
         setScores(data.scores || [])
@@ -86,7 +58,7 @@ export default function GelecekSirketler() {
       }
     }
     fetchScores()
-  }, [activeTab, market])
+  }, [activeTab])
 
   const brightestScores = scores.slice(0, 5)
   const darkestScores = scores.slice(-5).reverse()
@@ -115,29 +87,6 @@ export default function GelecekSirketler() {
             7 bileşenli 0-100 skor.
           </p>
 
-          {/* Market toggle — US gizliyken (ölü kod) hiç gösterilmez (BIST-only) */}
-          {ENABLE_US && (
-            <div className='mt-6 inline-flex rounded-xl bg-slate-900/60 border border-slate-700 p-1'>
-              <button
-                onClick={() => switchMarket('US')}
-                className={
-                  'px-5 py-2 rounded-lg font-semibold transition-all ' +
-                  (market === 'US' ? 'bg-blue-600 text-white shadow-lg' : 'text-slate-400 hover:text-white')
-                }
-              >
-                🇺🇸 ABD
-              </button>
-              <button
-                onClick={() => switchMarket('BIST')}
-                className={
-                  'px-5 py-2 rounded-lg font-semibold transition-all ' +
-                  (market === 'BIST' ? 'bg-emerald-600 text-white shadow-lg' : 'text-slate-400 hover:text-white')
-                }
-              >
-                🇹🇷 BIST
-              </button>
-            </div>
-          )}
         </div>
       </div>
 
@@ -172,7 +121,7 @@ export default function GelecekSirketler() {
         )}
 
         {/* BIST enflasyon notu */}
-        {market === 'BIST' && !loading && scores.length > 0 && (
+        {!loading && scores.length > 0 && (
           <div className='mb-6 flex items-center gap-3 rounded-lg border border-emerald-600/30 bg-emerald-900/15 px-4 py-3 text-emerald-300'>
             <Info className='w-5 h-5 flex-shrink-0' />
             <span className='text-sm'>
@@ -187,7 +136,7 @@ export default function GelecekSirketler() {
         ) : scores.length === 0 ? (
           <div className='text-center text-slate-400 py-12'>
             Bu tema için henüz yeterli veri yok.
-            {market === 'BIST' && ' BIST skorları her Pazartesi 11:00 (TRT) güncellenir.'}
+            {' BIST skorları her Pazartesi 11:00 (TRT) güncellenir.'}
           </div>
         ) : (
           <div className='grid md:grid-cols-2 gap-8'>

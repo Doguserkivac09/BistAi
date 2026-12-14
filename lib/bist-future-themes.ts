@@ -1,8 +1,7 @@
 /**
  * BIST "Geleceği Parlak Şirketler" tema haritası.
  *
- * US tarafı us-symbols.ts'teki SYMBOL_THEMES'i kullanır; BIST'in kendi
- * tematik grupları burada tanımlıdır. Semboller BIST_SYMBOLS (types/index.ts)
+ * BIST'in tematik grupları burada tanımlıdır. Semboller BIST_SYMBOLS (types/index.ts)
  * evreninden seçilmiştir.
  *
  * Yahoo Finance BIST hisselerini `.IS` suffix ile destekler (GARAN.IS vb.)
