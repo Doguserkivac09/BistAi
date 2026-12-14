@@ -68,9 +68,9 @@ Tüm CR satırlarında "olması gereken" = **yalnız Bearer CRON_SECRET** (bulgu
 | # | Route | Sınıf | Mevcut kontrol | Olması gereken | Dış tüketici |
 |---|---|---|---|---|---|
 | 1 | aegis-us-portfolio | HA | yok (Yahoo fan-out) | HA + paylaşılan RL | — |
-| 2 | ai-portfolio | HA | yok | HA | — |
+| 2 | ai-portfolio | HA | bakım :23 (503, ilk deyim) | HA | — |
 | 3 | alerts | HA | RL :22 | HA | — |
-| 4 | apex-portfolio | HA | yok | HA | — |
+| 4 | apex-portfolio | HA | bakım :23 (503, ilk deyim) | HA | — |
 | 5 | apex-us-portfolio | HA | yok (Yahoo fan-out) | HA + RL | — |
 | 6 | baby-picks-performance | HA | yok | HA | — |
 | 7 | backtesting | OG | getUser :107, RL :98 (service-role, tüm tablo) | OG + RL + sunucu önbelleği | — |
@@ -198,7 +198,7 @@ Tüm CR satırlarında "olması gereken" = **yalnız Bearer CRON_SECRET** (bulgu
 | 129 | uzun-vade-firsatlar | HA | yok | HA | — |
 | 130 | viop | OG | bakım :23 + getUser :30 | ✓ | — |
 | 131 | watchlist | SÖ | getUser :13/:28/:49 | ✓ | — |
-| 132 | weekly-picks | HA | yok (Yahoo fan-out :80) | HA + RL | — |
+| 132 | weekly-picks | HA | bakım :34 (503, ilk deyim) | HA + RL | — |
 | 133 | yukselis-adaylari | HA | yok | HA | — |
 | 134 | chart-image/[symbol] (`route.tsx`; tabloya G-1'de eklendi — route eski, pilot sayımı `route.tsx`'i kaçırmıştı) | HA | yok; sembol regex :14; `runtime = 'edge'`; istek başına Yahoo `fetchOHLCV` :19; RL yok | HA + RL (G5) | kodda tüketici yok (grep `chart-image` app/components/lib = 0) |
 

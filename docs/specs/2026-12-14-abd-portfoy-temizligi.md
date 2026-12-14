@@ -1,5 +1,6 @@
 # AI Portföylerinin gizlenmesi + ABD evreninin koddan kaldırılması
-> 2026-12-14 (rev. 4) · Durum: İKİ MÜDÜR ONAY (2. tur; borsa B1 metni + yazılım evaluate-engine imzası işlendi) — kullanıcı onayı bekliyor ·
+> 2026-12-14 (rev. 4) · Durum: İKİ MÜDÜR ONAY (2. tur; borsa B1 metni + yazılım evaluate-engine imzası işlendi) — KULLANICI ONAYI (2026-12-14: "Önerine göre devam edelim" — açık kararlar 1-6 önerilen biçimde; 6 = PR-A G-1 izlemesi kapandıktan sonra, ≥16 Ara ~11:00 UTC; 7 SELECT sonucu bekliyor, PR-B için) ·
+> **Uygulama:** 🔵 KISMİ — PR-A uygulandı (2026-12-14; dal `claude/ai-portfoy-gizleme`, push/merge edilmedi, denetçi turu bekliyor). PR-B başlamadı.
 > İsteyen: kullanıcı (sözlü, 2026-12-13): "AI portföylerini vs kaldıralım şimdilik, onlara sonra döneriz. Şu an ABD verisine
 > hiç ihtiyacımız yok." Netleştirme: **1a** (AI Portföyleri ekrandan kalkar, cron'lar sürer, geri açma tek bayrak) · **2a**
 > (ABD'ye ait her şey koddan silinir, swing sicili dahil; DB kayıtları kalır, DROP yok).
@@ -67,6 +68,8 @@
 - `scripts/sicil-olcum/{apex_us,aegis_us,swing_sicil}.sql` kalır (yalnız SELECT; tablolar durdukça geçerli).
 
 ### PR-A: gizleme deseni
+> 🔵 KISMİ — PR-A uygulandı (2026-12-14); merge ve canlı doğrulama bekliyor.
+
 `lib/maintenance.ts`'e `aiPortfoyler: true` eklenir. Başlık yorumu (`:1-12`) **anahtar bazında politika** olarak yeniden
 yazılır: her anahtar için sayfa, API, cron ve nav davranışı. `aiPortfoyler` için: cron'lar **sürer** (1a), nav linki
 **tamamen gizlenir**, API **ayrı gövde** döner. `viop`/`firsatlar` davranışı ve ortak `MAINTENANCE_BODY` değişmez.
@@ -99,6 +102,9 @@ yazılır: her anahtar için sayfa, API, cron ve nav davranışı. `aiPortfoyler
 | `baby-candidates`, `baby-picks-*` | `baby_picks` | yok | Hayır (Yükseliş Adayları) |
 
 **Maliyet:** Kapsamdaki 5 cron'un hiçbiri Anthropic kullanmıyor. Gizlemenin AI maliyetine etkisi yok.
+
+**Teknik ön koşul (geri açmada; Amaç 1'deki (a)-(d) ürün şartlarına ek, onları değiştirmez):** `/api/weekly-picks`'in Yahoo
+fan-out'una paylaşılan RL (güvenlik envanteri #132; yazılım müdürü, PR-A DÜZELT).
 
 ### PR-B: ABD envanteri
 Tarama: `grep -rniE "us-symbols|yahoo-us|us-market-guard|ENABLE_US|isUSSymbol|fetchOHLCVUS|'US'|\bABD\b|nasdaq|nyse|S&P|GSPC|swing|_us|-us"`

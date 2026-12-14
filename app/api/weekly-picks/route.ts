@@ -8,6 +8,7 @@ export const dynamic = 'force-dynamic';
 
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { isUnderMaintenance, AI_PORTFOY_BAKIM_BODY } from '@/lib/maintenance';
 import { fetchOHLCV } from '@/lib/yahoo';
 
 function createAdmin() {
@@ -28,6 +29,12 @@ function getISOWeek(date: Date): { week: number; year: number } {
 }
 
 export async function GET(req: NextRequest) {
+  // ⛔ BAKIM (lib/maintenance.ts `aiPortfoyler`): İLK deyim — Supabase/Yahoo çağrısı bundan
+  // sonra gelir. Cron istisnası yok; cron'lar tabloya doğrudan yazıyor.
+  if (isUnderMaintenance('aiPortfoyler')) {
+    return NextResponse.json(AI_PORTFOY_BAKIM_BODY, { status: 503 });
+  }
+
   const admin = createAdmin();
   const { searchParams } = req.nextUrl;
 
