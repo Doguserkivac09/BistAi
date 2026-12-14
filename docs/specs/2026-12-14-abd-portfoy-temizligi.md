@@ -226,9 +226,8 @@ kullanıcıya habersiz olmamalı; ne yapılacağına kullanıcı karar verir (A�
     `docs/denetim/2026-12-abd-sicil-arsivi.md`'ye yazılır.
     - Açık pozisyonlar (`AKTIF = bekliyor/acik/cikiyor`, `lib/swing-sicil-runner.ts:30`; en uzun tutma 60 mum,
       `lib/swing-setup.ts:47`) durum bazında sayılır ve hem arşive hem deftere yazılır.
-    - Kapanmış örneklem sağdan sansürlüdür: kısa tutulan (çoğu −DI/+DI kesişimiyle çıkan) pozisyonlar fazla temsil edilir;
-      uzun tutulanlar açık kaldı ve cron silindiği için hiç kapanmayacak. Bu sayılardan kural hakkında olumlu ya da olumsuz
-      sonuç çıkarılmaz. Bu yüzden **"yorumlanmaz"** etiketi zorunludur. `swing_sicil.sql` 'gecerli' dönse bile kural
+    - Kapanmış örneklem sağdan sansürlüdür. Kod 2026-09-11'de devreye girdi (`847c59e`) ve karar anına (2026-12-13) kadar yaklaşık 65 işlem günü çalıştı; en uzun tutma 60 mum olduğundan süre dolumuna (`sure-doldu`) yalnız ilk birkaç günün sinyalleri ulaşabilirdi. Bu yüzden kapanmış örneklem yapısı gereği kısa sürede kapanan pozisyonlara kayar; hâlâ açık olanlar (sorgu 4) cron durduğu için hiç kapanmayacak. Bu sayılardan kural hakkında olumlu ya da olumsuz sonuç çıkarılmaz. Çıkış nedeni ve tutma süresi dağılımı: sorgu 5.
+      Bu yüzden **"yorumlanmaz"** etiketi zorunludur. `swing_sicil.sql` 'gecerli' dönse bile kural
       `SICIL_DEFTERI`'ne girmez. Arşive ayrıca çıkış nedeni sayım sorgusu ve kesim sorgusu (merge öncesi + deploy sonrası)
       girer; metinler `docs/denetim/2026-12-abd-sicil-arsivi.md` (rev. 4.1, borsa müdürü DÜZELT A3).
   - **(c) Kimlik.** Arşivde `rule_version = 'durum-v1-1d-di'` ile `lib/swing-setup.ts` ve `lib/swing-sicil-runner.ts`'in son
@@ -267,7 +266,7 @@ CSV yedek → `count(*)` → DELETE.
 ```sql
 -- DELETE FROM public.scan_cache    WHERE market='US';   -- önerilir
 -- DELETE FROM public.future_scores WHERE market='US';   -- önerilir
--- signal_performance market='US' SİLİNMEZ (kod BIST filtresiyle düzeltildi; tarihçe kalır)
+-- signal_performance market='US' SİLİNMEZ; tarihçe kalır. Filtresiz okuyucular (signal-stats, ai/apex-portfolio dynamicWinRate, backtesting) düzelene kadar ABD satırları bu istatistiklere girmeye devam eder.
 -- DELETE FROM public.ai_cache WHERE cache_key LIKE 'tema-news-%';  -- silinebilir
 ```
 Tablolar düşürülürse `scripts/sicil-olcum/{apex_us,aegis_us,swing_sicil}.sql` de silinir. BIST market filtreleri yine kalır
@@ -398,7 +397,7 @@ gider):
     hisse detay sayfaları (ör. /hisse/AAPL) ve Gündem Merkezi'ndeki ABD haber sekmesi kaldırıldı."
   - **Not:** G-1 runbook SELECT'i (`SELECT max(scanned_at) FROM scan_cache WHERE market='US';`) <AY YIL> verirse `duzeltme`
     maddesi "Temalar sayfalarındaki ABD verileri <AY YIL> tarihinden beri güncellenmiyordu ama güncelmiş gibi gösteriliyordu;
-    Temalar sayfaları kaldırıldı." olur. `NEXT_PUBLIC_ENABLE_US=true` çıkarsa ikinci maddeye "Gelecek Şirketleri'ndeki ABD
+    Temalar sayfaları kaldırıldı." olur. `NEXT_PUBLIC_ENABLE_US=true` çıkarsa ikinci maddeye "Geleceği Parlak Şirketler'deki ABD
     sekmesi" eklenir. Sembol SELECT'i > 0 ve Açık soru 7 (a) ise üçüncü `iyilestirme` maddesi: "İzleme listende, portföyünde
     ya da alarmlarında ABD hissesi varsa kayıtların silinmedi, ancak bu hisseler için artık güncel fiyat ve analiz
     alınamıyor." Tarih alanı merge günü güncellenir.
