@@ -336,6 +336,8 @@ production deploy'u demek.
     - 0 eşleşme beklenen desen:
       `/us-symbols|yahoo-us|us-market-guard|isUSSymbol|fetchOHLCVUS|fetchQuoteUS|US_SYMBOL|ENABLE_US|getUSMarketStatus|abdTatilMi|ABD_TATILLERI|apex[-_]us|aegis[-_]us|scan-us|firsatlar-us|swing[-_](sicil|setup)|news-priced-in|tema-(performans|haberleri)|theme-descriptions|market=US|\^GSPC|\/temalar|\/tema\//i`
     - `'US'` literali yalnız izin listesindeki dosyalarda geçer: `lib/ekonomi-takvimi.ts`, `app/haberler/TabTakvim.tsx`.
+    - Bilinen sınır (rev. 4.1, yazılım müdürü C): desen `"US"`/`` `US` `` literallerini, `exchange=NASDAQ|NYSE`'i, yeni bir ABD
+      liste dosyasını ve `e2e/`'yi yakalamaz; genişletme ayrı küçük iş (mimari envanter, PR-B notları).
 13. `evaluate-engine` için önce test yazılır: `lib/__tests__/evaluate-engine-market.test.ts` — "signal_performance
     sorgusu `.or('market.eq.BIST,market.is.null')` çağırır".
     - `runEvaluateEngine` istemciyi `try` içinde kuruyor (`:203`). İmza `runEvaluateEngine(opts?: { supabase?: SupabaseClient })`;
