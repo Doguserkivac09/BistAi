@@ -206,6 +206,7 @@ export async function runEvaluateEngine(opts?: { supabase?: SupabaseClient }): P
     const cutoffDead = daysAgoIso(now, DEAD_AGE_DAYS);  // bundan eskisi ölü
 
     // 0) Ölü kayıtları havuzdan çıkar (tek statement) — win-rate zaten null return'ü dışlar
+    // Bilinçli olarak market filtresiz: eski ABD satırları da (değerlendirilmeden) havuzdan çıkar.
     let deadMarked = 0;
     {
       const { count, error } = await supabase
@@ -314,6 +315,7 @@ export async function runEvaluateEngine(opts?: { supabase?: SupabaseClient }): P
         .from('signal_performance')
         .select('id', { count: 'exact', head: true })
         .eq('evaluated', false)
+        .or('market.eq.BIST,market.is.null') // asıl sorguyla aynı market kararı (D2)
         .lte('entry_time', cutoffAge)
         .gte('entry_time', cutoffDead);
       remaining = count ?? undefined;

@@ -59,6 +59,23 @@ describe('evaluate-engine — signal_performance market filtresi', () => {
     assert.equal(orCagrisi.args[0], 'market.eq.BIST,market.is.null')
   })
 
+  it("kalan backlog sayımı (head:true) da .or('market.eq.BIST,market.is.null') çağırır", async () => {
+    const { istemci, zincirler } = sahteIstemci()
+    await runEvaluateEngine({ supabase: istemci })
+
+    const sayim = zincirler.find(
+      (z) =>
+        z.tablo === 'signal_performance' &&
+        z.cagrilar.some(
+          (c) => c.metot === 'select' && (c.args[1] as { head?: boolean } | undefined)?.head === true,
+        ),
+    )
+    assert.ok(sayim, 'head:true sayım sorgusu bulunamadı')
+    const orCagrisi = sayim.cagrilar.find((c) => c.metot === 'or')
+    assert.ok(orCagrisi, 'sayım sorgusunda .or(...) market filtresi yok')
+    assert.equal(orCagrisi.args[0], 'market.eq.BIST,market.is.null')
+  })
+
   it('istemci verilmezse ve env eksikse hata try içinde yakalanır ({ error } döner, fırlatmaz)', async () => {
     const ortam = process.env as Record<string, string | undefined>
     const eskiUrl = ortam.NEXT_PUBLIC_SUPABASE_URL
