@@ -1,5 +1,5 @@
 # D14: AI portföy kazanma eşiği, sabit R/R ve sicilsiz Kelly
-> 2026-12-14 · Durum: TASLAK rev 2 (müdür DÜZELT uygulandı) · İsteyen: borsa + yazılım müdürü (bist-only spec'i,
+> 2026-12-14 · Durum: TASLAK rev 2.1 (iki müdür ONAY + notlar uygulandı; kullanıcı onayı bekliyor) · İsteyen: borsa + yazılım müdürü (bist-only spec'i,
 > `docs/specs/2026-12-14-bist-only-okuyucular.md` İ9 maddesi: "eşik bu işte düzeltilmez, ayrı spec") · Dal
 > `claude/d14-ai-portfoy-esik` (taban: PR-A #20, cd7b68a)
 >
@@ -87,7 +87,7 @@ dondurulur ve ileriye dönük kayıt başlar. Kayıt kapısı **`MAINTENANCE` de
 3. `export const YENI_GIRIS_ACIK: boolean = false` (`lib/ai-portfolio-engine.ts`) ve `ai-portfolio:303` koşuluna
    `YENI_GIRIS_ACIK &&` eklenir. Tip açıkça `boolean` yazılır: TS'in sabiti `false` literal tipine daraltıp bloğu
    erişilemez saymaması için.
-4. Başlık yorumu `ai-portfolio-engine.ts:1-18` Kelly/konsantrasyon anlatımından arındırılır.
+4. Başlık yorumu `ai-portfolio-engine.ts:1-18` Kelly/konsantrasyon anlatımından arındırılır; `:71` `MIN_CASH_PCT` yorumundaki "agresif dağıtım" ifadesi de (tutarlılık).
 5. `lib/maintenance.ts:36` ("Teknik ön koşul") altına yorum satırları eklenir: "Kayıt kapısı `YENI_GIRIS_ACIK`
    (ai-portfolio-engine): (a)-(c) tamamlanınca açılır; açılırken pay + kural DENEY-DEFTERI'nde dondurulur. Ürün kapısı
    (`aiPortfoyler: false`) (d) ile açılır, yani yukarıdaki dördü birden. Hata dönemi serisi: D14 spec Açık soru 2." Açık soru
@@ -166,7 +166,7 @@ Yeni dosya `lib/__tests__/ai-portfoy-boyut.test.ts`:
 2. `grep -rn "dynamicWinRate\|avgRR" app lib` 0 satır döner. `calcPositionSize` içinde Kelly formülü yok.
    `grep -n "MAX_POSITION_PCT" app/api/cron/ai-portfolio/route.ts` 0 satır döner.
 3. `YENI_GIRIS_ACIK = false` iken Aegis cron'u weekly_picks'i okumaz ve BUY kararı yazmaz. Çıkış, PARTIAL_SELL, HOLD ve
-   snapshot (`ai-portfolio:173-279`, `:392-424`) diff dışında kalır. `evaluatePosition` ve `calcLevels` değişmez.
+   snapshot (`ai-portfolio:173-279`, `:392-424`; satır numaraları taban commit'e göre — denetçi `git diff 3c324b3`'ün taban tarafında okur) diff dışında kalır. `evaluatePosition` ve `calcLevels` değişmez.
    Açık soru 4 = (i) ise APEX için aynısı: `APEX_YENI_GIRIS_ACIK = false` iken APEX insert yok. APEX çıkış/rotasyon/snapshot
    (`apex-portfolio:238-351`, `:456-491`) diff dışında kalır.
 4. `MAINTENANCE.aiPortfoyler === true` kalır. Cron'lar `MAINTENANCE` okumaz.
@@ -175,7 +175,8 @@ Yeni dosya `lib/__tests__/ai-portfoy-boyut.test.ts`:
      `kazanc_04 / n < 0,25` ise eşik kanalı **kesin kapalıdır**, önerme doğrulanır.
    - (b) S4 oranı ≥ 0,25 çıkarsa kanal **doğrulanamaz**. Fiili açılma eşiği w ≈ 0,26–0,29 (`cappedSize < 1000` + 100 bin
      taban + çarpanlar). Bu durumda spec müdürlere döner. "Önerme çöker" denmez.
-   - (c) S8'de giriş varsa önerme "yeni giriş yalnız yedek yol (w = 0,62) haftalarında açıldı" olur. Giriş haftaları PR'a
+   - (c) S8'de giriş varsa **ve S4 oranı < 0,25 ise** önerme "yeni giriş yalnız yedek yol (w = 0,62) haftalarında açıldı"
+     olur (S4 ≥ 0,25 iken girişler eşik kanalından da gelmiş olabilir → (b), müdürlere döner). Giriş haftaları PR'a
      yazılır. (C)'nin fiilen bir strateji değişikliği olduğu Açık soru 1'in cevabına eklenir.
    - Beklenen S4: `kazanc_04 / n < 0,01`. BIST'te ±%10 günlük tavan var; 7 günde > %40 ≈ 4 ardışık tavan.
 6. `docs/DERSLER.md` D14 satırına "(AI portföy cron'ları: 2026-12-14 D14 spec, eşiğin tüketicisi kaldırıldı)" eki düşülür.
