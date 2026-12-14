@@ -1,5 +1,5 @@
 # AI Portföylerinin gizlenmesi + ABD evreninin koddan kaldırılması
-> 2026-12-14 (rev. 4) · Durum: İKİ MÜDÜR ONAY (2. tur; borsa B1 metni + yazılım evaluate-engine imzası işlendi) — kullanıcı onayı bekliyor ·
+> 2026-12-14 (rev. 4) · Durum: İKİ MÜDÜR ONAY (2. tur; borsa B1 metni + yazılım evaluate-engine imzası işlendi) — KULLANICI ONAYI (2026-12-14: "Önerine göre devam edelim" — açık kararlar 1-6 önerilen biçimde; 6 = PR-A G-1 izlemesi kapandıktan sonra, ≥16 Ara ~11:00 UTC; 7 SELECT sonucu bekliyor, PR-B için) ·
 > İsteyen: kullanıcı (sözlü, 2026-12-13): "AI portföylerini vs kaldıralım şimdilik, onlara sonra döneriz. Şu an ABD verisine
 > hiç ihtiyacımız yok." Netleştirme: **1a** (AI Portföyleri ekrandan kalkar, cron'lar sürer, geri açma tek bayrak) · **2a**
 > (ABD'ye ait her şey koddan silinir, swing sicili dahil; DB kayıtları kalır, DROP yok).
