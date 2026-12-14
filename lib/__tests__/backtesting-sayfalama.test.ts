@@ -1,53 +1,65 @@
 /**
- * /api/backtesting sayfalama — statik kaynak testi.
+ * /api/backtesting sayfalama.
  *
  * Sayfalar paralel `.range()` ile çekiliyor. Deterministik `.order()` olmadan
  * Postgres sıra garantisi vermez → sayfalar çakışır / satır atlanır.
  * Sayım sorgusu ile sayfa sorgusu aynı filtre setini taşımazsa sayfa sayısı
- * yanlış hesaplanır (fazla boş sayfa ya da eksik).
- *
- * Sorgu kurulumu route içinde inline olduğundan kaynak metin üzerinde doğrulanır.
+ * yanlış hesaplanır. Filtre seti tek yardımcıda (`backtestingFiltrele`) kurulur;
+ * davranışı sahte sorgu nesnesiyle sınanır, route'un yalnız bu yardımcıyı iki
+ * sorguda da kullandığı ve sayfayı `id` ile sıraladığı kaynakta doğrulanır.
  */
 
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { backtestingFiltrele } from '../backtesting-sorgu'
 
-const src = readFileSync(join(process.cwd(), 'app/api/backtesting/route.ts'), 'utf8')
+type Cagri = [string, string, unknown]
 
-function bolge(baslangic: string, bitis: string): string {
-  const i = src.indexOf(baslangic)
-  assert.ok(i >= 0, `başlangıç işareti bulunamadı: ${baslangic}`)
-  const j = src.indexOf(bitis, i)
-  assert.ok(j > i, `bitiş işareti bulunamadı: ${bitis}`)
-  return src.slice(i, j)
+class SahteSorgu {
+  cagrilar: Cagri[] = []
+  eq(k: string, v: unknown) { this.cagrilar.push(['eq', k, v]); return this }
+  gte(k: string, v: unknown) { this.cagrilar.push(['gte', k, v]); return this }
 }
 
-/** Bölgedeki filtre çağrıları: "eq:evaluated", "gte:entry_time", ... */
-function filtreler(metin: string): string[] {
-  const re = /\.(eq|neq|gte|gt|lte|lt|in|is|or|filter|like|ilike)\(\s*'([^']+)'/g
-  const set = new Set<string>()
-  for (const m of metin.matchAll(re)) set.add(`${m[1]}:${m[2]}`)
-  return [...set].sort()
-}
-
-const sayim = bolge("count: 'exact'", 'if (countError)')
-const sayfa = bolge('const pagePromises', 'Promise.all(pagePromises)')
-
-describe('backtesting sayfalama', () => {
-  it('sayfa sorgusu deterministik sıralı (benzersiz id — uuid PK)', () => {
-    assert.match(sayfa, /\.order\(\s*'id'\s*,\s*\{\s*ascending:\s*true\s*\}\s*\)/)
+describe('backtestingFiltrele', () => {
+  it('direction yokken evaluated + entry_time filtresi', () => {
+    const q = backtestingFiltrele(new SahteSorgu(), { cutoffIso: '2026-01-01T00:00:00.000Z', direction: null })
+    assert.deepEqual(q.cagrilar, [
+      ['eq', 'evaluated', true],
+      ['gte', 'entry_time', '2026-01-01T00:00:00.000Z'],
+    ])
   })
 
-  it('sayım ve sayfa sorgusu aynı filtre setini kullanır', () => {
-    const a = filtreler(sayim)
-    const b = filtreler(sayfa)
-    assert.ok(a.length > 0, 'sayım bölgesinde filtre bulunamadı')
-    assert.deepEqual(a, b)
+  it('direction verilince ona da filtre', () => {
+    const q = backtestingFiltrele(new SahteSorgu(), { cutoffIso: 'X', direction: 'asagi' })
+    assert.deepEqual(q.cagrilar, [
+      ['eq', 'evaluated', true],
+      ['gte', 'entry_time', 'X'],
+      ['eq', 'direction', 'asagi'],
+    ])
   })
 
-  it('direction filtresi sayımda da var', () => {
-    assert.ok(filtreler(sayim).includes('eq:direction'))
+  it('aynı builder nesnesini döner (zincir korunur)', () => {
+    const s = new SahteSorgu()
+    assert.equal(backtestingFiltrele(s, { cutoffIso: 'X', direction: null }), s)
+  })
+})
+
+describe('backtesting route bağlantısı', () => {
+  const src = readFileSync(join(process.cwd(), 'app/api/backtesting/route.ts'), 'utf8')
+
+  it('sayım ve sayfa sorgusu filtreyi yardımcıdan alır (iki kullanım)', () => {
+    const n = src.match(/backtestingFiltrele\(/g)?.length ?? 0
+    assert.equal(n, 2)
+  })
+
+  it('route içinde elle yazılmış evaluated/entry_time/direction filtresi kalmadı', () => {
+    assert.doesNotMatch(src, /\.(eq|gte)\(\s*['"`](evaluated|entry_time|direction)['"`]/)
+  })
+
+  it('sayfa sorgusu benzersiz id ile sıralı', () => {
+    assert.match(src, /\.order\(\s*['"`]id['"`]/)
   })
 })
