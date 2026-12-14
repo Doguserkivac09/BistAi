@@ -64,6 +64,7 @@
 | `/yatirim-radari` gelecek | İ1/İ5 `GelecekSirketler.tsx:110,113,197,225` "Geleceği Parlak" | `lib/future-score.ts` | "Tematik büyüme göstergeleri" | yüksek |
 | `/yatirim-radari` büyüyen | NOT İ2 dönem | `growth-momentum` | Dönem etiketi | düşük |
 | `/yukselis-adaylari` | İ1/İ5 `YukselisAdaylari.tsx:296` · D29 `:97-109` | `baby-score`, `baby_picks` | "Birikim gözlemleri"; n<30 "kayıt birikiyor" | yüksek |
+| Fiyatı alınamayan sembol (kapsam dışı ABD kaydı / tahtadan çıkmış hisse) — önceden var, PR-B denetiminde bulundu (2026-12-14) | İ3 hub alarmı süresiz "Aktif" + "₺" hedef (`components/new/PortfolyoHubScreen.tsx:268-272`; alarm cron'u `lib/yahoo.ts:48-58` `.IS` eki yüzünden ABD alarmını hiç tetikleyemez) · portföy toplamı maliyetle, K/Z 0 (`components/new/PortfoyumScreen.tsx:127` `g.deger ?? g.maliyet`) | fiyat verisi yok | "Veri yok" durumu; fiyatsız pozisyon toplamdan ayrı gösterilir, alarm "izlenemiyor" | orta |
 | `/haftalik-secimler` | İ1 `:126,184` · D29/İ2 `:210-235` · İ8 yok | `cron/weekly-picks` | "Haftalık kural taraması"; tüm geçmiş + n + GA | yüksek |
 | 4 sanal portföy sayfası | İ6 "Yapay Zeka" · İ1 `yapay-zeka-portfoyu/page.tsx:251-255` KISMI SAT · İ2 | portföy motorları | "Kural tabanlı sanal portföy — işlem günlüğü" + sicil özeti | yüksek |
 | `/emtia-endeks` | İ1 `page.tsx:27-29,372-374,412-414` ← `api/emtia-analiz:146-201` | route içi kural | "Yükseliş göstergeleri N, düşüş M" | yüksek |

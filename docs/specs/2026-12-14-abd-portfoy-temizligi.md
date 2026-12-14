@@ -403,8 +403,8 @@ gider):
     hisse detay sayfaları (ör. /hisse/AAPL) ve Gündem Merkezi'ndeki ABD haber sekmesi kaldırıldı."
   - **Not:** G-1 runbook SELECT'i (`SELECT max(scanned_at) FROM scan_cache WHERE market='US';`) <AY YIL> verirse `duzeltme`
     maddesi "Temalar sayfalarındaki ABD verileri <AY YIL> tarihinden beri güncellenmiyordu ama güncelmiş gibi gösteriliyordu;
-    Temalar sayfaları kaldırıldı." olur. `NEXT_PUBLIC_ENABLE_US=true` çıkarsa ikinci maddeye "Geleceği Parlak Şirketler'deki ABD
-    sekmesi" eklenir. Sembol SELECT'i > 0 ve Açık soru 7 (a) ise üçüncü `iyilestirme` maddesi: "İzleme listende, portföyünde
+    Temalar sayfaları kaldırıldı." olur. `NEXT_PUBLIC_ENABLE_US=true` çıkarsa ikinci maddeye "Yatırım Radarı'ndaki Gelecek
+    sekmesinin ABD seçeneği" eklenir (borsa müdürü: "Geleceği Parlak" etiketi dürüstlük envanterinde İ1/İ5 yüksek; changelog'da nötr ad). Sembol SELECT'i > 0 ve Açık soru 7 (a) ise üçüncü `iyilestirme` maddesi: "İzleme listende, portföyünde
     ya da alarmlarında ABD hissesi varsa kayıtların silinmedi, ancak bu hisseler için artık güncel fiyat ve analiz
     alınamıyor." Tarih alanı merge günü güncellenir.
 
