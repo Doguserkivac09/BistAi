@@ -40,6 +40,7 @@
   clamp'lenir; güvenilmez peer bileşiğe katılmaz. (FAZ 1)
 - **D14 — Yanlış komisyon birimi.** Decimal getiriden yüzde komisyon düşmek (0.05 − 0.4) winRate'i
   %3'e çökertti. Getiri ve komisyon aynı birimde (decimal 0.004). (FAZ 2)
+  **Eksik yerler (2026-12-14 bulundu; ayrı spec):** `cron/ai-portfolio:89` ve `cron/apex-portfolio:103` kazanma eşiği hâlâ `> 0.4`.
 - **D15 — Look-ahead / geriye dönük temel veri.** Bugünkü bilanço tablosu düzeltilmiş rakamı
   taşır, o gün piyasanın bildiğini değil → geriye dönük temel-veri backtest'i yapısal olarak
   sahtedir; açıklanma tarihi olmadan kullanılmaz. (VERİ ARŞİVİ)

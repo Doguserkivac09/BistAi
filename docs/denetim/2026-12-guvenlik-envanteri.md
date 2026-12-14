@@ -50,6 +50,17 @@ D-1 ile `/api/ticker` silindi (2026-12-13) → **132**. PR-B ile 11 route silind
   (`NEXT_PUBLIC_SITE_URL` alanı / `bistai.vercel.app`) ise atılır; değilse atlanır ve loglanır (değer yazılmadan).
 - **[NOT] G6** *(G-1 incelemesi)* `requireCron` sırrın asgari uzunluğunu denetlemiyor (yalnız tanımlı/boşluksuz). Asgari uzunluk
   kontrolü eklenirse **önce** M-1'de canlı sırrın uzunluğu teyit edilir (aksi halde tüm cronlar 503'e düşer).
+- **[ÖNEMLİ] G3/G5** *(bist-only okuyucular spec'i, 2026-12-14; önceden var)* `app/api/signal-performance/route.ts:71-87` oturumlu
+  her kullanıcıya service-role ile global `signal_performance`'a kendi seçtiği `sembol/direction/entry_price/entry_time` ile satır
+  yazdırıyor (yalnız alan varlığı kontrolü). Satır `user_id` taşıyor ama global istatistik okuyucuları (`signal-stats`, `backtesting`,
+  `cron/ai-portfolio` …) `user_id` filtrelemiyor → değerlendirilince BIST istatistiğine karışır (veri zehirleme). Route tablosu #110
+  "✓" bu açıdan eksik. Hafifletici: `onConflict` 3 kolon (`:85`) `20260602_…:15-16` sonrası kısıtla eşleşmiyor → upsert büyük olasılıkla
+  42P10 ile düşüyor; canlı durum spec S9 ile görülür. Mimari envanter (a) `:33` aynı route'u kaldırmayı öneriyor (yol haritası G-2). → route +
+  `lib/performance.ts` silinir; kalırsa global okuyucular `user_id IS NULL` ister.
+- **[NOT] G4** *(bist-only okuyucular spec'i, 2026-12-14; önceden var, düşük)* `app/api/community/posts/route.ts:44` `q` parametresi
+  kaçışsız `` .or(`title.ilike.%${searchQuery}%,body.ilike.%${searchQuery}%`) `` içine giriyor → `,` / `)` ile PostgREST filtre enjeksiyonu
+  (aynı `posts` tablosunda ek koşul; RLS ve `is_deleted` filtresi `.eq` ile ayrı durduğu için etki sınırlı). → `q`'dan `,()` ayıklanır
+  ya da `ilike` iki ayrı sorgu / `textSearch`.
 
 ## RLS durumu (migration'lardan; canlıda doğrulanacak)
 
