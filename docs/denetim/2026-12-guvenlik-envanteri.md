@@ -9,7 +9,7 @@
 **Ana oturum kontrolleri:** `x-vercel-cron` dalı 39 cron dosyasında var (grep doğrulandı) ·
 `lib/rate-limit.ts:85` önce `cf-connecting-ip` okuyor (doğrulandı) · route sayısı
 `find app/api -name route.ts | wc -l` = 133 = tablo satırı (ajan `commodity`'yi atlamıştı, ana oturum ekledi);
-D-1 ile `/api/ticker` silindi (2026-12-13) → **132**.
+D-1 ile `/api/ticker` silindi (2026-12-13) → **132**. PR-B ile 11 route silindi (2026-12-14) → **121**.
 
 ## Özet — en önemli 10 bulgu
 
@@ -38,7 +38,7 @@ D-1 ile `/api/ticker` silindi (2026-12-13) → **132**.
 - **[NOT] G6** İzlenen dosyalarda ve erişilebilen git geçmişinde (sığ klon, 62 commit) sır yok; `NEXT_PUBLIC_` sır yok. Sır karşılaştırmaları `===` (sabit zamanlı değil).
 - **[NOT] G10** `stripe/checkout:51`, `stripe/portal:36` dönüş URL'si `Origin` başlığından → yalnız `NEXT_PUBLIC_SITE_URL` (Stripe şu an pasif).
 - **[NOT] G10 (D-1 denetimi, 2026-12-13)** `components/new/GirisScreen.tsx:43` `redirect` ve `app/auth/callback/route.ts:19` `safeNext` yalnız `/` ile başlayıp `//` ile başlamamayı kontrol ediyor; `/\evil.com` gibi ters eğik çizgili önek geçer (tarayıcılar `\`'yi `/` sayar). Bulgu 10'daki düzeltme: `new URL(raw, origin).origin === origin`.
-- **[NOT] G9 temiz** `dev/*` prod'da 403 ya da yalnız Bearer ✓. *(Düzeltme, G-1 2026-12-13: `repair-evaluations` ve `swing-sicil` prod dışında kimliksiz açıktı, `eval-status` sır sormuyordu → dördü de `requireCron`; `eval-status` prod 403'ü korur. 🔵 merge bekliyor.)*
+- **[NOT] G9 temiz** `dev/*` prod'da 403 ya da yalnız Bearer ✓. *(Düzeltme, G-1 2026-12-13: `repair-evaluations` ve `swing-sicil` prod dışında kimliksiz açıktı, `eval-status` sır sormuyordu → swing-sicil PR-B ile silindi; kalan üç `requireCron`; `eval-status` prod 403'ü korur. 🔵 merge bekliyor.)*
 - **[NOT] G1** ~~`cron/aegis-us`, `cron/apex-us`, `cron/future-scores`, `cron/scan-us` `vercel.json`'da yok (yalnız elle).~~ ✅ Dördü de silindi (2026-12-14, ABD kaldırma PR-B). `middleware.ts:41-55` `/hisse/*` sayfasını oturuma bağlıyor ama `/api/hisse-analiz` açık — niyet kararı gerekli.
 - **[NOT] G1/G-2** *(G-1 incelemesi, 2026-12-13)* Yapısal cron kapısı testi (`lib/__tests__/cron-guard.test.ts`) yalnız
   `app/api/{cron,dev}` altını tarar. Cron motorları (`lib/*-runner.ts`, `lib/evaluate-engine.ts` …) başka bir route'tan kapısız
@@ -58,7 +58,7 @@ D-1 ile `/api/ticker` silindi (2026-12-13) → **132**.
 `alert_history`, `ai_chat_usage` (SELECT own); `posts`/`comments`/`likes` (authenticated okuma, own yazma).
 Sorunlu: `profiles` ✗, `reports` ✗, `signal_performance` ? (çelişkili), `chat_sessions` ? (repoda yok).
 
-## Route yetki tablosu (132 — D-1 sonrası; satır 126 silindi olarak işaretli)
+## Route yetki tablosu (121 — PR-B sonrası; 126 ve PR-B'nin 11 satırı silindi olarak işaretli)
 
 Sınıflar: **HA** herkese açık okuma · **OG** oturum gerekli · **SÖ** sahibine özel · **CR** cron ·
 **WH** webhook/paylaşılan sır · **DH** dahili/dev. Satır numaraları ilgili `route.ts`'e; RL = bellek içi `checkRateLimit`.
