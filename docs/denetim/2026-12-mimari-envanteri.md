@@ -154,3 +154,17 @@ davranış değiştiren adım önce gözlem modunda; her yeni tek-kaynak modül�
 | `on-kapi.test.ts` risk_profile/interests bekçisi `middleware.ts`, `scripts/`, toplu `user_metadata` aktarımını (ör. LLM bağlamı) ve `auth.admin` okumasını görmez (bugün `user_metadata` yalnız `.onboarded` için okunuyor) | açık | kalıba `user_metadata` (`.onboarded` dışı) ve `middleware.ts` eklenir |
 | `ProfilScreen.tsx:46-48` `getUser()` hata dönerse "Seçilmedi" görünür — hata ile seçimsizlik ayrılmıyor (bulgu 9 sınıfı) | açık | `error` varsa "—" |
 | Giriş/Kayıt `ON_KAPI_VAATLERI.map` render bloğu iki ekranda aynı; BASE_URL kırpma `layout`, `sitemap` + test kalıbında | açık | ortak küçük bileşen; kırpma adım 4 `getSiteUrl()` ile tek yere (test :186 o adımda güncellenir) |
+
+### PR-A (AI Portföyleri gizleme) denetiminden kalan notlar (2026-12-14, ayrı iş)
+
+| Konu | Durum | Öneri |
+|---|---|---|
+| `lib/__tests__/ai-portfoy-gizleme.test.ts` yön yardımcısının (`etkinDeger`) kendi birim testinde `\|\|` sağ tarafı, `throw` ile erken çıkış, else'li `if`, süslüsüz `if` doğrudan sınanmıyor (dolaylı doğru) | açık | 3-4 assert eklenir |
+| Aynı test yalnız 7 dosyayı tarıyor; başka dosyaya eklenen `/ai-portfoyler`, `/haftalik-secimler`, `/api/weekly-picks` linki yakalanmaz (bugün grep temiz) | açık | izin listeli repo geneli tarama (PR-B `abd-izi` deseni) |
+| Bayrak yalnız biçimsel tanınıyor (`MAINTENANCE.aiPortfoyler` / `isUnderMaintenance('aiPortfoyler')`); eşdeğer refactor testi kırmızıya düşürür (güvenli yönde) | bilinçli | başka bayrak da yön testi isterse yardımcı ortak test modülüne taşınır |
+| BugunScreen istekleri tam metin eşleşmesiyle aranıyor; sorgu parametreli yeni istek eşleşmez | açık, düşük | önek eşleşmesi |
+| `/api/apex-us-portfolio`, `/api/aegis-us-portfolio` kimliksiz, bayrağa bağlı değil (önceden de böyle) | PR-B'de siliniyor | PR-B ≥16 Ara'dan bir haftadan fazla gecikirse ilk deyim `if (!ENABLE_US) return 404` |
+| Güvenlik envanteri #132'den "Yahoo fan-out :80" atfı düştü (fan-out şimdi `weekly-picks/route.ts:90`, bakım arkasında) | açık, isteğe bağlı | "bakım :34 (503, ilk deyim; fan-out :90 bakım arkasında)" |
+| `components/new/BakimEkrani.tsx:24-25` "Bakımda" rozeti teknik bakım çağrıştırıyor (İ5, dürüstlük N2) | açık | isteğe bağlı rozet metni (ör. "Kapalı") |
+| Changelog'da kapatma "🛠️ İyileştirmeler" altında çıkıyor (İ5, dürüstlük N3) | açık | `kaldirildi` kategorisi (PR-B'de de kullanılır) |
+| Bugün şeridinde kalan Sektör/Genişlik bloklarında kaynak/tarih yok, veri yokken boş kutu (İ2, önceden de böyle) | açık | asOf + veri yokken şerit çizilmez |
