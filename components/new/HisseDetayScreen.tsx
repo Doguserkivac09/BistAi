@@ -34,6 +34,7 @@ import YasalFeragat from '@/components/new/YasalFeragat';
 import KarKalitesi from '@/components/new/KarKalitesi';
 import BankaPaneli from '@/components/new/BankaPaneli';
 import { isBankSector } from '@/lib/bank-health';
+import { bistDisiVeriYok, KAPSAM_DISI_METNI } from '@/lib/hisse-kapsam';
 import { toast } from 'sonner';
 
 interface InvestScoreLite {
@@ -359,6 +360,13 @@ export function HisseDetayScreen({ sembol, isInWatchlist, savedSignalTypes }: Hi
   const lastDaily = dailyCandles[dailyCandles.length - 1];
   const prevDaily = dailyCandles[dailyCandles.length - 2];
   const currentPrice = analiz?.currentPrice ?? lastDaily?.close ?? null;
+  // BIST dışı sembol + veri yok → Genel/Teknik/Temel yerine kapsam mesajı ("— ₺" gösterilmez; Kabul 16)
+  const kapsamDisi = bistDisiVeriYok({
+    sembol,
+    yukleniyor: loading,
+    mumSayisi: candles.length + dailyCandles.length,
+    fiyat: currentPrice,
+  });
   const changePercent = analiz?.changePercent ?? (
     lastDaily && prevDaily && prevDaily.close ? ((lastDaily.close - prevDaily.close) / prevDaily.close) * 100 : null
   );
@@ -1017,7 +1025,12 @@ export function HisseDetayScreen({ sembol, isInWatchlist, savedSignalTypes }: Hi
         </div>
 
         <div className="px-5 py-4 lg:px-7 lg:py-6">
-          {tab === 'genel' && (
+          {kapsamDisi && tab !== 'haberler' && (
+            <div className="ie-glass rounded-[16px] px-[18px] py-[16px]">
+              <p className="text-[14px] font-medium text-ink">{KAPSAM_DISI_METNI}</p>
+            </div>
+          )}
+          {!kapsamDisi && tab === 'genel' && (
             <div className="flex flex-col gap-4">
               {genelPane}
               {/* Gelişmiş AI Analiz — premium sentez raporu (yalnız Gelişmiş modda).
@@ -1026,8 +1039,8 @@ export function HisseDetayScreen({ sembol, isInWatchlist, savedSignalTypes }: Hi
               {advanced && <GelismisAiAnaliz sembol={sembol} />}
             </div>
           )}
-          {tab === 'teknik' && teknikPane}
-          {tab === 'temel' && temelPane}
+          {!kapsamDisi && tab === 'teknik' && teknikPane}
+          {!kapsamDisi && tab === 'temel' && temelPane}
           {tab === 'haberler' && (
             <div className="rounded-[20px] bg-surface-dark p-4 lg:p-6">
               <HisseDetailClient
