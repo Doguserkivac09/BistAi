@@ -210,3 +210,10 @@ Yeni veya değişen route **yok**. Kullanılan route'lar mevcut sınıflarında 
 - **Fetch parametresi pencere sözü değildir:** `fetchOHLCV(s, days)` `days`'i Yahoo `range`'ine yuvarlar,
   kesmez (252→~250, 120→~125); etiket gelen mumların gerçek aralığından türetilmeli.
 - **Sabit kodlu takvim yıl dönünce bayatlar:** `TR_HOLIDAYS_2026` hatalı/eksik, 2027 yok.
+
+### Sonraki işlerle bağ (2026-12-14)
+
+- `docs/specs/2026-12-14-bist-only-okuyucular.md` `lib/__tests__/market-filter-kapsam.test.ts`'i ekliyor; test
+  `signal-stats` dahil zorunlu dosya listesi ve taranan eşleşme alt sınırı (≥40) taşıyor. Bu iş `/api/signal-stats` fetch'ini
+  ya da route'u kaldırırsa veya `signal_performance` okuyucu sayısını değiştirirse **`market-filter-kapsam` testindeki dosya
+  listesini (ve gerekiyorsa alt sınırı) güncelle**; yeni bir `signal_performance`/`scan_cache` okuması eklenirse `bistOnly()` ile sarılır.
