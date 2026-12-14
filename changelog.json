@@ -7,8 +7,12 @@
       "type": "patch",
       "items": [
         {
+          "category": "duzeltme",
+          "text": "Temalar sayfalarındaki ABD verilerinin hangi tarihe ait olduğu gösterilmiyordu; Temalar sayfaları kaldırıldı."
+        },
+        {
           "category": "iyilestirme",
-          "text": "Temalar sayfaları, ABD hisse detay sayfaları (ör. /hisse/AAPL) ve Gündem Merkezi'ndeki ABD haber sekmesi kaldırıldı; Temalar'daki ABD verisi Haziran 2026'dan kalmaydı. Uygulama şimdilik yalnız Borsa İstanbul'a odaklanıyor."
+          "text": "Uygulama şimdilik yalnız Borsa İstanbul hisselerini kapsıyor: Büyüyen Şirketler'deki ABD seçeneği, ABD hisse detay sayfaları (ör. /hisse/AAPL) ve Gündem Merkezi'ndeki ABD haber sekmesi kaldırıldı."
         }
       ]
     },
