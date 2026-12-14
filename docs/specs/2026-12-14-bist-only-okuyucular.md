@@ -1,9 +1,11 @@
 # BIST-only okuyucular: `signal_performance` / `scan_cache` / `future_scores` market filtresi tek yardımcıda
-> 2026-12-14 · Durum: TASLAK rev 3 (tur 2 notları uygulandı) · İsteyen: mimari envanter PR-B tablosu "Öncelik yüksek" + M1 notu
+> 2026-12-14 · Durum: TASLAK rev 3.1 (tur 3 notları uygulandı; kullanıcı onayı bekliyor) · İsteyen: mimari envanter PR-B tablosu "Öncelik yüksek" + M1 notu
 > (`docs/denetim/2026-12-mimari-envanteri.md:184,188`) · Bağımlılık: PR-A (#20) ve PR-B (#21) merge'ünden sonra
 > (dal `claude/bist-only-okuyucular`, `claude/abd-temizligi` üstünde; G-1 `requireCron` de bu dalın tabanında)
 > Rev 2: borsa + yazılım müdürü DÜZELT (2026-12-14). Değişen bölümler: kapsam sınıfları (D artık filtreli),
 > statik test tanımı, güvenlik, sıralama, SQL ekleri, changelog, kapsam dışı, açık sorular.
+> Rev 3.1: tur 3 — borsa ONAY (Kabul 8 "öneri" eki), yazılım DÜZELT (dar): Kabul 9'a `/dashboard` ikinci tüketicisi,
+> özet yardımcısı + birim testi, güvenlik istisnası (2026-12-14).
 > Rev 3: tur 2 — borsa müdürü DÜZELT (dar), yazılım müdürü ONAY + notlar (2026-12-14). Değişen bölümler: backtesting
 > sayfalama ("tamamı hedefleniyor"), `signal-tracker` yedeği (S10, Açık soru 4), S3b beş pencere + çalıştırma tarihi,
 > statik test sınır tanımı + öz-test 7–9, Kabul 5/8/9, Sıralama 1, Changelog backtesting satırı, açık sorular.
@@ -244,6 +246,9 @@ Yeni route yok, yetki değişmiyor. Değişen route'ların mevcut sınıfları (
 **Kısa güvenlik denetimi yapılır** (rev 1'deki "atlanabilir" kaldırıldı): diff'te route dosyalarında yalnız import satırı ve
 `bistOnly(` sarmalaması değişmiş olmalı; `requireCron`/`getUser`/RL satırları ve hata metinleri değişmemiş olmalı.
 Kullanıcı açık izin verirse atlanır ve bu, kullanıcı özetinde yazılır (Açık soru 3).
+**İstisna (Kabul 9 uygulanırsa):** `signal-tracker/route.ts` GET diff'i bilinçli olarak "yalnız import + `bistOnly(`" kuralının
+dışındadır; tam incelenir (`getUser`/`user_id`/401 satırları değişmemeli) ve bu durumda güvenlik denetimi atlanamaz.
+Changelog'a hangi yüzeyden satır girerse girsin dürüstlük denetçisi metni görür (CLAUDE.md: metin değiştiyse dürüstlük).
 
 ## Test planı (TDD: önce kırmızı)
 - `lib/__tests__/market-filter.test.ts` (birim): sahte builder ile `bistOnly(q)` `.or` metodunu tam bir kez
@@ -307,13 +312,19 @@ Kullanıcı açık izin verirse atlanır ve bu, kullanıcı özetinde yazılır 
 7. PR açıklamasında S1–S10 (S3b beş pencere + çalıştırma tarihi, S6a/b, S7b dahil) çıktıları ya da "kullanıcı henüz
    çalıştırmadı" yazar. Etki cümleleri bu çıktılara yüzey yüzey dayanır (Changelog).
 8. `lib/maintenance.ts` `aiPortfoyler` yorum bloğunda `:36` ("Teknik ön koşul: …") satırının altına tek satır eklenir:
-   `Ek ön koşul (D14): eşik + R/R/Kelly ayrı spec'i; hata dönemi serisi performans olarak gösterilmez.` PR-A'nın yazdığı
+   `Ek ön koşul (D14): eşik + R/R/Kelly ayrı spec'i; hata dönemi serisi performans olarak gösterilmez (öneri; D14 spec'inde onaylanır).` PR-A'nın yazdığı
    satırlara (`:24-36`) dokunulmaz. Yalnız yorum, davranış değişmez.
 9. **Yalnız S10 > 0 ve kullanıcı (a)'yı seçerse:** `/api/signal-tracker` GET, BIST `scan_cache`'te fiyatı olmayan aktif kalem için
    `current_price: null, return_pct: null` döner; fiyatı olan kalem için bugünkü hesap aynı (test: sahte veriyle biri BIST fiyatlı,
    biri fiyatsız iki kalem → `[sayı, null]`). `last_price` hiç yazılmadığından `?? t.last_price ?? t.entry_price` yedek zinciri
    kalkar. `/sinyal-takip` fiyatsız kalemde "Güncel Fiyat" yerine "fiyat yok", "Değişim" yerine "—" gösterir, kırmızı/yeşil renk
-   almaz; kazanan/kaybeden/ortalama (`page.tsx:51-55`) yalnız fiyatı olan kalemlerden hesaplanır. Dürüstlük denetçisi çalışır.
+   almaz; kazanan/kaybeden/ortalama (`page.tsx:51-55`) yalnız fiyatı olan kalemlerden hesaplanır. **İkinci tüketici:**
+   oturumlu `/dashboard` da aynı route'u okur (`components/DashboardClient.tsx:221`; tip `:155-156` `number`, kullanım `:548`
+   `return_pct >= 0`, `:572` `return_pct.toFixed(1)`) — tip nullable olur, fiyatsız kalemde "—" gösterilir, renk verilmez
+   (aksi halde `null.toFixed` kartı çökertir). Özet hesabı saf bir yardımcıya taşınır ve birim testi yazılır (fiyatsız kalem
+   kazanan/kaybeden/ortalamaya girmez); iki sayfa da bu yardımcıyı kullanır. Görünüm oturumlu UI doğrulaması ister
+   (`E2E_EMAIL/E2E_PASSWORD` ya da Vercel preview; ikisi de yoksa "DOĞRULANAMADI" yazılır). Dürüstlük denetçisi çalışır;
+   güvenlik denetimi bu durumda atlanamaz (Güvenlik yüzeyi).
    S10 = 0 ise ya da (b) seçilirse bu madde uygulanmaz; S10 sonucu (ve (b)'de kullanıcının kabulü) PR'a yazılır.
 
 ## Sıralama
@@ -327,14 +338,15 @@ Kullanıcı açık izin verirse atlanır ve bu, kullanıcı özetinde yazılır 
    bu iş guard satırlarına dokunmaz, çözümde guard `main`'deki haliyle kalır. Faz 1'in sonraki adımları (`requireApiKey`, RLS)
    aynı dosyalara dokunursa önce merge olan diğerini rebase eder.
 4. Commit'ler ayrı: (i) yardımcı + birim testi, (ii) A sınıfı, (iii) D sınıfı (+ Kabul 9 uygulanacaksa ayrı commit: test önce,
-   sonra `signal-tracker` + `sinyal-takip`), (iv) B sınıfı (biçim, davranış aynı), (v) statik test + öz-test, (vi) belgeler +
+   sonra `signal-tracker` + özet yardımcısı + `sinyal-takip` + `DashboardClient`), (iv) B sınıfı (biçim, davranış aynı), (v) statik test + öz-test, (vi) belgeler +
    `lib/maintenance.ts` yorumu.
 
 ## Etkilenen dosyalar
 Yeni: `lib/db/market-filter.ts`, `lib/__tests__/market-filter.test.ts`, `lib/__tests__/market-filter-kapsam.test.ts`.
 Değişen (A+B+D, ~35 dosya): Kapsam tablosundaki route'lar + `lib/evaluate-engine.ts`; `lib/maintenance.ts` (yalnız yorum).
 Koşullu (Kabul 9, S10 > 0 ve (a)): `app/api/signal-tracker/route.ts` GET hesabı, `app/sinyal-takip/page.tsx` (tip `:16-17`
-nullable, özet `:51-55`, kart `:135-175`) + test.
+nullable, özet `:51-55`, kart `:135-175`), `components/DashboardClient.tsx` (tip `:155-156` nullable, `:548`, `:572`),
+özet yardımcısı (yeni, `lib/`) + testleri.
 Belgeler: `docs/MIMARI.md`, `docs/denetim/2026-12-mimari-envanteri.md`, `CLAUDE.md` "Güncel durum". Gerekirse `changelog.json`.
 
 ## Changelog
@@ -344,7 +356,7 @@ sağlanmazsa ya da S'ler çalıştırılmadıysa changelog yazılmaz (iç düzel
 |---|---|---|
 | Hisse detay | S3 > 0 | "Hisse detayındaki sinyal oranlarına eski ABD kayıtları karışabiliyordu; artık yalnız Borsa İstanbul kayıtları sayılıyor." |
 | Backtesting | S3b'de beş pencereden (d30/d90/d180/d365/d730) en az biri > 0 | `d90 > 0` (varsayılan görünüm) ise genel cümle: "Backtesting sonuçlarına eski ABD kayıtları karışıyordu; artık yalnız Borsa İstanbul kayıtları sayılıyor." `d90 = 0` ise yalnız > 0 olan pencereler arayüzdeki adlarıyla (30 gün / 90 gün / 180 gün / 1 yıl / 2 yıl, `page.tsx:513-518`) yazılır; ör. "Backtesting'in uzun dönem görünümlerine (180 gün / 1 yıl / 2 yıl) eski ABD kayıtları karışıyordu; artık yalnız Borsa İstanbul kayıtları sayılıyor." Pencere listesi S3b'nin çalıştırıldığı güne göredir (tarih PR'a yazılır; 180 gün ~2026-12-23'ten sonra 0). |
-| Sinyal takip (eski sayfa) | Kabul 9 uygulandıysa | "Sinyal takipte güncel fiyatı bulunamayan kalemler artık %0 değişim yerine 'fiyat yok' olarak gösteriliyor ve özet sayılara katılmıyor." (dürüstlük denetçisi metni görür) |
+| Sinyal takip + panel (eski sayfalar) | Kabul 9 uygulandıysa | "Sinyal takip sayfasında ve paneldeki takip kartında güncel fiyatı bulunamayan kalemler artık %0 değişim yerine 'fiyat yok' / '—' olarak gösteriliyor ve özet sayılara katılmıyor." (dürüstlük denetçisi metni görür) |
 | Günün seçimi (eski panel) | S6a'da `US` > 0 | "Eski paneldeki Günün seçimi aday havuzuna eski ABD taramaları karışabiliyordu; artık yalnız Borsa İstanbul taranıyor." S6b > 0 ise "karışıyordu". |
 Kurallar: kart adı ("En güvenilir sinyal") kullanılmaz; oranların artık güvenilir ya da doğru olduğu ima edilmez (hesap
 yöntemi değişmedi; D1/1000 tavanı ayrı iş). İsteğe bağlı ek: "Oranların hesaplanma biçimi değişmedi."
@@ -361,7 +373,7 @@ yöntemi değişmedi; D1/1000 tavanı ayrı iş). İsteğe bağlı ek: "Oranlar�
    (değişen route sayısı ~30; kontrol yalnız diff'te import + `bistOnly(` dışında satır olmaması).
 4. S10 > 0 çıkarsa (BIST fiyatı olmayan aktif takip kalemleri filtre sonrası "%0 değişim / kaybeden" görünecek) ne yapılsın:
    (a) bu işte bu kalemler için fiyat `null`, sayfada "fiyat yok", özet istatistikten çıkar (Kabul 9; `app/sinyal-takip/page.tsx`
-   kapsama girer, dürüstlük denetçisi çalışır), (b) mevcut davranışı açıkça kabul edip ayrı işe bırakmak?
+   ve `/dashboard` takip kartı kapsama girer, dürüstlük + güvenlik denetçisi çalışır), (b) mevcut davranışı açıkça kabul edip ayrı işe bırakmak?
    **Önerim:** (a) — sahte "%0" İ3'e aykırı, değişiklik bir route + bir sayfa.
 
 **Bilgi notu (soru değil):** D14 ayrı spec'i açılana kadar AI portföy cron'ları (`cron/ai-portfolio`, `cron/apex-portfolio`)
