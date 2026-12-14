@@ -9,7 +9,9 @@
 - **D1 — `return_*` çift çevirme.** `signal_performance.return_*` evaluate-engine'de zaten
   yön-düzeltmeli yazılır. Okurken **asla yön çevirme**. (`firsat_picks.ret_*` ise HAM fiyat
   getirisidir; orada `netReturn` çevirmesi doğru.) 8 okuma noktası short isabetini ters
-  gösteriyordu. (BAKIM MODU — çift çevirme)
+  gösteriyordu. (BAKIM MODU — çift çevirme) Eksik kalan yer düzeltildi (2026-12-14):
+  `/api/sinyal-gecmisi` liste + istatistik `asagi` için `return_7d < 0`'ı başarı sayıyordu →
+  ortak yardımcı `lib/sinyal-basari.ts` (başarı = `return_7d > 0`, yönden bağımsız).
 - **D2 — Market filtresi / US sızıntısı.** BIST sorgusunda `market` filtresi yoksa Supabase
   1000 satır tavanında US satırları BIST'i iter. Her BIST sorgusu `market.eq.BIST,market.is.null`
   + açık `.limit()`. İstatistiklerde de (win-rate) aynı filtre. (FAZ 0, BUG-1, BUG-B)

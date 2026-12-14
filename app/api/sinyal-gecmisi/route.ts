@@ -16,6 +16,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@/lib/supabase-server';
 import { createClient } from '@supabase/supabase-js';
+import { sinyalBasariliMi } from '@/lib/sinyal-basari';
 
 export interface SignalRecord {
   id: string;
@@ -80,16 +81,12 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
 
     if (error) throw error;
 
-    const signals: SignalRecord[] = (rows ?? []).map((r) => {
-      let success: boolean | null = null;
-      // return_7d varsa başarı hesaplanabilir (kısmi veya tam değerlendirme)
-      if (r.return_7d != null) {
-        success = r.direction === 'asagi'
-          ? r.return_7d < 0
-          : r.return_7d > 0;
-      }
-      return { ...r, success };
-    });
+    // return_7d varsa başarı hesaplanabilir (kısmi veya tam değerlendirme).
+    // D1: return_7d zaten yön-düzeltmeli — yön burada tekrar çevrilmez.
+    const signals: SignalRecord[] = (rows ?? []).map((r) => ({
+      ...r,
+      success: sinyalBasariliMi(r),
+    }));
 
     // İstatistik — tüm geçmiş kayıtlar (limit olmadan)
     const { data: allRows, error: statsErr } = await admin
@@ -103,9 +100,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     const all = allRows ?? [];
     // return_7d varsa değerlendirilebilir (evaluated=true veya partial)
     const evaluatedRows = all.filter((r) => r.return_7d != null);
-    const successRows = evaluatedRows.filter((r) =>
-      r.direction === 'asagi' ? r.return_7d < 0 : r.return_7d > 0
-    );
+    const successRows = evaluatedRows.filter((r) => sinyalBasariliMi(r) === true);
 
     const stats: SignalStats = {
       total:       all.length,
