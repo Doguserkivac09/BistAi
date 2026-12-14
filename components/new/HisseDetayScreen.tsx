@@ -34,7 +34,7 @@ import YasalFeragat from '@/components/new/YasalFeragat';
 import KarKalitesi from '@/components/new/KarKalitesi';
 import BankaPaneli from '@/components/new/BankaPaneli';
 import { isBankSector } from '@/lib/bank-health';
-import { bistDisiVeriYok, KAPSAM_DISI_METNI } from '@/lib/hisse-kapsam';
+import { bistDisiVeriYok, hisseBaslikEylemleri, KAPSAM_DISI_METNI } from '@/lib/hisse-kapsam';
 import { toast } from 'sonner';
 
 interface InvestScoreLite {
@@ -367,6 +367,8 @@ export function HisseDetayScreen({ sembol, isInWatchlist, savedSignalTypes }: Hi
     mumSayisi: candles.length + dailyCandles.length,
     fiyat: currentPrice,
   });
+  // BIST dışı sayfada yeni alarm/portföy kaydı ve "… · Diğer" alt satırı yok; izleme yıldızı kalır (kullanıcı kararı 2026-12-14)
+  const eylemler = hisseBaslikEylemleri(kapsamDisi);
   const changePercent = analiz?.changePercent ?? (
     lastDaily && prevDaily && prevDaily.close ? ((lastDaily.close - prevDaily.close) / prevDaily.close) * 100 : null
   );
@@ -987,13 +989,13 @@ export function HisseDetayScreen({ sembol, isInWatchlist, savedSignalTypes }: Hi
           <div className="min-w-0 flex-1 lg:flex-none">
             <div className="text-[18px] font-extrabold tracking-[-0.02em] text-ink lg:text-[22px]">{sembol}</div>
             <div className="truncate text-[11px] font-medium text-t3 lg:text-[13px]">
-              {analiz?.shortName ?? '…'}{sectorName ? ` · ${sectorName}` : ''}
+              {eylemler.altSatir && `${analiz?.shortName ?? '…'}${sectorName ? ` · ${sectorName}` : ''}`}
             </div>
           </div>
           <div className="hidden flex-1 lg:block" />
           <div className="flex items-center gap-2">
-            <BrokerLinkButton sembol={sembol} />
-            <PriceAlertButton sembol={sembol} currentPrice={currentPrice ?? undefined} />
+            {eylemler.araciKurum && <BrokerLinkButton sembol={sembol} />}
+            {eylemler.fiyatAlarmi && <PriceAlertButton sembol={sembol} currentPrice={currentPrice ?? undefined} />}
             <button onClick={toggleWatch} disabled={watchBusy} aria-label="İzleme listesi" aria-pressed={watching} className="disabled:opacity-50">
               <StarIcon filled={watching} />
             </button>
@@ -1003,9 +1005,11 @@ export function HisseDetayScreen({ sembol, isInWatchlist, savedSignalTypes }: Hi
             <Link href="/portfolyo" className="flex h-[42px] w-[110px] items-center justify-center rounded-[12px] border border-hairline text-[14px] font-bold text-ink hover:bg-fill">
               Portföyüm
             </Link>
-            <button onClick={() => setAddOpen(true)} className="flex h-[42px] w-[140px] items-center justify-center rounded-[12px] bg-up text-[14px] font-bold text-white hover:opacity-95">
-              Portföye Ekle
-            </button>
+            {eylemler.portfoyeEkle && (
+              <button onClick={() => setAddOpen(true)} className="flex h-[42px] w-[140px] items-center justify-center rounded-[12px] bg-up text-[14px] font-bold text-white hover:opacity-95">
+                Portföye Ekle
+              </button>
+            )}
           </div>
         </div>
 
@@ -1095,16 +1099,18 @@ export function HisseDetayScreen({ sembol, isInWatchlist, savedSignalTypes }: Hi
           <Link href="/portfolyo" className="flex h-[52px] flex-1 items-center justify-center rounded-[15px] border border-hairline text-[15px] font-bold text-ink">
             Portföyüm
           </Link>
-          <button onClick={() => setAddOpen(true)} className="flex h-[52px] flex-[1.4] items-center justify-center rounded-[15px] bg-up text-[15px] font-bold text-white">
-            Portföye Ekle
-          </button>
+          {eylemler.portfoyeEkle && (
+            <button onClick={() => setAddOpen(true)} className="flex h-[52px] flex-[1.4] items-center justify-center rounded-[15px] bg-up text-[15px] font-bold text-white">
+              Portföye Ekle
+            </button>
+          )}
         </div>
 
         {/* Kalıcı yasal feragat — karar-yoğun ekran */}
         <YasalFeragat className="mx-5 mb-6 mt-2" />
       </div>
 
-      {addOpen && (
+      {addOpen && eylemler.portfoyeEkle && (
         <QuickAddModal
           sembol={sembol}
           defaultFiyat={currentPrice}

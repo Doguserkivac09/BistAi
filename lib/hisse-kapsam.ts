@@ -28,3 +28,32 @@ export function bistDisiVeriYok(p: {
   if (BIST_KUMESI.has(p.sembol.trim().toUpperCase())) return false;
   return p.mumSayisi === 0 && p.fiyat == null;
 }
+
+/** Hisse detay başlığında hangi eylemlerin görüneceği. */
+export interface HisseBaslikEylemleri {
+  /** Fiyat alarmı düğmesi (yeni alarm kurma) */
+  fiyatAlarmi: boolean;
+  /** Aracı kurum bağlantısı */
+  araciKurum: boolean;
+  /** "Portföye Ekle" düğmeleri + hızlı ekleme penceresi */
+  portfoyeEkle: boolean;
+  /** İzleme listesi yıldızı */
+  izleme: boolean;
+  /** Başlık alt satırı (kısa ad · sektör) */
+  altSatir: boolean;
+}
+
+/**
+ * Kullanıcı kararı (2026-12-14): BIST dışı ve verisi boş sembolde yeni alarm/portföy kaydı
+ * açılmasın ve "… · Diğer" gibi boş bilgi gösterilmesin. İzleme yıldızı kalır — kullanıcı eski
+ * ABD kaydını listeden çıkarabilmeli. Sunucu tarafı sembol doğrulaması ayrı iştir (envanter).
+ */
+export function hisseBaslikEylemleri(kapsamDisi: boolean): HisseBaslikEylemleri {
+  return {
+    fiyatAlarmi: !kapsamDisi,
+    araciKurum: !kapsamDisi,
+    portfoyeEkle: !kapsamDisi,
+    izleme: true,
+    altSatir: !kapsamDisi,
+  };
+}

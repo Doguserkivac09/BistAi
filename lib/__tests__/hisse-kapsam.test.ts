@@ -7,7 +7,7 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { bistDisiVeriYok, KAPSAM_DISI_METNI } from '../hisse-kapsam'
+import { bistDisiVeriYok, hisseBaslikEylemleri, KAPSAM_DISI_METNI } from '../hisse-kapsam'
 
 const BOS = { yukleniyor: false, mumSayisi: 0, fiyat: null }
 
@@ -50,5 +50,65 @@ describe('HisseDetayScreen — Haberler sekmesinde kapsam mesajı (statik)', () 
     const arasi = kaynak.slice(bas, bilesen)
     assert.match(arasi, /kapsamDisi\s*&&/, 'Haberler bloğunda kapsamDisi koşulu yok')
     assert.match(arasi, /\{KAPSAM_DISI_METNI\}/, 'Haberler bloğunda metin haber bileşeninden önce yok')
+  })
+})
+
+describe('hisseBaslikEylemleri — BIST dışı sayfada düğmeler (kullanıcı kararı 2026-12-14)', () => {
+  it('BIST hissesi (kapsamDisi=false) → her şey görünür (bugünkü ekran)', () => {
+    assert.deepEqual(hisseBaslikEylemleri(false), {
+      fiyatAlarmi: true,
+      araciKurum: true,
+      portfoyeEkle: true,
+      izleme: true,
+      altSatir: true,
+    })
+  })
+  it('kapsamDisi → alarm, aracı kurum, Portföye Ekle ve alt satır gizli; izleme yıldızı KALIR', () => {
+    assert.deepEqual(hisseBaslikEylemleri(true), {
+      fiyatAlarmi: false,
+      araciKurum: false,
+      portfoyeEkle: false,
+      izleme: true,
+      altSatir: false,
+    })
+  })
+})
+
+describe('HisseDetayScreen — başlık eylemleri hisseBaslikEylemleri ile koşullu (statik)', () => {
+  async function kaynak(): Promise<string> {
+    const { readFileSync } = await import('node:fs')
+    const { join } = await import('node:path')
+    return readFileSync(join(process.cwd(), 'components/new/HisseDetayScreen.tsx'), 'utf8')
+  }
+
+  it('eylemler kapsamDisi kararından türetilir', async () => {
+    assert.match(await kaynak(), /const eylemler = hisseBaslikEylemleri\(kapsamDisi\)/)
+  })
+  it('PriceAlertButton ve BrokerLinkButton yalnız koşullu render edilir', async () => {
+    const k = await kaynak()
+    const alarm = k.match(/<PriceAlertButton\b/g) ?? []
+    const broker = k.match(/<BrokerLinkButton\b/g) ?? []
+    assert.equal(alarm.length, 1, 'PriceAlertButton tek yerde olmalı')
+    assert.equal(broker.length, 1, 'BrokerLinkButton tek yerde olmalı')
+    assert.match(k, /eylemler\.fiyatAlarmi\s*&&\s*<PriceAlertButton\b/)
+    assert.match(k, /eylemler\.araciKurum\s*&&\s*<BrokerLinkButton\b/)
+  })
+  it('her "Portföye Ekle" düğmesi ve hızlı ekleme penceresi eylemler.portfoyeEkle ile koşullu', async () => {
+    const k = await kaynak()
+    const etiketler = [...k.matchAll(/Portföye Ekle/g)].map((m) => m.index ?? 0)
+    assert.ok(etiketler.length >= 2, 'mobil + masaüstü Portföye Ekle bulunamadı')
+    for (const i of etiketler) {
+      const once = k.slice(Math.max(0, i - 400), i)
+      assert.match(once, /eylemler\.portfoyeEkle\s*&&/, `Portföye Ekle (konum ${i}) koşulsuz`)
+    }
+    assert.match(k, /addOpen\s*&&\s*eylemler\.portfoyeEkle\s*&&/)
+  })
+  it('izleme yıldızı koşulsuz kalır; alt satır (kısa ad + sektör) eylemler.altSatir ile koşullu', async () => {
+    const k = await kaynak()
+    const yildiz = k.indexOf('aria-label="İzleme listesi"')
+    assert.ok(yildiz > 0, 'izleme düğmesi bulunamadı')
+    const oncesi = k.slice(k.lastIndexOf('\n', k.lastIndexOf('<button', yildiz)) , yildiz)
+    assert.doesNotMatch(oncesi, /eylemler\./, 'izleme düğmesi koşula bağlanmamalı')
+    assert.match(k, /eylemler\.altSatir\s*&&\s*`\$\{analiz\?\.shortName \?\? '…'\}/)
   })
 })

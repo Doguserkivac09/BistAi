@@ -1,6 +1,6 @@
 # AI Portföylerinin gizlenmesi + ABD evreninin koddan kaldırılması
 > 2026-12-14 (rev. 4.1 — ölçüm düzeltmesi + müdür DÜZELT (2026-12-14)) · Durum: İKİ MÜDÜR ONAY (2. tur; borsa B1 metni + yazılım evaluate-engine imzası işlendi) — KULLANICI ONAYI (2026-12-14: "Önerine göre devam edelim" — açık kararlar 1-6 önerilen biçimde; 6 = PR-A G-1 izlemesi kapandıktan sonra, ≥16 Ara ~11:00 UTC; 7 SELECT sonucu bekliyor, PR-B için) ·
-> **Uygulama:** 🔵 KISMİ — PR-A uygulandı (2026-12-14; dal `claude/ai-portfoy-gizleme`). PR-B: 🔵 KISMİ — PR-B uygulandı (2026-12-14; dal `claude/abd-temizligi`, push/merge edilmedi); H10 arşiv SONUÇ'u ve kullanıcı ABD sembol SELECT'i bekliyor (`docs/denetim/2026-12-abd-sicil-arsivi.md`).
+> **Uygulama:** 🔵 KISMİ — PR-A uygulandı (2026-12-14; dal `claude/ai-portfoy-gizleme`). PR-B: 🔵 KISMİ — PR-B uygulandı (2026-12-14; dal `claude/abd-temizligi`, push/merge edilmedi); H10 arşiv SONUÇ'u ve kullanıcı ABD sembol SELECT'i bekliyor (`docs/denetim/2026-12-abd-sicil-arsivi.md`). Kullanıcı kararı: BIST dışı sayfada düğmeler gizli (2026-12-14).
 > İsteyen: kullanıcı (sözlü, 2026-12-13): "AI portföylerini vs kaldıralım şimdilik, onlara sonra döneriz. Şu an ABD verisine
 > hiç ihtiyacımız yok." Netleştirme: **1a** (AI Portföyleri ekrandan kalkar, cron'lar sürer, geri açma tek bayrak) · **2a**
 > (ABD'ye ait her şey koddan silinir, swing sicili dahil; DB kayıtları kalır, DROP yok).
@@ -355,6 +355,12 @@ production deploy'u demek.
     - `/hisse/THYAO` (oturumlu; Kabul 5'teki kural) bugünkü gibi çalışır. `/hisse/AAPL` çökmeden şu metni gösterir (sembol
       `BIST_SYMBOLS`'ta değil VE veri boş; `notFound()` yok; "— ₺" ve "Sektör medyanı henüz hesaplanmadı" görünmez): "Bu sembol
       için Borsa İstanbul verisi bulunamadı. Uygulama şimdilik yalnız Borsa İstanbul hisselerini kapsıyor." (rev. 4.1)
+    - Aynı koşulda (kullanıcı kararı 2026-12-14; `lib/hisse-kapsam.ts` `hisseBaslikEylemleri`, test
+      `lib/__tests__/hisse-kapsam.test.ts`): (a) fiyat alarmı düğmesi (`PriceAlertButton`) gösterilmez, yeni alarm
+      kurulamaz — mevcut alarmları silme yolu (alarm listesi ekranı) değişmez; (b) "Portföye Ekle" (mobil + masaüstü) ve
+      `BrokerLinkButton` gösterilmez; (c) izleme yıldızı kalır — kullanıcı eski ABD kaydını çıkarabilir; (d) başlık alt
+      satırında "…" ve " · Diğer" gösterilmez, alt satır boş kalır. BIST hisselerinde hiçbir şey değişmez. Sunucu tarafı
+      sembol doğrulaması (portfolyo/price-alerts/watchlist) ayrı iş, güvenlik denetimli (mimari envanter PR-B tablosu).
 17. `git diff --stat` içinde `lib/apex-engine.ts`,
     `app/api/cron/{apex-portfolio,ai-portfolio,weekly-picks*,portfolio-alerts,future-scores-bist}/` ve `supabase/` yok.
 18. "PR-B öncesi SELECT" sonucu PR açıklamasında yazılı. Sonuç sıfırdan büyükse Açık soru 7'nin cevabı uygulanmış.
