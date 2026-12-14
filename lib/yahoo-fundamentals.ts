@@ -1,15 +1,15 @@
 /**
  * Yahoo Finance Temel Analiz Veri Çekici
  *
- * İki ayrı fetch stratejisi:
- *  1. fetchYahooFundamentals(symbol) — BIST hisseleri için
- *     yahoo-finance2 (v3) kullanır, .IS suffix ekler, API key gerektirmez.
+ * İki ayrı fetch stratejisi (ikisi de yalnız BIST, `.IS` suffix, API key gerektirmez):
+ *  1. fetchYahooFundamentals(symbol) — yahoo-finance2 (v3).
  *     computeInvestableScore() + uzun-vade-firsatlar route'u bu fonksiyonu kullanır.
  *
- *  2. fetchFundamentals(symbol) + fetchFundamentalsBatch(symbols) — US hisseleri için
- *     Yahoo quoteSummary v10 fetch, future-scores cron kullanır.
+ *  2. fetchFundamentalsBist(symbol) + fetchFundamentalsBistBatch(symbols) — yahoo-finance2
+ *     quoteSummary; future-scores-bist cron kullanır.
  *
- * Cache: 24 saat in-memory (BIST), cron'dan çağrıldığında cache'siz (US batch).
+ * Cache: 24 saat in-memory (1), cron'dan çağrıldığında cache'siz (2).
+ * (ABD yolu 2026-12 ABD kaldırmasıyla silindi.)
  */
 
 // ── BIST: yahoo-finance2 (v3) ─────────────────────────────────────────────
@@ -215,10 +215,10 @@ export function daysUntilEarnings(nextEarningsTimestamp: number | null): number 
   return Math.round((nextEarningsTimestamp * 1000 - Date.now()) / 86_400_000);
 }
 
-// ── US + BIST: Fundamentals Tipi (future-scores için) ────────────────────
+// ── BIST: Fundamentals Tipi (future-scores-bist için) ────────────────────
 //
 // computeFutureScore() bu tipi tüketir. revenueGrowth PERCENT cinsindendir
-// (15 = %15) — hem US hem BIST yolu Yahoo'nun 0-1 oranını ×100 ile dönüştürür.
+// (15 = %15) — Yahoo'nun 0-1 oranı ×100 ile dönüştürülür.
 
 export type Fundamentals = {
   revenueGrowth: number | null;        // percent (15 = %15)
@@ -272,14 +272,11 @@ function emptyFundamentals(): Fundamentals {
  * yahoo-finance2 quoteSummary üzerinden temel veri çeker.
  * Ham v10 fetch yerine kütüphaneyi kullanır → crumb/cookie 401 sorunu yok,
  * değerler {raw,fmt} değil düz sayı olarak parse edilir.
- * `bist:true` ise sembole `.IS` eklenir.
+ * Sembole her zaman `.IS` eklenir (yalnız BIST).
  */
-async function fetchFundamentalsViaYf(
-  symbol: string,
-  opts: { bist?: boolean } = {},
-): Promise<Fundamentals> {
+async function fetchFundamentalsViaYf(symbol: string): Promise<Fundamentals> {
   const result = emptyFundamentals();
-  const ticker = opts.bist ? toBistTicker(symbol) : symbol.trim().toUpperCase();
+  const ticker = toBistTicker(symbol);
 
   try {
     const qs = await yahooFinance.quoteSummary(ticker, {
@@ -376,14 +373,9 @@ async function fetchFundamentalsViaYf(
   return result;
 }
 
-/** US hissesi için temel veri (future-scores cron). */
-export async function fetchFundamentals(symbol: string): Promise<Fundamentals> {
-  return fetchFundamentalsViaYf(symbol, { bist: false });
-}
-
 /** BIST hissesi için temel veri — `.IS` suffix ile (future-scores-bist cron). */
 export async function fetchFundamentalsBist(symbol: string): Promise<Fundamentals> {
-  return fetchFundamentalsViaYf(symbol, { bist: true });
+  return fetchFundamentalsViaYf(symbol);
 }
 
 async function fetchBatchGeneric(
@@ -405,14 +397,6 @@ async function fetchBatchGeneric(
     }
   }
   return results;
-}
-
-export async function fetchFundamentalsBatch(
-  symbols: string[],
-  batchSize = 6,
-  delayMs = 600,
-): Promise<Map<string, Fundamentals>> {
-  return fetchBatchGeneric(symbols, fetchFundamentals, batchSize, delayMs);
 }
 
 export async function fetchFundamentalsBistBatch(

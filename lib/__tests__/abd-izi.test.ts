@@ -66,6 +66,13 @@ describe('ABD izi — kapsam kararı (2026-12)', () => {
     assert.deepEqual(bulgu, [], `ABD izi kaldı:\n${bulgu.join('\n')}`)
   })
 
+  it('lib/yahoo-fundamentals.ts ABD yolu içermiyor (fetchFundamentals/Batch, bist:false)', () => {
+    const icerik = readFileSync(join(KOK, 'lib/yahoo-fundamentals.ts'), 'utf8')
+    assert.doesNotMatch(icerik, /export async function fetchFundamentals\(/)
+    assert.doesNotMatch(icerik, /export async function fetchFundamentalsBatch\(/)
+    assert.doesNotMatch(icerik, /bist:\s*false/)
+  })
+
   it("'US' literali yalnız izin listesindeki takvim dosyalarında", () => {
     const bulgu = eslesenSatirlar(US_LITERALI, US_IZINLI)
     assert.deepEqual(bulgu, [], `'US' literali izin listesi dışında:\n${bulgu.join('\n')}`)
