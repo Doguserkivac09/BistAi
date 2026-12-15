@@ -247,8 +247,23 @@ Kullanıcı: "senin önerine göre devam edelim". Açık soruların cevapları:
 3. **`SABIT_POZISYON_PCT = 0.10`.**
 4. **(i)**: APEX yeni girişi ayrı sabitle kapanır (`APEX_YENI_GIRIS_ACIK = false`).
 
-S4/S8/S8-APEX sonuçları bekleniyor. Kabul 5(c) S4'e bağlı. Bunlar PR açıklamasına yazılır.
-APEX R2 (2026-12-15): 42 kapalı (son kapanış 2026-12-08), 3 açık.
+**Canlı ölçüm (2026-12-15 ~00:50 UTC, ajan, Supabase MCP, yalnız SELECT):**
+- **S4** (90 gün, `evaluated`): yalnız BIST satırı var, n = 63 834.
+  - `> 0.4` eşiğiyle kazanan 1 069 (oran **0,0167**); `> 0.004` eşiğiyle 31 043 (oran **0,4863**).
+  - ABD satırı yok: ABD satırları 2026-06-26'da bitiyor.
+  - Hatalı eşik oranı < 0,25, yani **Kabul 5(c) koşulu sağlanıyor**.
+- **S8** (Aegis BIST yeni giriş açıyor mu?):
+  - `ai_portfolio_positions` 36. haftadan 50. haftaya kadar her hafta 2–6 giriş; son giriş 2026-12-11.
+  - `ai_portfolio_decisions` BUY: 47–50. haftalarda haftada 2, 51. haftada 0.
+  - `ai_portfolio_history.opened_this_week`: 0–3.
+  - **Bakımda giriş açılıyor. (C) fiilen bir strateji değişikliğidir** (Açık soru 1 notu) ve PR açıklamasına yazılır.
+- **S8-APEX:** girişler aylık 3–8 (2026-05 → 2026-12: 8, 4, 7, 6, 8, 5, 4, 3); BUY kararları aynı sayılar.
+  **(i) bir strateji değişikliğidir** ve PR açıklamasına yazılır.
+- **S8d `weekly_picks`:** her hafta 7 seçim.
+- **R2:**
+  - Aegis: 31 kapalı (giriş 2026-05-18 → 2026-12-11, son kapanış 2026-12-14), 5 açık (girişler 2026-10-16 → 2026-12-11).
+  - APEX: 42 kapalı (son kapanış 2026-12-08), 3 açık (girişler 2026-05-22 → 2026-05-29).
+  - `is_open` NULL grubu yok.
 
 ## Açık sorular (yalnız kullanıcının cevaplayabileceği)
 1. **A, B ya da C?** Önerim: C. C, 1a kararını ("cron'lar sürer") korur ama Aegis'in yeni pozisyon açmasını açıkça kapatır.
