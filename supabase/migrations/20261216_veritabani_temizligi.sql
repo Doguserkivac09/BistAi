@@ -47,6 +47,9 @@
 --                                                            değil: PostgREST ON CONFLICT'e WHERE yazmaz,
 --                                                            kısmi indeks yalnız WHERE verilince seçilir.
 --                                                            Kısıt değil (pg_constraint'te yok).
+--                                                            NOT: 20261215_indeks_temizligi.sql bu indeksi "upsert
+--                                                            hakemi olabilir" diye korumuştu; inceleme sonucu hakem
+--                                                            olamayacağı (kısmi + WHERE'siz ON CONFLICT) görüldü.
 --    idx_signal_perf_regime                 8.6 MB     2     (regime) → idx_signal_performance_regime_type'ın ön eki
 --    idx_signal_performance_last_refreshed  7.9 MB     1     bir yılda 1 tarama; sıralama JS'te yapılıyor
 --                                                            (app/api/firsatlar/route.ts:804); evaluated=false
@@ -56,6 +59,15 @@
 --                                                            (auth.users yabancı anahtar kontrolü de onu kullanır)
 --    signal_performance_market_idx          5.1 MB   184     (market) → idx_signal_performance_market_evaluated'ın ön eki
 --    Beklenen: signal_performance 18 → 12 indeks; ~295 MB → ~236 MB.
+--    Kalan tarafların CANLI tanımı (pg_get_indexdef, 2026-12-15; ajan SELECT ile okudu):
+--      signal_performance_unique_signal        UNIQUE (sembol, signal_type, entry_time)   [WHERE yok]
+--      idx_signal_performance_regime_type      (regime, signal_type, evaluated)
+--      idx_signal_performance_market_evaluated (market, evaluated)
+--      idx_signal_perf_evaluated_entry         (evaluated, entry_time)
+--      idx_signal_perf_user_sembol             (user_id, sembol)
+--      idx_signal_performance_active_refresh   (entry_time DESC, last_refreshed_at DESC) WHERE evaluated = false
+--    Çalıştırmadan önce isteğe bağlı kontrol (salt okur):
+--      SELECT indexname, indexdef FROM pg_indexes WHERE tablename = 'signal_performance' ORDER BY 1;
 --
 -- DOKUNULMAYANLAR (bilerek; ayrı iş):
 --   ABD tabloları (aegis_us_*, apex_us_*) ve swing_sicil → PR-B (#21) birleşip CSV yedeği alındıktan sonra.
@@ -81,6 +93,10 @@
 --   CREATE TABLE public.risk_snapshots (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), score integer NOT NULL,
 --     status text NOT NULL CHECK (status IN ('risk-off','neutral','risk-on')), components jsonb NOT NULL DEFAULT '{}',
 --     inputs jsonb NOT NULL DEFAULT '{}', created_at timestamptz NOT NULL DEFAULT now());   (supabase/schema.sql:145)
+--   ALTER TABLE public.risk_snapshots ENABLE ROW LEVEL SECURITY;
+--   CREATE POLICY "Risk snapshots read for all" ON public.risk_snapshots FOR SELECT USING (true);
+--   CREATE INDEX idx_risk_snapshots_date ON public.risk_snapshots USING btree (created_at DESC);
+--   (Açık yazma politikası "Risk snapshots insert via service role" bilerek GERİ GETİRİLMEZ.)
 --   CREATE POLICY "users_own_watchlist" ON public.watchlist FOR ALL USING (auth.uid() = user_id);
 --   ALTER TABLE public.watchlist ADD CONSTRAINT watchlist_user_symbol_unique UNIQUE (user_id, sembol);
 --   CREATE INDEX idx_profiles_stripe_customer ON public.profiles USING btree (stripe_customer_id) WHERE (stripe_customer_id IS NOT NULL);

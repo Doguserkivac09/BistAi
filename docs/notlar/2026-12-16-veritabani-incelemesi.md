@@ -37,13 +37,28 @@ A1 ve A3 yerel Postgres'te canlının birebir politika/yetki kopyasıyla **göst
    `newsletter_enabled` alanları okunabilir. Topluluk ekranı yalnız `display_name/avatar_url` istiyor.
    Öneri (G-3): kolon düzeyi yetki ya da herkese açık görünüm.
 3. **`app/api/cron/earnings-notify/route.ts:94`** `profiles`'tan `email` seçiyor; `profiles`'ta `email`
-   kolonu yok → sorgu hata verir, bildirim gitmez. (Kod hatası; küçük iş.)
+   kolonu yok → sorgu hata verir; hata yok sayıldığı için `emailMap` sessizce boş kalır ve bilanço
+   e-postası hiç gitmez (push yolu etkilenmez). (Kod hatası; küçük iş.)
 4. **`signal_performance` "Users can manage own performance" (ALL)** → oturum açmış kullanıcı kendi
    `user_id`'siyle satır ekleyebilir (G-3'te zaten var).
 5. **Şema kayması:** `signal_performance_unique_signal`, `protect_stripe_fields`, `increment_ai_budget`
    gibi nesneler repodaki migration'larda yok; `supabase_migrations` tablosu boş (her şey SQL Editor'dan).
    Öneri: canlı şemanın `pg_dump --schema-only` görüntüsü repoya alınsın (envanter).
-6. **Sızıntı-parola koruması kapalı** (Auth ayarı, panelden açılır).
+6. **`signal_performance_unique_signal` market içermiyor** (canlı: UNIQUE (sembol, signal_type, entry_time),
+   WHERE yok). `scan-us` `onConflict: sembol,signal_type,entry_time,market` + `ignoreDuplicates` kullandığı
+   için aynı adlı bir ABD ve BIST sembolü aynı gün aynı sinyali üretirse ABD satırı **hata vermeden düşer**;
+   `scan-cache`'in düz INSERT'i ise hata verir. Bu migration bunu değiştirmiyor (veri denetçisi; ders adayı:
+   onConflict kolonları canlıdaki TÜM benzersiz indekslerle karşılaştırılmalı). PR-B ile ABD yazımı bittiğinde
+   pratik etkisi kalmaz; şema envanterine not.
+7. **Sızıntı-parola koruması kapalı** (Auth ayarı, panelden açılır).
+
+## Kontrol edilip temiz bulunanlar
+
+- `ai_cache`: repodaki `20260315_ai_cache.sql` ve `supabase/schema.sql` INSERT/UPDATE/DELETE politikalarını
+  `true` / rol kısıtsız tanımlıyor; **canlıda** bunlar `auth.role() = 'service_role'` koşuluyla değiştirilmiş
+  (pg_policies, 2026-12-15) → canlıda açık yok. Ama `supabase/schema.sql` bu dosyadan kurulacak bir
+  veritabanına açıkları (ve `risk_snapshots`'ı) geri getirir → şema kayması işine (madde 5) not.
+- Diğer tüm tabloların yazma politikaları `service_role` ya da `auth.uid() = user_id/author_id` kontrollü.
 
 ## Bilerek dokunulmayanlar
 

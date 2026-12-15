@@ -86,6 +86,7 @@ Build `.env.local` olmadan sahte env ile geçer (ci.yml'deki set).
 
 ## Bekleyen manuel adımlar (kullanıcı tarafı)
 
+- [ ] Supabase: `20261216_veritabani_temizligi.sql` çalıştırılmadı (açık yazma izinleri + ~59 MB indeks; rapor `docs/notlar/2026-12-16-veritabani-incelemesi.md`)
 - [ ] GitHub `main` koruması — `docs/MAIN-KORUMASI.md` (Doğuş)
 - [ ] Denetim manuel adımları M-1…M-6 — `docs/denetim/2026-12-ozet.md` (Vercel `CRON_SECRET`, Make.com, Supabase SELECT'leri, MCP erişimi)
 - [ ] Supabase: `20260910_fund_real_category.sql` çalıştırılmadı (diğer tüm migration'lar canlıda — 2026-09-10 denetimi)

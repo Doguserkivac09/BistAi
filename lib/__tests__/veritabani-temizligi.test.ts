@@ -11,6 +11,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { sqlIfadeleri, cagrilanAdlar } from './yardimci/sql-ifadeler';
 
 const DOSYA = join(process.cwd(), 'supabase/migrations/20261216_veritabani_temizligi.sql');
 
@@ -57,16 +58,16 @@ const KORUNANLAR = [
 
 const LOCK_BICIMI = /^SET LOCAL lock_timeout = '\d+s'$/;
 
-/** Yorumları (satır içi `--` ve blok yorumu) atıp ifadelere böler. Politika adlarında `;` ve `--` yok. */
 function ifadeler(): string[] {
-  const ham = readFileSync(DOSYA, 'utf8')
-    .replace(/\/\*[\s\S]*?\*\//g, ' ')
-    .replace(/--.*$/gm, '');
-  return ham
-    .split(';')
-    .map((s) => s.replace(/\s+/g, ' ').trim())
-    .filter((s) => s.length > 0);
+  return sqlIfadeleri(readFileSync(DOSYA, 'utf8'));
 }
+
+/** Kontrol SELECT'inde çağrılabilecek adlar (salt okuyan fonksiyonlar + SQL sözcükleri). */
+const SELECT_IZINLI = new Set([
+  'select', 'in', 'and', 'or', 'not',
+  'count', 'has_function_privilege', 'to_regclass', 'pg_size_pretty', 'pg_total_relation_size',
+  'pg_database_size', 'current_database',
+]);
 
 test('migration dosyası var', () => {
   assert.ok(existsSync(DOSYA), `${DOSYA} yok`);
@@ -97,5 +98,22 @@ test('korunan nesnelerin adı değiştiren ifadelerde geçmez', () => {
 
 test('veri silen/izin veren ifade, CASCADE ve CONCURRENTLY yok', () => {
   const govde = ifadeler().join(';\n');
-  assert.ok(!/\b(DELETE|UPDATE|INSERT|TRUNCATE|GRANT|CASCADE|CONCURRENTLY)\b/.test(govde.replace(/"[^"]*"/g, '""')));
+  assert.ok(!/\b(DELETE|UPDATE|INSERT|TRUNCATE|GRANT|CASCADE|CONCURRENTLY)\b/i.test(govde.replace(/"[^"]*"/g, '""')));
+});
+
+test('kontrol SELECT yalnız salt okuyan fonksiyonları çağırır', () => {
+  const s = ifadeler();
+  const yasak = cagrilanAdlar(s[s.length - 1]).filter((ad) => !SELECT_IZINLI.has(ad));
+  assert.deepEqual(yasak, []);
+});
+
+test('ayrıştırıcı: blok yorumu reddedilir, tırnak içindeki -- ve ; metin sayılır', () => {
+  // Postgres'te satır yorumu içindeki /* etkisizdir: aradaki ifade görünür kalmalı (izin listesi yakalar).
+  assert.deepEqual(sqlIfadeleri('-- /* gizli\nDROP TABLE public.profiles;\n-- */'), ['DROP TABLE public.profiles']);
+  assert.throws(() => sqlIfadeleri('/* x */ SELECT 1'), /blok yorumu/);
+  assert.deepEqual(sqlIfadeleri(`DROP POLICY IF EXISTS "a -- b; c" ON t; -- yorum\nSELECT 1`), [
+    'DROP POLICY IF EXISTS "a -- b; c" ON t',
+    'SELECT 1',
+  ]);
+  assert.deepEqual(cagrilanAdlar("SELECT count(*), pg_terminate_backend (1), 'x(y)'"), ['count', 'pg_terminate_backend']);
 });
