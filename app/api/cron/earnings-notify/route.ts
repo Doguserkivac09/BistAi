@@ -13,6 +13,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { requireCron } from '@/lib/auth/guards';
 import { createClient } from '@supabase/supabase-js';
 import { getEarningsFlags } from '@/lib/earnings-quality-runner';
 import { sendEarningsAlert } from '@/lib/email-service';
@@ -21,7 +22,6 @@ import { sendPush } from '@/lib/push';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 120;
 
-const CRON_SECRET = process.env.CRON_SECRET;
 const STATE_KEY = 'earnings-notify:state';
 
 function admin() {
@@ -32,11 +32,8 @@ function admin() {
 }
 
 export async function GET(request: NextRequest) {
-  const isVercelCron = request.headers.get('x-vercel-cron') === '1';
-  const token = request.headers.get('authorization')?.replace('Bearer ', '');
-  if (!isVercelCron && !(CRON_SECRET && token === CRON_SECRET)) {
-    if (process.env.NODE_ENV === 'production') return NextResponse.json({ error: 'Yetkisiz.' }, { status: 401 });
-  }
+  const red = requireCron(request);
+  if (red) return red;
   const dryRun = request.nextUrl.searchParams.get('dryRun') === '1';
   const sb = admin();
 

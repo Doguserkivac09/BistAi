@@ -11,3 +11,5 @@ Ortak kalıp: `ort ± 1,96·s/√n` (`lib/sicil.ts` `farkGuvenAraligi`); sınıf
 Önce DENEY-DEFTERI'ne "H17: İ1 pilot sicil ölçümü, ~38 test, Bonferroni z=3,21" satırı açılmalı (İ9/D25).
 Sicil sayılmayan seriler (giriş uyumsuzluğu, kıyas yok): weekly_picks ana seri, firsat_picks ana seri,
 ai_portfolio, apex_us, aegis_us — sorgular yalnız betimleyicidir. Ayrıntı: `docs/denetim/2026-12-durustluk-envanteri.md`.
+
+Cron koşmadığı/yanlış koştuğu günler `BOSLUK-GUNLUGU.md`'ye yazılır; ölçümde o kayıtlar dışlanır (B6, G-1).

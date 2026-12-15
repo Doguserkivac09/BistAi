@@ -14,6 +14,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { cronAuthHeader, requireCron } from '@/lib/auth/guards';
 import { createClient } from '@supabase/supabase-js';
 import { bistGuard } from '@/lib/bist-guard';
 import { fetchOHLCV } from '@/lib/yahoo';
@@ -24,8 +25,6 @@ import type { FirsatlarResponse } from '@/app/api/firsatlar/route';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 120;
 
-const CRON_SECRET = process.env.CRON_SECRET;
-
 function createAdmin() {
   return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { autoRefreshToken: false, persistSession: false },
@@ -33,11 +32,8 @@ function createAdmin() {
 }
 
 export async function GET(req: NextRequest) {
-  const isVercelCron = req.headers.get('x-vercel-cron') === '1';
-  const token = req.headers.get('authorization')?.replace('Bearer ', '').trim();
-  if (!isVercelCron && !(CRON_SECRET && token === CRON_SECRET) && process.env.NODE_ENV === 'production') {
-    return NextResponse.json({ error: 'Yetkisiz.' }, { status: 401 });
-  }
+  const red = requireCron(req);
+  if (red) return red;
 
   const guard = bistGuard();
   if (guard) return guard;
@@ -52,12 +48,13 @@ export async function GET(req: NextRequest) {
 
   let payload: FirsatlarResponse;
   try {
-    // Fırsatlar bakımdayken API kamuya 503 döner; sicil CRON_SECRET ile okumaya devam eder
-    // (lib/maintenance.ts isInternalCronRequest) — geri açma kararının verisi birikmeli.
+    // Fırsatlar bakımdayken API kamuya 503 döner; sicil cron Bearer'ıyla okumaya devam eder
+    // (lib/auth/guards.ts isCronAuthorized) — geri açma kararının verisi birikmeli.
+    // Kapı yukarıda geçtiyse sır tanımlıdır; cronAuthHeader() boş dönmez.
     const res = await fetch(`${base}/api/firsatlar`, {
       cache: 'no-store',
       signal: AbortSignal.timeout(60_000),
-      headers: CRON_SECRET ? { Authorization: `Bearer ${CRON_SECRET}` } : undefined,
+      headers: cronAuthHeader(),
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     payload = (await res.json()) as FirsatlarResponse;

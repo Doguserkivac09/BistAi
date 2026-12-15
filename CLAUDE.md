@@ -119,6 +119,8 @@ CDS ücretsiz kaynak yok (proxy etiketli) · yabancı takas ücretsiz kaynak yok
 RLS → AI bütçe → Next 15.5+ · Faz 2 dürüstlük: Landing uydurma sinyaller, Telegram, Hisse Detay hüküm kartları,
 LLM talimatları). **Sicil:** eşiği geçen kural yok; canlı ölçüm bekliyor (`scripts/sicil-olcum/`).
 Deneme spec'i `docs/specs/2026-12-13-hisse-detay-gozlem-karti.md` müdürlerden DÜZELT aldı.
+**G-1 cron kapısı:** 🔵 kod hazır (`lib/auth/guards.ts` `requireCron`, 40 cron + 4 dev), merge/deploy M-1/M-2 bekliyor —
+runbook `docs/denetim/2026-12-g1-deploy-runbook.md`. Sonrasında yerelde cron/dev uçları `.env.local`'da `CRON_SECRET` ister.
 
 ## Görev tamamlama kuralı
 

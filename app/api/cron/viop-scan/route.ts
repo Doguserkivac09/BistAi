@@ -12,10 +12,11 @@
  * de kullanılır) tekrar ağa gitmesini zaten engeller.
  *
  * GET /api/cron/viop-scan
- * Header: Authorization: Bearer <CRON_SECRET>  (veya x-vercel-cron: 1)
+ * Header: Authorization: Bearer <CRON_SECRET>
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { requireCron } from '@/lib/auth/guards';
 import { createClient } from '@supabase/supabase-js';
 import { bistGuard } from '@/lib/bist-guard';
 import { getAllActiveViopContracts, daysToExpiry, VIOP_UNDERLYINGS } from '@/lib/viop-symbols';
@@ -27,7 +28,6 @@ import { isUnderMaintenance } from '@/lib/maintenance';
 
 export const maxDuration = 90;
 
-const CRON_SECRET = process.env.CRON_SECRET;
 const CACHE_KEY = 'viop-scan:BIST';
 const OHLCV_DAYS = 180;
 const TTL_MS = 60 * 60 * 1000; // 60dk — gün-içi taze
@@ -40,16 +40,12 @@ function createAdminClient() {
 }
 
 export async function GET(request: NextRequest) {
+  const red = requireCron(request);
+  if (red) return red;
+
   // ⛔ BAKIM: bölüm kapalıyken tarama yapmanın anlamı yok (lib/maintenance.ts).
   if (isUnderMaintenance('viop')) {
     return NextResponse.json({ ok: true, skipped: 'bakım modu' });
-  }
-
-  const isVercelCron = request.headers.get('x-vercel-cron') === '1';
-  const token = request.headers.get('authorization')?.replace('Bearer ', '');
-  const isManualAuth = CRON_SECRET && token === CRON_SECRET;
-  if (!isVercelCron && !isManualAuth && process.env.NODE_ENV === 'production') {
-    return NextResponse.json({ error: 'Yetkisiz.' }, { status: 401 });
   }
 
   const guard = bistGuard();

@@ -4,8 +4,7 @@
  * future_scores tablosuna (market='US') yazar.
  *
  * GET /api/cron/future-scores
- * - Vercel Cron: x-vercel-cron header
- * - Manuel: Authorization: Bearer <CRON_SECRET>
+ * Yetki: Authorization: Bearer <CRON_SECRET> (Vercel cron ve elle çağrı; lib/auth/guards.ts requireCron)
  *
  * Sembol sayısı: SYMBOL_THEMES'te eşlenen benzersiz semboller (~130) —
  * tüm US evreni (530) DEĞİL. Batch 6 / 600ms ≈ 50s, 300s limiti içinde.
@@ -15,6 +14,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { requireCron } from '@/lib/auth/guards';
 import { createClient } from '@supabase/supabase-js';
 import { getSymbolsByTheme, ALL_THEMES } from '@/lib/us-symbols';
 import { fetchFundamentalsBatch } from '@/lib/yahoo-fundamentals';
@@ -22,8 +22,6 @@ import { runFutureScores } from '@/lib/future-score-runner';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 300; // Vercel Pro: 5 dk
-
-const CRON_SECRET = process.env.CRON_SECRET;
 
 // 13 temanın tamamı skorlanır.
 const SCORED_THEMES = ALL_THEMES;
@@ -38,16 +36,8 @@ function createAdminClient() {
 }
 
 export async function GET(request: NextRequest) {
-  // Yetki: Vercel Cron header VEYA manuel Bearer token
-  const isVercelCron = request.headers.get('x-vercel-cron') === '1';
-  const token = request.headers.get('authorization')?.replace('Bearer ', '');
-  const isManualAuth = CRON_SECRET && token === CRON_SECRET;
-
-  if (!isVercelCron && !isManualAuth) {
-    if (process.env.NODE_ENV === 'production') {
-      return NextResponse.json({ error: 'Yetkisiz.' }, { status: 401 });
-    }
-  }
+  const red = requireCron(request);
+  if (red) return red;
 
   const startedAt = Date.now();
 

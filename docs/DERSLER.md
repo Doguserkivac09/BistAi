@@ -67,6 +67,12 @@
   Önlem: yıl anahtarlı tablo (`TR_TATILLERI`, `ABD_TATILLERI`, `lib/time-align.ts`) + her yıl
   için kaynak yorumu (tahmin yazılmaz) + takvimde olmayan yılda `console.error` + Kasım/Aralık'ta
   gelecek yıl tanımlı değilse kırmızı olan bitiş bekçisi testi (`tatil-takvimi.test.ts`). (G-0)
+- **D31 — Vercel cron başlığı kimlik değildir.** `x-vercel-cron: 1` herkesin gönderebileceği keyfi bir
+  başlık; 39 cron onu tek başına yetki sayıyordu (e-posta, AI portföy kararı, bütçesiz Claude, 300 sn tarama
+  dışarıdan tetiklenebilirdi). Ayrıca `NODE_ENV` atlaması yerelde kapıyı açıyor, `.replace('Bearer ', '')`
+  öneki zorunlu tutmuyor, `===` sabit zamanlı değil. Tek kapı `lib/auth/guards.ts` `requireCron`: yalnız
+  birebir `Authorization: Bearer <CRON_SECRET>`, sabit zamanlı, sır yoksa kapalı (503), her handler'ın ilk
+  deyimi. Yapısal test + ilke tavanı (başlık kodda yorum dahil 0) geri dönüşü engeller. (G-1, 2026-12-13)
 
 ## İstatistik
 

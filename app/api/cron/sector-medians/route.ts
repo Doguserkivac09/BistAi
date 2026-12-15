@@ -8,13 +8,12 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { requireCron } from '@/lib/auth/guards';
 import { createClient } from '@supabase/supabase-js';
 import { computeAllSectorMedians, storeSectorMedians } from '@/lib/sector-medians';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 300;
-
-const CRON_SECRET = process.env.CRON_SECRET;
 
 function createAdminClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -24,14 +23,8 @@ function createAdminClient() {
 }
 
 export async function GET(request: NextRequest) {
-  const isVercelCron = request.headers.get('x-vercel-cron') === '1';
-  const token = request.headers.get('authorization')?.replace('Bearer ', '');
-  const isManualAuth = CRON_SECRET && token === CRON_SECRET;
-  if (!isVercelCron && !isManualAuth) {
-    if (process.env.NODE_ENV === 'production') {
-      return NextResponse.json({ error: 'Yetkisiz.' }, { status: 401 });
-    }
-  }
+  const red = requireCron(request);
+  if (red) return red;
 
   const startedAt = Date.now();
   try {

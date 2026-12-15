@@ -4,8 +4,7 @@
  * artan + EPS'i yükselen" şirketleri skorlayıp ai_cache'e (growth-momentum:BIST) yazar.
  *
  * GET /api/cron/growth-momentum-bist[?part=1|2]
- *  - Vercel Cron: x-vercel-cron header
- *  - Manuel: Authorization: Bearer <CRON_SECRET>
+ * Yetki: Authorization: Bearer <CRON_SECRET> (Vercel cron ve elle çağrı; lib/auth/guards.ts requireCron)
  *
  * ⚠️ TIMEOUT: 619 sembol × ayrı fundamentalsTimeSeries çağrısı AĞIR (scan-cache 17:50
  * dersi). Tek koşu maxDuration=300'ü zorlayabilir → evren ?part=1|2 ile ikiye bölünür,
@@ -16,6 +15,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server'
+import { requireCron } from '@/lib/auth/guards'
 import { createClient } from '@supabase/supabase-js'
 import { bistGuard } from '@/lib/bist-guard'
 import { BIST_SYMBOLS } from '@/types'
@@ -25,8 +25,6 @@ import { runGrowthMomentum } from '@/lib/growth-momentum-runner'
 export const dynamic = 'force-dynamic'
 export const maxDuration = 300 // Vercel Pro: 5 dk
 
-const CRON_SECRET = process.env.CRON_SECRET
-
 function createAdminClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -35,15 +33,8 @@ function createAdminClient() {
 }
 
 export async function GET(request: NextRequest) {
-  const isVercelCron = request.headers.get('x-vercel-cron') === '1'
-  const token = request.headers.get('authorization')?.replace('Bearer ', '')
-  const isManualAuth = CRON_SECRET && token === CRON_SECRET
-
-  if (!isVercelCron && !isManualAuth) {
-    if (process.env.NODE_ENV === 'production') {
-      return NextResponse.json({ error: 'Yetkisiz.' }, { status: 401 })
-    }
-  }
+  const red = requireCron(request)
+  if (red) return red
 
   const guard = bistGuard()
   if (guard) return guard
