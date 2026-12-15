@@ -1,8 +1,7 @@
 # ABD sicil arşivi (H10 swing sicili + APEX ABD + Aegis ABD)
 
 > 2026-12-14 · Kaynak: `docs/specs/2026-12-14-abd-portfoy-temizligi.md` (PR-B, İlke riskleri → "İ9, H10 arşivi")
-> **Durum: ⏳ iskelet.** SQL'ler henüz koşulmadı. Kullanıcı Supabase SQL Editor'da çalıştıracak; SONUÇ bölümü
-> PR-B merge'ünden önce doldurulur. (Bu oturumdaki Supabase bağlantısı BistAi projesini görmediği için ajan sorgu koşmadı.)
+> **Durum: 🔵 KISMİ (2026-12-15).** 1–7 koşuldu ve SONUÇ dolduruldu. Kesim sorgusunun (6) deploy sonrası koşumu bekliyor.
 
 ## Sıra (İ9 kanıtı)
 
@@ -162,7 +161,15 @@ güncellenmiyordu ama güncelmiş gibi gösteriliyordu; Temalar sayfaları kald�
 
 ## SONUÇ
 
-> ⏳ **Kullanıcı SQL Editor'da çalıştıracak — merge öncesi doldurulur.**
+**Koşum:** 2026-12-15 ~00:45 UTC. Ajan, Supabase MCP ile koştu (yalnız SELECT; kullanıcı bağlantıyı aynı gece BistAi projesine bağladı).
+**Sapma (D25 kaydı):**
+- Kullanıcının ~00:20 UTC SQL Editor denemesi (1)(2)'de `round(double precision, integer) does not exist` hatasıyla durdu; sonuç alınamadı.
+- Hatanın kaynağı `scripts/sicil-olcum/swing_sicil.sql:19-21` ve `apex_us.sql:6`. Bu satırlar canlı Postgres 17'de çalışmıyor (`sqrt(bigint)` → `double`).
+- Arşivdeki sayılar aynı formüllerle ama `sqrt(n::numeric)` / `(...)::numeric` dönüşümüyle alındı. Hesap değişmedi, yalnız tip değişti.
+- Sorgular tek birleşik SELECT olarak koştu (`docs/notlar/2026-12-15-sql-tek-seferde.md`, Blok 1; dal `claude/evde-notlar-1797265634`).
+- Script düzeltmesi PR-B'de değil, ayrı iş (scriptler PR-B ile siliniyor olabilir; envantere yazıldı).
+
+> ✅ Koşuldu (yukarıdaki Koşum notu). **Etiket: yorumlanmaz.**
 > Her sorgunun çıktısı olduğu gibi (tablo biçiminde) aşağıya yapıştırılır; koşum tarihi ve saati (UTC) yazılır.
 > Koşulamazsa "koşulamadı" yazılır ve kullanıcı onayı not edilir (spec Kabul 11).
 > **Etiket: yorumlanmaz.**
@@ -179,38 +186,63 @@ güncellenmiyordu ama güncelmiş gibi gösteriliyordu; Temalar sayfaları kald�
 
 ### 1. swing_sicil.sql — (1) durum
 
-_(boş)_
+```
+[{"n": 18, "ilk": "2026-09-21", "son": "2026-11-27", "kind": "kontrol", "status": "acik", "rule_version": "durum-v1-1d-di"}, {"n": 7, "ilk": "2026-10-05", "son": "2026-12-14", "kind": "kontrol", "status": "bekliyor", "rule_version": "durum-v1-1d-di"}, {"n": 1, "ilk": "2026-10-05", "son": "2026-10-05", "kind": "kontrol", "status": "cikiyor", "rule_version": "durum-v1-1d-di"}, {"n": 74, "ilk": "2026-09-21", "son": "2026-11-27", "kind": "kontrol", "status": "kapali", "rule_version": "durum-v1-1d-di"}, {"n": 9, "ilk": "2026-10-06", "son": "2026-11-27", "kind": "sinyal", "status": "acik", "rule_version": "durum-v1-1d-di"}, {"n": 1, "ilk": "2026-12-14", "son": "2026-12-14", "kind": "sinyal", "status": "bekliyor", "rule_version": "durum-v1-1d-di"}, {"n": 1, "ilk": "2026-10-07", "son": "2026-10-07", "kind": "sinyal", "status": "cikiyor", "rule_version": "durum-v1-1d-di"}, {"n": 9, "ilk": "2026-09-21", "son": "2026-10-29", "kind": "sinyal", "status": "kapali", "rule_version": "durum-v1-1d-di"}]
+```
 
 ### 1. swing_sicil.sql — (2) kapanmışlar
 
-_(boş)_
+```
+kind başına: [{"n": 74, "alt": 0.322, "ust": 4.890, "kind": "kontrol", "sapma": 10.023, "kazanma": 0.419, "baslangic": "2026-09-21", "ort_fazla": 2.606, "en_kotu_net": -14.133}, {"n": 9, "alt": -0.584, "ust": 6.086, "kind": "sinyal", "sapma": 5.105, "kazanma": 0.667, "baslangic": "2026-09-21", "ort_fazla": 2.751, "en_kotu_net": -4.526}]
+sinyal − kontrol: {"fark": 0.145, "fark_alt": -3.897, "n_sinyal": 9, "n_kontrol": 74, "sicil_durumu": "yetersiz-orneklem"}
+```
+
+n = 9 < 30: kayıt yetersiz, oran yorumlanmaz (D29). `sicil_durumu`: bu arşivde anlamsız.
 
 ### 2. apex_us.sql
 
-_(boş)_
+```
+{"kapali": 3, "en_kotu": -3.541, "ilk_giris": "2026-06-01", "kosu_gunu": 27, "son_giris": "2026-06-25", "ort_net_mutlak": -1.522, "toplam_pozisyon": 5}
+```
+
+Yalnız betimleyici (kıyas yok, sicil sayılmaz).
 
 ### 3. aegis_us.sql — (1) haftalık seri
 
-_(boş)_
+```
+{"alt": -43.430, "ort": -20.071, "ust": 3.288, "n_hafta": 5, "sicil_durumu": "yetersiz-orneklem", "en_kotu_hafta": -51.059, "sifir_dolgulu_hafta": 0}
+```
+
+n = 5: yorumlanmaz. Haftalık −51 puanlık fark bir birim/veri hatasına işaret ediyor olabilir; doğrulanmadı.
 
 > Not: Komisyon düşülmedi; S&P kıyası (spy.at(-5)) ile portföy getirisi (önceki görüntü) dönem olarak uyumsuz; prevVal=0
 > haftaları weekly_return=0 ile dolduruluyor; sicil_durumu sütunu geçersiz.
 
 ### 3. aegis_us.sql — (2) kapanmış işlem
 
-_(boş)_
+```
+{"ilk": null, "son": null, "kapali": 0, "toplam": 0}
+```
 
 ### 4. Açık pozisyonlar (durum bazında)
 
-_(boş)_
+```
+[{"n": 18, "kind": "kontrol", "status": "acik", "ilk_sinyal": "2026-09-21", "son_sinyal": "2026-11-27"}, {"n": 7, "kind": "kontrol", "status": "bekliyor", "ilk_sinyal": "2026-10-05", "son_sinyal": "2026-12-14"}, {"n": 1, "kind": "kontrol", "status": "cikiyor", "ilk_sinyal": "2026-10-05", "son_sinyal": "2026-10-05"}, {"n": 9, "kind": "sinyal", "status": "acik", "ilk_sinyal": "2026-10-06", "son_sinyal": "2026-11-27"}, {"n": 1, "kind": "sinyal", "status": "bekliyor", "ilk_sinyal": "2026-12-14", "son_sinyal": "2026-12-14"}, {"n": 1, "kind": "sinyal", "status": "cikiyor", "ilk_sinyal": "2026-10-07", "son_sinyal": "2026-10-07"}]  (hepsi rule_version durum-v1-1d-di)
+```
 
 ### 5. Çıkış nedeni sayımı
 
-_(boş)_
+```
+[{"n": 74, "kind": "kontrol", "en_az_bar": 1, "en_cok_bar": 47, "exit_reason": "di-kesisim"}, {"n": 9, "kind": "sinyal", "en_az_bar": 1, "en_cok_bar": 20, "exit_reason": "di-kesisim"}]
+```
 
 ### 6. Kesim sorgusu — merge öncesi
 
-_(boş)_
+```
+{"son_sinyal": "2026-12-14", "kapali_toplam": 83, "son_guncelleme": "2026-12-14T23:26:37.726+00:00", "karar_sonrasi_kapali": 0, "karar_sonrasi_sinyal": 6, "karar_sonrasi_kapanan": 3}
+```
+
+Not: karar sonrası 6 sinyal açıldı ve karardan önce açılan 3 pozisyon karardan sonra kapandı; cron PR-B merge edilene kadar yazmaya devam ediyor.
 
 ### 6. Kesim sorgusu — deploy sonrası
 
@@ -218,12 +250,16 @@ _(boş)_
 
 ### 7. scan_cache ABD son tarama
 
-_(boş)_
+```
+{"satir": 518, "son_tarama": "2026-06-26T21:31:08.962+00:00"}
+```
+
+Changelog 0.3.4 maddesindeki <AY YIL> → **Haziran 2026**.
 
 ## Ek: PR-B öncesi kullanıcı sembol SELECT'i (spec "PR-B öncesi SELECT", Açık soru 7)
 
-> ⏳ **Kullanıcı SQL Editor'da çalıştıracak — sonuç PR açıklamasına yazılır (Kabul 18).** Sonuç sıfırdan büyükse
-> Açık soru 7'nin cevabı uygulanmadan PR-B merge edilmez.
+> ✅ **Kullanıcı SQL Editor'da çalıştırdı (2026-12-15 ~00:20 UTC):** beş tablonun hepsinde 0 satır (`portfolyo_pozisyonlar`,
+> `watchlist`, `price_alerts`, `signal_tracker`, `saved_signals`). Açık soru 7 düşer; PR açıklamasına yazılır (Kabul 18).
 
 Dizi, `lib/us-symbols.ts` `US_SYMBOL_LIST`'ten üretildi (538 sembol, tekrarsız; dosya PR-B ile silindi, son hali
 `git show 57b68ee:lib/us-symbols.ts`). Yalnız SELECT.
