@@ -2,8 +2,10 @@
 
 Saat geç. **Bugün tek kesin randevu: 13:15–14:00 TRT G-1 yayını** (13:00'te hatırlatma gelir, ben yönetirim).
 Aşağıdakilerin hiçbiri bu gece zorunlu değil; sırası, hangi işin kilidini açtığına göre.
-SQL'leri Supabase → SQL Editor'da çalıştırın, sonuçları (ekran görüntüsü ya da kopyala-yapıştır) bana iletin.
-Hepsi yalnız SELECT, hiçbir şeyi değiştirmez.
+> **GÜNCELLEME 03:30:** Aşağıdaki SQL'ler yerine `docs/notlar/2026-12-15-sql-tek-seferde.md` kullanın (3 blok, her biri tek çalıştırma).
+> Supabase yalnız son sorgunun sonucunu gösterdiği için buradaki çok sorgulu bloklar sonuç kaybettiriyordu.
+> 2. bölüm (PR-A) ✅ ve 3. bölümün önizleme + Vercel kısmı ✅ tamamlandı (`NEXT_PUBLIC_ENABLE_US` yok).
+> Kararlar: G-2 evet; diğerleri önerilere göre.
 
 ---
 
