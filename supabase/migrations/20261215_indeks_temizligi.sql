@@ -1,5 +1,7 @@
 -- ════════════════════════════════════════════════════════════════════════════
 -- 2026-12-15 · Kullanılmayan ve kopya indekslerin kaldırılması
+-- ✅ CANLIDA ÇALIŞTIRILDI 2026-12-15 ~01:00 UTC (kullanıcı, SQL Editor): signal_performance 23→18 indeks, fund_prices 3→2,
+--    signal_performance 392→295 MB, DB 564→435 MB. Korunan 5 benzersiz indeks/PK yerinde (ajan SELECT ile doğruladı).
 -- ════════════════════════════════════════════════════════════════════════════
 -- Neden: veritabanı 566 MB, ücretsiz plan sınırı 500 MB ("EXCEEDING USAGE LIMITS").
 -- signal_performance 392 MB'ın ~300 MB'ı indeks.
