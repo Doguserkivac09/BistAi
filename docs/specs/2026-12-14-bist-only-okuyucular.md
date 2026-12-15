@@ -1,5 +1,5 @@
 # BIST-only okuyucular: `signal_performance` / `scan_cache` / `future_scores` market filtresi tek yardımcıda
-> 2026-12-14 · Durum: TASLAK rev 3.1 (tur 3 notları uygulandı; kullanıcı onayı bekliyor) · İsteyen: mimari envanter PR-B tablosu "Öncelik yüksek" + M1 notu
+> 2026-12-14 · Durum: ONAYLANDI rev 3.1 (iki müdür ONAY; kullanıcı onayı 2026-12-15) · İsteyen: mimari envanter PR-B tablosu "Öncelik yüksek" + M1 notu
 > (`docs/denetim/2026-12-mimari-envanteri.md:184,188`) · Bağımlılık: PR-A (#20) ve PR-B (#21) merge'ünden sonra
 > (dal `claude/bist-only-okuyucular`, `claude/abd-temizligi` üstünde; G-1 `requireCron` de bu dalın tabanında)
 > Rev 2: borsa + yazılım müdürü DÜZELT (2026-12-14). Değişen bölümler: kapsam sınıfları (D artık filtreli),
@@ -360,6 +360,14 @@ sağlanmazsa ya da S'ler çalıştırılmadıysa changelog yazılmaz (iç düzel
 | Günün seçimi (eski panel) | S6a'da `US` > 0 | "Eski paneldeki Günün seçimi aday havuzuna eski ABD taramaları karışabiliyordu; artık yalnız Borsa İstanbul taranıyor." S6b > 0 ise "karışıyordu". |
 Kurallar: kart adı ("En güvenilir sinyal") kullanılmaz; oranların artık güvenilir ya da doğru olduğu ima edilmez (hesap
 yöntemi değişmedi; D1/1000 tavanı ayrı iş). İsteğe bağlı ek: "Oranların hesaplanma biçimi değişmedi."
+
+## Kullanıcı kararları (2026-12-15)
+Kullanıcı: "senin önerine göre devam edelim". Spec onaylandı.
+- Soru 2 (S7 > 0 çıkarsa): **(b)** DB'de `market` düzeltmesi. Ayrı küçük iş; migration'ı kullanıcı çalıştırır.
+- Soru 3: **kısa güvenlik denetimi** yapılır.
+- Soru 4: **S10 = 0** (2026-12-15, aktif takip kalemlerinin hepsinin BIST fiyatı var). Soru düşer, Kabul 9 bu işte gerekmez.
+  Geliştirme günü S10 yeniden çalıştırılır; > 0 çıkarsa (a) uygulanır.
+- S1–S9 sonuçları bekleniyor (`docs/notlar/2026-12-15-sql-tek-seferde.md` Blok 3).
 
 ## Açık sorular (yalnız kullanıcının cevaplayabileceği)
 1. S1–S10 (S3b'nin beş penceresi d30/d90/d180/d365/d730 + çalıştırma tarihi, S6a/S6b, S7b, S8, S10 dahil) SELECT'lerini
