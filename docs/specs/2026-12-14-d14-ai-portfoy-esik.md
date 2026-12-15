@@ -1,5 +1,5 @@
 # D14: AI portföy kazanma eşiği, sabit R/R ve sicilsiz Kelly
-> 2026-12-14 · Durum: TASLAK rev 2.1 (iki müdür ONAY + notlar uygulandı; kullanıcı onayı bekliyor) · İsteyen: borsa + yazılım müdürü (bist-only spec'i,
+> 2026-12-14 · Durum: ONAYLANDI rev 2.1 (iki müdür ONAY; kullanıcı onayı 2026-12-15) · İsteyen: borsa + yazılım müdürü (bist-only spec'i,
 > `docs/specs/2026-12-14-bist-only-okuyucular.md` İ9 maddesi: "eşik bu işte düzeltilmez, ayrı spec") · Dal
 > `claude/d14-ai-portfoy-esik` (taban: PR-A #20, cd7b68a)
 >
@@ -239,6 +239,16 @@ FROM ai_portfolio_positions GROUP BY 1 ORDER BY 1;
 SELECT is_open, count(*), min(entry_time), max(entry_time), min(closed_at), max(closed_at)
 FROM apex_portfolio_positions GROUP BY 1 ORDER BY 1;
 ```
+
+## Kullanıcı kararları (2026-12-15)
+Kullanıcı: "senin önerine göre devam edelim". Açık soruların cevapları:
+1. **(C)**: bakımda kal, eşik ve Kelly kalkar, yeni giriş `YENI_GIRIS_ACIK = false` ile kapanır.
+2. **Hata dönemi serisi gösterilmez**: kapı açılış gününden önceki satırlar ve kapı kapalıyken oluşan düz %0 serisi üç portföyde de performansa girmez. DELETE yok.
+3. **`SABIT_POZISYON_PCT = 0.10`.**
+4. **(i)**: APEX yeni girişi ayrı sabitle kapanır (`APEX_YENI_GIRIS_ACIK = false`).
+
+S4/S8/S8-APEX sonuçları bekleniyor. Kabul 5(c) S4'e bağlı. Bunlar PR açıklamasına yazılır.
+APEX R2 (2026-12-15): 42 kapalı (son kapanış 2026-12-08), 3 açık.
 
 ## Açık sorular (yalnız kullanıcının cevaplayabileceği)
 1. **A, B ya da C?** Önerim: C. C, 1a kararını ("cron'lar sürer") korur ama Aegis'in yeni pozisyon açmasını açıkça kapatır.
