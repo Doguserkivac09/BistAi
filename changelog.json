@@ -2,6 +2,25 @@
   "stage": "Pre-Alpha",
   "versions": [
     {
+      "version": "0.3.5",
+      "date": "2026-12-15",
+      "type": "patch",
+      "items": [
+        {
+          "category": "duzeltme",
+          "text": "Sinyal Geçmişi'nde düşüş sinyallerinin başarısı ters sayılıyordu (fiyat düştüğünde \"başarısız\" görünüyordu); başarı oranları düzeltildi. Değerlendirmesi olmayan sinyaller artık orana katılmıyor."
+        },
+        {
+          "category": "duzeltme",
+          "text": "Backtesting'de sayfalar arasında aynı sinyal iki kez görünebiliyor ya da bazıları hiç görünmüyordu; yön filtresi seçiliyken toplam sayı da filtreyi yok sayıyordu. İkisi de düzeltildi."
+        },
+        {
+          "category": "duzeltme",
+          "text": "Topluluk aramasında virgül, nokta ya da parantez içeren aramalar hata verebiliyor ya da beklenmedik sonuç döndürebiliyordu; artık düz metin olarak aranıyor. % ve _ karakterleri aramada yok sayılıyor."
+        }
+      ]
+    },
+    {
       "version": "0.3.2",
       "date": "2026-12-13",
       "type": "patch",
