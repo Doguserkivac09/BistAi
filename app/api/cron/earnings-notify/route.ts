@@ -15,6 +15,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireCron } from '@/lib/auth/guards';
 import { createClient } from '@supabase/supabase-js';
+import { kullaniciEpostalari } from '@/lib/kullanici-eposta';
 import { getEarningsFlags } from '@/lib/earnings-quality-runner';
 import { sendEarningsAlert } from '@/lib/email-service';
 import { sendPush } from '@/lib/push';
@@ -86,13 +87,13 @@ export async function GET(request: NextRequest) {
   }
 
   // 4) Tercihler + e-posta + push abonelikleri
-  const [{ data: prefs }, { data: profiles }, { data: pushSubs }] = await Promise.all([
+  // E-posta auth.users'tan (profiles'ta e-posta kolonu yok)
+  const [{ data: prefs }, emailMap, { data: pushSubs }] = await Promise.all([
     sb.from('alert_subscriptions').select('user_id, email_enabled').in('user_id', userIds),
-    sb.from('profiles').select('id, email').in('id', userIds),
+    kullaniciEpostalari(sb, userIds),
     sb.from('push_subscriptions').select('user_id, endpoint, p256dh, auth').in('user_id', userIds),
   ]);
   const emailEnabled = new Map((prefs ?? []).map((p) => [p.user_id, p.email_enabled]));
-  const emailMap = new Map((profiles ?? []).map((p) => [p.id, p.email]));
   const pushMap = new Map<string, Array<{ endpoint: string; p256dh: string; auth: string }>>();
   for (const s of (pushSubs ?? [])) { if (!pushMap.has(s.user_id)) pushMap.set(s.user_id, []); pushMap.get(s.user_id)!.push(s); }
 

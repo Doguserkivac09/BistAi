@@ -12,6 +12,7 @@ import { requireCron } from '@/lib/auth/guards';
 import { createClient } from '@supabase/supabase-js';
 import { fetchQuote } from '@/lib/yahoo';
 import { bistGuard } from '@/lib/bist-guard';
+import { kullaniciEpostalari } from '@/lib/kullanici-eposta';
 
 type PriceAlert = {
   id: string;
@@ -21,8 +22,6 @@ type PriceAlert = {
   direction: 'above' | 'below';
   note: string | null;
 };
-
-type UserRow = { id: string; email: string };
 
 async function sendPriceAlertEmail(
   email: string,
@@ -110,15 +109,9 @@ export async function GET(request: NextRequest) {
     }),
   );
 
-  // Kullanıcı email'lerini toplu al
+  // Kullanıcı e-postaları auth.users'tan (profiles'ta e-posta kolonu yok)
   const userIds = [...new Set(alerts.map((a: PriceAlert) => a.user_id))];
-  const { data: users } = await supabase
-    .from('profiles')
-    .select('id, email')
-    .in('id', userIds);
-  const userEmailMap = new Map<string, string>(
-    (users ?? []).map((u: UserRow) => [u.id, u.email]),
-  );
+  const userEmailMap = await kullaniciEpostalari(supabase, userIds);
 
   let triggered = 0;
   const triggeredIds: string[] = [];

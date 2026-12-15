@@ -2,6 +2,17 @@
   "stage": "Pre-Alpha",
   "versions": [
     {
+      "version": "0.3.6",
+      "date": "2026-12-15",
+      "type": "patch",
+      "items": [
+        {
+          "category": "duzeltme",
+          "text": "Fiyat alarmı ve bilanço bildirimi e-postaları, alıcı adresini bulunmayan bir alandan okumaya çalıştığı için gönderilemiyordu; adres artık hesap bilgisinden alınıyor. Tetiklenen fiyat alarmları uygulamada işaretleniyordu ama e-postası gitmiyordu."
+        }
+      ]
+    },
+    {
       "version": "0.3.2",
       "date": "2026-12-13",
       "type": "patch",
