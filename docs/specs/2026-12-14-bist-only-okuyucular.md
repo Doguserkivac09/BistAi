@@ -367,7 +367,26 @@ Kullanıcı: "senin önerine göre devam edelim". Spec onaylandı.
 - Soru 3: **kısa güvenlik denetimi** yapılır.
 - Soru 4: **S10 = 0** (2026-12-15, aktif takip kalemlerinin hepsinin BIST fiyatı var). Soru düşer, Kabul 9 bu işte gerekmez.
   Geliştirme günü S10 yeniden çalıştırılır; > 0 çıkarsa (a) uygulanır.
-- S1–S9 sonuçları bekleniyor (`docs/notlar/2026-12-15-sql-tek-seferde.md` Blok 3).
+**Canlı ölçüm (2026-12-15 ~00:50 UTC, ajan, Supabase MCP, yalnız SELECT; S3b çalıştırma tarihi 2026-12-15):**
+- **S1:**
+  - `signal_performance`: BIST 352 624 (332 739 değerlendirilmiş, 2026-04-10 → 2026-12-14); US 35 847 (hepsi değerlendirilmiş, 2026-06-02 → 2026-06-26).
+  - `scan_cache`: BIST 614, US 518 (son 2026-06-26).
+  - `future_scores`: US 130 (son 2026-06-28), BIST 50.
+- **S2:** üç tabloda da `market` NOT NULL. Varsayılanlar: `signal_performance` ve `scan_cache` 'BIST', **`future_scores` 'US'** (dikkat).
+- **S3:** 20 sinyal tipinde ABD payı var, çoğunda ~%10. Örnek: Higher Lows 6 984/69 412, MACD Kesişimi 5 061/51 765.
+  Payın yüksek olduğu tipler: Direnç Testi 1 113/2 486, Yükselen Üçgen 1 143/3 436, Cup & Handle 9/9 (tamamı ABD).
+  **Hisse detay changelog koşulu sağlanıyor.**
+- **S3b (ABD, evaluated):** d30 0, d90 0, d180 11 629, d365 35 847, d730 35 847. **Backtesting changelog koşulu sağlanıyor**
+  (180/365/730 günlük pencereler).
+- **S4:** yalnız BIST (D14 spec'inde ayrıntı).
+- **S5:** iki markette birden olan sembol yok.
+- **S6a:** skoru ≥ 65 olan aday havuzu BIST 161, **US 141**.
+- **S6b:** 142 "günün seçimi" kaydından **68'i ABD sembolü** (2026-05-25 → **2026-12-10**). GLW 58 gün seçilmiş; Haziran'da donmuş
+  bir ABD satırı Aralık'ta hâlâ günün seçimi olarak üretiliyor. **Canlı dürüstlük sorunu.** Bu işin kapsamında, `scan_cache`
+  ABD satırları silinince hemen durur.
+- **S7 = 0, S7b = 0:** Soru 2 düşer; DB düzeltmesi gerekmez.
+- **S9:** 63 kullanıcı satırı, son yazım 2026-04-19 (G-2 spec'inde ayrıntı).
+- **S10 = 0.**
 
 ## Açık sorular (yalnız kullanıcının cevaplayabileceği)
 1. S1–S10 (S3b'nin beş penceresi d30/d90/d180/d365/d730 + çalıştırma tarihi, S6a/S6b, S7b, S8, S10 dahil) SELECT'lerini
