@@ -5,7 +5,9 @@
  *   - idx_scan = 0: idx_signal_perf_rr, idx_signal_perf_return30d, idx_signal_perf_adv, idx_signal_perf_weekly
  *   - kopya: idx_signal_perf_sembol_type_entry (= signal_performance_unique_signal kolonları),
  *            idx_fund_prices_code_date (= fund_prices_pkey (universe, code, date))
- * Benzersiz indeksler ve birincil anahtarlar upsert'lerin hakemi olabileceği için düşürülmez.
+ * Benzersiz indeksler ve birincil anahtarlar upsert'lerin hakemi olduğu için düşürülmez.
+ *
+ * Test bir İZİN listesidir: çalışan her ifade yalnız aşağıdaki biçimlerden biri olabilir.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -31,38 +33,50 @@ const KORUNANLAR = [
   'fund_prices_pkey',
 ];
 
-function sqlGovdesi(): string {
-  // Yorum satırlarını at: yalnız çalışacak SQL denetlenir.
-  return readFileSync(DOSYA, 'utf8')
-    .split('\n')
-    .filter((s) => !s.trim().startsWith('--'))
-    .join('\n');
+const DROP_BICIMI = /^DROP INDEX IF EXISTS public\.([a-z0-9_]+)$/;
+const LOCK_BICIMI = /^SET LOCAL lock_timeout = '\d+s'$/;
+
+/** Yorumları (satır içi `--` ve blok yorumu dahil) atıp ifadelere böler. */
+function ifadeler(): string[] {
+  const ham = readFileSync(DOSYA, 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, ' ')
+    .replace(/--.*$/gm, '');
+  return ham
+    .split(';')
+    .map((s) => s.replace(/\s+/g, ' ').trim())
+    .filter((s) => s.length > 0);
 }
 
 test('migration dosyası var', () => {
   assert.ok(existsSync(DOSYA), `${DOSYA} yok`);
 });
 
-test('tam olarak altı indeks düşürülür (fazlası da eksiği de yok)', () => {
-  const govde = sqlGovdesi();
-  const dusen = [...govde.matchAll(/DROP\s+INDEX\s+(?:CONCURRENTLY\s+)?IF\s+EXISTS\s+public\.(\w+)/gi)]
-    .map((m) => m[1])
-    .sort();
-  assert.deepEqual(dusen, DUSECEKLER);
-  const tumDrop = [...govde.matchAll(/DROP\s+/gi)].length;
-  assert.equal(tumDrop, DUSECEKLER.length, 'beklenmeyen bir DROP ifadesi var');
+test('her ifade izin listesinde: BEGIN, lock_timeout, DROP INDEX IF EXISTS public.x, COMMIT, salt okuyan SELECT', () => {
+  for (const s of ifadeler()) {
+    const izinli =
+      s === 'BEGIN' || s === 'COMMIT' || LOCK_BICIMI.test(s) || DROP_BICIMI.test(s) || /^SELECT\b/.test(s);
+    assert.ok(izinli, `izin verilmeyen ifade: ${s}`);
+  }
+});
+
+test('sıra: BEGIN → lock_timeout → altı DROP → COMMIT → kontrol SELECT', () => {
+  const s = ifadeler();
+  assert.equal(s[0], 'BEGIN');
+  assert.match(s[1], LOCK_BICIMI);
+  const dusen = s.slice(2, 8).map((x) => DROP_BICIMI.exec(x)?.[1]);
+  assert.deepEqual([...dusen].sort(), DUSECEKLER);
+  assert.equal(s[8], 'COMMIT');
+  assert.match(s[9], /^SELECT\b/);
+  assert.equal(s.length, 10);
 });
 
 test('benzersiz indekslere ve birincil anahtarlara dokunulmaz', () => {
-  const govde = sqlGovdesi();
-  for (const ad of KORUNANLAR) {
-    assert.ok(!govde.includes(ad), `${ad} çalışan SQL'de geçmemeli`);
+  for (const s of ifadeler().filter((x) => !/^SELECT\b/.test(x))) {
+    for (const ad of KORUNANLAR) assert.ok(!s.includes(ad), `${ad} değiştiren ifadede geçmemeli`);
   }
-  assert.ok(!/\bCONSTRAINT\b/i.test(govde), 'kısıt değişikliği olmamalı');
 });
 
-test('veri değiştiren ifade yok (DELETE/UPDATE/INSERT/TRUNCATE/ALTER TABLE)', () => {
-  const govde = sqlGovdesi();
-  assert.ok(!/\b(DELETE|UPDATE|INSERT|TRUNCATE)\b/i.test(govde));
-  assert.ok(!/ALTER\s+TABLE/i.test(govde));
+test('kontrol SELECT gerçekten salt okur; CASCADE ve CONCURRENTLY yok', () => {
+  const govde = ifadeler().join(';\n');
+  assert.ok(!/\b(DELETE|UPDATE|INSERT|TRUNCATE|GRANT|REVOKE|ALTER|CREATE|CASCADE|CONCURRENTLY)\b/i.test(govde));
 });

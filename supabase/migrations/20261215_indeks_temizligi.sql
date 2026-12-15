@@ -15,6 +15,13 @@
 --                                             de taranır
 -- Beklenen kazanç ~129 MB.
 --
+-- Kopyaların canlı tanımı (pg_index, 2026-12-15; ikisi de benzersiz DEĞİL, korunanlar kısmi değil):
+--   idx_signal_perf_sembol_type_entry  indisunique=false  CREATE INDEX ... (sembol, signal_type, entry_time)
+--   signal_performance_unique_signal   indisunique=true   CREATE UNIQUE INDEX ... (sembol, signal_type, entry_time)  [WHERE yok]
+--   idx_fund_prices_code_date          indisunique=false  CREATE INDEX ... (universe, code, date DESC)
+--   fund_prices_pkey                   indisprimary=true  (universe, code, date)
+-- Not: unique_signal, unique_global ve sembol_type_entry repodaki migration'larda yok (canlıya elle eklenmiş).
+--
 -- Bu kolonlara dokunan sorgular (planlayıcı bu indeksleri hiç seçmedi):
 --   app/api/cron/weekly-picks/route.ts:131  .gte('avg_daily_volume_tl', ...)  (entry_time/evaluated filtreleriyle)
 --   app/api/gecmis-firsatlar/route.ts:106   .order('return_30d', ...)          (confluence/user_id/market filtreleriyle)
@@ -25,6 +32,8 @@
 --
 -- Nasıl: SQL Editor'da dosyanın tamamını çalıştırın. Ekranda yalnız son sorgunun (kontrol) sonucu görünür.
 -- DROP INDEX tablo üzerinde kısa bir kilit alır; işlem anlıktır. Cron saatleri dışında çalıştırın.
+-- lock_timeout: kilit 5 sn içinde alınamazsa (uzun süren bir sorgu varsa) işlem hata verip geri alınır; birkaç
+-- dakika sonra yeniden çalıştırın. BEGIN/COMMIT yalnız SQL Editor içindir; Supabase CLI ile çalıştırılacaksa kaldırın.
 --
 -- Geri alma (gerekirse, tek tek):
 --   CREATE INDEX idx_signal_perf_rr ON public.signal_performance USING btree (risk_reward_ratio) WHERE (risk_reward_ratio IS NOT NULL);
@@ -36,6 +45,7 @@
 -- ════════════════════════════════════════════════════════════════════════════
 
 BEGIN;
+SET LOCAL lock_timeout = '5s';
 
 DROP INDEX IF EXISTS public.idx_signal_perf_rr;
 DROP INDEX IF EXISTS public.idx_signal_perf_return30d;
