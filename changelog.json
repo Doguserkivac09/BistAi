@@ -8,7 +8,7 @@
       "items": [
         {
           "category": "duzeltme",
-          "text": "Fiyat alarmı ve bilanço bildirimi e-postaları, alıcı adresini bulunmayan bir alandan okumaya çalıştığı için gönderilemiyordu; adres artık hesap bilgisinden alınıyor. Tetiklenen fiyat alarmları uygulamada işaretleniyordu ama e-postası gitmiyordu."
+          "text": "Fiyat alarmı ve bilanço bildirimi e-postaları, alıcı adresini bulunmayan bir alandan okumaya çalıştığı için gönderilemiyordu; adres artık hesap bilgisinden alınıyor. Bu süre içinde tetiklenen fiyat alarmları uygulamada işaretlendi ama e-postası gitmedi; bunlar için geriye dönük e-posta gönderilmeyecek, Fiyat Alarmları sayfasındaki tetiklenenler sekmesinden görebilirsin. Bilanço e-postası yalnız e-posta bildirimi açık olan kullanıcılara gider."
         }
       ]
     },

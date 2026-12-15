@@ -18,6 +18,8 @@ export interface EpostaOkuyanIstemci {
   };
 }
 
+const AYNI_ANDA = 10;
+
 export async function kullaniciEpostalari(
   istemci: EpostaOkuyanIstemci,
   kullaniciIdleri: readonly string[],
@@ -26,7 +28,12 @@ export async function kullaniciEpostalari(
   const harita = new Map<string, string>();
   if (idler.length === 0) return harita;
 
-  const sonuclar = await Promise.allSettled(idler.map((id) => istemci.auth.admin.getUserById(id)));
+  // Auth admin API'yi zorlamamak için en çok AYNI_ANDA istek (gruplar halinde).
+  const sonuclar: PromiseSettledResult<Awaited<ReturnType<EpostaOkuyanIstemci['auth']['admin']['getUserById']>>>[] = [];
+  for (let i = 0; i < idler.length; i += AYNI_ANDA) {
+    const grup = idler.slice(i, i + AYNI_ANDA);
+    sonuclar.push(...(await Promise.allSettled(grup.map((id) => istemci.auth.admin.getUserById(id)))));
+  }
   let hata = 0;
   idler.forEach((id, i) => {
     const r = sonuclar[i];

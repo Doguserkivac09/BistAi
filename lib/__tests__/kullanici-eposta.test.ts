@@ -12,6 +12,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { kullaniciEpostalari, type EpostaOkuyanIstemci } from '../kullanici-eposta';
+import { htmlKacis } from '../html-kacis';
 import { kodDosyalari } from './yardimci/cron-kapisi';
 
 function sahteIstemci(kayitlar: Record<string, string | null | 'HATA' | 'FIRLAT'>) {
@@ -56,6 +57,37 @@ describe('kullaniciEpostalari', () => {
     const bos = sahteIstemci({});
     assert.equal((await kullaniciEpostalari(bos.istemci, [])).size, 0);
     assert.deepEqual(bos.cagrilar, []);
+  });
+});
+
+describe('kullaniciEpostalari eşzamanlılık', () => {
+  it('Auth admin API\'ye aynı anda en çok 10 istek gönderir', async () => {
+    let anlik = 0;
+    let enCok = 0;
+    const istemci: EpostaOkuyanIstemci = {
+      auth: {
+        admin: {
+          async getUserById(id: string) {
+            anlik++;
+            enCok = Math.max(enCok, anlik);
+            await new Promise((r) => setTimeout(r, 2));
+            anlik--;
+            return { data: { user: { email: `${id}@ornek.com` } }, error: null };
+          },
+        },
+      },
+    };
+    const idler = Array.from({ length: 35 }, (_, i) => `u${i}`);
+    const harita = await kullaniciEpostalari(istemci, idler);
+    assert.equal(harita.size, 35);
+    assert.ok(enCok <= 10, `aynı anda ${enCok} istek`);
+  });
+});
+
+describe('htmlKacis', () => {
+  it('HTML özel karakterlerini kaçışlar', () => {
+    assert.equal(htmlKacis(`<img src=x onerror="a('b')">&`), '&lt;img src=x onerror=&quot;a(&#39;b&#39;)&quot;&gt;&amp;');
+    assert.equal(htmlKacis('düz metin'), 'düz metin');
   });
 });
 
