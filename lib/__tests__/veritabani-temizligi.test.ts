@@ -111,6 +111,8 @@ test('ayrıştırıcı: blok yorumu reddedilir, tırnak içindeki -- ve ; metin 
   // Postgres'te satır yorumu içindeki /* etkisizdir: aradaki ifade görünür kalmalı (izin listesi yakalar).
   assert.deepEqual(sqlIfadeleri('-- /* gizli\nDROP TABLE public.profiles;\n-- */'), ['DROP TABLE public.profiles']);
   assert.throws(() => sqlIfadeleri('/* x */ SELECT 1'), /blok yorumu/);
+  assert.throws(() => sqlIfadeleri("SELECT E'\\' -- '; DROP TABLE public.profiles; --"), /ters bölü/);
+  assert.throws(() => sqlIfadeleri('SELECT $a$ -- $a$; DROP TABLE public.profiles; --'), /dolar/);
   assert.deepEqual(sqlIfadeleri(`DROP POLICY IF EXISTS "a -- b; c" ON t; -- yorum\nSELECT 1`), [
     'DROP POLICY IF EXISTS "a -- b; c" ON t',
     'SELECT 1',

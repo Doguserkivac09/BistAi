@@ -7,7 +7,8 @@
  *  - tırnak dışındaki `/*` blok yorumu REDDEDİLİR (hata fırlatır): satır yorumu içindeki `/*`'ın
  *    Postgres'te etkisiz olmasıyla basit "önce blokları sil" ayıklayıcısı arasındaki fark,
  *    bir ifadeyi testten gizlemek için kullanılabiliyordu;
- *  - `$$` gövdeli fonksiyonlar desteklenmez (hata fırlatır) — izin listeli migration'larda gerekmez.
+ *  - tırnak dışındaki `$` (dolar tırnağı) ve her yerdeki `\\` (E'…' kaçışı) reddedilir: ikisi de tırnağın
+ *    nerede bittiğini Postgres'ten farklı okutup bir ifadeyi gizleyebilir. İzin listeli migration'larda gerekmez.
  * Dönen ifadelerde boşluklar tek boşluğa indirilmiş, baş/son boşluk kırpılmıştır.
  */
 export function sqlIfadeleri(metin: string): string[] {
@@ -17,6 +18,7 @@ export function sqlIfadeleri(metin: string): string[] {
   for (let i = 0; i < metin.length; i++) {
     const c = metin[i];
     const sonraki = metin[i + 1];
+    if (c === '\\') throw new Error('ters bölü kullanılamaz (E\'…\' kaçışı ayrıştırıcıyı yanıltabilir)');
     if (tirnak) {
       cari += c;
       if (c === tirnak) {
@@ -36,7 +38,7 @@ export function sqlIfadeleri(metin: string): string[] {
       continue;
     }
     if (c === '/' && sonraki === '*') throw new Error('blok yorumu (/* */) kullanılamaz; satır yorumu (--) kullanın');
-    if (c === '$' && sonraki === '$') throw new Error('$$ gövdesi desteklenmiyor');
+    if (c === '$') throw new Error('dolar tırnağı ($$ / $etiket$) desteklenmiyor');
     if (c === "'" || c === '"') {
       tirnak = c;
       cari += c;

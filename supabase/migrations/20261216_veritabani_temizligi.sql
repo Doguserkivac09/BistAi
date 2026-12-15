@@ -10,7 +10,9 @@
 -- A1 macro_data: "Macro data insert via service role" (WITH CHECK true) ve "… update via service role"
 --    (USING true) politikaları ROL KISITI OLMADAN (public) tanımlı; anon rolünün tabloda INSERT/UPDATE
 --    yetkisi de var (has_table_privilege = true). Yani tarayıcıdaki anon anahtarla herkes makro verisi
---    yazabilir/değiştirebilir; bu veri Piyasa ekranında ve AI sohbet bağlamında (<macro_data>) kullanılıyor.
+--    yazabilir/değiştirebilir. Bugün kodda bu tabloyu OKUYAN yer yok (Piyasa ekranı ve AI sohbetindeki <macro_data>
+--    etiketi macro_snapshots'tan, /api/macro üzerinden geliyor); ileride okunursa zehirli veri olur. Tablo yalnız
+--    yazıldığı için kaldırılmaya aday (ayrı iş).
 --    Tek yazan: app/api/cron/macro-refresh/route.ts — SUPABASE_SERVICE_ROLE_KEY ile; service_role RLS'yi
 --    zaten atlar, bu iki politikaya ihtiyacı yok. Okuma politikası ("Macro data read for all") kalır.
 -- A2 reports: "Reports read via service role" adına rağmen USING true / public → herkes tüm şikâyetleri
@@ -87,6 +89,8 @@
 --   CREATE POLICY "Macro data update via service role" ON public.macro_data FOR UPDATE USING (true);
 --   CREATE POLICY "Reports read via service role" ON public.reports FOR SELECT USING (true);
 --   GRANT EXECUTE ON FUNCTION public.increment_ai_budget(text, integer, timestamptz) TO PUBLIC, anon, authenticated;
+--   (Not: increment_ai_budget ileride DROP + CREATE ile yeniden oluşturulursa Supabase varsayılan yetkileri anon'a
+--    EXECUTE'u geri verir; REVOKE satırı yeniden çalıştırılmalı.)
 --   ALTER FUNCTION public.increment_ai_budget(text, integer, timestamptz) RESET search_path;
 --   ALTER FUNCTION public.protect_stripe_fields() RESET search_path;
 --   ALTER FUNCTION public.update_updated_at() RESET search_path;

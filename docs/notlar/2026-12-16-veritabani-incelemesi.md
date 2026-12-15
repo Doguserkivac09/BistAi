@@ -9,7 +9,7 @@ Temizlik SQL'i: `supabase/migrations/20261216_veritabani_temizligi.sql` (koruma 
 
 | Kalem | Ne | Etki |
 |---|---|---|
-| A1 | `macro_data`: anon anahtarla **yazma ve değiştirme açık** | Piyasa ekranı ve AI sohbet bağlamı sahte veriyle beslenebilir |
+| A1 | `macro_data`: anon anahtarla **yazma ve değiştirme açık** | Bugün kodda okuyan yok (ekranlar `macro_snapshots` okuyor); ileride okunursa sahte veri. Tablo yalnız yazılıyor → kaldırılmaya aday |
 | A2 | `reports`: tüm şikâyetler herkese okunur | Gizlilik (tablo şu an boş) |
 | A3 | `increment_ai_budget` anon çağrılabilir | AI bütçesi doldurulup AI kapatılabilir; `ai_cache`'e sahte "budget_counter" yazılabilir |
 | A4 | 3 fonksiyonda `search_path` sabit değil | Lint; davranış değişmez |
@@ -28,17 +28,25 @@ A1 ve A3 yerel Postgres'te canlının birebir politika/yetki kopyasıyla **göst
 1. **`protect_stripe_fields` tetikleyicisi Stripe'ı kırar (gizli hata).** `profiles` üzerindeki
    `BEFORE UPDATE` tetikleyicisi koşulsuz: her güncellemede `tier`, `stripe_*`, `subscription_status`,
    `tier_expires_at` eski değere döner — service_role (Stripe webhook, `app/api/stripe/webhook/route.ts:82`)
-   ve checkout (`app/api/stripe/checkout/route.ts:59`) dahil. Yerelde doğrulandı: süper kullanıcı
-   `UPDATE profiles SET tier='pro'` → `free` kaldı. Stripe henüz canlı değil ve `PREMIUM_PREVIEW=true`
-   olduğu için bugün görünmüyor. Tetikleyici repodaki migration'larda yok (elle eklenmiş).
-   Öneri (G-3 / Stripe açılışı): yalnız `auth.role() <> 'service_role'` iken koru.
+   ve checkout (`app/api/stripe/checkout/route.ts:58-61`, **kullanıcının oturum istemcisiyle** yazıyor) dahil.
+   Yerelde doğrulandı: süper kullanıcı `UPDATE profiles SET tier='pro'` → `free` kaldı. Stripe henüz canlı
+   değil ve `PREMIUM_PREVIEW=true` olduğu için bugün görünmüyor. Tetikleyici repodaki migration'larda yok.
+   **Tetikleyici kaldırılmamalı:** "Users can update own profile" politikası kolon kısıtlamıyor; kullanıcının
+   kendi `tier`'ını yükseltmesini engelleyen tek şey bu tetikleyici. Öneri (G-3 / Stripe açılışı, güvenlik
+   denetçisi): tetikleyici yalnız `auth.role() <> 'service_role'` iken korusun; checkout'taki
+   `stripe_customer_id` yazması service-role'e taşınsın; webhook kullanıcıyı `stripe_customer_id` yanında
+   `metadata.supabase_user_id` ile de bulsun ve update hatasını kontrol etsin (olay sırası garanti değil).
+   Ek: tetikleyici yalnız UPDATE'te; INSERT politikası (`auth.uid() = id`) kolon kısıtlamadığı için profili
+   olmayan kullanıcı kendi satırını istediği `tier` ile ekleyebilir (`app/api/profile/route.ts:43-50` yedek yolu)
+   → G-3'te profiles INSERT/DELETE politikaları da gözden geçirilmeli.
 2. **`profiles` herkese açık okunuyor** (`"Profiles are viewable by everyone"`, USING true): anon anahtarla
    tüm kullanıcıların `stripe_customer_id`, `stripe_subscription_id`, `subscription_status`, `tier`,
    `newsletter_enabled` alanları okunabilir. Topluluk ekranı yalnız `display_name/avatar_url` istiyor.
-   Öneri (G-3): kolon düzeyi yetki ya da herkese açık görünüm.
-3. **`app/api/cron/earnings-notify/route.ts:94`** `profiles`'tan `email` seçiyor; `profiles`'ta `email`
+   Öneri (G-3): kolon düzeyi yetki ya da herkese açık görünüm — topluluk ekranları `tier`'ı da okuyor
+   (`app/api/community/posts/route.ts:38,153`), görünüm/yetki `tier`'ı içermeli.
+3. **`app/api/cron/earnings-notify/route.ts:94`** ve **`app/api/cron/price-alerts/route.ts:122-125`** `profiles`'tan `email` seçiyor; `profiles`'ta `email`
    kolonu yok → sorgu hata verir; hata yok sayıldığı için `emailMap` sessizce boş kalır ve bilanço
-   e-postası hiç gitmez (push yolu etkilenmez). (Kod hatası; küçük iş.)
+   ve fiyat alarmı e-postaları gitmiyor olmalı (push yolu etkilenmez; canlı e-posta logu ile doğrulanmadı). (Kod hatası; küçük iş.)
 4. **`signal_performance` "Users can manage own performance" (ALL)** → oturum açmış kullanıcı kendi
    `user_id`'siyle satır ekleyebilir (G-3'te zaten var).
 5. **Şema kayması:** `signal_performance_unique_signal`, `protect_stripe_fields`, `increment_ai_budget`
