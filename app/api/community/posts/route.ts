@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@/lib/supabase-server';
 import { checkRateLimit, getClientIP } from '@/lib/rate-limit';
 import { postAIComment } from '@/lib/community-ai';
+import { postgrestIlikeOr } from '@/lib/postgrest-arama';
 
 /**
  * Topluluk Posts API
@@ -29,7 +30,8 @@ export async function GET(request: NextRequest) {
     const sembol = searchParams.get('sembol');
     const authorId = searchParams.get('author');
     const sort = searchParams.get('sort') ?? 'newest'; // newest | popular
-    const searchQuery = searchParams.get('q')?.trim() ?? '';
+    // Kullanıcı girdisi PostgREST `.or()` sözdizimine kaçışsız girmez (lib/postgrest-arama).
+    const searchFilter = postgrestIlikeOr(['title', 'body'], searchParams.get('q'));
 
     let query = supabase
       .from('posts')
@@ -40,8 +42,8 @@ export async function GET(request: NextRequest) {
       .eq('is_deleted', false);
 
     // Search filter — title or body ilike
-    if (searchQuery) {
-      query = query.or(`title.ilike.%${searchQuery}%,body.ilike.%${searchQuery}%`);
+    if (searchFilter) {
+      query = query.or(searchFilter);
     }
 
     // Filters
