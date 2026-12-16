@@ -37,7 +37,8 @@ const SIDEBAR: NavItem[] = [
   { href: '/makro', label: 'Piyasa' },
   { href: '/viop', label: 'VIOP', bakim: MAINTENANCE.viop },
   { href: '/fonlar', label: 'Fonlar' },
-  { href: '/ai-portfoyler', label: 'AI Portföyleri' },
+  // AI Portföyleri bakımda link TAMAMEN gizlenir (rozetle kalmaz) — lib/maintenance.ts `aiPortfoyler`.
+  ...(MAINTENANCE.aiPortfoyler ? [] : [{ href: '/ai-portfoyler', label: 'AI Portföyleri' }]),
   { href: '/sohbet', label: 'AI Asistan', ai: true },
 ];
 
@@ -78,7 +79,9 @@ const DIGER_GRUPLAR: Array<{ title: string; items: DigerItem[] }> = [
   {
     title: 'Kişisel',
     items: [
-      { href: '/ai-portfoyler', label: 'AI Portföyleri', desc: 'Aegis, APEX ve diğerleri' },
+      ...(MAINTENANCE.aiPortfoyler
+        ? []
+        : [{ href: '/ai-portfoyler', label: 'AI Portföyleri', desc: 'Aegis, APEX ve diğerleri' }]),
       { href: '/portfolyo?tab=alarmlar', label: 'Alarmlar', desc: 'Fiyat uyarıları' },
       { href: '/sohbet', label: 'AI Asistan', desc: 'Sorunu sor' },
       { href: '/yardim', label: 'Yardım', desc: 'Eğitim içerikleri' },

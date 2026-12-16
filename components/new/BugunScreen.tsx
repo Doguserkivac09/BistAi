@@ -33,8 +33,10 @@
  *     (lib/maintenance.ts). Yerine ivme kazananlar + en çok işlem görenler.
  *
  * Veri: /api/bugun (kamuya açık bloklar, tek istek) · /api/portfolyo + /api/ohlcv
- * · /api/watchlist + /api/smart-signal (fiyat + renk noktası) · /api/haber
- * · /api/weekly-picks · /api/ai-portfolio · /api/apex-portfolio · /api/profile.
+ * · /api/watchlist + /api/smart-signal (fiyat + renk noktası) · /api/haber · /api/profile.
+ * /api/weekly-picks · /api/ai-portfolio · /api/apex-portfolio YALNIZ AI Portföyleri
+ * bakımda değilken istenir (lib/maintenance.ts `aiPortfoyler`); bakımda şeritteki
+ * "Haftanın seçimleri" / "AI Portföyleri" blokları ve "Detay →" linki de görünmez.
  */
 
 import { useEffect, useMemo, useState } from 'react';
@@ -45,6 +47,7 @@ import { borsaDurumu } from '@/lib/bugun-ozet';
 import type { HaberItem } from '@/app/api/haber/route';
 import { SymbolSearch } from '@/components/new/SymbolSearch';
 import YasalFeragat from '@/components/new/YasalFeragat';
+import { MAINTENANCE } from '@/lib/maintenance';
 
 interface BugunResp {
   asOf: string | null;
@@ -236,26 +239,29 @@ export function BugunScreen() {
       })
       .catch(() => {});
 
-    fetch('/api/weekly-picks')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d: { stats?: { avgReturn?: number; outperformedRate?: number } } | null) => {
-        const rate = d?.stats?.outperformedRate;
-        setHaftalik({
-          avg: d?.stats?.avgReturn ?? null,
-          beatRate: rate != null ? Math.round(rate <= 1 ? rate * 100 : rate) : null,
-        });
-      })
-      .catch(() => {});
-    fetch('/api/ai-portfolio')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d: { summary?: { totalReturn?: number } } | null) =>
-        setAiRet((p) => ({ ...p, aegis: d?.summary?.totalReturn ?? null })))
-      .catch(() => {});
-    fetch('/api/apex-portfolio')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d: { summary?: { totalReturn?: number } } | null) =>
-        setAiRet((p) => ({ ...p, apex: d?.summary?.totalReturn ?? null })))
-      .catch(() => {});
+    // AI Portföyleri bakımda bu 3 istek ATILMAZ (lib/maintenance.ts `aiPortfoyler`).
+    if (!MAINTENANCE.aiPortfoyler) {
+      fetch('/api/weekly-picks')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d: { stats?: { avgReturn?: number; outperformedRate?: number } } | null) => {
+          const rate = d?.stats?.outperformedRate;
+          setHaftalik({
+            avg: d?.stats?.avgReturn ?? null,
+            beatRate: rate != null ? Math.round(rate <= 1 ? rate * 100 : rate) : null,
+          });
+        })
+        .catch(() => {});
+      fetch('/api/ai-portfolio')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d: { summary?: { totalReturn?: number } } | null) =>
+          setAiRet((p) => ({ ...p, aegis: d?.summary?.totalReturn ?? null })))
+        .catch(() => {});
+      fetch('/api/apex-portfolio')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d: { summary?: { totalReturn?: number } } | null) =>
+          setAiRet((p) => ({ ...p, apex: d?.summary?.totalReturn ?? null })))
+        .catch(() => {});
+    }
 
     return () => clearInterval(t);
   }, []);
@@ -562,14 +568,14 @@ export function BugunScreen() {
           <span className="font-mono font-semibold text-down">{ozet.breadth.down} ↓</span>
         </div>
       )}
-      {haftalik?.avg != null && (
+      {!MAINTENANCE.aiPortfoyler && haftalik?.avg != null && (
         <div className="flex items-center gap-2 border-l border-hairline pl-5">
           <span className="font-semibold text-t3">Haftanın seçimleri</span>
           <span className={`font-mono font-semibold ${renk(haftalik.avg)}`}>{fmtPct(haftalik.avg)}</span>
           {haftalik.beatRate != null && <span className="font-medium text-t3">%{haftalik.beatRate} BIST'i geçti</span>}
         </div>
       )}
-      {(aiRet.aegis != null || aiRet.apex != null) && (
+      {!MAINTENANCE.aiPortfoyler && (aiRet.aegis != null || aiRet.apex != null) && (
         <div className="flex items-center gap-2 border-l border-hairline pl-5">
           <span className="font-mono text-[11px] font-bold text-ai">✦</span>
           <span className="font-semibold text-t3">AI Portföyleri</span>
@@ -577,7 +583,9 @@ export function BugunScreen() {
           {aiRet.apex != null && <><span className="font-medium text-t2">APEX</span><span className={`font-mono font-semibold ${renk(aiRet.apex)}`}>{fmtPct(aiRet.apex)}</span></>}
         </div>
       )}
-      <Link href="/ai-portfoyler" className="ml-auto text-[12px] font-semibold text-t3 transition-colors hover:text-ink">Detay →</Link>
+      {!MAINTENANCE.aiPortfoyler && (
+        <Link href="/ai-portfoyler" className="ml-auto text-[12px] font-semibold text-t3 transition-colors hover:text-ink">Detay →</Link>
+      )}
     </div>
   );
 

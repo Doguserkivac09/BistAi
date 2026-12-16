@@ -83,6 +83,7 @@ Build `.env.local` olmadan sahte env ile geçer (ci.yml'deki set).
 |---|---|---|
 | `PREMIUM_PREVIEW = true` | `lib/tier-guard.ts` | **GEÇİCİ** — pro/premium herkese açık (tanıtım), "PREMIUM" rozetleri duruyor; kapatmak için `false` + deploy. AI maliyetini izle. |
 | `MAINTENANCE = { viop: true, firsatlar: true }` | `lib/maintenance.ts` | VIOP ve Kısa Vade Fırsatlar bakımda (118 bin sinyal: %46 kazanan, −%0,44 net → yazı-tura). `/api/firsatlar` CRON_SECRET'lı isteğe açık (fırsat sicili birikiyor). |
+| `MAINTENANCE.aiPortfoyler = true` | `lib/maintenance.ts` | AI Portföyleri (Haftanın Seçimleri, Aegis BIST, APEX BIST) gizli: hub bakım ekranı, 3 detay sayfası 307 → hub, 3 okuma API'si 503, nav linki ve Bugün şeridi yok. İç not: cron'lar ölçmeye devam ediyor; veri betimleyici, sicil değil; geri açma şartı spec'te (a)-(d) (`docs/specs/2026-12-14-abd-portfoy-temizligi.md` Amaç 1); teknik ön koşul: weekly-picks fan-out'una paylaşılan RL (güvenlik envanteri #132). Geri açma: `false` + deploy. |
 
 ## Bekleyen manuel adımlar (kullanıcı tarafı)
 

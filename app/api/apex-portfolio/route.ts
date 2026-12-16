@@ -6,6 +6,7 @@ export const dynamic = 'force-dynamic';
 
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { isUnderMaintenance, AI_PORTFOY_BAKIM_BODY } from '@/lib/maintenance';
 import { APEX_INITIAL_CAPITAL } from '@/lib/apex-engine';
 
 function admin() {
@@ -17,6 +18,12 @@ function admin() {
 }
 
 export async function GET() {
+  // ⛔ BAKIM (lib/maintenance.ts `aiPortfoyler`): İLK deyim — Supabase/Yahoo çağrısı bundan
+  // sonra gelir. Cron istisnası yok; cron'lar tabloya doğrudan yazıyor.
+  if (isUnderMaintenance('aiPortfoyler')) {
+    return NextResponse.json(AI_PORTFOY_BAKIM_BODY, { status: 503 });
+  }
+
   const db = admin();
 
   const [

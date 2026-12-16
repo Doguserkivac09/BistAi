@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { MAINTENANCE } from '@/lib/maintenance';
 
 // ─── Nav yapısı ───────────────────────────────────────────────────────────────
 
@@ -24,7 +25,8 @@ const navItems = [
       { href: '/firsatlar',         label: 'Kısa Vade Fırsatlar', icon: Compass },
       { href: '/temalar',           label: 'Temalar',             icon: Sparkles },
       { href: '/tarama',            label: 'Tarama',              icon: SlidersHorizontal },
-      { href: '/haftalik-secimler', label: 'Haftanın Seçimleri',  icon: Trophy },
+      // AI Portföyleri bakımda link gizlenir (lib/maintenance.ts `aiPortfoyler`).
+      ...(MAINTENANCE.aiPortfoyler ? [] : [{ href: '/haftalik-secimler', label: 'Haftanın Seçimleri', icon: Trophy }]),
     ],
   },
   {
@@ -46,7 +48,7 @@ const navItems = [
       { href: '/araclar',      label: 'Araçlar',        icon: Calculator },
     ],
   },
-  { href: '/ai-portfoyler', label: 'AI Portföyleri' },
+  ...(MAINTENANCE.aiPortfoyler ? [] : [{ href: '/ai-portfoyler', label: 'AI Portföyleri' }]),
   {
     label: 'Gelişmiş',
     dropdown: [
