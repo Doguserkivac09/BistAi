@@ -6,28 +6,19 @@
  * barından SONRAKİ mumlarla çift bariyer testi uygular (hedef mi stop mu önce)
  * ve sonuç kolonlarını doldurur. Sonrasında /api/scanner-stats sıralama üretir.
  *
- * Yetkilendirme (ikisi de kabul edilir):
- *   1. Vercel Cron otomatik header: x-vercel-cron: 1
- *   2. Manuel çağrı: Authorization: Bearer <CRON_SECRET>
+ * Yetki: Authorization: Bearer <CRON_SECRET> (Vercel cron ve elle çağrı; lib/auth/guards.ts requireCron)
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { requireCron } from '@/lib/auth/guards';
 import { runScannerEvaluate } from '@/lib/scanner-evaluate';
 
 // Sembol başına Yahoo fetch + gecikme — varsayılan 15s yetmez.
 export const maxDuration = 300;
 
 export async function GET(request: NextRequest) {
-  const isVercelCron = request.headers.get('x-vercel-cron') === '1';
-  const CRON_SECRET = process.env.CRON_SECRET;
-  const authToken = request.headers.get('authorization')?.replace('Bearer ', '');
-  const isManualAuth = CRON_SECRET && authToken === CRON_SECRET;
-
-  if (!isVercelCron && !isManualAuth) {
-    if (process.env.NODE_ENV === 'production') {
-      return NextResponse.json({ error: 'Yetkisiz.' }, { status: 401 });
-    }
-  }
+  const red = requireCron(request);
+  if (red) return red;
 
   const result = await runScannerEvaluate();
 

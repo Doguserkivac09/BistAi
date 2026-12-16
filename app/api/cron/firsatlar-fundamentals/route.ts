@@ -7,13 +7,13 @@
  * istek-anı Yahoo fan-out'u YOK.
  *
  * GET /api/cron/firsatlar-fundamentals
- *  - Vercel Cron: x-vercel-cron header
- *  - Manuel: Authorization: Bearer <CRON_SECRET>
+ * Yetki: Authorization: Bearer <CRON_SECRET> (Vercel cron ve elle çağrı; lib/auth/guards.ts requireCron)
  *
  * scan-cache (sinyal yazımı) ve sector-medians sonrasına zamanlanır.
  */
 
 import { NextRequest, NextResponse } from 'next/server'
+import { requireCron } from '@/lib/auth/guards'
 import { createClient } from '@supabase/supabase-js'
 import { bistGuard } from '@/lib/bist-guard'
 import { fetchTurkeyInflation } from '@/lib/turkey-macro'
@@ -23,7 +23,6 @@ import { getStoredSectorMedians } from '@/lib/sector-medians'
 export const dynamic = 'force-dynamic'
 export const maxDuration = 300
 
-const CRON_SECRET = process.env.CRON_SECRET
 const MIN_CONFLUENCE = 45
 const LOOKBACK_DAYS = 5
 
@@ -35,12 +34,8 @@ function createAdminClient() {
 }
 
 export async function GET(request: NextRequest) {
-  const isVercelCron = request.headers.get('x-vercel-cron') === '1'
-  const token = request.headers.get('authorization')?.replace('Bearer ', '')
-  const isManualAuth = CRON_SECRET && token === CRON_SECRET
-  if (!isVercelCron && !isManualAuth && process.env.NODE_ENV === 'production') {
-    return NextResponse.json({ error: 'Yetkisiz.' }, { status: 401 })
-  }
+  const red = requireCron(request)
+  if (red) return red
 
   const guard = bistGuard()
   if (guard) return guard

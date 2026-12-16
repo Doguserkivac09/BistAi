@@ -87,6 +87,7 @@ Build `.env.local` olmadan sahte env ile geçer (ci.yml'deki set).
 
 ## Bekleyen manuel adımlar (kullanıcı tarafı)
 
+- [x] Supabase: `20261216_veritabani_temizligi.sql` ✅ çalıştırıldı (2026-12-16; DB 435 → 378 MB; rapor `docs/notlar/2026-12-16-veritabani-incelemesi.md`)
 - [ ] GitHub `main` koruması — `docs/MAIN-KORUMASI.md` (Doğuş)
 - [ ] Denetim manuel adımları M-1…M-6 — `docs/denetim/2026-12-ozet.md` (Vercel `CRON_SECRET`, Make.com, Supabase SELECT'leri, MCP erişimi)
 - [ ] Supabase: `20260910_fund_real_category.sql` çalıştırılmadı (diğer tüm migration'lar canlıda — 2026-09-10 denetimi)
@@ -120,6 +121,8 @@ CDS ücretsiz kaynak yok (proxy etiketli) · yabancı takas ücretsiz kaynak yok
 RLS → AI bütçe → Next 15.5+ · Faz 2 dürüstlük: Landing uydurma sinyaller, Telegram, Hisse Detay hüküm kartları,
 LLM talimatları). **Sicil:** eşiği geçen kural yok; canlı ölçüm bekliyor (`scripts/sicil-olcum/`).
 Deneme spec'i `docs/specs/2026-12-13-hisse-detay-gozlem-karti.md` müdürlerden DÜZELT aldı.
+**G-1 cron kapısı:** 🔵 kod hazır (`lib/auth/guards.ts` `requireCron`, 40 cron + 4 dev), merge/deploy M-1/M-2 bekliyor —
+runbook `docs/denetim/2026-12-g1-deploy-runbook.md`. Sonrasında yerelde cron/dev uçları `.env.local`'da `CRON_SECRET` ister.
 
 ## Görev tamamlama kuralı
 

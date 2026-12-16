@@ -9,7 +9,9 @@
 - **D1 — `return_*` çift çevirme.** `signal_performance.return_*` evaluate-engine'de zaten
   yön-düzeltmeli yazılır. Okurken **asla yön çevirme**. (`firsat_picks.ret_*` ise HAM fiyat
   getirisidir; orada `netReturn` çevirmesi doğru.) 8 okuma noktası short isabetini ters
-  gösteriyordu. (BAKIM MODU — çift çevirme)
+  gösteriyordu. (BAKIM MODU — çift çevirme) Eksik kalan yer düzeltildi (2026-12-14):
+  `/api/sinyal-gecmisi` liste + istatistik `asagi` için `return_7d < 0`'ı başarı sayıyordu →
+  ortak yardımcı `lib/sinyal-basari.ts` (başarı = `return_7d > 0`, yönden bağımsız). **Hâlâ açık:** `lib/edge-engine.ts` (`isWin` + `netOfCommission`, `/api/signal-stats` → "En güvenilir sinyal") aynı çift çevirmeyi taşıyor — mimari envanter adım 5.
 - **D2 — Market filtresi / US sızıntısı.** BIST sorgusunda `market` filtresi yoksa Supabase
   1000 satır tavanında US satırları BIST'i iter. Her BIST sorgusu `market.eq.BIST,market.is.null`
   + açık `.limit()`. İstatistiklerde de (win-rate) aynı filtre. (FAZ 0, BUG-1, BUG-B)
@@ -67,6 +69,12 @@
   Önlem: yıl anahtarlı tablo (`TR_TATILLERI`, `ABD_TATILLERI`, `lib/time-align.ts`) + her yıl
   için kaynak yorumu (tahmin yazılmaz) + takvimde olmayan yılda `console.error` + Kasım/Aralık'ta
   gelecek yıl tanımlı değilse kırmızı olan bitiş bekçisi testi (`tatil-takvimi.test.ts`). (G-0)
+- **D31 — Vercel cron başlığı kimlik değildir.** `x-vercel-cron: 1` herkesin gönderebileceği keyfi bir
+  başlık; 39 cron onu tek başına yetki sayıyordu (e-posta, AI portföy kararı, bütçesiz Claude, 300 sn tarama
+  dışarıdan tetiklenebilirdi). Ayrıca `NODE_ENV` atlaması yerelde kapıyı açıyor, `.replace('Bearer ', '')`
+  öneki zorunlu tutmuyor, `===` sabit zamanlı değil. Tek kapı `lib/auth/guards.ts` `requireCron`: yalnız
+  birebir `Authorization: Bearer <CRON_SECRET>`, sabit zamanlı, sır yoksa kapalı (503), her handler'ın ilk
+  deyimi. Yapısal test + ilke tavanı (başlık kodda yorum dahil 0) geri dönüşü engeller. (G-1, 2026-12-13)
 
 ## İstatistik
 

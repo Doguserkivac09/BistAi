@@ -7,17 +7,15 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { requireCron } from '@/lib/auth/guards';
 import { createClient } from '@supabase/supabase-js';
 import { SICIL_TABLE, summarizeSicil, type SicilRow } from '@/lib/swing-sicil-runner';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
-  const CRON_SECRET = process.env.CRON_SECRET;
-  const token = request.headers.get('authorization')?.replace('Bearer ', '').trim();
-  if (!(CRON_SECRET && token === CRON_SECRET) && process.env.NODE_ENV === 'production') {
-    return NextResponse.json({ error: 'Yetkisiz.' }, { status: 401 });
-  }
+  const red = requireCron(request);
+  if (red) return red;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) return NextResponse.json({ error: 'Supabase env eksik' }, { status: 500 });

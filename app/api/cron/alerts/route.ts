@@ -13,6 +13,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { requireCron } from '@/lib/auth/guards';
 import { createClient } from '@supabase/supabase-js';
 import { fetchOHLCV } from '@/lib/yahoo';
 import { detectAllSignals } from '@/lib/signals';
@@ -22,7 +23,6 @@ import { sendPush } from '@/lib/push';
 import type { StockSignal } from '@/types';
 import { bistGuard } from '@/lib/bist-guard';
 
-const CRON_SECRET = process.env.CRON_SECRET;
 const SEVERITY_ORDER = { güçlü: 3, orta: 2, zayıf: 1 } as const;
 
 function createAdmin() {
@@ -44,13 +44,8 @@ async function sleep(ms: number) {
 }
 
 export async function GET(req: NextRequest) {
-  // ── Yetkilendirme ──────────────────────────────────────────────────────────
-  const isVercelCron = req.headers.get('x-vercel-cron') === '1';
-  const token = req.headers.get('authorization')?.replace('Bearer ', '')?.trim();
-  const isManualAuth = CRON_SECRET && token && token === CRON_SECRET;
-  if (!isVercelCron && !isManualAuth) {
-    return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
-  }
+  const red = requireCron(req);
+  if (red) return red;
 
   const guard = bistGuard();
   if (guard) return guard;

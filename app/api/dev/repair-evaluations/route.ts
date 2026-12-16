@@ -20,6 +20,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { requireCron } from '@/lib/auth/guards';
 import { createClient } from '@supabase/supabase-js';
 import { getCanonicalField, HORIZON_DAYS } from '@/lib/signal-horizons';
 
@@ -38,12 +39,8 @@ function createAdminClient() {
 }
 
 export async function GET(request: NextRequest) {
-  const CRON_SECRET = process.env.CRON_SECRET;
-  const token = request.headers.get('authorization')?.replace('Bearer ', '');
-  const isAuth = CRON_SECRET && token === CRON_SECRET;
-  if (!isAuth && process.env.NODE_ENV === 'production') {
-    return NextResponse.json({ error: 'Yetkisiz.' }, { status: 401 });
-  }
+  const red = requireCron(request);
+  if (red) return red;
 
   const apply = request.nextUrl.searchParams.get('apply') === 'true';
 

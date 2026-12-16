@@ -2,13 +2,43 @@
   "stage": "Pre-Alpha",
   "versions": [
     {
-      "version": "0.3.3",
-      "date": "2026-12-14",
+      "version": "0.3.7",
+      "date": "2026-12-16",
       "type": "patch",
       "items": [
         {
           "category": "iyilestirme",
           "text": "AI Portföyleri bölümü şimdilik kapatıldı: portföylerin al/sat kararları doğru ölçülmüş bir geçmişle kanıtlanmadı. Kanıtlanmadan yeniden gösterilmeyecek. Bu portföylerin al/sat ve stop kararları artık gösterilmiyor ve bildirilmiyor; bu kararlara göre açılmış pozisyonlar için çıkış/stop bilgisi verilmeyecek."
+        }
+      ]
+    },
+    {
+      "version": "0.3.6",
+      "date": "2026-12-15",
+      "type": "patch",
+      "items": [
+        {
+          "category": "duzeltme",
+          "text": "Fiyat alarmı ve bilanço bildirimi e-postaları, alıcı adresini bulunmayan bir alandan okumaya çalıştığı için gönderilemiyordu; adres artık hesap bilgisinden alınıyor. Bu süre içinde tetiklenen fiyat alarmları uygulamada işaretlendi ama e-postası gitmedi; bunlar için geriye dönük e-posta gönderilmeyecek, Fiyat Alarmları sayfasındaki tetiklenenler sekmesinden görebilirsin. Bilanço e-postası yalnız e-posta bildirimi açık olan kullanıcılara gider."
+        }
+      ]
+    },
+    {
+      "version": "0.3.5",
+      "date": "2026-12-15",
+      "type": "patch",
+      "items": [
+        {
+          "category": "duzeltme",
+          "text": "Sinyal Geçmişi'nde düşüş sinyallerinin başarısı ters sayılıyordu (fiyat düştüğünde \"başarısız\" görünüyordu); Sinyal Geçmişi'ndeki başarı oranı düzeltildi. Hisse Detay'daki sinyal istatistiklerinde aynı hata henüz düzeltilmedi."
+        },
+        {
+          "category": "duzeltme",
+          "text": "Backtesting'de 1000'den fazla sinyal içeren dönemlerde bazı sinyaller hesaba iki kez girebiliyor, bazıları hiç girmiyordu; toplam sinyal sayısı, kazanma oranı ve ortalama getiri bu yüzden sapabiliyordu. Sıralama sabitlendi. Bu düzeltmeden önceki Backtesting sonuçları etkilenmiş olabilir."
+        },
+        {
+          "category": "duzeltme",
+          "text": "Topluluk aramasında virgül, nokta ya da parantez içeren aramalar hata verebiliyor ya da beklenmedik sonuç döndürebiliyordu; artık düz metin olarak aranıyor. %, _ ve * karakterleri aramada yok sayılıyor."
         }
       ]
     },

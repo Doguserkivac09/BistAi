@@ -334,3 +334,13 @@ Ayrıca: Tarama/Fonlar ekranında veri tarihi gösterimi (İ2) — envantere.
 1. M-1/M-2 sonuçları (merge ön koşulu). 2. Cron uçlarını kod dışından çağıran bir şey var mı? 3. Preview'a ayrı `CRON_SECRET` — öneri: evet.
 4. Yerelde `.env.local`'da `CRON_SECRET` gerekmesi — öneri: kabul. 5. `maxDuration` ayrı iş (G-1b) — öneri: evet.
 6. Merge commit mi, ayrı PR mı — öneri: `images.unoptimized` ayrı küçük PR. 7. Deploy sonrası smoke + ilk 24 saat panel kontrolünü kim yapacak?
+
+## Uygulama durumu (2026-12-13)
+
+🔵 **KISMİ — kod ve testler hazır, merge/deploy bekliyor** (dal `claude/g1-cron-kapisi`; M-1/M-2 kullanıcı doğrulaması).
+- Kod: `lib/auth/guards.ts` + 40 cron + 4 dev route + `/api/firsatlar` istisnası; `isInternalCronRequest` silindi.
+- Testler: `lib/__tests__/cron-guard.test.ts` (birim + yapısal AST kapısı + negatif fixture'lar),
+  denetleyici `lib/__tests__/yardimci/cron-kapisi.ts`; ilke testinde başlık tavanı 0.
+- Deploy runbook'u (B1–B5, B7, Y4, Y6): `docs/denetim/2026-12-g1-deploy-runbook.md`; boşluk günlüğü (B6):
+  `scripts/sicil-olcum/BOSLUK-GUNLUGU.md`. Ders maddesi **D31** (D30 başka işe ayrıldı; yukarıdaki "D30" önerisinin yerine).
+- Sapma: `cronYetkiDurumu` dördüncü durum `'sir-bosluklu'` döndürür (Y9 yapılandırma hatası; 503 + ayrı log).

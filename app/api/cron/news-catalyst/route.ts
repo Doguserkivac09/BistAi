@@ -9,10 +9,11 @@
  * Kural-tabanlı (AI çağrısı yok) → bütçe yakmaz, deterministik.
  *
  * GET /api/cron/news-catalyst
- * Header: Authorization: Bearer <CRON_SECRET>  (veya x-vercel-cron: 1)
+ * Header: Authorization: Bearer <CRON_SECRET>
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { requireCron } from '@/lib/auth/guards';
 import { createClient } from '@supabase/supabase-js';
 import { fetchOHLCV } from '@/lib/yahoo';
 import { fetchSymbolNews } from '@/lib/symbol-news';
@@ -21,7 +22,6 @@ import { bistGuard } from '@/lib/bist-guard';
 
 export const maxDuration = 120;
 
-const CRON_SECRET = process.env.CRON_SECRET;
 const MIN_CONFLUENCE = 45;
 const LOOKBACK_DAYS  = 5;
 const MAX_SYMBOLS    = 70;   // maliyet/süre sınırı (en yüksek confluence'lılar)
@@ -37,12 +37,8 @@ function createAdminClient() {
 }
 
 export async function GET(request: NextRequest) {
-  const isVercelCron = request.headers.get('x-vercel-cron') === '1';
-  const token = request.headers.get('authorization')?.replace('Bearer ', '');
-  const isManualAuth = CRON_SECRET && token === CRON_SECRET;
-  if (!isVercelCron && !isManualAuth && process.env.NODE_ENV === 'production') {
-    return NextResponse.json({ error: 'Yetkisiz.' }, { status: 401 });
-  }
+  const red = requireCron(request);
+  if (red) return red;
 
   const guard = bistGuard();
   if (guard) return guard;

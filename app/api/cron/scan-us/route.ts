@@ -8,6 +8,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { requireCron } from '@/lib/auth/guards';
 import { createClient } from '@supabase/supabase-js';
 import { fetchOHLCVUS } from '@/lib/yahoo-us';
 import { detectAllSignals, computeConfluence } from '@/lib/signals';
@@ -18,7 +19,6 @@ import type { OHLCVCandle, StockSignal } from '@/types';
 
 export const maxDuration = 300; // Vercel Pro: 5 dk (530 sembol için yeterli)
 
-const CRON_SECRET = process.env.CRON_SECRET;
 const BATCH_SIZE  = 6;   // 530 sembol / 6 = ~89 batch × 500ms = ~45s delay
 const BATCH_DELAY = 500; // ms — Yahoo rate limit için güvenli aralık
 
@@ -49,13 +49,8 @@ function calcLastRSI(candles: OHLCVCandle[], period = 14): number | null {
 }
 
 export async function GET(request: NextRequest) {
-  const isVercelCron = request.headers.get('x-vercel-cron') === '1';
-  const token        = request.headers.get('authorization')?.replace('Bearer ', '').trim();
-  if (!isVercelCron && !(CRON_SECRET && token === CRON_SECRET)) {
-    if (process.env.NODE_ENV === 'production') {
-      return NextResponse.json({ error: 'Yetkisiz.' }, { status: 401 });
-    }
-  }
+  const red = requireCron(request);
+  if (red) return red;
 
   const guard = usMarketGuard();
   if (guard) return guard;

@@ -15,10 +15,9 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { requireCron } from '@/lib/auth/guards';
 import { createClient } from '@supabase/supabase-js';
 import { bistGuard } from '@/lib/bist-guard';
-
-const CRON_SECRET = process.env.CRON_SECRET;
 
 const STOP_WARN_PCT     = 3.0;   // Stop'a bu kadar yakınsa uyar
 const SIGNAL_WEAK_CONF  = 45;    // Bu altına düşerse sinyal zayıf sayılır
@@ -44,11 +43,8 @@ interface Alert {
 }
 
 export async function GET(req: NextRequest) {
-  const isVercel = req.headers.get('x-vercel-cron') === '1';
-  const token    = req.headers.get('authorization')?.replace('Bearer ', '').trim();
-  if (!isVercel && !(CRON_SECRET && token === CRON_SECRET)) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
+  const red = requireCron(req);
+  if (red) return red;
 
   const guard = bistGuard();
   if (guard) return guard;

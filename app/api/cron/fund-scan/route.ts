@@ -16,6 +16,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { requireCron } from '@/lib/auth/guards';
 import { createClient } from '@supabase/supabase-js';
 import { fetchPolicyRate, fetchTurkeyInflation } from '@/lib/turkey-macro';
 import { runFundScan, DEFAULT_TARGET_DAYS } from '@/lib/fund-runner';
@@ -27,8 +28,6 @@ export const maxDuration = 300;
 /** Yanıtı yazmaya yetecek pay bırak — runner bunun içinde kendini keser. */
 const BUDGET_MS = 270_000;
 
-const CRON_SECRET = process.env.CRON_SECRET;
-
 function createAdmin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -37,11 +36,8 @@ function createAdmin() {
 }
 
 export async function GET(request: NextRequest) {
-  const isVercelCron = request.headers.get('x-vercel-cron') === '1';
-  const token = request.headers.get('authorization')?.replace('Bearer ', '').trim();
-  if (!isVercelCron && !(CRON_SECRET && token === CRON_SECRET) && process.env.NODE_ENV === 'production') {
-    return NextResponse.json({ error: 'Yetkisiz.' }, { status: 401 });
-  }
+  const red = requireCron(request);
+  if (red) return red;
 
   // Fon fiyatları TEFAS takvimine bağlı; BIST tatil guard'ı burada UYGULANMAZ
   // (fon fiyatı borsa kapalıyken de yayımlanabiliyor). Boş gün zaten atlanır.

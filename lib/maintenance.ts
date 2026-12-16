@@ -52,7 +52,7 @@ export const MAINTENANCE = {
    * (komisyon kadar kayıp = yazı-tura). Avantajı kanıtlanmamış bir listeyi
    * "AL / giriş fiyatı" diye sunmak yanıltıcı ve mevzuat riski.
    * Fırsat sicili (firsat_picks) bakımda da birikmeye DEVAM eder — geri açma
-   * kararı o veriyle verilir (bkz. isInternalCronRequest).
+   * kararı o veriyle verilir (bkz. lib/auth/guards.ts isCronAuthorized).
    */
   firsatlar: true,
   /**
@@ -69,18 +69,14 @@ export function isUnderMaintenance(key: MaintenanceKey): boolean {
   return MAINTENANCE[key];
 }
 
-/**
- * İç ölçüm isteği mi? Bakımdaki bir API'yi YALNIZ CRON_SECRET taşıyan istek okuyabilir.
+/*
+ * İç ölçüm istisnası: bakımdaki bir API'yi YALNIZ geçerli cron Bearer'ı taşıyan istek
+ * okuyabilir — kontrol `lib/auth/guards.ts` `isCronAuthorized` (tek yetki kaynağı, M1).
  *
  * ⚠️ NEDEN: fırsat sicili snapshot'ı listeyi kendi API'mizden alır ("gösterilen" ile
  * "ölçülen" ayrışmasın diye). API tamamen kapansaydı sicil durur ve "ne zaman geri
  * açalım?" sorusunun verisi hiç birikmezdi. Kamuya içerik yine SERVİS EDİLMEZ.
  */
-export function isInternalCronRequest(req: Request): boolean {
-  const secret = process.env.CRON_SECRET;
-  const token = req.headers.get('authorization')?.replace('Bearer ', '').trim();
-  return !!secret && token === secret;
-}
 
 /** Bakımdaki özelliğin okuma API'lerinin döneceği gövde (503 ile birlikte). */
 export const MAINTENANCE_BODY = {

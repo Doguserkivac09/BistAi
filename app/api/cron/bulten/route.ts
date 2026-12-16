@@ -11,6 +11,7 @@
  */
 
 import { NextResponse } from 'next/server';
+import { requireCron } from '@/lib/auth/guards';
 import { Resend } from 'resend';
 import { createClient } from '@supabase/supabase-js';
 import { fetchOHLCV } from '@/lib/yahoo';
@@ -176,13 +177,8 @@ function buildHtml(portfolio: PortfolioSummary | null, topSignals: TopSignal[], 
 // ─── Cron Handler ─────────────────────────────────────────────────────────────
 
 export async function GET(request: Request) {
-  const isVercelCron = request.headers.get('x-vercel-cron') === '1';
-  const CRON_SECRET = process.env.CRON_SECRET;
-  const token = request.headers.get('authorization')?.replace('Bearer ', '')?.trim();
-  const isManualAuth = CRON_SECRET && token && token === CRON_SECRET;
-  if (!isVercelCron && !isManualAuth) {
-    return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
-  }
+  const red = requireCron(request);
+  if (red) return red;
 
   if (!process.env.RESEND_API_KEY || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
     return NextResponse.json({ skipped: true, reason: 'env eksik' });
