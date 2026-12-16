@@ -1,6 +1,6 @@
 -- ════════════════════════════════════════════════════════════════════════════
 -- 2026-12-16 · Veritabanı temizliği: açık yazma izinleri, kullanılmayan tablo, kopyalar, gereksiz indeksler
--- ⏳ CANLIDA ÇALIŞTIRILMADI. Kullanıcı SQL Editor'da çalıştıracak.
+-- ✅ CANLIDA ÇALIŞTIRILDI (2026-12-16, kullanıcı, SQL Editor). Kontrol satırı beklenenle aynı: sp_indeks 12, politikalar 1/1/1, watchlist_unique 1, risk_snapshots yok, ai_budget anon/authenticated false · service true, korunan_unique 3, sp_boyut 238 MB, DB 378 MB (önce 435 MB).
 -- ════════════════════════════════════════════════════════════════════════════
 -- Kanıt: canlı Supabase (proje atdhhojyrsrtptwyhhkl), yalnız SELECT, 2026-12-15 ~02:00 UTC.
 -- İstatistik penceresi: pg_stat_database.stats_reset = 2025-12-08 (bir yıllık idx_scan sayıları).
