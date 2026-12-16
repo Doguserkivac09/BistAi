@@ -87,9 +87,10 @@ Build `.env.local` olmadan sahte env ile geçer (ci.yml'deki set).
 
 ## Bekleyen manuel adımlar (kullanıcı tarafı)
 
-- [ ] GitHub `main` koruması — `docs/MAIN-KORUMASI.md` (Doğuş)
+- [x] Supabase: `20261216_veritabani_temizligi.sql` ✅ çalıştırıldı (2026-12-16; DB 435 → 378 MB; rapor `docs/notlar/2026-12-16-veritabani-incelemesi.md`)
+- [x] GitHub `main` koruması ✅ (2026-12-16, ruleset: PR zorunlu, `kontrol` yeşil + dal güncel, force push/silme engeli — API ile doğrulandı)
 - [ ] Denetim manuel adımları M-1…M-6 — `docs/denetim/2026-12-ozet.md` (Vercel `CRON_SECRET`, Make.com, Supabase SELECT'leri, MCP erişimi)
-- [ ] Supabase: `20260910_fund_real_category.sql` çalıştırılmadı (diğer tüm migration'lar canlıda — 2026-09-10 denetimi)
+- [x] Supabase: `20260910_fund_real_category.sql` ✅ canlıda (2026-12-16 SELECT: `fund_meta.category_name` sütunları mevcut)
 - [ ] Make.com senaryosu `/api/signals/latest` → `/api/changelog/latest` (Telegram yama notu)
 - [ ] Vercel env: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `TRADINGVIEW_WEBHOOK_SECRET` (TradingView köprüsü uçtan uca test edilmedi)
 - [ ] Supabase Google/Apple OAuth provider'ları

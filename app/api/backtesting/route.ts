@@ -4,6 +4,7 @@ import { createServerClient } from '@/lib/supabase-server';
 import { checkRateLimit, getClientIP } from '@/lib/rate-limit';
 import { fetchOHLCV } from '@/lib/yahoo';
 import type { SignalPerformanceRecord } from '@/lib/performance-types';
+import { backtestingFiltrele } from '@/lib/backtesting-sorgu';
 import {
   runBacktest,
   generatePerformanceMatrix,
@@ -120,12 +121,11 @@ export async function GET(request: NextRequest) {
 
     const PAGE_SIZE = 1000;
 
-    // Önce toplam kayıt sayısını çek (1 istek)
-    const { count, error: countError } = await supabase
-      .from('signal_performance')
-      .select('*', { count: 'exact', head: true })
-      .eq('evaluated', true)
-      .gte('entry_time', cutoffIso);
+    // Önce toplam kayıt sayısını çek (1 istek).
+    // Sayım, sayfa sorgusuyla AYNI filtre setini taşımalı; yoksa sayfa sayısı yanlış çıkar.
+    const filtre = { cutoffIso, direction };
+    const sayimSorgusu = supabase.from('signal_performance').select('id', { count: 'exact', head: true });
+    const { count, error: countError } = await backtestingFiltrele(sayimSorgusu, filtre);
 
     if (countError) {
       return NextResponse.json({ error: `signal_performance sayılamadı: ${countError.message}` }, { status: 500 });
@@ -133,16 +133,18 @@ export async function GET(request: NextRequest) {
 
     const totalPages = Math.ceil((count ?? 0) / PAGE_SIZE);
 
-    // Tüm sayfaları paralel olarak çek
+    // Tüm sayfaları paralel olarak çek.
+    // Deterministik sıra şart: `.order()` olmadan Postgres sıra garantisi vermez,
+    // paralel `.range()` sayfaları çakışır / satır atlar. `id` uuid PK → benzersiz.
     const pagePromises = Array.from({ length: totalPages }, (_, i) => {
-      let q = supabase
-        .from('signal_performance')
-        .select('id, sembol, signal_type, direction, entry_price, entry_time, return_3d, return_7d, return_14d, return_30d, mfe, mae, evaluated, regime, confluence_score, stage, created_at')
-        .eq('evaluated', true)
-        .gte('entry_time', cutoffIso)
+      return backtestingFiltrele(
+        supabase
+          .from('signal_performance')
+          .select('id, sembol, signal_type, direction, entry_price, entry_time, return_3d, return_7d, return_14d, return_30d, mfe, mae, evaluated, regime, confluence_score, stage, created_at'),
+        filtre,
+      )
+        .order('id', { ascending: true })
         .range(i * PAGE_SIZE, (i + 1) * PAGE_SIZE - 1);
-      if (direction) q = q.eq('direction', direction);
-      return q;
     });
 
     const pageResults = await Promise.all(pagePromises);
