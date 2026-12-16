@@ -1,12 +1,11 @@
 import { describe, it, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  TR_TATILLERI, ABD_TATILLERI, TR_YARIM_GUNLER,
-  trTatilMi, abdTatilMi, trYarimGunMu,
-  getBISTMarketStatus, getUSMarketStatus, shouldRunBistCron,
+  TR_TATILLERI, TR_YARIM_GUNLER,
+  trTatilMi, trYarimGunMu,
+  getBISTMarketStatus, shouldRunBistCron,
   gerekliTakvimYillari,
 } from '../time-align';
-import { shouldRunUSCron } from '../us-market-guard';
 
 describe('TR tatil takvimi — 2026 düzeltmesi', () => {
   it('2026-03-25 artık tatil değil ("tahmini" tarih kaldırıldı)', () => {
@@ -78,31 +77,11 @@ describe('shouldRunBistCron — bayram içinde', () => {
   });
 });
 
-describe('ABD tatil takvimi', () => {
-  it('2026-06-19 (Juneteenth) tatil; yarın Cumartesi → US cron çalışmaz', () => {
-    assert.equal(abdTatilMi('2026-06-19'), true);
-    assert.equal(getUSMarketStatus(new Date('2026-06-19T15:00:00Z')), 'holiday');
-    assert.equal(shouldRunUSCron(new Date('2026-06-19T15:00:00Z')).shouldRun, false);
-  });
-
-  it('2027-11-25 (Thanksgiving) tatil', () => {
-    assert.equal(abdTatilMi('2027-11-25'), true);
-    assert.equal(getUSMarketStatus(new Date('2027-11-25T15:00:00Z')), 'holiday');
-  });
-
-  it('2027 gözlemlenen tatiller (Juneteenth 18 Haz, Bağımsızlık 5 Tem, Noel 24 Ara)', () => {
-    for (const g of ['2027-06-18', '2027-07-05', '2027-12-24']) {
-      assert.equal(abdTatilMi(g), true, g);
-    }
-  });
-});
-
 describe('takvimde olmayan yıl', () => {
   it('2099: console.error ile uyarır, tatil saymaz (veri toplama durmaz)', () => {
     const err = mock.method(console, 'error', () => {});
     try {
       assert.equal(trTatilMi('2099-01-01'), false);
-      assert.equal(abdTatilMi('2099-01-01'), false);
       assert.ok(err.mock.calls.length >= 1, 'console.error çağrılmalı');
       const mesajlar = err.mock.calls.map((c) => String(c.arguments[0]));
       assert.ok(mesajlar.some((m) => m.includes('[takvim]') && m.includes('2099')), mesajlar.join(' | '));
@@ -133,11 +112,10 @@ describe('bitiş bekçisi — takvim yıl dolmadan uzatılmalı', () => {
     assert.deepEqual(gerekliTakvimYillari(new Date('2028-01-01T00:00:00Z')), [2028]);
   });
 
-  it('Kasım/Aralık ise gelecek yılın, değilse bu yılın TR ve ABD listesi tanımlı', () => {
+  it('Kasım/Aralık ise gelecek yılın, değilse bu yılın TR listesi tanımlı', () => {
     for (const y of gerekliTakvimYillari(new Date())) {
       assert.ok(TR_TATILLERI[y]?.length, `TR ${y} tatil listesi yok — lib/time-align.ts (Borsa İstanbul duyurusu)`);
       assert.ok(TR_YARIM_GUNLER[y] !== undefined, `TR ${y} yarım gün listesi yok — lib/time-align.ts`);
-      assert.ok(ABD_TATILLERI[y]?.length, `ABD ${y} tatil listesi yok — lib/time-align.ts (NYSE takvimi)`);
     }
   });
 });

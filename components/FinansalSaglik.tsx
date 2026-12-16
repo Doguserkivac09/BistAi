@@ -12,20 +12,20 @@ interface ApiResp {
   health?: FundamentalHealth
 }
 
-export default function FinansalSaglik({ sembol, market }: { sembol: string; market: 'BIST' | 'US' }) {
+export default function FinansalSaglik({ sembol }: { sembol: string }) {
   const [data, setData] = useState<ApiResp | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     let alive = true
     setLoading(true)
-    fetch(`/api/fundamental-health?symbol=${encodeURIComponent(sembol)}&market=${market}`)
+    fetch(`/api/fundamental-health?symbol=${encodeURIComponent(sembol)}`)
       .then((r) => r.json())
       .then((d) => { if (alive) setData(d) })
       .catch(() => { if (alive) setData({ available: false, message: 'Veri alınamadı.' }) })
       .finally(() => { if (alive) setLoading(false) })
     return () => { alive = false }
-  }, [sembol, market])
+  }, [sembol])
 
   return (
     <div>

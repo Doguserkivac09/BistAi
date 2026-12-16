@@ -7,7 +7,7 @@
  * Tarama sayfası ve hisse detay sayfası tarafından kullanılır.
  */
 
-import { NextResponse, type NextRequest } from 'next/server';
+import { NextResponse } from 'next/server';
 import { createClient as createSupabaseAdminClient } from '@supabase/supabase-js';
 import { getCanonicalField, HORIZON_DAYS } from '@/lib/signal-horizons';
 import type { SignalPerformanceRecord } from '@/lib/performance-types';
@@ -38,26 +38,25 @@ function createAdminClient() {
 
 // 5 dakika cache
 export const revalidate = 300;
+// Eskiden `?market=` okunduğu için route dinamikti; parametre kalkınca build anında
+// statik üretilmesin (davranış korunur).
+export const dynamic = 'force-dynamic';
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     const supabase = createAdminClient();
-
-    // Market filtresi (varsayılan BIST; null = eski migration-öncesi BIST kayıtları)
-    const market = request.nextUrl.searchParams.get('market') === 'US' ? 'US' : 'BIST';
 
     // Son 180 gün içinde evaluate edilmiş kayıtlar
     const cutoff = new Date();
     cutoff.setDate(cutoff.getDate() - 180);
 
-    let query = supabase
+    // Market filtresi: yalnız BIST (null = eski migration-öncesi BIST kayıtları)
+    const query = supabase
       .from('signal_performance')
       .select('signal_type, direction, return_3d, return_7d, return_14d, return_30d')
       .eq('evaluated', true)
-      .gte('entry_time', cutoff.toISOString());
-    query = market === 'US'
-      ? query.eq('market', 'US')
-      : query.or('market.eq.BIST,market.is.null');
+      .gte('entry_time', cutoff.toISOString())
+      .or('market.eq.BIST,market.is.null');
 
     const { data, error } = await query;
 

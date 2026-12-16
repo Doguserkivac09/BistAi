@@ -64,6 +64,7 @@
 | `/yatirim-radari` gelecek | İ1/İ5 `GelecekSirketler.tsx:110,113,197,225` "Geleceği Parlak" | `lib/future-score.ts` | "Tematik büyüme göstergeleri" | yüksek |
 | `/yatirim-radari` büyüyen | NOT İ2 dönem | `growth-momentum` | Dönem etiketi | düşük |
 | `/yukselis-adaylari` | İ1/İ5 `YukselisAdaylari.tsx:296` · D29 `:97-109` | `baby-score`, `baby_picks` | "Birikim gözlemleri"; n<30 "kayıt birikiyor" | yüksek |
+| Fiyatı alınamayan sembol (kapsam dışı ABD kaydı / tahtadan çıkmış hisse) — önceden var, PR-B denetiminde bulundu (2026-12-14) | İ3 hub alarmı süresiz "Aktif" + "₺" hedef (`components/new/PortfolyoHubScreen.tsx:268-272`; alarm cron'u `lib/yahoo.ts:48-58` `.IS` eki yüzünden ABD alarmını hiç tetikleyemez) · portföy toplamı maliyetle, K/Z 0 (`components/new/PortfoyumScreen.tsx:127` `g.deger ?? g.maliyet`) | fiyat verisi yok | "Veri yok" durumu; fiyatsız pozisyon toplamdan ayrı gösterilir, alarm "izlenemiyor" | orta |
 | `/haftalik-secimler` | İ1 `:126,184` · D29/İ2 `:210-235` · İ8 yok | `cron/weekly-picks` | "Haftalık kural taraması"; tüm geçmiş + n + GA | yüksek |
 | 4 sanal portföy sayfası | İ6 "Yapay Zeka" · İ1 `yapay-zeka-portfoyu/page.tsx:251-255` KISMI SAT · İ2 | portföy motorları | "Kural tabanlı sanal portföy — işlem günlüğü" + sicil özeti | yüksek |
 | `/emtia-endeks` | İ1 `page.tsx:27-29,372-374,412-414` ← `api/emtia-analiz:146-201` | route içi kural | "Yükseliş göstergeleri N, düşüş M" | yüksek |
@@ -125,8 +126,8 @@ Supabase bağlantısı BistAi projesini görmüyor. Koda göre yapısal durum:
 | 4 | Haftanın Seçimleri | `weekly_picks` | Kısmen | giriş uyumsuz (≤72 sa sinyal fiyatı vs karar anı XU100) → sicil sayılmaz |
 | 5 | Aegis BIST sanal portföy | `ai_portfolio_*` | Kısmen | bayat giriş + `bist_return` hiç yazılmıyor + komisyon yok → sicil sayılmaz |
 | 6 | APEX BIST | `apex_portfolio_*` | Evet | ölçülebilir (işlem bazlı); kısmi satışta `cost_basis` güncellenmiyor → `realized_pnl_pct` aşağı taraflı |
-| 7 | APEX US | `apex_us_*` | cron `vercel.json`'da yok | kıyas serisi (SPY) DB'de yok → sicil sayılmaz |
-| 8 | Aegis US | `aegis_us_*` | cron yok | `sp500_return` hata → 0 (sahte alfa) → sicil sayılmaz |
+| 7 | APEX US | `apex_us_*` | cron `vercel.json`'da yok → **kodu silindi (2026-12-14, PR-B)**; tablo kalır | kıyas serisi (SPY) DB'de yok → sicil sayılmaz; betimleyici arşiv `docs/denetim/2026-12-abd-sicil-arsivi.md` |
+| 8 | Aegis US | `aegis_us_*` | cron yok → **kodu silindi (2026-12-14, PR-B)**; tablo kalır | `sp500_return` hata → 0 (sahte alfa) → sicil sayılmaz; betimleyici arşiv `docs/denetim/2026-12-abd-sicil-arsivi.md` |
 | 9 | Yükseliş Adayları | `baby_picks` | Büyük ölçüde | ölçülebilir; 26h ufku en erken ~2026-12-22 |
 | 10 | Smart-signal verdict | `ai_cache` | **Yok** | kayıt tablosu gerekir |
 | 11 | Tarama confluence skoru | `scan_cache` | dolaylı | skor bandı bazında kayıt yok |
@@ -139,7 +140,7 @@ Supabase bağlantısı BistAi projesini görmüyor. Koda göre yapısal durum:
 | 21 | Bilanço "kâğıt üstü" uyarısı | `ai_cache` | — | risk uyarısı istisnası için DENEY-DEFTERI ölçümü |
 | 22 | Fon risk-ayarlı sıralama | `fund_prices` | fiyat geçmişi var | `fon-sert-dusus` defterde (tek kayıt) |
 | 23 | TradingView tarayıcı (özel) | `scanner_signals` | Var | kişisel |
-| 24 | Swing sicili (gizli) | `swing_sicil` | Evet, önceden kayıtlı (H10), kontrol grubu + `rule_version` | model örnek; kapanmış <30 iken yorumlanmaz |
+| 24 | Swing sicili (gizli) | `swing_sicil` | Evet, önceden kayıtlı (H10), kontrol grubu + `rule_version` → **durduruldu** (2026-12-13 kullanıcı kararı, sonuca bakılmadan; kod 2026-12-14 PR-B ile silindi, tablo kalır) | erken durduruldu, kapanmış örneklem seçili → **yorumlanmaz**; `'gecerli'` dönse bile `SICIL_DEFTERI`'ne girmez. Arşiv `docs/denetim/2026-12-abd-sicil-arsivi.md` |
 
 **Sonuç: bugün eşiği geçen kural yok; `SICIL_DEFTERI`'ne karar kaydı eklenemez.** Ortak yapısal sorunlar:
 hiçbir sicil tablosunda (swing hariç) `rule_version` yok; ~38 kural×ufuk ölçülüyor ve hiçbiri DENEY-DEFTERI'nde önceden

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   Menu, X, User, LogOut, LayoutDashboard, ChevronDown, Users,
-  Briefcase, Star, Newspaper, BarChart2, GitCompare, TrendingUp, Calculator, CalendarClock, Bell, FileText, Compass, Bot, FlaskConical, Activity, SlidersHorizontal, Zap, BookOpen, Trophy, History, Bookmark, Layers, Sparkles, Radar, Rocket, Lock,
+  Briefcase, Star, Newspaper, BarChart2, GitCompare, TrendingUp, Calculator, CalendarClock, Bell, FileText, Compass, Bot, FlaskConical, Activity, SlidersHorizontal, Zap, BookOpen, Trophy, History, Bookmark, Layers, Radar, Rocket, Lock,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -23,7 +23,6 @@ const navItems = [
       { href: '/yatirim-radari',    label: 'Yatırım Radarı',      icon: Radar },
       { href: '/yukselis-adaylari', label: 'Yükseliş Adayları',   icon: Rocket },
       { href: '/firsatlar',         label: 'Kısa Vade Fırsatlar', icon: Compass },
-      { href: '/temalar',           label: 'Temalar',             icon: Sparkles },
       { href: '/tarama',            label: 'Tarama',              icon: SlidersHorizontal },
       // AI Portföyleri bakımda link gizlenir (lib/maintenance.ts `aiPortfoyler`).
       ...(MAINTENANCE.aiPortfoyler ? [] : [{ href: '/haftalik-secimler', label: 'Haftanın Seçimleri', icon: Trophy }]),

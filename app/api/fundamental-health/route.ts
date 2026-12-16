@@ -1,6 +1,6 @@
 /**
  * Temel Analiz Sağlık API
- * GET /api/fundamental-health?symbol=ASELS&market=BIST
+ * GET /api/fundamental-health?symbol=ASELS (yalnız BIST)
  *
  * 5 yıllık finansal tablolardan Piotroski F-Score, Altman Z'', kazanç kalitesi
  * ve trend döndürür. Bankalarda Piotroski/Altman "uygulanmaz" işaretlenir.
@@ -24,13 +24,12 @@ export async function GET(req: NextRequest) {
   if (!symbol) {
     return NextResponse.json({ error: 'Sembol gerekli (örn: symbol=ASELS).' }, { status: 400 })
   }
-  const market = (req.nextUrl.searchParams.get('market') || 'BIST').toUpperCase() === 'US' ? 'US' : 'BIST'
 
   try {
-    const years = await fetchFinancialStatements(symbol, { bist: market === 'BIST' })
+    const years = await fetchFinancialStatements(symbol, { bist: true })
     if (years.length === 0) {
       return NextResponse.json({
-        symbol, market, available: false,
+        symbol, market: 'BIST', available: false,
         message: 'Bu sembol için finansal tablo verisi bulunamadı.',
       }, { headers: { 'Cache-Control': 'public, s-maxage=3600' } })
     }
@@ -38,7 +37,7 @@ export async function GET(req: NextRequest) {
     const health = computeFundamentalHealth(years)
 
     return NextResponse.json(
-      { symbol, market, available: true, years, health },
+      { symbol, market: 'BIST', available: true, years, health },
       { headers: { 'Cache-Control': 'public, s-maxage=21600, stale-while-revalidate=3600' } }, // 6 saat
     )
   } catch (e) {

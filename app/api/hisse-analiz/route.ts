@@ -16,8 +16,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { checkRateLimit, getClientIP } from '@/lib/rate-limit';
 import { fetchOHLCV, fetchOHLCVByTimeframe, type YahooTimeframe } from '@/lib/yahoo';
-import { fetchOHLCVUS } from '@/lib/yahoo-us';
-import { isUSSymbol } from '@/lib/us-symbols';
 import { detectAllSignals } from '@/lib/signals';
 import { getMarketRegime } from '@/lib/regime-engine';
 import { calculateSRLevels } from '@/lib/support-resistance';
@@ -104,7 +102,6 @@ const WR_STATS_LOOKBACK_D = 180;
 async function fetchHistoricalWinRate(
   signalType: string,
   direction: string,
-  market: 'BIST' | 'US',
 ): Promise<{ winRate: number; n: number } | null> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY ?? '';
@@ -117,16 +114,14 @@ async function fetchHistoricalWinRate(
     const supabase = createSupabaseClient(url, key);
     const cutoff = new Date();
     cutoff.setDate(cutoff.getDate() - WR_STATS_LOOKBACK_D);
-    // Market filtresi (BUG-B): US kayıtları BIST win-rate'ini kirletmesin (ve tersi)
-    let query = supabase
+    // Market filtresi (BUG-B): DB'deki eski ABD kayıtları BIST win-rate'ini kirletmesin
+    const query = supabase
       .from('signal_performance')
       .select(`signal_type, direction, ${field}`)
       .eq('evaluated', true)
       .eq('signal_type', signalType)
-      .gte('entry_time', cutoff.toISOString());
-    query = market === 'US'
-      ? query.eq('market', 'US')
-      : query.or('market.eq.BIST,market.is.null');
+      .gte('entry_time', cutoff.toISOString())
+      .or('market.eq.BIST,market.is.null');
     const { data, error } = await query.limit(500);
     if (error || !data) return null;
 
@@ -210,12 +205,8 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     ? rawTf : '1d') as YahooTimeframe;
   const isIntraday = INTRADAY_TFS.has(timeframe);
 
-  // US sembol tespiti — market param veya us-symbols listesi
-  const marketParam = request.nextUrl.searchParams.get('market') ?? 'BIST';
-  const isUS = marketParam === 'US' || isUSSymbol(symbol);
-
-  // Cache key — timeframe + market dahil
-  const cacheKey = `hisse-analiz:${symbol}:${timeframe}:${isUS ? 'US' : 'BIST'}`;
+  // Cache key — timeframe dahil
+  const cacheKey = `hisse-analiz:${symbol}:${timeframe}`;
   const cached = getCached(cacheKey);
   if (cached) return NextResponse.json(cached);
 
@@ -226,14 +217,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     let yahooCurrentPrice: number | undefined;
     let shortName: string | undefined;
 
-    if (isUS) {
-      // US hisseleri: .IS suffix olmadan Yahoo'dan çek
-      const result = await fetchOHLCVUS(symbol, 252);
-      candles = result.candles;
-      yahooChangePercent = result.changePercent;
-      yahooCurrentPrice  = result.currentPrice;
-      shortName          = result.shortName;
-    } else if (timeframe === '1d') {
+    if (timeframe === '1d') {
       // BIST günlük: fetchOHLCV ile hero meta (shortName, changePercent) de gelir
       const result = await fetchOHLCV(symbol, 252);
       candles = result.candles;
@@ -306,7 +290,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     let sectorMomentum: ReturnType<typeof analyzeSector> | null = null;
     let regime: string | null = null;
 
-    if (!isIntraday && !isUS) {
+    if (!isIntraday) {
       // BIST-specific: sektör analizi, XU100 rejimi
       const sectorId = getSectorId(symbol);
       const sectorSymbols = getSymbolsBySector(sectorId);
@@ -331,9 +315,6 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       riskScore     = risk;
       sectorMomentum = analyzeSector(sectorId, sectorData, macroScore);
       regime = xu100.length > 0 ? getMarketRegime(xu100) : null;
-    } else if (!isIntraday && isUS) {
-      // US: sadece global makro, sektör analizi yok
-      macroScore = await getMacroScore().catch(() => null);
     }
 
     // 4b. Geçmiş win rate + haber katalisti/event riski + bilanço tarihi
@@ -341,11 +322,11 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     // aynı girdi seti → aynı hisse iki sayfada aynı skor.
     // FAZ 2: BIST'te bilanço tarihi (tek hisse, tek Yahoo çağrısı, 24h cache).
     const [historicalWinRate, catalystCtx, nextEarningsTs] = await Promise.all([
-      fetchHistoricalWinRate(dominantSignal.type, dominantSignal.direction, isUS ? 'US' : 'BIST'),
-      (!isIntraday && !isUS)
+      fetchHistoricalWinRate(dominantSignal.type, dominantSignal.direction),
+      !isIntraday
         ? fetchSymbolCatalystContext(symbol)
         : Promise.resolve({ catalyst: null, eventRisk: null }),
-      (!isIntraday && !isUS)
+      !isIntraday
         ? fetchYahooFundamentals(symbol).then((f) => f.nextEarningsTimestamp).catch(() => null)
         : Promise.resolve(null),
     ]);

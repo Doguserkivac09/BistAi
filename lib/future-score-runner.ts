@@ -1,5 +1,5 @@
 /**
- * Future Score ortak çalıştırıcı — US ve BIST cron'ları paylaşır.
+ * Future Score çalıştırıcısı — BIST cron'u (`cron/future-scores-bist`) kullanır.
  *
  * Sorumluluklar:
  *  - Veri kalitesi eşiği (kritik alanların >%60'ı null → skorlama, "veri yetersiz")
@@ -7,7 +7,7 @@
  *  - computeFutureScore çağrısı (enflasyon + export bonus opsiyonları ile)
  *  - future_scores tablosuna batch upsert (onConflict: sembol,market)
  *
- * Fetching cron'da yapılır (US vs BIST fetcher farklı) → buraya hazır
+ * Fetching cron'da yapılır → buraya hazır
  * fundamentals Map'i gelir.
  */
 
@@ -43,7 +43,7 @@ export interface RunOptions {
 export async function runFutureScores(
   sb: SupabaseClient,
   symbols: string[],
-  market: 'US' | 'BIST',
+  market: 'BIST',
   fundamentals: Map<string, Fundamentals>,
   opts: RunOptions = {},
 ): Promise<Coverage> {

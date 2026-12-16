@@ -28,7 +28,6 @@ interface ApiResp {
   scores: GrowthRow[]
 }
 
-type Market = 'BIST' | 'US'
 
 // ─── Yardımcılar ────────────────────────────────────────────────────────────
 function pct(v: number | null): string {
@@ -113,7 +112,6 @@ function QualityBadge({ q }: { q: GrowthRow['quality'] }) {
 
 // ─── Ana bileşen ────────────────────────────────────────────────────────────
 export default function BuyuyenSirketler() {
-  const [market, setMarket] = useState<Market>('BIST')
   const [data, setData] = useState<ApiResp | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
@@ -122,7 +120,7 @@ export default function BuyuyenSirketler() {
     let cancelled = false
     setLoading(true)
     setError(false)
-    fetch(`/api/growth-momentum?market=${market}&limit=80`)
+    fetch('/api/growth-momentum?limit=80')
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((d: ApiResp) => {
         if (!cancelled) setData(d)
@@ -136,7 +134,7 @@ export default function BuyuyenSirketler() {
     return () => {
       cancelled = true
     }
-  }, [market])
+  }, [])
 
   const stale = useMemo(() => staleLabel(data?.updatedAt ?? null), [data?.updatedAt])
   const rows = data?.scores ?? []
@@ -153,29 +151,16 @@ export default function BuyuyenSirketler() {
           İşi büyüyen (gelir↑), kârlılığı artan (net marj + net kâr↑) ve hisse başı kazancı
           (EPS) yükselen şirketler — son 5 yıllık finansallardan tek bir büyüme momentumu
           skoruyla derecelendirilir.
-          {market === 'BIST' && ' BIST büyümeleri enflasyondan arındırılarak REEL gösterilir.'}
+          {' BIST büyümeleri enflasyondan arındırılarak REEL gösterilir.'}
         </p>
       </div>
 
-      {/* Pazar toggle */}
+      {/* Güncelleme bilgisi */}
       <div className="mb-5 flex items-center gap-2">
-        {(['BIST', 'US'] as Market[]).map((m) => (
-          <button
-            key={m}
-            onClick={() => setMarket(m)}
-            className={`rounded-lg px-4 py-1.5 text-sm font-medium transition-colors border ${
-              market === m
-                ? 'bg-primary/15 text-primary border-primary/40'
-                : 'text-text-secondary border-border hover:text-text-primary hover:bg-white/5'
-            }`}
-          >
-            {m === 'BIST' ? '🇹🇷 BIST' : '🇺🇸 ABD'}
-          </button>
-        ))}
         {stale && (
           <span className={`ml-auto text-xs ${stale.stale ? 'text-amber-400' : 'text-text-muted'}`}>
             Güncelleme: {stale.text}
-            {market === 'BIST' && data?.inflationYoy != null && (
+            {data?.inflationYoy != null && (
               <span className="text-text-muted"> · TÜFE %{data.inflationYoy.toFixed(1)}</span>
             )}
           </span>
@@ -194,9 +179,7 @@ export default function BuyuyenSirketler() {
       ) : rows.length === 0 ? (
         <div className="rounded-xl border border-border bg-surface p-8 text-center">
           <p className="text-text-secondary">
-            {market === 'US'
-              ? 'ABD verisi henüz hazırlanmadı.'
-              : 'Henüz veri yok. Tarama cron’u ilk koşusunu tamamlayınca burada görünecek.'}
+            Henüz veri yok. Tarama cron’u ilk koşusunu tamamlayınca burada görünecek.
           </p>
         </div>
       ) : (
@@ -278,7 +261,7 @@ export default function BuyuyenSirketler() {
         <p>
           Skorlar yalnızca geçmiş finansal büyümeyi ölçer; geleceğe dönük getiri garantisi
           ya da yatırım tavsiyesi değildir. Gelir/net kâr büyümesi
-          {market === 'BIST' ? ' enflasyondan arındırılmış (reel)' : ' nominal'} olarak gösterilir.
+          {' enflasyondan arındırılmış (reel)'} olarak gösterilir.
           Banka/finansal şirketler farklı muhasebe yapısı nedeniyle listeye dahil edilmez.
           Kazanç kalitesi zayıf veya manipülasyon şüphesi olan şirketlerin skoru kısılır.
         </p>

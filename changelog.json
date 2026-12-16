@@ -2,6 +2,21 @@
   "stage": "Pre-Alpha",
   "versions": [
     {
+      "version": "0.3.8",
+      "date": "2026-12-16",
+      "type": "patch",
+      "items": [
+        {
+          "category": "duzeltme",
+          "text": "Temalar sayfalarındaki ABD verileri Haziran 2026'dan beri güncellenmiyordu ama güncelmiş gibi gösteriliyordu; Temalar sayfaları kaldırıldı."
+        },
+        {
+          "category": "iyilestirme",
+          "text": "Uygulama şimdilik yalnız Borsa İstanbul hisselerini kapsıyor: Büyüyen Şirketler'deki ABD seçeneği, ABD hisse detay sayfaları (ör. /hisse/AAPL) ve Gündem Merkezi'ndeki ABD haber sekmesi kaldırıldı."
+        }
+      ]
+    },
+    {
       "version": "0.3.7",
       "date": "2026-12-16",
       "type": "patch",

@@ -249,3 +249,12 @@ tespit edildiği anda, sonuç sütunlarına bakılmadan, §6 sınıfına göre m
 
 - **`scanner-evaluate` 3 işlem gününden uzun durursa** 15/30 dk sinyaller için günlüğe satır **zorunlu** (o aralığın
   15/30 dk değerlendirmeleri geçersiz, V-1). 55 günü aşarsa 1s sinyaller için de.
+
+## Kapanış notu — ABD kaldırma (PR-B, 2026-12-14)
+
+`docs/specs/2026-12-14-abd-portfoy-temizligi.md` PR-B, bu runbook'un izlediği şu yolları siler: `cron/swing-sicil`,
+`cron/{apex-us,aegis-us,scan-us,future-scores}`, `dev/swing-sicil`. PR-B, G-1'in 24 saatlik izlemesi bitmeden merge
+edilmez (en erken 16 Ara 2026 ~11:00 UTC); izlemede bu yollara Vercel dışından 401 gelirse merge durur ve kullanıcıya
+sorulur. PR-B merge'ünden sonra §4'teki `swing-sicil` 22:30 satırı, §5'teki "en az birer kez 200" listesindeki
+`swing-sicil` ve `swing_sicil` tazelik SELECT'i ile §6'daki `swing-sicil` telafi satırı geçersizdir (H10 durduruldu;
+kayıt yokluğu boşluk sayılmaz, `scripts/sicil-olcum/BOSLUK-GUNLUGU.md`). `vercel.json` cron sayısı 54 → 53.

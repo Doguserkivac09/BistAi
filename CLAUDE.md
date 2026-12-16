@@ -14,7 +14,7 @@ Repo: `github.com/Doguserkivac09/BistAi` · Canlı: `bistai.vercel.app` · Ekip:
 
 Stack: Next.js 14 App Router · TypeScript · React 18 · Tailwind · Supabase (Postgres + Auth) ·
 Vercel (cron dahil) · Anthropic Claude · Yahoo Finance, TEFAS, İş Yatırım, TradingEconomics, FRED.
-Evren: 619 BIST sembolü (+ ABD listesi bazı ekranlarda).
+Evren: 619 BIST sembolü. ABD hisse evreni 2026-12'de koddan kaldırıldı (DB'deki eski ABD satırları duruyor; BIST market filtresi kalır). ABD makro göstergeleri (FRED, US10Y, VIX, DXY) kalır.
 
 ## İlkeler — her işten önce
 
@@ -88,9 +88,9 @@ Build `.env.local` olmadan sahte env ile geçer (ci.yml'deki set).
 ## Bekleyen manuel adımlar (kullanıcı tarafı)
 
 - [x] Supabase: `20261216_veritabani_temizligi.sql` ✅ çalıştırıldı (2026-12-16; DB 435 → 378 MB; rapor `docs/notlar/2026-12-16-veritabani-incelemesi.md`)
-- [ ] GitHub `main` koruması — `docs/MAIN-KORUMASI.md` (Doğuş)
+- [x] GitHub `main` koruması ✅ (2026-12-16, ruleset: PR zorunlu, `kontrol` yeşil + dal güncel, force push/silme engeli — API ile doğrulandı)
 - [ ] Denetim manuel adımları M-1…M-6 — `docs/denetim/2026-12-ozet.md` (Vercel `CRON_SECRET`, Make.com, Supabase SELECT'leri, MCP erişimi)
-- [ ] Supabase: `20260910_fund_real_category.sql` çalıştırılmadı (diğer tüm migration'lar canlıda — 2026-09-10 denetimi)
+- [x] Supabase: `20260910_fund_real_category.sql` ✅ canlıda (2026-12-16 SELECT: `fund_meta.category_name` sütunları mevcut)
 - [ ] Make.com senaryosu `/api/signals/latest` → `/api/changelog/latest` (Telegram yama notu)
 - [ ] Vercel env: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `TRADINGVIEW_WEBHOOK_SECRET` (TradingView köprüsü uçtan uca test edilmedi)
 - [ ] Supabase Google/Apple OAuth provider'ları
@@ -108,7 +108,7 @@ Eski tasarımda kalan sayfalar var (eski Navbar/Footer ile) — mimari envanterd
 
 **Motorlar:** Fon motoru (TEFAS 643 + BES 364 fon, 240 gün; yalnız F3 "sert düşüş" uyarısı
 doğrulandı) · Veri arşivi (`veri_arsivi`, point-in-time revizyon günlüğü, hafta içi 19:00) ·
-Gizli swing sicili (`swing_sicil`, ABD 1g, ürün yüzeyinde yok) · Fırsat sicili (`firsat_picks`) ·
+Swing sicili (H10, ABD 1g) durduruldu, kodu silindi — `swing_sicil` tablosu kalır, arşiv `docs/denetim/2026-12-abd-sicil-arsivi.md` · Fırsat sicili (`firsat_picks`) ·
 Temel analiz yığını (Piotroski/Altman/Beneish/DuPont, peer, GARP) · Uzun vade kompozit · Büyüyen şirketler ·
 Haber etkisi (event-study) · Telegram yama notu (`/api/changelog/latest`) · TradingView→Telegram köprüsü.
 

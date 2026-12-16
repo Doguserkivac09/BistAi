@@ -13,7 +13,6 @@ import { createClient } from '@supabase/supabase-js';
 import { fetchIsyFinancials, toStandaloneQuarters, recentQuarterRefs } from '@/lib/isyatirim-financials';
 import { computeEarningsQuality } from '@/lib/earnings-quality-engine';
 import { fetchTurkeyInflation } from '@/lib/turkey-macro';
-import { isUSSymbol } from '@/lib/us-symbols';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 30;
@@ -29,8 +28,6 @@ function admin() {
 export async function GET(req: NextRequest) {
   const sembol = (req.nextUrl.searchParams.get('symbol') ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (!sembol) return NextResponse.json({ error: 'symbol gerekli' }, { status: 400 });
-  if (isUSSymbol(sembol)) return NextResponse.json({ applicable: false, reason: 'us', notes: ['Kâr kalitesi motoru BIST içindir (İş Yatırım kaynağı).'] });
-
   const sb = admin();
   const cacheKey = `earnings-quality:${sembol}`;
 

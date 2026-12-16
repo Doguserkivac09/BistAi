@@ -9,7 +9,7 @@
 **Ana oturum kontrolleri:** `x-vercel-cron` dalı 39 cron dosyasında var (grep doğrulandı) ·
 `lib/rate-limit.ts:85` önce `cf-connecting-ip` okuyor (doğrulandı) · route sayısı
 `find app/api -name route.ts | wc -l` = 133 = tablo satırı (ajan `commodity`'yi atlamıştı, ana oturum ekledi);
-D-1 ile `/api/ticker` silindi (2026-12-13) → **132**.
+D-1 ile `/api/ticker` silindi (2026-12-13) → **132**. PR-B ile 11 route silindi (2026-12-14) → **121**.
 
 ## Özet — en önemli 10 bulgu
 
@@ -31,15 +31,15 @@ D-1 ile `/api/ticker` silindi (2026-12-13) → **132**.
 - **[ÖNEMLİ] G3** `chat_sessions` kodda kullanılıyor ama repo SQL'inde CREATE TABLE/RLS yok → durum bilinmiyor.
 - **[ÖNEMLİ] G6** `?apiKey` sorgu parametresi (`changelog/latest:32`, `signals/latest:30`, `scanner-stats:39`) loglara düşer; Make.com header kullanıyorsa kaldır. (`tradingview-alert ?key` belgeli istisna, sır yoksa kapalı ✓)
 - **[ÖNEMLİ] G2** `SUPABASE_SERVICE_ROLE_KEY` 94 route + 8 lib'de ayrı ayrı istemci; paylaşılan `server-only` modül yok. Kullanıcı verisi service-role ile (user.id filtreli) okunuyor: `chat`, `chat/sessions`, `signal-tracker`, `push/subscribe`, `sinyal-gecmisi`, `signal-performance`, `profile/avatar`. → `lib/supabase-admin.ts` + kullanıcı verisinde oturum istemcisi + RLS.
-- **[ÖNEMLİ] G5** Kimliksiz/limitsiz dış fan-out: `mtf-analiz`, `portfolyo/sinyaller`, `fundamentals` (AlphaVantage 25/gün), `fundamentals/[sembol]`, `weekly-picks`, `tema-haberleri`, `earnings-quality`, `aegis-us-portfolio`, `apex-us-portfolio`; `backtesting` her istekte `signal_performance`'ı tümden sayfalıyor.
+- **[ÖNEMLİ] G5** Kimliksiz/limitsiz dış fan-out: `mtf-analiz`, `portfolyo/sinyaller`, `fundamentals` (AlphaVantage 25/gün), `fundamentals/[sembol]`, `weekly-picks`, `earnings-quality` (*`tema-haberleri`, `aegis-us-portfolio`, `apex-us-portfolio` 2026-12-14 PR-B ile silindi*); `backtesting` her istekte `signal_performance`'ı tümden sayfalıyor.
 - **[ÖNEMLİ] G7** `next.config.mjs:64` oturumlu `/api/backtesting`'e `public, max-age=300`.
 - **[ÖNEMLİ] G4** 56 route ham `err.message`/Supabase hata metni döndürüyor; `lib/claude.ts:228` hata metnini kullanıcıya iletiyor.
 - **[NOT] G4** `chat/route.ts:259,316-318` istemcinin `assistant` mesajları sınırsız ve rol doğrulamasız modele gidiyor.
 - **[NOT] G6** İzlenen dosyalarda ve erişilebilen git geçmişinde (sığ klon, 62 commit) sır yok; `NEXT_PUBLIC_` sır yok. Sır karşılaştırmaları `===` (sabit zamanlı değil).
 - **[NOT] G10** `stripe/checkout:51`, `stripe/portal:36` dönüş URL'si `Origin` başlığından → yalnız `NEXT_PUBLIC_SITE_URL` (Stripe şu an pasif).
 - **[NOT] G10 (D-1 denetimi, 2026-12-13)** `components/new/GirisScreen.tsx:43` `redirect` ve `app/auth/callback/route.ts:19` `safeNext` yalnız `/` ile başlayıp `//` ile başlamamayı kontrol ediyor; `/\evil.com` gibi ters eğik çizgili önek geçer (tarayıcılar `\`'yi `/` sayar). Bulgu 10'daki düzeltme: `new URL(raw, origin).origin === origin`.
-- **[NOT] G9 temiz** `dev/*` prod'da 403 ya da yalnız Bearer ✓. *(Düzeltme, G-1 2026-12-13: `repair-evaluations` ve `swing-sicil` prod dışında kimliksiz açıktı, `eval-status` sır sormuyordu → dördü de `requireCron`; `eval-status` prod 403'ü korur. 🔵 merge bekliyor.)*
-- **[NOT] G1** `cron/aegis-us`, `cron/apex-us`, `cron/future-scores`, `cron/scan-us` `vercel.json`'da yok (yalnız elle). `middleware.ts:41-55` `/hisse/*` sayfasını oturuma bağlıyor ama `/api/hisse-analiz` açık — niyet kararı gerekli.
+- **[NOT] G9 temiz** `dev/*` prod'da 403 ya da yalnız Bearer ✓. *(Düzeltme, G-1 2026-12-13: `repair-evaluations` ve `swing-sicil` prod dışında kimliksiz açıktı, `eval-status` sır sormuyordu → swing-sicil PR-B ile silindi; kalan üç `requireCron`; `eval-status` prod 403'ü korur. 🔵 merge bekliyor.)*
+- **[NOT] G1** ~~`cron/aegis-us`, `cron/apex-us`, `cron/future-scores`, `cron/scan-us` `vercel.json`'da yok (yalnız elle).~~ ✅ Dördü de silindi (2026-12-14, ABD kaldırma PR-B). `middleware.ts:41-55` `/hisse/*` sayfasını oturuma bağlıyor ama `/api/hisse-analiz` açık — niyet kararı gerekli.
 - **[NOT] G1/G-2** *(G-1 incelemesi, 2026-12-13)* Yapısal cron kapısı testi (`lib/__tests__/cron-guard.test.ts`) yalnız
   `app/api/{cron,dev}` altını tarar. Cron motorları (`lib/*-runner.ts`, `lib/evaluate-engine.ts` …) başka bir route'tan kapısız
   import edilebilir — canlı örnek: `evaluate-signals` (sır yoksa açık POST, değerlendirme motorunu çağırır). → G-2'de import
@@ -58,7 +58,7 @@ D-1 ile `/api/ticker` silindi (2026-12-13) → **132**.
 `alert_history`, `ai_chat_usage` (SELECT own); `posts`/`comments`/`likes` (authenticated okuma, own yazma).
 Sorunlu: `profiles` ✗, `reports` ✗, `signal_performance` ? (çelişkili), `chat_sessions` ? (repoda yok).
 
-## Route yetki tablosu (132 — D-1 sonrası; satır 126 silindi olarak işaretli)
+## Route yetki tablosu (121 — PR-B sonrası; 126 ve PR-B'nin 11 satırı silindi olarak işaretli)
 
 Sınıflar: **HA** herkese açık okuma · **OG** oturum gerekli · **SÖ** sahibine özel · **CR** cron ·
 **WH** webhook/paylaşılan sır · **DH** dahili/dev. Satır numaraları ilgili `route.ts`'e; RL = bellek içi `checkRateLimit`.
@@ -67,11 +67,11 @@ Tüm CR satırlarında "olması gereken" = **yalnız Bearer CRON_SECRET** (bulgu
 
 | # | Route | Sınıf | Mevcut kontrol | Olması gereken | Dış tüketici |
 |---|---|---|---|---|---|
-| 1 | aegis-us-portfolio | HA | yok (Yahoo fan-out) | HA + paylaşılan RL | — |
+| 1 | ~~aegis-us-portfolio~~ silindi (2026-12-14, ABD kaldırma PR-B) | ~~HA~~ | ~~yok (Yahoo fan-out)~~ | — | — |
 | 2 | ai-portfolio | HA | bakım :23 (503, ilk deyim) | HA | — |
 | 3 | alerts | HA | RL :22 | HA | — |
 | 4 | apex-portfolio | HA | bakım :23 (503, ilk deyim) | HA | — |
-| 5 | apex-us-portfolio | HA | yok (Yahoo fan-out) | HA + RL | — |
+| 5 | ~~apex-us-portfolio~~ silindi (2026-12-14, ABD kaldırma PR-B) | ~~HA~~ | ~~yok (Yahoo fan-out)~~ | — | — |
 | 6 | baby-picks-performance | HA | yok | HA | — |
 | 7 | backtesting | OG | getUser :107, RL :98 (service-role, tüm tablo) | OG + RL + sunucu önbelleği | — |
 | 8 | bank-health | HA | RL :32 | HA | — |
@@ -86,11 +86,11 @@ Tüm CR satırlarında "olması gereken" = **yalnız Bearer CRON_SECRET** (bulgu
 | 17 | community/posts/[id]/comments/[commentId] | SÖ | getUser :29 + author_id :39, RL :19 | SÖ | — |
 | 18 | community/posts/[id]/like | SÖ | getUser :20/:52 | SÖ + RL | — |
 | 19 | community/posts/[id]/report | OG | getUser :31, RL :22 | OG | — |
-| 20 | cron/aegis-us | CR | Bearer veya x-vercel-cron :67-69 (vercel.json'da yok) | yalnız Bearer → 🔵 G-1 | elle |
+| 20 | ~~cron/aegis-us~~ silindi (2026-12-14, ABD kaldırma PR-B) | ~~CR~~ | ~~Bearer veya x-vercel-cron :67-69 (vercel.json'da yok)~~ | — | — |
 | 21 | cron/ai-portfolio | CR | Bearer veya x-vercel-cron :55-57 | yalnız Bearer → 🔵 G-1 | Vercel cron |
 | 22 | cron/alerts | CR | Bearer veya x-vercel-cron :48-51 (e-posta) | yalnız Bearer → 🔵 G-1 | Vercel cron |
 | 23 | cron/apex-portfolio | CR | Bearer veya x-vercel-cron :36-38 | yalnız Bearer → 🔵 G-1 | Vercel cron |
-| 24 | cron/apex-us | CR | Bearer veya x-vercel-cron :73-75 (vercel.json'da yok) | yalnız Bearer → 🔵 G-1 | elle |
+| 24 | ~~cron/apex-us~~ silindi (2026-12-14, ABD kaldırma PR-B) | ~~CR~~ | ~~Bearer veya x-vercel-cron :73-75 (vercel.json'da yok)~~ | — | — |
 | 25 | cron/baby-candidates | CR | Bearer veya x-vercel-cron :50-54 | yalnız Bearer → 🔵 G-1 | Vercel cron |
 | 26 | cron/baby-picks-evaluate | CR | Bearer veya x-vercel-cron :37-39 | yalnız Bearer → 🔵 G-1 | Vercel cron |
 | 27 | cron/baby-picks-snapshot | CR | Bearer veya x-vercel-cron :36-38 | yalnız Bearer → 🔵 G-1 | Vercel cron |
@@ -104,7 +104,7 @@ Tüm CR satırlarında "olması gereken" = **yalnız Bearer CRON_SECRET** (bulgu
 | 35 | cron/firsat-picks-snapshot | CR | Bearer veya x-vercel-cron :36-38 | yalnız Bearer → 🔵 G-1 | Vercel cron |
 | 36 | cron/firsatlar-fundamentals | CR | Bearer veya x-vercel-cron :38-41 | yalnız Bearer → 🔵 G-1 | Vercel cron |
 | 37 | cron/fund-scan | CR | Bearer veya x-vercel-cron :40-42 | yalnız Bearer → 🔵 G-1 | Vercel cron |
-| 38 | cron/future-scores | CR | Bearer veya x-vercel-cron :42-46 (vercel.json'da yok) | yalnız Bearer → 🔵 G-1 | elle |
+| 38 | ~~cron/future-scores~~ silindi (2026-12-14, ABD kaldırma PR-B) | ~~CR~~ | ~~Bearer veya x-vercel-cron :42-46 (vercel.json'da yok)~~ | — | — |
 | 39 | cron/future-scores-bist | CR | Bearer veya x-vercel-cron :39-43 | yalnız Bearer → 🔵 G-1 | Vercel cron |
 | 40 | cron/growth-momentum-bist | CR | Bearer veya x-vercel-cron :38-42 | yalnız Bearer → 🔵 G-1 | Vercel cron |
 | 41 | cron/gunun-secimi | CR | Bearer veya x-vercel-cron :30-32 (Claude bütçesiz) | yalnız Bearer → 🔵 G-1 | Vercel cron |
@@ -117,11 +117,11 @@ Tüm CR satırlarında "olması gereken" = **yalnız Bearer CRON_SECRET** (bulgu
 | 48 | cron/price-alerts | CR | Bearer veya x-vercel-cron :15-20 (e-posta) | yalnız Bearer → 🔵 G-1 | Vercel cron |
 | 49 | cron/scan | CR | Bearer veya x-vercel-cron :53-57 | yalnız Bearer → 🔵 G-1 | Vercel cron |
 | 50 | cron/scan-cache | CR | Bearer veya x-vercel-cron :73-77 (300 sn) | yalnız Bearer → 🔵 G-1 | Vercel cron |
-| 51 | cron/scan-us | CR | Bearer veya x-vercel-cron :52-54 (vercel.json'da yok) | yalnız Bearer → 🔵 G-1 | elle |
+| 51 | ~~cron/scan-us~~ silindi (2026-12-14, ABD kaldırma PR-B) | ~~CR~~ | ~~Bearer veya x-vercel-cron :52-54 (vercel.json'da yok)~~ | — | — |
 | 52 | cron/scanner-evaluate | CR | Bearer veya x-vercel-cron :21-26 | yalnız Bearer → 🔵 G-1 | Vercel cron |
 | 53 | cron/sector-medians | CR | Bearer veya x-vercel-cron :27-30 | yalnız Bearer → 🔵 G-1 | Vercel cron |
 | 54 | cron/smart-signal | CR | Bearer veya x-vercel-cron :31-34 | yalnız Bearer → 🔵 G-1 | Vercel cron |
-| 55 | cron/swing-sicil | CR | Bearer veya x-vercel-cron :30-32 | yalnız Bearer → 🔵 G-1 | Vercel cron |
+| 55 | ~~cron/swing-sicil~~ silindi (2026-12-14, ABD kaldırma PR-B) | ~~CR~~ | ~~Bearer veya x-vercel-cron :30-32~~ | — | — |
 | 56 | cron/veri-arsivi | CR | Bearer veya x-vercel-cron :35-37 | yalnız Bearer → 🔵 G-1 | Vercel cron |
 | 57 | cron/viop-scan | CR | Bearer veya x-vercel-cron :48-51 | yalnız Bearer → 🔵 G-1 | Vercel cron |
 | 58 | cron/weekly-picks | CR | Bearer veya x-vercel-cron :54-56 | yalnız Bearer → 🔵 G-1 | Vercel cron |
@@ -129,7 +129,7 @@ Tüm CR satırlarında "olması gereken" = **yalnız Bearer CRON_SECRET** (bulgu
 | 60 | dev/eval-status | DH | prod → 403 :20; yerelde sır sormuyor | 🔵 G-1: `requireCron` + prod 403 | — |
 | 61 | dev/repair-evaluations | DH | Bearer :41-44, prod dışında açık | 🔵 G-1: `requireCron` | elle |
 | 62 | dev/scoring-ab | DH | yalnız Bearer :33-34 (`!==`) | 🔵 G-1: `requireCron` | elle |
-| 63 | dev/swing-sicil | DH | Bearer :16-18, prod dışında açık | 🔵 G-1: `requireCron` | elle |
+| 63 | ~~dev/swing-sicil~~ silindi (2026-12-14, ABD kaldırma PR-B) | ~~DH~~ | ~~Bearer :16-18, prod dışında açık~~ | — | — |
 | 64 | earnings-quality | HA | yok (service-role ile `ai_cache` yazar; İş Yatırım) | HA + RL | — |
 | 65 | earnings-scan | HA | yok | HA | — |
 | 66 | ekonomi-takvimi | OG | getUser :139, RL :131 (AI bütçesiz) | OG + ai-budget | — |
@@ -138,7 +138,7 @@ Tüm CR satırlarında "olması gereken" = **yalnız Bearer CRON_SECRET** (bulgu
 | 69 | explain | OG | getUser :24, RL :14 (AI bütçesiz, **önbellek zehirlenmesi**) | OG + ai-budget + sunucu verisi | — |
 | 70 | firsat-sicil | HA | RL :29 | HA | — |
 | 71 | firsatlar | HA | bakım :249 (CRON_SECRET istisnası) | HA | cron/firsat-picks-snapshot |
-| 72 | firsatlar-us | HA | bakım 503 :264 | HA | — |
+| 72 | ~~firsatlar-us~~ silindi (2026-12-14, ABD kaldırma PR-B) | ~~HA~~ | ~~bakım 503 :264~~ | — | — |
 | 73 | fonlar | HA | RL :28 | HA | — |
 | 74 | fonlar/[kod] | HA | RL :41 | HA | — |
 | 75 | fonlar/karsilastir | HA | RL :33 | HA | — |
@@ -189,8 +189,8 @@ Tüm CR satırlarında "olması gereken" = **yalnız Bearer CRON_SECRET** (bulgu
 | 120 | stripe/webhook | WH (imzalı) | constructEvent :99 ✓ | ✓ | **Stripe** |
 | 121 | symbol-search | HA | yok | HA | — |
 | 122 | tarama/ai-summary | OG | getUser :97, RL :89 (AI bütçesiz, istemci girdili önbellek) | OG + ai-budget | — |
-| 123 | tema-haberleri | HA | yok (izin listesi :28; `ai_cache` yazar) | HA + RL | — |
-| 124 | tema-performans | HA | yok | HA | — |
+| 123 | ~~tema-haberleri~~ silindi (2026-12-14, ABD kaldırma PR-B) | ~~HA~~ | ~~yok (izin listesi :28; `ai_cache` yazar)~~ | — | — |
+| 124 | ~~tema-performans~~ silindi (2026-12-14, ABD kaldırma PR-B) | ~~HA~~ | ~~yok~~ | — | — |
 | 125 | ters-portfolyo | SÖ | getUser :214, RL :206 (AI bütçesiz) | SÖ + ai-budget | — |
 | 126 | ~~ticker~~ silindi (2026-12-13, D-1) | ~~HA~~ | ~~yok (sabit liste)~~ | — | — |
 | 127 | tradingview-alert | WH | `?key` :36-41 (sır yoksa kapalı ✓), Telegram | ✓ (belgeli istisna) | **TradingView** |

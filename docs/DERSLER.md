@@ -15,6 +15,8 @@
 - **D2 — Market filtresi / US sızıntısı.** BIST sorgusunda `market` filtresi yoksa Supabase
   1000 satır tavanında US satırları BIST'i iter. Her BIST sorgusu `market.eq.BIST,market.is.null`
   + açık `.limit()`. İstatistiklerde de (win-rate) aynı filtre. (FAZ 0, BUG-1, BUG-B)
+  **Ek (2026-12-14, ABD kaldırma PR-B):** Bir piyasanın kodu silinirken o tablonun bütün sorguları (okuma, sayım,
+  ölü işaretleme) aynı market kararını uygular ya da satırlar kapatılır. (`evaluate-engine` kalan backlog sayımı)
 - **D3 — Akımı fon büyüklüğünden hesaplama.** Büyüklük fiyatla değişir → yükselen piyasada sahte
   "para girişi". Tek doğru kaynak `tedPaySayisi` (pay adedi). (FON MOTORU, ders 1)
 - **D4 — Risk ölçülemiyorsa "risk-ayarlı skor" üretme.** 11 gözlemle Sharpe null → 631 fonun
@@ -75,6 +77,10 @@
   öneki zorunlu tutmuyor, `===` sabit zamanlı değil. Tek kapı `lib/auth/guards.ts` `requireCron`: yalnız
   birebir `Authorization: Bearer <CRON_SECRET>`, sabit zamanlı, sır yoksa kapalı (503), her handler'ın ilk
   deyimi. Yapısal test + ilke tavanı (başlık kodda yorum dahil 0) geri dönüşü engeller. (G-1, 2026-12-13)
+- **D32 — Kapanış metinlerinde olgu iddiası kanıta bağlanır.** Kapanış ve kaldırma metinlerindeki her olgu iddiası
+  (veri tarihi, örneklem seçilim nedeni, 'sorgu koşulmadı', kaldırılan yüzeyler listesi) bir kod satırına ya da kayıtlı
+  bir SELECT çıktısına bağlanır. Changelog'un kaldırılan yüzeyler listesi spec'teki yüzey envanterinden üretilir.
+  (ABD kaldırma PR-B, 2026-12-14: "Haziran 2026'dan kalmaydı" SELECT'siz yazılmıştı)
 
 ## İstatistik
 
