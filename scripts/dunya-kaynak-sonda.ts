@@ -13,6 +13,7 @@
 
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { inflateRawSync } from 'node:zlib'
 
 const CIKTI = process.argv[2] ?? 'dunya-sonda'
 const HAM = join(CIKTI, 'ham')
@@ -192,6 +193,76 @@ async function yahoo(sembol: string): Promise<Sonuc> {
   return s
 }
 
+// ── GDELT GKG 15 dakikalık ham dosya incelemesi (DOC API 429 verince alternatif) ──
+/** Tek girdili zip'i merkezi dizinden (EOCD) okuyup açar. */
+function zipAc(buf: Buffer): Buffer {
+  let eocd = -1
+  for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65_557); i--) {
+    if (buf.readUInt32LE(i) === 0x06054b50) { eocd = i; break }
+  }
+  if (eocd < 0) throw new Error('EOCD yok')
+  const cd = buf.readUInt32LE(eocd + 16)
+  if (buf.readUInt32LE(cd) !== 0x02014b50) throw new Error('merkezi dizin yok')
+  const yontem = buf.readUInt16LE(cd + 10)
+  const sikisik = buf.readUInt32LE(cd + 20)
+  const yerel = buf.readUInt32LE(cd + 42)
+  const veri = yerel + 30 + buf.readUInt16LE(yerel + 26) + buf.readUInt16LE(yerel + 28)
+  const parca = buf.subarray(veri, veri + sikisik)
+  return yontem === 0 ? parca : inflateRawSync(parca)
+}
+
+function hostOf(u: string): string {
+  try { return new URL(u).hostname } catch { return '' }
+}
+
+async function gkgIncele(ad: string, dizinUrl: string): Promise<Sonuc> {
+  const d = await getir(dizinUrl)
+  const gkgUrl = d.govde.split('\n').map((l) => l.trim().split(' ')[2]).find((u) => u?.endsWith('.gkg.csv.zip'))
+  const s: Sonuc = { ad, url: gkgUrl ?? dizinUrl, http: d.http, hata: d.hata, bayt: 0, ogeSayisi: null }
+  if (!gkgUrl) { s.hata = s.hata ?? 'gkg url yok'; return s }
+  try {
+    const y = await fetch(gkgUrl, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(60_000) })
+    s.http = y.status
+    const zip = Buffer.from(await y.arrayBuffer())
+    s.bayt = zip.length
+    const t0 = Date.now()
+    const metin = zipAc(zip).toString('utf8')
+    const satirlar = metin.split('\n').filter(Boolean)
+    s.ogeSayisi = satirlar.length
+    const kaynak: Record<string, number> = {}, trKaynak: Record<string, number> = {}, kimlik: Record<string, number> = {}
+    const dil: Record<string, number> = {}, tema: Record<string, number> = {}
+    let baslikli = 0, hurmuz = 0, turkiye = 0, alanSayisiHatali = 0
+    const ornekTr: string[] = [], ornekIzinli: string[] = []
+    for (const satir of satirlar) {
+      const f = satir.split('\t')
+      if (f.length !== 27) { alanSayisiHatali++; continue }
+      const url = f[4], host = hostOf(url)
+      say(kaynak, f[3])
+      const baslik = /<PAGE_TITLE>(.*?)<\/PAGE_TITLE>/.exec(f[26])?.[1]?.trim()
+      if (baslik) baslikli++
+      const k = kaynakKimligi(host)
+      if (k) { say(kimlik, k); if (ornekIzinli.length < 10) ornekIzinli.push(`${k} | ${f[1]} | ${baslik ?? '(başlıksız)'} | ${url}`) }
+      if (host.endsWith('.tr')) { say(trKaynak, f[3]); if (ornekTr.length < 10) ornekTr.push(`${f[3]} | ${baslik ?? '(başlıksız)'}`) }
+      say(dil, /srclc:(\w+)/.exec(f[25])?.[1] ?? 'eng(yok)')
+      for (const t of new Set(f[7].split(';').filter(Boolean))) say(tema, t)
+      if (/hormuz/i.test(f[10])) hurmuz++
+      if (/#TU#/.test(f[10]) || /\bTurkey\b/.test(f[10])) turkiye++
+    }
+    s.kaynakKimlikleri = kimlik
+    s.diller = ilkN(dil, 10)
+    s.ilkAlanAdlari = ilkN(kaynak, 15)
+    s.not = `açma+ayrıştırma ${Date.now() - t0} ms · açık ${metin.length} bayt · başlıklı ${baslikli} · alan sayısı≠27: ${alanSayisiHatali} · Hürmüz konumlu ${hurmuz} · Türkiye konumlu ${turkiye} · .tr kaynak ${Object.values(trKaynak).reduce((a, b) => a + b, 0)}`
+    console.log(`${ad} TR kaynaklar: ${JSON.stringify(ilkN(trKaynak, 15))}`)
+    console.log(`${ad} ilk temalar: ${JSON.stringify(ilkN(tema, 25))}`)
+    console.log(`${ad} örnek TR:\n  ` + ornekTr.join('\n  '))
+    console.log(`${ad} örnek izinli:\n  ` + ornekIzinli.join('\n  '))
+    hamLogla(ad + '_ilk3satir', satirlar.slice(0, 3).map((x) => x.slice(0, 4000)).join('\n'))
+  } catch (e) {
+    s.hata = e instanceof Error ? `${e.name}: ${e.message}` : String(e)
+  }
+  return s
+}
+
 async function main() {
   mkdirSync(HAM, { recursive: true })
   const sonuclar: Sonuc[] = []
@@ -222,6 +293,16 @@ async function main() {
     hamLogla(ad, g.govde)
     sonuclar.push({ ad, url, http: g.http, hata: g.hata, bayt: g.govde.length, ogeSayisi: g.govde.split('\n').filter(Boolean).length })
     console.log(`${ad}: http=${g.http} satır=${g.govde.split('\n').filter(Boolean).length} ${g.hata ?? ''}`)
+  }
+
+  for (const [ad, url] of [
+    ['gkg_ingilizce', 'http://data.gdeltproject.org/gdeltv2/lastupdate.txt'],
+    ['gkg_ceviri', 'http://data.gdeltproject.org/gdeltv2/lastupdate-translation.txt'],
+  ] as const) {
+    const s = await gkgIncele(ad, url)
+    sonuclar.push(s)
+    console.log(`${s.ad}: http=${s.http} satır=${s.ogeSayisi} zip=${s.bayt} ${s.not ?? ''} ${s.hata ?? ''}`)
+    console.log(`${s.ad} kimlikler=${JSON.stringify(s.kaynakKimlikleri)} diller=${JSON.stringify(s.diller)} kaynaklar=${JSON.stringify(s.ilkAlanAdlari)}`)
   }
 
   for (const [ad, url] of [
