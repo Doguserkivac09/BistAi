@@ -11,6 +11,7 @@ Playwright ile yazılmış kritik akış testleri.
 | `02-hisse-inceleme.spec.ts` | Hisse arama + detay + watchlist |
 | `03-alarm.spec.ts` | Fiyat alarmı + bildirim tercihleri |
 | `04-sayfa-sagligi.spec.ts` | Smoke test (tüm sayfalar) + API sağlık |
+| `05-sayfa-gecisi.spec.ts` | Kalıcı kabuk + Edge çizgisi + azaltılmış hareket (oturumsuz, `acik-sayfalar` projesi) |
 
 ## Çalıştırma
 
@@ -21,6 +22,9 @@ E2E_PASSWORD=sifren
 
 # Tüm testler
 npm run e2e
+
+# Sayfa geçişi (oturum gerekmez)
+npx playwright test e2e/05-sayfa-gecisi.spec.ts --project=acik-sayfalar
 
 # Sadece smoke testler (hızlı CI)
 npm run e2e:smoke
