@@ -22,7 +22,7 @@ export default function UygulamaHata({ error, reset }: { error: Error & { digest
       <h2 className="mb-2 text-[18px] font-extrabold tracking-[-0.02em] text-ink">Bu sayfa yüklenemedi</h2>
       <p className="mb-5 max-w-xs text-[13px] font-medium leading-[1.5] text-t2">
         Bir sorun oluştu; veri kaynağından ya da bizden kaynaklanıyor olabilir. Birkaç saniye
-        sonra tekrar dene, sürerse bize bildir.
+        sonra tekrar dene.
       </p>
       {error.digest && (
         <p className="-mt-3 mb-5 font-mono text-[11px] text-t3">Hata kodu: {error.digest}</p>
