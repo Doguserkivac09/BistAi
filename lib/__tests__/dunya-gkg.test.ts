@@ -38,7 +38,7 @@ describe('gkgAyristir — gerçek fixture (kabul 1)', () => {
     assert.equal(s.tarih, '2026-12-20T14:15:00.000Z')
     assert.equal(s.kaynakAdi, 'aawsat.com')
     assert.equal(s.url, 'https://english.aawsat.com/sports/5354813-donnarumma-blunders-man-city-are-stacking-maresca-maintains-support-keeper')
-    assert.deepEqual(s.ulkeKodlari, ['FR', 'IT'])
+    assert.deepEqual(s.ulkeKodlari, ['FR', 'IT', 'SP'])
     assert.equal(s.baslik, 'SENTETIK_BASLIK_1')
   })
   it('temalar tekil ve V1Themes alanından', () => {
