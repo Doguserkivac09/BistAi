@@ -128,6 +128,20 @@ describe('sorgu biçimi (V6, V2, V-not)', () => {
   })
 })
 
+describe('adayHaberleri sayfa tavanı', () => {
+  it('10 sayfanın hepsi doluysa (10k satır, eksik okuma) DepoHatasi fırlatır — ölçüm null olur, eksik sayı yazılmaz', async () => {
+    const satir = { alan_adi: 'a.com', yayinci_kimligi: 'srmg', baslik_hash: 'h', varlik_gruplari: [], haber_zamani: SIMDI.toISOString(), kaynak_turu: 'gdelt' }
+    const sayfa = () => ({ data: Array.from({ length: 1000 }, () => satir), error: null })
+    const d = supabaseToplaDepo(sahteIstemci({ dunya_haberleri: Array.from({ length: 10 }, sayfa) }), 120)
+    await assert.rejects(d.adayHaberleri(SIMDI.toISOString()), (e: unknown) => e instanceof DepoHatasi && e.kod === 'sayfa_tavani')
+  })
+  it('tavanın altında kalırsa satırlar döner', async () => {
+    const satir = { alan_adi: 'a.com', yayinci_kimligi: 'srmg', baslik_hash: 'h', varlik_gruplari: [], haber_zamani: SIMDI.toISOString(), kaynak_turu: 'gdelt' }
+    const d = supabaseToplaDepo(sahteIstemci({ dunya_haberleri: [{ data: Array.from({ length: 1000 }, () => satir), error: null }, { data: [satir], error: null }] }), 120)
+    assert.equal((await d.adayHaberleri(SIMDI.toISOString())).length, 1001)
+  })
+})
+
 describe('ilkKosuBaslangic (son tur, madde 9)', () => {
   it('en eski topla koşusunun başlangıcı; yoksa null; hata fırlatır', async () => {
     const kayit: { tablo: string; islem: string; arg?: unknown }[] = []

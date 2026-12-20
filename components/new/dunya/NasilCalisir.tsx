@@ -68,20 +68,29 @@ export function NasilCalisir({ sayaclar, olcum }: { sayaclar: DunyaSayaclari | n
         </p>
         <p>
           <span className="font-semibold text-ink">Haber hikâyeleri bu aşamada yok.</span> {OLCUM_CUMLESI[olcumAsamasi(olcum)]}
-          Şart: haftada en az 5 kez, aynı konuda en az 2 farklı tanınmış kaynaktan haber gelmesi. Bu şart sağlanmazsa
+          Şart: haftada en az 5 kez, aynı konuda en az 2 farklı kaynaktan (tanınmış yayın ya da resmi kurum) haber gelmesi. Bu şart sağlanmazsa
           hikâye özeti yayınlanmaz.
         </p>
         {sayaclar === null ? (
           <p className="rounded-[10px] bg-fill px-3 py-2">{SAYAC_YOK}</p>
         ) : (
           <p className="rounded-[10px] bg-fill px-3 py-2">
+            Bu aşamada ayrılan haberler işlenmiyor; hikâye aşaması açılmazsa süresi dolunca &apos;bayat düşen&apos; sayılır.{' '}
             Son 24 saatte işlenen GDELT haberi: <Sayi v={sayaclar.islenenGdelt} /> · kullanılmayan yayıncılardan
             atılan: <Sayi v={sayaclar.yasakli} /> · tanınmış yayından gelen{hicOkunmadi ? ' (başlık metni olmadan)' : ''}:{' '}
-            <Sayi v={sayaclar.taninmis} /> · AI kuyruğuna alınan GDELT haberi (başlık metni saklanabilen yayınlardan):{' '}
-            <Sayi v={sayaclar.kuyrugaAlinan} /> · AI kuyruğuna alınan resmi kurum yayını: <Sayi v={sayaclar.kuyrugaAlinanResmi} />{' '}
-            · AI kuyruğunda bekleyen (metni olan, GDELT + resmi): <Sayi v={sayaclar.kuyruk} /> · bayat düşen (GDELT +
-            resmi): <Sayi v={sayaclar.bayat} /> · kaçırılan dosya: <Sayi v={sayaclar.kacirilanDosya} /> · son 7 günde aday
-            konu: <AdayKonu v={sayaclar.adayKume7g} olcum={olcum} /> · yalnız resmi kaynaklarla aday konu:{' '}
+            <Sayi v={sayaclar.taninmis} /> · hikâye aşaması için ayrılan GDELT haberi (başlık metni saklanabilen
+            yayınlardan):{' '}
+            {hicOkunmadi ? (
+              <span className="font-semibold text-ink">— (şu an başlık metni saklanabilen yayın yok)</span>
+            ) : (
+              <Sayi v={sayaclar.kuyrugaAlinan} />
+            )}{' '}
+            · hikâye aşaması için ayrılan resmi kurum yayını: <Sayi v={sayaclar.kuyrugaAlinanResmi} /> · ayrılmış, bekleyen
+            (metni olan, GDELT + resmi): <Sayi v={sayaclar.kuyruk} /> · bayat düşen (GDELT + resmi):{' '}
+            <Sayi v={sayaclar.bayat} /> · kaçırılan dosya: <Sayi v={sayaclar.kacirilanDosya} /> · son 7 günde aday konu
+            (tanınmış GDELT yayınları
+            {hicOkunmadi ? '; başlık metni saklanmadığı için şu an hikâyeye dönüşemez' : ''}):{' '}
+            <AdayKonu v={sayaclar.adayKume7g} olcum={olcum} /> · yalnız resmi kaynaklarla aday konu:{' '}
             <AdayKonu v={sayaclar.adayKume7gResmi} olcum={olcum} />
           </p>
         )}

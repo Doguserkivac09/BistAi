@@ -116,9 +116,13 @@ describe('NasilCalisir', () => {
     const html = r(SAYAC)
     assert.match(html, /<p>Bu sayfa yalnız dünya gündemini izler/)
     assert.match(html, /Son 24 saatte işlenen GDELT haberi: <span[^>]*>1500<\/span>/)
-    assert.match(metin(html), /AI kuyruğuna alınan GDELT haberi \(başlık metni saklanabilen yayınlardan\): 0/)
-    assert.match(metin(html), /AI kuyruğuna alınan resmi kurum yayını: 4/)
-    assert.match(metin(html), /AI kuyruğunda bekleyen \(metni olan, GDELT \+ resmi\): 4/)
+    // Faz 1a'da AI yok: "AI kuyruğu" ifadesi kullanılmaz.
+    assert.ok(!metin(html).includes('AI kuyruğu'))
+    assert.match(metin(html), /Bu aşamada ayrılan haberler işlenmiyor; hikâye aşaması açılmazsa süresi dolunca (?:'|&#x27;)bayat düşen(?:'|&#x27;) sayılır\. Son 24 saatte işlenen GDELT haberi/)
+    // Hiçbir yayının şartı okunamadığı için GDELT ayrılan sayısı yerine açıklama.
+    assert.match(metin(html), /hikâye aşaması için ayrılan GDELT haberi \(başlık metni saklanabilen yayınlardan\): — \(şu an başlık metni saklanabilen yayın yok\)/)
+    assert.match(metin(html), /hikâye aşaması için ayrılan resmi kurum yayını: 4/)
+    assert.match(metin(html), /ayrılmış, bekleyen \(metni olan, GDELT \+ resmi\): 4/)
     assert.match(metin(html), /tanınmış yayından gelen \(başlık metni olmadan\): 9/)
     assert.match(html, /aa\.com\.tr/)
   })
@@ -152,6 +156,24 @@ describe('NasilCalisir', () => {
     assert.ok(!t.includes('7 gün ölçülüyor'))
     assert.match(metin(r(SAYAC, { baslangic: null, yediGunDoldu: false })), /ölçümü henüz başlamadı/)
   })
+  it('şartı okunan yayın varsa: GDELT ayrılan sayısı gösterilir, aday konu parantezinin ikinci kısmı çıkmaz', async () => {
+    const { TANINMIS_YAYINLAR } = await import('../dunya-gundemi/taninmis-yayinlar')
+    const eski = TANINMIS_YAYINLAR[0].sart
+    try {
+      TANINMIS_YAYINLAR[0].sart = 'okundu_uygun'
+      const t = metin(r({ ...SAYAC, kuyrugaAlinan: 6 }))
+      assert.match(t, /hikâye aşaması için ayrılan GDELT haberi \(başlık metni saklanabilen yayınlardan\): 6/)
+      assert.match(t, /son 7 günde aday konu \(tanınmış GDELT yayınları\): ölçüm sürüyor/)
+      assert.ok(!t.includes('hikâyeye dönüşemez'))
+    } finally {
+      TANINMIS_YAYINLAR[0].sart = eski
+    }
+  })
+  it('hikâye şartı: en az 2 farklı kaynak (tanınmış yayın ya da resmi kurum)', () => {
+    const t = metin(r(SAYAC))
+    assert.match(t, /en az 2 farklı kaynaktan \(tanınmış yayın ya da resmi kurum\)/)
+    assert.ok(!t.includes('en az 2 farklı tanınmış kaynaktan'))
+  })
   it('7: bayat düşen sayacı GDELT + resmi olarak etiketli', () => {
     assert.match(metin(r(SAYAC)), /bayat düşen \(GDELT \+ resmi\): 3/)
   })
@@ -164,10 +186,10 @@ describe('NasilCalisir', () => {
     assert.ok(!t.includes('işlenen GDELT haberi:'))
   })
   it('aday konu: 7 gün dolmadan "ölçüm sürüyor (başlangıç: …)"; dolunca sayı', () => {
-    assert.match(metin(r(SAYAC)), /son 7 günde aday konu: ölçüm sürüyor \(başlangıç: 18 Ara/)
-    assert.match(metin(r(SAYAC, { baslangic: '2026-12-01T03:00:00.000Z', yediGunDoldu: true })), /son 7 günde aday konu: 1 · yalnız resmi kaynaklarla aday konu: 2/)
+    assert.match(metin(r(SAYAC)), /son 7 günde aday konu \(tanınmış GDELT yayınları; başlık metni saklanmadığı için şu an hikâyeye dönüşemez\): ölçüm sürüyor \(başlangıç: 18 Ara/)
+    assert.match(metin(r(SAYAC, { baslangic: '2026-12-01T03:00:00.000Z', yediGunDoldu: true })), /son 7 günde aday konu \(tanınmış GDELT yayınları; başlık metni saklanmadığı için şu an hikâyeye dönüşemez\): 1 · yalnız resmi kaynaklarla aday konu: 2/)
     assert.match(metin(r(SAYAC)), /yalnız resmi kaynaklarla aday konu: ölçüm sürüyor/)
-    assert.match(metin(r({ ...SAYAC, adayKume7g: null }, { baslangic: '2026-12-01T03:00:00.000Z', yediGunDoldu: true })), /son 7 günde aday konu: —/)
+    assert.match(metin(r({ ...SAYAC, adayKume7g: null }, { baslangic: '2026-12-01T03:00:00.000Z', yediGunDoldu: true })), /son 7 günde aday konu \(tanınmış GDELT yayınları; başlık metni saklanmadığı için şu an hikâyeye dönüşemez\): —/)
   })
 })
 

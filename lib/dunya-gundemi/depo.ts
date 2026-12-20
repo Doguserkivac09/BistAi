@@ -38,15 +38,21 @@ function parcala<T>(dizi: T[], n = PARCA): T[][] {
 const GUN_MS = 24 * 3600_000
 
 export function supabaseToplaDepo(sb: SupabaseClient, maxDurationSn: number): ToplaDepo {
-  /** 1000 satır tavanını aşan okumalar için sayfalama (en çok 10 sayfa). */
-  async function sayfali<T>(tablo: string, kur: (bas: number, son: number) => PromiseLike<{ data: T[] | null; error: SbHata }>): Promise<T[]> {
+  /**
+   * 1000 satır tavanını aşan okumalar için sayfalama (en çok 10 sayfa). `tavandaHata`: 10 sayfanın hepsi doluysa okuma
+   * eksik olabilir → `DepoHatasi('sayfa_tavani')` (ölçüm eksik sayıyla yazılmasın; çağıran aşama null bırakır).
+   */
+  async function sayfali<T>(
+    tablo: string, kur: (bas: number, son: number) => PromiseLike<{ data: T[] | null; error: SbHata }>, tavandaHata = false,
+  ): Promise<T[]> {
     const tum: T[] = []
     for (let s = 0; s < SAYFA_TAVANI; s++) {
       const { data, error } = await kur(s * SAYFA, s * SAYFA + SAYFA - 1)
       denetle(tablo, error)
       tum.push(...(data ?? []))
-      if (!data || data.length < SAYFA) break
+      if (!data || data.length < SAYFA) return tum
     }
+    if (tavandaHata) throw new DepoHatasi(tablo, 'sayfa_tavani')
     return tum
   }
 
@@ -240,6 +246,7 @@ export function supabaseToplaDepo(sb: SupabaseClient, maxDurationSn: number): To
             .order('haber_zamani', { ascending: true })
             .order('id', { ascending: true })
             .range(bas, son),
+        true,
       )
       return satirlar.map((s) => ({
         alanAdi: s.alan_adi, yayinciKimligi: s.yayinci_kimligi, baslikHash: s.baslik_hash,

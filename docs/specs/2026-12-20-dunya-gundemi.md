@@ -172,7 +172,8 @@ başlangıçta". "Ticari kullanmama" listeyi genişletmez: AA/Dünya ayrım yapm
 koşulda yasaklıyor, BBC "business use" kâr amacını kapsıyor, kodda Stripe/premium katmanı var.
 - **Kaynak:** GDELT GKG + 5 resmi akış (GDELT DOC 429; yayıncı RSS şartları; GKG lisansı serbest).
 - **Başlık politikası (telif):** GDELT lisansı yayıncının başlık metnini kapsamaz → üçüncü taraf başlığı **gösterilmez**,
-  yalnız gizli AI girdisidir (30 gün; açık soru 1). Ekranda AI'ın kendi Türkçe cümlesi + "yayıncı adı ↗ · tarih".
+  saklanmaz; şartı okunamayan yayının başlık metni hiç tutulmaz (açık soru 1, 2026-12-20 kararı). Yalnız resmi akışın ve
+  şartı okunup uygun bulunan (`okundu_uygun`) yayının metni 30 gün gizli AI girdisi olarak tutulur. Ekranda AI'ın kendi Türkçe cümlesi + "yayıncı adı ↗ · tarih".
   Resmi akış başlıkları (kamu malı/CC BY) olduğu gibi gösterilir.
 - **Kalite ve kapasite:** tanınmış yayın listesi + kimlik birleştirme + yasaklı liste; yalnız tanınmış satır saklanır ve
   kuyruğa girer, diğerleri yalnız sayılır (*rev. 5 taslağındaki "listede olmayan haber ek kanıt olabilir" kaldırıldı*).
@@ -343,6 +344,10 @@ hikâye, her birinin başlık/özeti ve son 5 haberinin **AI satırı** (yayınc
 Kod V1–V10 ile doğrular. (2) *değerlendirme*: bu koşuda yeni haber alan aktif hikâyeler için tetik/işaret, gerilim yönü ve
 gerekirse başlık/özet güncellemesi. İkinci çağrı birincinin doğrulanmış sonucunu girdi alır.
 **Kuyruk (YM3):**
+- **Faz 1b uygulama notları (veri denetçisi, 2026-12-20):** kuyruk okuması da `baslik_ai_girdisi IS NOT NULL`
+  filtresini kullanır (metinsiz satır AI'a gitmez). Hikâyeye bağlama (`dunya_hikaye_haberleri` insert) ile haberin
+  `islem_sonucu=atandi` güncellemesi **tek işlemde** yapılır; aksi halde saklama sorgusu (`islem_sonucu ≠ atandi`) bağlı
+  bir haberi bağsız sanıp silebilir.
 - Bağlama çağrısı başarılıysa girdideki **her** haber `deneme_sayisi+1` alır.
 - Bir hikâyeye atanan haber `islem_sonucu=atandi` ve `islendi_zamani` alır.
 - Atanmayan ya da mükerrer reddine takılan haber, `deneme_sayisi` 3'e ulaşınca `eslesmedi` ile kapanır.
@@ -564,11 +569,15 @@ Bu sayfa nasıl çalışır ▸   [YasalFeragat]   Veri: GDELT Project ↗ · Fe
   ticari kullanımı ya da yapay zekâ ile işlemeyi kısıtladığı için liste küçük kaldı; hikâye özeti için gereken kaynak
   sayısına ulaşılamayabilir." (değilse "Kullanım şartı henüz okunamayanlar (başlık metni saklanmıyor, haberleri yalnız sayılıyor): …"); yasaklı gerekçesi "…ya da şartları belirsiz
   olduğu için kullanılmayan"; hikâye paragrafı "Haber hikâyeleri bu aşamada yok." + ölçüm durumu (başlamadı /
-  ölçülüyor / tamamlandı, sonuç değerlendiriliyor) + şart cümlesi; kimlik birleştirme kuralı; sayaçlar: **"Son 24 saatte işlenen GDELT haberi: N · kullanılmayan
-  yayıncılardan atılan: y · tanınmış yayından gelen (başlık metni olmadan): M · AI kuyruğuna alınan GDELT haberi (başlık
-  metni saklanabilen yayınlardan): K · AI kuyruğuna alınan resmi kurum yayını: R · AI kuyruğunda bekleyen (metni olan,
-  GDELT + resmi): Q · bayat düşen (GDELT + resmi): b · kaçırılan dosya: d · son 7 günde aday konu: a · yalnız resmi
-  kaynaklarla aday konu: ar"** (iki aday konu sayısı 7 gün dolana kadar "ölçüm sürüyor (başlangıç: <tarih>)"; son 24 saatte tamamlanmış koşu yoksa sayaçlar yerine "veri yok"); 2 farklı kaynak kuralı; katalog; "belirgin"
+  ölçülüyor / tamamlandı, sonuç değerlendiriliyor) + şart cümlesi ("en az 2 farklı kaynaktan (tanınmış yayın ya da resmi kurum)"); kimlik birleştirme kuralı; sayaçlar
+  bloğu şu cümleyle başlar: "Bu aşamada ayrılan haberler işlenmiyor; hikâye aşaması açılmazsa süresi dolunca 'bayat
+  düşen' sayılır."; sayaçlar: **"Son 24 saatte işlenen GDELT haberi: N · kullanılmayan
+  yayıncılardan atılan: y · tanınmış yayından gelen (başlık metni olmadan): M · hikâye aşaması için ayrılan GDELT haberi
+  (başlık metni saklanabilen yayınlardan): K (hiçbir yayının şartı okunamadıysa sayı yerine "— (şu an başlık metni
+  saklanabilen yayın yok)") · hikâye aşaması için ayrılan resmi kurum yayını: R · ayrılmış, bekleyen (metni olan,
+  GDELT + resmi): Q · bayat düşen (GDELT + resmi): b · kaçırılan dosya: d · son 7 günde aday konu (tanınmış GDELT
+  yayınları; başlık metni saklanmadığı için şu an hikâyeye dönüşemez): a · yalnız resmi kaynaklarla aday konu: ar"**
+  (parantezin ikinci kısmı yalnız hiçbir yayının şartı okunamadıysa) (iki aday konu sayısı 7 gün dolana kadar "ölçüm sürüyor (başlangıç: <tarih>)"; son 24 saatte tamamlanmış koşu yoksa sayaçlar yerine "veri yok"); 2 farklı kaynak kuralı; katalog; "belirgin"
   tanımı; ~39 gün sınırı; şans payı; turizm sınırı.
 - Gerilim rozeti nötr token + ok (getiri rengi yok); gerekçe ve dayanak aynı ağırlıkta (İ4). AI metni "✦ AI", ölçüm "kod
   ölçümü" etiketli (İ6). Tazelik parça bazında (BM2); gerilim yönü ve etki yolları kendi değerlendirme zamanını taşır (BM1).
@@ -589,7 +598,8 @@ Bu sayfa nasıl çalışır ▸   [YasalFeragat]   Veri: GDELT Project ↗ · Fe
   özetinde rakam yalnız kaynak başlığında varsa (V6).
 - **İ6:** talimat dosyası İ6 listesine; AI metni "✦ AI özeti" etiketli. **İ7:** kanal, gösterge, ölçüm dili. **İ8:**
   `YasalFeragat`. **İ9:** "önceden yakalar" iddiası yok; şans payı ölçümün yanında kaydedilir.
-- **Telif/lisans (ilke dışı, ürün riski):** üçüncü taraf başlığı gizli AI girdisi olarak saklanıyor → açık soru 1.
+- **Telif/lisans (ilke dışı, ürün riski):** şartı okunamayan yayının başlık metni saklanmaz (açık soru 1, 2026-12-20
+  kararı); yalnız resmi akışın ve `okundu_uygun` yayının metni 30 gün gizli AI girdisi olarak tutulur, gösterilmez.
 
 ## Güvenlik yüzeyi (route → yetki sınıfı)
 - `GET /api/cron/dunya-gundemi?part=…` → **cron**. İlk deyim `requireCron`, `part` zod ile doğrulanır. `cron-guard`
@@ -639,6 +649,11 @@ Bu sayfa nasıl çalışır ▸   [YasalFeragat]   Veri: GDELT Project ↗ · Fe
 - **Faz 1a 🔵 KISMİ (2026-12-20, kod tamam):** 8 tablo migration'ı (kullanıcı çalıştıracak), `topla`, okuma ucu,
   `/makro/dunya` (resmi akış listesi, tazelik, iki not, "Nasıl çalışır" sayaçları), Piyasa "Dünya" bağlantısı. Bekleyen:
   migration + deploy + 7 günlük ölçüm.
+  - **Dağıtım sırası (runbook):** (1) kullanıcı `20261220_dunya_gundemi.sql`'i SQL Editor'da çalıştırır ve kontrol
+    SELECT'ini doğrular; (2) **ancak sonra** deploy edilir. Tersi olursa (kod önce) `varlik_gruplari` sütunu olmadığı
+    için `dunya_haberleri`'ne her yazım reddedilir (resmi ve GKG kayıtları hiç saklanmaz, GKG dosyaları deneme
+    sayısıyla kaçırılana düşer). Migration geç çalıştırıldıysa kaçırılan dosyalar geri gelmez; 7 günlük ölçüm migration
+    sonrasından başlatılır.
   - **Denetçi DÜZELT turu (2026-12-20):** ölçülemeyen kuyruk / aday küme `null` (0 değil); hiç denenmeden pencereden
     düşen damgalar `kacirilan` (pencere öncesi son kayıtlı damgadan pencere başına kadar boşluk, en çok 30 gün); GKG dosya
     hatası `gkg_dosya` kodu + ekranda "GDELT dosyaları" uyarısı; tazelik yalnız veri alınan koşuyla ilerler

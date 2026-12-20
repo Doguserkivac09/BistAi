@@ -54,7 +54,7 @@ export interface DunyaSayaclari {
   kuyrugaAlinan: number
   kuyrugaAlinanResmi: number
   bayat: number; kacirilanDosya: number
-  /** Bekleyen GDELT haberi; ölçülemediyse null. */
+  /** Metni olan bekleyen (GDELT + resmi); ölçülemediyse null. */
   kuyruk: number | null
   adayKume7g: number | null
   /** Yalnız resmi kaynaklarla aday küme (BM-1). */
