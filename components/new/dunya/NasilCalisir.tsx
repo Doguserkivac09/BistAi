@@ -68,7 +68,8 @@ export function NasilCalisir({ sayaclar, olcum }: { sayaclar: DunyaSayaclari | n
         </p>
         <p>
           <span className="font-semibold text-ink">Haber hikâyeleri bu aşamada yok.</span> {OLCUM_CUMLESI[olcumAsamasi(olcum)]}
-          Şart: haftada en az 5 kez, aynı konuda en az 2 farklı kaynaktan (tanınmış yayın ya da resmi kurum) haber gelmesi. Bu şart sağlanmazsa
+          Şart: haftada en az 5 kez, aynı konuda en az 2 farklı tanınmış yayından ya da en az 2 farklı resmi kurumdan haber gelmesi
+          (iki grup ayrı sayılır; karışık kaynaklı konular bu ölçüde sayılmaz). Bu şart sağlanmazsa
           hikâye özeti yayınlanmaz.
         </p>
         {sayaclar === null ? (

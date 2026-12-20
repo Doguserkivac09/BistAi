@@ -169,10 +169,11 @@ describe('NasilCalisir', () => {
       TANINMIS_YAYINLAR[0].sart = eski
     }
   })
-  it('hikâye şartı: en az 2 farklı kaynak (tanınmış yayın ya da resmi kurum)', () => {
+  it('hikâye şartı ölçülen iki sayıyla aynı: 2 tanınmış yayın ya da 2 resmi kurum, karma küme sayılmaz', () => {
     const t = metin(r(SAYAC))
-    assert.match(t, /en az 2 farklı kaynaktan \(tanınmış yayın ya da resmi kurum\)/)
-    assert.ok(!t.includes('en az 2 farklı tanınmış kaynaktan'))
+    assert.match(t, /en az 2 farklı tanınmış yayından ya da en az 2 farklı resmi kurumdan/)
+    assert.match(t, /karışık kaynaklı konular bu ölçüde sayılmaz/)
+    assert.ok(!t.includes('(tanınmış yayın ya da resmi kurum)'))
   })
   it('7: bayat düşen sayacı GDELT + resmi olarak etiketli', () => {
     assert.match(metin(r(SAYAC)), /bayat düşen \(GDELT \+ resmi\): 3/)

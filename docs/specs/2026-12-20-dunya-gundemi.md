@@ -346,8 +346,9 @@ gerekirse başlık/özet güncellemesi. İkinci çağrı birincinin doğrulanmı
 **Kuyruk (YM3):**
 - **Faz 1b uygulama notları (veri denetçisi, 2026-12-20):** kuyruk okuması da `baslik_ai_girdisi IS NOT NULL`
   filtresini kullanır (metinsiz satır AI'a gitmez). Hikâyeye bağlama (`dunya_hikaye_haberleri` insert) ile haberin
-  `islem_sonucu=atandi` güncellemesi **tek işlemde** yapılır; aksi halde saklama sorgusu (`islem_sonucu ≠ atandi`) bağlı
-  bir haberi bağsız sanıp silebilir.
+  `islem_sonucu=atandi` güncellemesi **tek işlemde** yapılır. Gerekçe: saklama bağlı satırı silmez (bağı
+  `dunya_hikaye_haberleri`'nden ayrıca okur), ama bağlı olup `atandi` almamış, başlığı NULL'lanmış satırlar 2000'lik
+  saklama aday penceresini doldurur ve saklama ilerlemez (D12).
 - Bağlama çağrısı başarılıysa girdideki **her** haber `deneme_sayisi+1` alır.
 - Bir hikâyeye atanan haber `islem_sonucu=atandi` ve `islendi_zamani` alır.
 - Atanmayan ya da mükerrer reddine takılan haber, `deneme_sayisi` 3'e ulaşınca `eslesmedi` ile kapanır.
@@ -666,7 +667,9 @@ Bu sayfa nasıl çalışır ▸   [YasalFeragat]   Veri: GDELT Project ↗ · Fe
     `baslik_ai_girdisi` NULL, `varlik_gruplari` sütunu (migration'da, anon GRANT'i yok), aday küme varlık gruplarından,
     AI kuyruğu yalnız metinli satır, `aday_kume_7g_resmi` ölçüsü; durum satırında kuyruk yok ve hikâye cümlesi vaatsiz;
     Türk basını notu ve tanınmış liste paragrafı "başlık metni saklanmıyor, yalnız sayılıyor".
-- **Faz 1b geçiş şartı:** Faz 1a'da "≥2 tanınmış kimlikten gelen ilgili hikâye adayı" **haftada ≥5** olmalı. **<5 ise Faz
+- **Faz 1b geçiş şartı:** Faz 1a'da "≥2 tanınmış kimlikten gelen ilgili hikâye adayı" **haftada ≥5** olmalı
+  (`aday_kume_7g`). Ayrı ölçü olarak "≥2 resmi kurumdan aday" da (`aday_kume_7g_resmi`) raporlanır; karma (tanınmış +
+  resmi) küme ölçülmez ve ekran metni de bunu söyler (veri denetçisi, 2026-12-20). **<5 ise Faz
   1b yayınlanmaz ve kullanıcıya sorulur; kural (tanınmış liste, ≥2 kimlik, birleştirme) gevşetilmez.**
 - **Faz 1b:** `hikaye`, AI + V1–V10, hikâyeler, gerilim yönü, etki yolları. **Faz 2:** `lib/olay-calismasi.ts`, `olcum`,
   grup/endeks/gösterge ölçümü, istatistik denetçisi. **Faz 3:** hisse düzeyi (yalnız ölçüm bölümünde) + Hisse Detay kartı.
