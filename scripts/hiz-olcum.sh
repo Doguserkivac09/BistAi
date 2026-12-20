@@ -23,3 +23,5 @@ olc "api /api/fonlar" "/api/fonlar"
 olc "api /api/haber" "/api/haber"
 olc "api /api/ohlcv THYAO" "/api/ohlcv?symbol=THYAO&interval=1d&days=90"
 olc "api /api/symbol-search" "/api/symbol-search?q=THY"
+# JWT imza türü (herkese açık JWKS): boş liste → simetrik HS256 (getClaims ağa düşer); dolu → asimetrik (yerel doğrulama)
+echo "JWKS: $(curl -s -m 10 https://atdhhojyrsrtptwyhhkl.supabase.co/auth/v1/.well-known/jwks.json | python3 -c 'import sys,json; d=json.load(sys.stdin); print(len(d.get("keys",[])), [k.get("alg") for k in d.get("keys",[])])' 2>&1)"
