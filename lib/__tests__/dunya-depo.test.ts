@@ -1,0 +1,71 @@
+/**
+ * Dünya Gündemi — Supabase deposu: `{error}` dalları (M4) ve kilit (YM4). Sahte sorgu kurucusuyla; ağ yok.
+ */
+import { describe, it } from 'node:test'
+import assert from 'node:assert/strict'
+import type { SupabaseClient } from '@supabase/supabase-js'
+
+import { DepoHatasi, supabaseToplaDepo } from '../dunya-gundemi/depo'
+
+type Yanit = { data: unknown; error: { code?: string; message?: string } | null }
+
+/** Her `from(tablo)` çağrısı için sıradaki yanıtı döndüren zincirlenebilir sahte istemci. */
+function sahteIstemci(yanitlar: Record<string, Yanit[]>, kayit: { tablo: string; islem: string; arg?: unknown }[] = []) {
+  const kurucu = (tablo: string) => {
+    const zincir: Record<string, unknown> = {}
+    const yontemler = ['select', 'insert', 'update', 'upsert', 'delete', 'eq', 'neq', 'in', 'lt', 'lte', 'gte', 'gt', 'is', 'not', 'order', 'limit', 'range', 'single', 'maybeSingle']
+    for (const y of yontemler) {
+      zincir[y] = (arg?: unknown) => {
+        kayit.push({ tablo, islem: y, arg })
+        return zincir
+      }
+    }
+    zincir.then = (coz: (v: Yanit) => unknown, red: (e: unknown) => unknown) => {
+      const s = yanitlar[tablo]?.shift() ?? { data: [], error: null }
+      return Promise.resolve(s).then(coz, red)
+    }
+    return zincir
+  }
+  return { from: kurucu } as unknown as SupabaseClient
+}
+
+const SIMDI = new Date('2026-12-20T14:20:00Z')
+
+describe('kilitAl (YM4)', () => {
+  it('yarım kalan koşu önce kapatılır, sonra insert; başarılıysa kosuId', async () => {
+    const kayit: { tablo: string; islem: string; arg?: unknown }[] = []
+    const d = supabaseToplaDepo(sahteIstemci({ dunya_kosular: [{ data: null, error: null }, { data: { id: 'k1' }, error: null }] }, kayit), 120)
+    assert.deepEqual(await d.kilitAl(SIMDI), { durum: 'alindi', kosuId: 'k1' })
+    const islemler = kayit.filter((k) => ['update', 'insert'].includes(k.islem)).map((k) => k.islem)
+    assert.deepEqual(islemler, ['update', 'insert'])
+  })
+  it('23505 → mesgul (koşu atlanır)', async () => {
+    const d = supabaseToplaDepo(sahteIstemci({ dunya_kosular: [{ data: null, error: null }, { data: null, error: { code: '23505' } }] }), 120)
+    assert.deepEqual(await d.kilitAl(SIMDI), { durum: 'mesgul' })
+  })
+  it('başka DB hatası → hata (başarısız)', async () => {
+    const d = supabaseToplaDepo(sahteIstemci({ dunya_kosular: [{ data: null, error: null }, { data: null, error: { code: '42P01' } }] }), 120)
+    assert.deepEqual(await d.kilitAl(SIMDI), { durum: 'hata' })
+    const d2 = supabaseToplaDepo(sahteIstemci({ dunya_kosular: [{ data: null, error: { code: '57014' } }] }), 120)
+    assert.deepEqual(await d2.kilitAl(SIMDI), { durum: 'hata' })
+  })
+})
+
+describe('{error} dalları fırlatır (sessiz hata yok)', () => {
+  it('haberEkle: upsert hatası DepoHatasi; başarıda eklenen sayısı', async () => {
+    const kayit: { tablo: string; islem: string; arg?: unknown }[] = []
+    const d = supabaseToplaDepo(sahteIstemci({ dunya_haberleri: [{ data: null, error: { code: '23514', message: 'gizli ayrıntı' } }, { data: [{ id: 'a' }, { id: 'b' }], error: null }] }, kayit), 120)
+    const k = { kaynak_turu: 'resmi' as const, url: 'https://www.federalreserve.gov/a', alan_adi: 'www.federalreserve.gov', yayinci_kimligi: 'fed', dil: 'en', temalar: [], ulke_kodlari: [], haber_zamani: SIMDI.toISOString(), gkg_damga: null, baslik_hash: 'x', baslik_ai_girdisi: 'A', baslik_gosterilir: 'A' }
+    await assert.rejects(d.haberEkle([k]), (e: unknown) => e instanceof DepoHatasi && e.kod === '23514' && !e.message.includes('gizli'))
+    assert.equal(await d.haberEkle([k]), 2)
+    const upsert = kayit.find((x) => x.islem === 'upsert')
+    assert.ok(upsert)
+  })
+  it('dosyaYaz, kosuBitir, bayatYap hatası fırlatır', async () => {
+    const hata = { data: null, error: { code: 'XX000' } }
+    const d = supabaseToplaDepo(sahteIstemci({ dunya_gkg_dosyalari: [hata], dunya_kosular: [hata], dunya_haberleri: [hata] }), 120)
+    await assert.rejects(d.dosyaYaz({ damga: '20261220141500', durum: 'islendi', deneme: 0, satir_sayisi: 1, saklanan_sayisi: 0, zip_bayt: 1, md5_dogrulandi: null, son_deneme: '' }), DepoHatasi)
+    await assert.rejects(d.kosuBitir('k', 'tam', { resmi: {}, gkg: {} as never, lastupdate: 'tamam', hata_kodlari: [] }, null), DepoHatasi)
+    await assert.rejects(d.bayatYap(['a'], SIMDI), DepoHatasi)
+  })
+})
