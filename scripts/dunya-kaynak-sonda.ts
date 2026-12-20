@@ -13,7 +13,8 @@
 
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { inflateRawSync } from 'node:zlib'
+import { gzipSync, inflateRawSync } from 'node:zlib'
+import { createHash } from 'node:crypto'
 
 const CIKTI = process.argv[2] ?? 'dunya-sonda'
 const HAM = join(CIKTI, 'ham')
@@ -436,7 +437,136 @@ async function gkg24() {
   console.log(`Türkiye konumlu:\n  ` + trOrnek.join('\n  '))
 }
 
+// Faz 1a başı ek sonda (spec "Fazlar"): EC/OFAC/EIA fixture'ları, lastupdate.txt, 20 satırlık GKG fixture'ı
+// (PAGE_TITLE ve alıntılar sentetik metinle değiştirilir), gerçek GDELT zip başlık bayrakları, MD5 kontrolü,
+// 24 saatlik kaynak listesi (Ek A genişletmesi için) ve Ek A yayıncılarının şart sayfaları.
+// Fixture'lar loga gzip+base64 parçaları olarak yazılır (sekme ve uzun satırlar bozulmasın).
+function fixtureLogla(ad: string, metin: string) {
+  const b64 = gzipSync(Buffer.from(metin, 'utf8')).toString('base64')
+  console.log(`<<<FIXTURE ${ad} bayt=${Buffer.byteLength(metin)} b64=${b64.length}>>>`)
+  for (let i = 0; i < b64.length; i += 2000) console.log('FX ' + b64.slice(i, i + 2000))
+  console.log(`<<<FIXTURE-SON ${ad}>>>`)
+}
+
+function zipBasliklari(buf: Buffer): string {
+  // Merkezi dizin girişlerini sayar; yöntem, bayrak, boyutlar ve ZIP64 işareti.
+  let eocd = -1
+  for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65_557); i--) {
+    if (buf.readUInt32LE(i) === 0x06054b50) { eocd = i; break }
+  }
+  if (eocd < 0) return 'EOCD yok'
+  const giris = buf.readUInt16LE(eocd + 10)
+  const cd = buf.readUInt32LE(eocd + 16)
+  const yontem = buf.readUInt16LE(cd + 10), bayrak = buf.readUInt16LE(cd + 8)
+  const sikisik = buf.readUInt32LE(cd + 20), acik = buf.readUInt32LE(cd + 24)
+  const yerel = buf.readUInt32LE(cd + 42)
+  const yerelBayrak = buf.readUInt16LE(yerel + 6), yerelSikisik = buf.readUInt32LE(yerel + 18)
+  const zip64 = sikisik === 0xffffffff || acik === 0xffffffff || yerel === 0xffffffff
+  return `giris=${giris} yontem=${yontem} bayrak=0x${bayrak.toString(16)} yerelBayrak=0x${yerelBayrak.toString(16)} ` +
+    `sikisik=${sikisik} yerelSikisik=${yerelSikisik} acik=${acik} zip64=${zip64} cdOfset=${cd} ad=${buf.toString('utf8', cd + 46, cd + 46 + buf.readUInt16LE(cd + 28))}`
+}
+
+const EK_A_ALANLAR = [
+  'livemint.com', 'hindustantimes.com', 'thehindu.com', 'thehindubusinessline.com', 'jpost.com', 'moneycontrol.com',
+  'indiatimes.com', 'business-standard.com', 'arabnews.com', 'aawsat.com', 'thedailystar.net', 'freemalaysiatoday.com',
+  'tribuneindia.com', 'tribune.com.pk', 'manilatimes.net', 'gdnonline.com', 'businesstoday.in', 'thenationalnews.com',
+  'middleeasteye.net', 'al-monitor.com', 'hurriyetdailynews.com',
+]
+const YASAKLI_ALANLAR = ['aa.com.tr', 'dunya.com', 'france24.com', 'bbc.com', 'bbc.co.uk', 'cnbc.com', 'un.org', 'aljazeera.com', 'trthaber.com', 'trtworld.com', 'bloomberght.com']
+const sonekEslesir = (host: string, alanlar: string[]) => alanlar.some((a) => host === a || host.endsWith('.' + a))
+
+async function faz1a() {
+  // 1) Resmi akış fixture'ları (başlık + ilk 3 öğe)
+  for (const [ad, url] of RESMI_AKISLAR) {
+    const g = await getir(url)
+    console.log(`${ad}: http=${g.http} bayt=${g.govde.length} ${g.hata ?? ''}`)
+    if (g.http === 200) fixtureLogla(ad, fixtureKes(g.govde))
+  }
+  // 2) lastupdate.txt (https)
+  const lu = await getir('https://data.gdeltproject.org/gdeltv2/lastupdate.txt')
+  console.log(`lastupdate: http=${lu.http} ${lu.hata ?? ''}`)
+  fixtureLogla('lastupdate', lu.govde)
+  const gkgSatir = lu.govde.split('\n').find((l) => l.includes('.gkg.csv.zip')) ?? ''
+  const [boyutStr, md5Bek] = gkgSatir.trim().split(' ')
+  const son = /\/(\d{14})\.gkg\.csv\.zip/.exec(gkgSatir)?.[1]
+  if (!son) throw new Error('lastupdate okunamadı')
+  // 3) 96 dosya: zip başlık bayrakları dağılımı + kaynak listesi; en son dosyada MD5 + fixture
+  const zamanlar = gkgZamanlari(son, Number(process.env.GKG_DOSYA ?? 96))
+  const bayrakDag: Record<string, number> = {}
+  const kaynakIlgili: Record<string, number> = {}, kaynakTum: Record<string, number> = {}
+  let ekA = 0, yasakli = 0, ilgiliToplam = 0, toplam = 0, hata = 0
+  let fixtureSatirlari: string[] = []
+  for (const z of zamanlar) {
+    try {
+      const y = await fetch(`https://data.gdeltproject.org/gdeltv2/${z}.gkg.csv.zip`, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(60_000), redirect: 'error' })
+      if (y.status !== 200) { hata++; console.log(`${z}: http=${y.status}`); continue }
+      const zip = Buffer.from(await y.arrayBuffer())
+      const bilgi = zipBasliklari(zip)
+      const anahtar = bilgi.replace(/sikisik=\d+ yerelSikisik=\d+ acik=\d+ /, '').replace(/cdOfset=\d+ ad=\S+/, '')
+      say(bayrakDag, anahtar)
+      if (z === son) {
+        const md5 = createHash('md5').update(zip).digest('hex')
+        console.log(`EN SON ${z}: ${bilgi} · lastupdate boyut=${boyutStr} gerçek=${zip.length} · md5 bek=${md5Bek} gerçek=${md5} eşit=${md5 === md5Bek}`)
+      }
+      const satirlar = zipAc(zip).toString('utf8').split('\n').filter(Boolean)
+      for (const satir of satirlar) {
+        const f = satir.split('\t'); if (f.length !== 27) continue
+        toplam++
+        const host = hostOf(f[4]).toLowerCase()
+        say(kaynakTum, f[3])
+        const ilg = [...new Set(f[7].split(';').filter(Boolean))].filter((t) => ILGILI_TEMA.test(t))
+        if (sonekEslesir(host, YASAKLI_ALANLAR)) yasakli++
+        if (ilg.length >= 2) { ilgiliToplam++; say(kaynakIlgili, f[3]); if (sonekEslesir(host, EK_A_ALANLAR)) ekA++ }
+      }
+      if (z === son) {
+        const ekAIlgili = satirlar.filter((s) => { const f = s.split('\t'); return f.length === 27 && sonekEslesir(hostOf(f[4]).toLowerCase(), EK_A_ALANLAR) })
+        const yasak = satirlar.filter((s) => { const f = s.split('\t'); return f.length === 27 && sonekEslesir(hostOf(f[4]).toLowerCase(), YASAKLI_ALANLAR) })
+        const ilgiliDiger = satirlar.filter((s) => { const f = s.split('\t'); return f.length === 27 && [...new Set(f[7].split(';'))].filter((t) => ILGILI_TEMA.test(t)).length >= 2 })
+        const diger = satirlar.filter((s) => s.split('\t').length === 27)
+        const secim = [...new Set([...ekAIlgili.slice(0, 8), ...yasak.slice(0, 3), ...ilgiliDiger.slice(0, 5), ...diger.slice(0, 20)])].slice(0, 20)
+        let n = 0
+        fixtureSatirlari = secim.map((s) => {
+          const f = s.split('\t')
+          n++
+          f[26] = f[26].replace(/<PAGE_TITLE>[\s\S]*?<\/PAGE_TITLE>/, `<PAGE_TITLE>SENTETIK_BASLIK_${n}</PAGE_TITLE>`)
+          // V2.1Quotations (alan 22) makale metninden alıntı taşır → sentetik
+          if (f[22]) f[22] = f[22].split('#').map((q) => (q.includes('|') ? q.replace(/\|[^|]*$/, '|SENTETIK_ALINTI') : q)).join('#')
+          return f.join('\t')
+        })
+      }
+    } catch (e) { hata++; console.log(`${z}: ${e instanceof Error ? e.message : e}`) }
+  }
+  console.log(`\n=== GKG 24s (https): dosya=${zamanlar.length} hata=${hata} satır=${toplam} ilgili=${ilgiliToplam} ekA-ilgili=${ekA} yasaklı=${yasakli}`)
+  console.log(`zip başlık dağılımı: ${JSON.stringify(bayrakDag)}`)
+  console.log(`ilgili ilk 300 kaynak: ${JSON.stringify(ilkN(kaynakIlgili, 300))}`)
+  console.log(`tüm ilk 150 kaynak: ${JSON.stringify(ilkN(kaynakTum, 150))}`)
+  fixtureLogla('gkg_20satir', fixtureSatirlari.join('\n') + '\n')
+  // 4) Ek A yayıncıları + Guardian şart sayfaları: ana sayfadaki şart/yasal bağlantılar izlenir
+  for (const alan of [...EK_A_ALANLAR, 'theguardian.com']) {
+    const ana = await getir(`https://www.${alan}/`)
+    const baglantilar = [...ana.govde.matchAll(/href="([^"]*(?:terms|condition|tos|legal|copyright|disclaimer|usage|policy)[^"]*)"/gi)]
+      .map((m) => { try { return new URL(m[1], `https://www.${alan}/`).toString() } catch { return '' } })
+      .filter((v, i, a) => v && a.indexOf(v) === i && !/privacy|cookie/i.test(v)).slice(0, 2)
+    console.log(`\n### ŞART ${alan} ana=${ana.http} ${ana.hata ?? ''} bağlantılar=${JSON.stringify(baglantilar)}`)
+    for (const u of baglantilar) {
+      const g = await getir(u)
+      const metin = metneCevir(g.govde)
+      console.log(`  sayfa ${u} http=${g.http} metin=${metin.length}`)
+      const pencereler: [number, number][] = []
+      for (const m of metin.matchAll(SART_RE)) {
+        const b = Math.max(0, m.index! - 250), e = Math.min(metin.length, m.index! + 250)
+        const sonP = pencereler[pencereler.length - 1]
+        if (sonP && b <= sonP[1]) sonP[1] = e
+        else pencereler.push([b, e])
+      }
+      for (const [b, e] of pencereler.slice(0, 10)) console.log(`    …${metin.slice(b, e)}…`)
+      await bekle(500)
+    }
+  }
+}
+
 async function main() {
+  if (process.env.SONDA_FAZ1A === '1') return faz1a()
   if (process.env.SONDA_GKG24 === '1') return gkg24()
   if (process.env.SONDA_SARTLAR === '1') return sartlar()
   if (process.env.SONDA_SADECE_RSS === '1') return sadeceRss()
