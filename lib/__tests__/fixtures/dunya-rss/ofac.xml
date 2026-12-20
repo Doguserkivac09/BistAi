@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ofac="http://www.treasury.gov/resource-center/sanctions/OFAC-Enforcement/Documents" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+<pubDate>31 Mar 2023 14:00:00 EDT</pubDate>
+		<title>OFAC RSS Feed</title>
+		<description>This feed allows users to subscribe to the latest OFAC actions via RSS.  The feed is updated everytime a new recent actions notice is released.</description>
+		<link>http://www.treasury.gov/resource-center/sanctions/OFAC-Enforcement/Pages/OFAC-Recent-Actions.aspx</link>
+		<ttl>30</ttl>
+		<language>en-us</language>
+		<webMaster>o_f_a_c@do.treas.gov (OFAC)</webMaster>
+
+
+                <item>
+                        <title>Counter Terrorism Designations</title>
+                        <description>OFAC has updated its SDN List.  Please visit the URL below to view this action</description>
+                        <pubDate>05 Jan 2023 10:30:00 EDT</pubDate>
+                        <link>https://home.treasury.gov/policy-issues/financial-sanctions/recent-actions/20230105</link>
+                        <guid isPermaLink="true"><![CDATA[https://home.treasury.gov/policy-issues/financial-sanctions/recent-actions/20230105]]></guid>
+                </item>
+<item>
+                        <title>Iran-related Designations and Designation Update; Non-Proliferation Designations and Designation Update; Russia-related Designation Update</title>
+                        <description>OFAC has updated its SDN List.  Please visit the URL below to view this action</description>
+                        <pubDate>06 Jan 2023 10:30:00 EDT</pubDate>
+                        <link>https://home.treasury.gov/policy-issues/financial-sanctions/recent-actions/20230106</link>
+                        <guid isPermaLink="true"><![CDATA[https://home.treasury.gov/policy-issues/financial-sanctions/recent-actions/20230106]]></guid>
+                </item>
+<item>
+                        <title>Issuance of Venezuela-related General License and Amended Frequently Asked Questions</title>
+                        <description>The Department of the Treasury's Office of Foreign Assets Control (OFAC) is issuing Venezuela-related General License 31B,
+                        "Certain Transactions Involving the IV Venezuelan National Assembly and Certain Other Persons."  OFAC is also amending several Frequently Asked Questions (522, 547, 660, 679, and 680).</description>
+                        <pubDate>09 Jan 2023 13:30:00 EDT</pubDate>
+                        <link>https://home.treasury.gov/policy-issues/financial-sanctions/recent-actions/20230109</link>
+                        <guid isPermaLink="true"><![CDATA[https://home.treasury.gov/policy-issues/financial-sanctions/recent-actions/20230109]]></guid>
+                </item>
+
+</channel>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</rss>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
