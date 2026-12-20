@@ -7,14 +7,14 @@ TABAN="$1"
 olc() { # ad url [ek başlıklar...]
   local ad="$1" url="$2"; shift 2
   for i in 1 2 3; do
-    cikti=$(curl -s -o /dev/null -D /tmp/h "$@" -w '%{http_code} %{time_starttransfer} %{time_total}' "$TABAN$url")
-    read -r kod ttfb top <<<"$cikti"
+    cikti=$(curl -s -o /dev/null -D /tmp/h "$@" -w '%{http_code} %{time_starttransfer} %{time_total} %{size_download}' "$TABAN$url")
+    read -r kod ttfb top boyut <<<"$cikti"
     vid=$(grep -i '^x-vercel-id' /tmp/h | tr -d '\r' | cut -d' ' -f2)
     cache=$(grep -i '^x-vercel-cache' /tmp/h | tr -d '\r' | cut -d' ' -f2)
-    printf '%-34s %-4s %7.0f %7.0f %-6s %s\n' "$ad" "$kod" "$(echo "$ttfb*1000" | bc)" "$(echo "$top*1000" | bc)" "${cache:--}" "$vid"
+    printf '%-34s %-4s %7.0f %7.0f %8s %-6s %s\n' "$ad" "$kod" "$(echo "$ttfb*1000" | bc)" "$(echo "$top*1000" | bc)" "$boyut" "${cache:--}" "$vid"
   done
 }
-printf '%-34s %-4s %7s %7s %-6s %s\n' ad http ttfb toplam cache x-vercel-id
+printf '%-34s %-4s %7s %7s %8s %-6s %s\n' ad http ttfb toplam bayt cache x-vercel-id
 RSC=(-H 'RSC: 1')
 for s in /giris /makro /fonlar /yardim /sektorler; do olc "sayfa-html $s" "$s"; olc "sayfa-rsc $s" "$s" "${RSC[@]}"; done
 olc "api /api/macro" "/api/macro"

@@ -1,17 +1,31 @@
 name: Sayfa hızı ölçümü
-# Sayfa geçişi spec'i (docs/specs/2026-12-20-sayfa-gecisi.md) için önce/sonra ölçümü.
-# Yalnız herkese açık sayfalar, sayfa başına 3 istek (yük testi değil). Sır kullanmaz.
+# Sayfa geçişi spec'i (docs/specs/2026-12-20-sayfa-gecisi.md) Faz 2: sin1'e geçişten sonra canlı ölçüm.
+# Preview Vercel girişiyle korunduğu için ölçülemedi (2026-12-20, 48 deneme 302); geçiş öncesi canlı (iad1)
+# ölçümü koşu 50650350054'te. Yalnız herkese açık sayfa/API, her biri 3 istek (yük testi değil). Sır kullanmaz.
 on:
   workflow_dispatch:
   push:
-    branches: ['claude/sayfa-gecisi']
-    paths: ['.github/workflows/hiz-olcum.yml', 'scripts/hiz-olcum.sh']
+    branches: ['main']
+    paths: ['vercel.json']
 permissions:
   contents: read
 jobs:
   olcum:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - run: bash scripts/hiz-olcum.sh https://bistai.vercel.app
+      - name: Canlının sin1'de yayına çıkmasını bekle (en çok 12 dk)
+        run: |
+          for i in $(seq 1 48); do
+            kod=$(curl -s -o /dev/null -D /tmp/h -w '%{http_code}' "https://bistai.vercel.app/api/sectors")
+            vid=$(grep -i '^x-vercel-id' /tmp/h | tr -d '\r' | cut -d' ' -f2)
+            echo "deneme $i: $kod $vid"
+            case "$vid" in *sin1*) echo "canlı sin1'de"; exit 0;; esac
+            sleep 15
+          done
+          echo "canlı sin1'e geçmedi"
+      - name: Canlı ölçüm
+        run: bash scripts/hiz-olcum.sh https://bistai.vercel.app
+      - name: Ölçüm noktası
+        run: curl -s -m 10 https://ipinfo.io/json | python3 -c 'import sys,json; d=json.load(sys.stdin); print("runner:", d.get("city"), d.get("country"))' || true
