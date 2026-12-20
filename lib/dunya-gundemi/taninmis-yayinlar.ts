@@ -3,10 +3,11 @@
  * saklanır ve AI kuyruğuna girer; diğerleri yalnız sayılır. Aynı kuruluşun alan adları tek kimliktir (yayıncı grubu).
  * Ekleme/çıkarma gerekçesiyle spec Ek A'ya yazılır, sürüm artar, borsa müdürü görüşü alınır.
  *
- * Sürüm 1 (2026-12-20, Faz 1a sondası): şartı okunup "yalnız kişisel/ticari olmayan" çıkan HT Media, The Jerusalem
- * Post, Gulf Daily News, The National Ek B'ye taşındı. Moneycontrol (sınırda: yatırım tavsiyesi içeriği yoğun) spec'teki
- * seçenekle listeden çıkarıldı. Kalanların şart sayfası okunamadı ya da okunan metinde kullanım maddesi bulunmadı →
- * `okunmadi` (ekranda "Nasıl çalışır"da adıyla listelenir).
+ * Sürüm 1 (2026-12-20, Faz 1a sondası, koşular 50635460587 · 50635856562 · 50636808464): şart sayfası okunup
+ * "yalnız kişisel/ticari olmayan kullanım" ya da "önceden yazılı izin" çıkan 9 yayıncı Ek B'ye taşındı (HT Media,
+ * The Jerusalem Post, Gulf Daily News, The National, The Hindu, The Times of India, Business Standard, The Express
+ * Tribune, The Manila Times, Business Today). Moneycontrol (sınırda; ayrıca AI eğitimi yazılı izne bağlı) çıkarıldı.
+ * Kalan 7 kimliğin şart sayfası bulunamadı/okunamadı ya da okunan metinde kullanım maddesi yok → `okunmadi`.
  */
 import { alanEslesir } from './alan-adi'
 
@@ -22,19 +23,13 @@ export interface TaninmisYayin {
 }
 
 export const TANINMIS_YAYINLAR: TaninmisYayin[] = [
-  { kimlik: 'thehindu', ad: 'The Hindu', alanlar: ['thehindu.com', 'thehindubusinessline.com'], dil: 'en', ulke: 'IN', sart: 'okunmadi' },
-  { kimlik: 'toi', ad: 'The Times of India', alanlar: ['indiatimes.com'], dil: 'en', ulke: 'IN', sart: 'okunmadi' },
-  { kimlik: 'business_standard', ad: 'Business Standard', alanlar: ['business-standard.com'], dil: 'en', ulke: 'IN', sart: 'okunmadi' },
-  { kimlik: 'srmg', ad: 'SRMG (Arab News, Asharq Al-Awsat)', alanlar: ['arabnews.com', 'aawsat.com'], dil: 'en', ulke: 'SA', sart: 'okunmadi' },
-  { kimlik: 'dailystar_bd', ad: 'The Daily Star', alanlar: ['thedailystar.net'], dil: 'en', ulke: 'BD', sart: 'okunmadi' },
-  { kimlik: 'fmt', ad: 'Free Malaysia Today', alanlar: ['freemalaysiatoday.com'], dil: 'en', ulke: 'MY', sart: 'okunmadi' },
-  { kimlik: 'tribune_in', ad: 'The Tribune', alanlar: ['tribuneindia.com'], dil: 'en', ulke: 'IN', sart: 'okunmadi' },
-  { kimlik: 'tribune_pk', ad: 'The Express Tribune', alanlar: ['tribune.com.pk'], dil: 'en', ulke: 'PK', sart: 'okunmadi' },
-  { kimlik: 'manilatimes', ad: 'The Manila Times', alanlar: ['manilatimes.net'], dil: 'en', ulke: 'PH', sart: 'okunmadi' },
-  { kimlik: 'businesstoday', ad: 'Business Today', alanlar: ['businesstoday.in'], dil: 'en', ulke: 'IN', sart: 'okunmadi' },
-  { kimlik: 'middleeasteye', ad: 'Middle East Eye', alanlar: ['middleeasteye.net'], dil: 'en', ulke: 'GB', sart: 'okunmadi' },
-  { kimlik: 'almonitor', ad: 'Al-Monitor', alanlar: ['al-monitor.com'], dil: 'en', ulke: 'US', sart: 'okunmadi' },
-  { kimlik: 'hurriyetdaily', ad: 'Hürriyet Daily News', alanlar: ['hurriyetdailynews.com'], dil: 'en', ulke: 'TR', sart: 'okunmadi' },
+  { kimlik: 'srmg', ad: 'SRMG (Arab News, Asharq Al-Awsat)', alanlar: ['arabnews.com', 'aawsat.com'], dil: 'en', ulke: 'Suudi Arabistan', sart: 'okunmadi' },
+  { kimlik: 'dailystar_bd', ad: 'The Daily Star', alanlar: ['thedailystar.net'], dil: 'en', ulke: 'Bangladeş', sart: 'okunmadi' },
+  { kimlik: 'fmt', ad: 'Free Malaysia Today', alanlar: ['freemalaysiatoday.com'], dil: 'en', ulke: 'Malezya', sart: 'okunmadi' },
+  { kimlik: 'tribune_in', ad: 'The Tribune', alanlar: ['tribuneindia.com'], dil: 'en', ulke: 'Hindistan', sart: 'okunmadi' },
+  { kimlik: 'middleeasteye', ad: 'Middle East Eye', alanlar: ['middleeasteye.net'], dil: 'en', ulke: 'Birleşik Krallık', sart: 'okunmadi' },
+  { kimlik: 'almonitor', ad: 'Al-Monitor', alanlar: ['al-monitor.com'], dil: 'en', ulke: 'ABD', sart: 'okunmadi' },
+  { kimlik: 'hurriyetdaily', ad: 'Hürriyet Daily News', alanlar: ['hurriyetdailynews.com'], dil: 'en', ulke: 'Türkiye', sart: 'okunmadi' },
 ]
 
 export function taninmisKimlik(host: string): TaninmisYayin | null {

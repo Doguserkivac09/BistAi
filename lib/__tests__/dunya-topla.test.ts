@@ -20,7 +20,6 @@ const RSS: Record<string, Buffer> = {
   fed: readFileSync(join(KOK, 'lib/__tests__/fixtures/dunya-rss/fed_press.xml')),
   ecb: readFileSync(join(KOK, 'lib/__tests__/fixtures/dunya-rss/ecb_press.xml')),
   ab_komisyonu: readFileSync(join(KOK, 'lib/__tests__/fixtures/dunya-rss/ec_press.xml')),
-  ofac: readFileSync(join(KOK, 'lib/__tests__/fixtures/dunya-rss/ofac.xml')),
   eia: readFileSync(join(KOK, 'lib/__tests__/fixtures/dunya-rss/eia.xml')),
 }
 const L = '20261220141500'
@@ -171,7 +170,8 @@ describe('topla — temel akış', () => {
     const o = ortam()
     const r = await calistir(o)
     const g = r.kaynakDurumu!.gkg
-    assert.equal(g.yasakli, 48 * 3)
+    // Fixture'daki 20 satırın 7'si Ek B'de (bbc.co.uk ×3, thehindu.com ×4).
+    assert.equal(g.yasakli, 48 * 7)
     assert.equal(g.satir, 48 * 21)
     assert.equal(g.taninmis, 48)
     const resmi = [...o.depo.haberler.values()].filter((h) => h.kaynak_turu === 'resmi')
@@ -179,11 +179,16 @@ describe('topla — temel akış', () => {
     for (const h of resmi) assert.equal(h.baslik_gosterilir, h.baslik_ai_girdisi)
     for (const h of o.depo.haberler.values()) if (h.kaynak_turu === 'gdelt') assert.equal(h.baslik_gosterilir, null)
   })
-  it('OFAC fixture\'ı 2023 tarihli → "eski", saklanmaz; koşu kismi', async () => {
+  it('tüm kaynaklar tamamsa koşu tam; 30 günden eski öğeli akış "eski" sayılır, saklanmaz, koşu kismi', async () => {
     const o = ortam()
-    const r = await calistir(o)
-    assert.equal(r.kaynakDurumu!.resmi.ofac?.durum, 'eski')
+    assert.equal((await calistir(o)).durum, 'tam')
+    const o2 = ortam()
+    const eskiEia = RSS.eia.toString('latin1').replace(/Dec 2026/g, 'Oct 2025')
+    o2.resmiOzel.set('eia', () => new Response(new Uint8Array(Buffer.from(eskiEia, 'latin1'))))
+    const r = await calistir(o2)
+    assert.equal(r.kaynakDurumu!.resmi.eia?.durum, 'eski')
     assert.equal(r.kaynakDurumu!.resmi.fed?.durum, 'tamam')
+    assert.equal([...o2.depo.haberler.values()].filter((h) => h.yayinci_kimligi === 'eia').length, 0)
     assert.equal(r.durum, 'kismi')
   })
 })

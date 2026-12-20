@@ -12,8 +12,8 @@ const fx = (ad: string) => readFileSync(join(process.cwd(), 'lib/__tests__/fixtu
 const akis = (kimlik: string) => RESMI_AKISLAR.find((a) => a.kimlik === kimlik)!
 
 describe('resmi akış listesi', () => {
-  it('5 akış, hepsi https, kimlikler spec\'teki gibi', () => {
-    assert.deepEqual(RESMI_AKISLAR.map((a) => a.kimlik), ['fed', 'ecb', 'ab_komisyonu', 'ofac', 'eia'])
+  it('4 etkin akış (OFAC donmuş akış olarak çıkarıldı), hepsi https', () => {
+    assert.deepEqual(RESMI_AKISLAR.map((a) => a.kimlik), ['fed', 'ecb', 'ab_komisyonu', 'eia'])
     for (const a of RESMI_AKISLAR) assert.ok(a.url.startsWith('https://'), a.url)
   })
 })
@@ -43,7 +43,8 @@ describe('resmiAkisAyristir — gerçek fixture\'lar', () => {
     assert.match(r.ogeler[2].baslik, /€1\.55 billion/)
   })
   it('OFAC: hafta günü olmayan tarih ve EDT', () => {
-    const r = resmiAkisAyristir(xmlCoz(fx('ofac.xml')), akis('ofac'))
+    const ofac = { kimlik: 'ofac', ad: 'ABD Hazine (OFAC)', url: 'https://home.treasury.gov/system/files/126/ofac.xml', alanlar: ['treasury.gov'] }
+    const r = resmiAkisAyristir(xmlCoz(fx('ofac.xml')), ofac)
     assert.equal(r.ogeler.length, 3)
     assert.deepEqual(r.ogeler[0], {
       baslik: 'Counter Terrorism Designations',

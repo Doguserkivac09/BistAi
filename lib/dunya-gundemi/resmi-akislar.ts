@@ -1,13 +1,18 @@
 /**
- * Resmi akışlar (spec "Veri kaynakları": Fed, ECB, Avrupa Komisyonu, OFAC, EIA). Şartlar: kamu malı / serbest /
- * CC BY 4.0 — kaynak gösterilir. Başlıklar ekranda olduğu gibi ("resmi açıklama · EN") gösterilebilir.
- * Ayrıştırıcı yalnız gerçek fixture'larla yazıldı (`lib/__tests__/fixtures/dunya-rss/`).
+ * Resmi akışlar (spec "Veri kaynakları": Fed, ECB, Avrupa Komisyonu, EIA). Şartlar: kamu malı / serbest / CC BY 4.0 —
+ * kaynak gösterilir. Başlıklar ekranda olduğu gibi ("resmi açıklama · EN") gösterilebilir. Ayrıştırıcı yalnız gerçek
+ * fixture'larla yazıldı (`lib/__tests__/fixtures/dunya-rss/`). Faz 1a sondası (koşu 50636808464): dört akış da
+ * yönlendirmesiz 200 (`redirect: 'error'` güvenli).
+ *
+ * OFAC (`home.treasury.gov/system/files/126/ofac.xml`) spec'te vardı ama akış donmuş: 41 öğenin en yenisi
+ * 2023-03-31 (aynı koşu). Her koşuda "eski" uyarısı üretmemesi için etkin listeden çıkarıldı; fixture ayrıştırıcı
+ * testinde kalır. Yerine geçecek resmi kanal ayrıca aranır.
  */
 import { alanEslesir } from './alan-adi'
 import { hostAl, htmlTemizle, urlNormalize } from './metin'
 
 export interface ResmiAkis {
-  kimlik: 'fed' | 'ecb' | 'ab_komisyonu' | 'ofac' | 'eia'
+  kimlik: string
   ad: string
   url: string
   /** Öğe linklerinin izinli alan adları (nokta sınırlı sonek). */
@@ -18,7 +23,6 @@ export const RESMI_AKISLAR: ResmiAkis[] = [
   { kimlik: 'fed', ad: 'Fed', url: 'https://www.federalreserve.gov/feeds/press_all.xml', alanlar: ['federalreserve.gov'] },
   { kimlik: 'ecb', ad: 'ECB', url: 'https://www.ecb.europa.eu/rss/press.html', alanlar: ['ecb.europa.eu'] },
   { kimlik: 'ab_komisyonu', ad: 'Avrupa Komisyonu', url: 'https://ec.europa.eu/commission/presscorner/api/rss?language=en', alanlar: ['ec.europa.eu', 'commission.europa.eu'] },
-  { kimlik: 'ofac', ad: 'ABD Hazine (OFAC)', url: 'https://home.treasury.gov/system/files/126/ofac.xml', alanlar: ['treasury.gov'] },
   { kimlik: 'eia', ad: 'ABD EIA', url: 'https://www.eia.gov/rss/todayinenergy.xml', alanlar: ['eia.gov'] },
 ]
 

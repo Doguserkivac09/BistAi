@@ -3,6 +3,7 @@
  * metin (hata mesajı, URL, başlık) yok. Bu sütun anon'a açıktır (ekran tazelik ve sayaçları buradan okur).
  * Ayrıca devre kesici (D18) ve kilit sonucu sınıflaması (YM4).
  */
+import { RESMI_AKISLAR } from './resmi-akislar'
 
 export const RESMI_DURUM_KODLARI = ['tamam', 'bos', 'eski', 'http', 'zaman_asimi', 'ag', 'boyut', 'devre_kesik', 'bilinmeyen'] as const
 export type ResmiDurumKodu = (typeof RESMI_DURUM_KODLARI)[number]
@@ -39,7 +40,7 @@ export interface KaynakDurumu {
   hata_kodlari: HataKodu[]
 }
 
-const RESMI_KIMLIKLER = ['fed', 'ecb', 'ab_komisyonu', 'ofac', 'eia']
+const RESMI_KIMLIKLER = RESMI_AKISLAR.map((a) => a.kimlik)
 
 function sayi(v: unknown): number {
   return typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0

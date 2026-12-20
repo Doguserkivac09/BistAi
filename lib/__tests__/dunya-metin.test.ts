@@ -69,7 +69,7 @@ describe('yasakliMi (Ek B, kabul 7)', () => {
   })
   it('notun.org yasaklı değildir', () => {
     assert.equal(yasakliMi('notun.org'), false)
-    assert.equal(yasakliMi('www.thehindu.com'), false)
+    assert.equal(yasakliMi('www.arabnews.com'), false)
   })
   it('sürüm sayıdır', () => {
     assert.ok(Number.isInteger(YASAKLI_SURUMU) && YASAKLI_SURUMU >= 1)
@@ -77,12 +77,16 @@ describe('yasakliMi (Ek B, kabul 7)', () => {
 })
 
 describe('taninmisKimlik (Ek A, kabul 7)', () => {
-  it('www.thehindu.com → thehindu; businessline aynı kimlik (yayıncı grubu)', () => {
-    assert.equal(taninmisKimlik('www.thehindu.com')?.kimlik, 'thehindu')
-    assert.equal(taninmisKimlik('www.thehindubusinessline.com')?.kimlik, 'thehindu')
+  it('yayıncı grubu: arabnews.com ve english.aawsat.com aynı kimlik (srmg)', () => {
+    assert.equal(taninmisKimlik('www.arabnews.com')?.kimlik, 'srmg')
+    assert.equal(taninmisKimlik('english.aawsat.com')?.kimlik, 'srmg')
   })
-  it('evilthehindu.com tanınmış değil', () => {
-    assert.equal(taninmisKimlik('evilthehindu.com'), null)
+  it('nokta sınırlı sonek: evilarabnews.com tanınmış değil', () => {
+    assert.equal(taninmisKimlik('evilarabnews.com'), null)
+  })
+  it('şartı okunup Ek B\'ye taşınan yayıncı (thehindu.com) tanınmış değil, yasaklı', () => {
+    assert.equal(taninmisKimlik('www.thehindu.com'), null)
+    assert.equal(yasakliMi('www.thehindu.com'), true)
   })
   it('Ek B ile kesişim yok; ağ ailesi tanınmış listede yok', () => {
     for (const y of TANINMIS_YAYINLAR) {
@@ -101,6 +105,7 @@ describe('taninmisKimlik (Ek A, kabul 7)', () => {
       for (const a of y.alanlar) assert.equal(a, a.toLowerCase())
       assert.ok(['okunmadi', 'okundu_uygun'].includes(y.sart))
       assert.ok(/^[a-z]{2}$/.test(y.dil))
+      assert.ok(y.ulke.length > 0)
     }
     assert.ok(Number.isInteger(LISTE_SURUMU))
   })
