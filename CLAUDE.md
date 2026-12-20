@@ -66,8 +66,8 @@ dürüstlük, hesap/veri değiştiyse veri, route/auth/bağımlılık/env/DB de�
 
 ## Git akışı
 
-- `main` korumalı olacak: PR + CI `kontrol` işi yeşil olmadan merge yok (`docs/MAIN-KORUMASI.md` —
-  **repo sahibinin GitHub ayarı bekliyor**). Doğrudan `main`'e push yok, `--force` yok.
+- `main` korumalı (ruleset, 2026-12-16): PR + CI `kontrol` yeşil + dal güncel olmadan merge yok (`docs/MAIN-KORUMASI.md`).
+  Doğrudan `main`'e push yok, `--force` yok.
 - Özellik dalı → PR → yeşil CI → merge. Claude oturumları kendi `claude/...` dalında çalışır.
 - **Push öncesi kullanıcıya sor.** Commit stili: `feat(scope):`, `fix(scope):`, `refactor(scope):`, `docs:`, `test:`, `ci:`.
 
@@ -102,7 +102,7 @@ Build `.env.local` olmadan sahte env ile geçer (ci.yml'deki set).
 
 **Yeni tasarım (AppShell, açık/koyu tema):** Bugün v3 (`/bugun`, gözlem akışı — hüküm yok) ·
 Portföyüm hub · Fırsatlar (bakımda) · Piyasa hub (`/makro`) · AI Asistan (`/sohbet`) · Profil ·
-Giriş/Kayıt/Karşılama · Tarama · Sektör detay · AI Portföyleri · Yardım · Hisse Detay v2
+Giriş/Kayıt/Karşılama · Tarama · Sektör detay · AI Portföyleri (bakımda) · Yardım · Hisse Detay v2
 (sekmeli; Teknik/Temel native, Haberler eski bileşen) · VIOP hub (bakımda) · Fonlar + Fon detay.
 Eski tasarımda kalan sayfalar var (eski Navbar/Footer ile) — mimari envanterde kaldırma sırası çıkacak.
 
@@ -121,7 +121,8 @@ CDS ücretsiz kaynak yok (proxy etiketli) · yabancı takas ücretsiz kaynak yok
 RLS → AI bütçe → Next 15.5+ · Faz 2 dürüstlük: Landing uydurma sinyaller, Telegram, Hisse Detay hüküm kartları,
 LLM talimatları). **Sicil:** eşiği geçen kural yok; canlı ölçüm bekliyor (`scripts/sicil-olcum/`).
 Deneme spec'i `docs/specs/2026-12-13-hisse-detay-gozlem-karti.md` müdürlerden DÜZELT aldı.
-**G-1 cron kapısı:** 🔵 kod hazır (`lib/auth/guards.ts` `requireCron`, 40 cron + 4 dev), merge/deploy M-1/M-2 bekliyor —
+**2026-12-15/16:** ✅ AI Portföyleri bakım bayrağı arkasında (PR #20) · ✅ fiyat alarmı/bilanço e-postası `auth.users`'tan (PR #26; teslim canlıda doğrulanmadı) · ✅ DB temizliği (PR #25, canlıda; 435 → 378 MB) · ✅ ABD evreni koddan kaldırıldı (PR #21).
+**G-1 cron kapısı:** ✅ canlıda (2026-12-15, PR #19; `lib/auth/guards.ts` `requireCron`, yalnız Bearer; smoke 401/401 + 24 saat izleme temiz) —
 runbook `docs/denetim/2026-12-g1-deploy-runbook.md`. Sonrasında yerelde cron/dev uçları `.env.local`'da `CRON_SECRET` ister.
 
 ## Görev tamamlama kuralı
