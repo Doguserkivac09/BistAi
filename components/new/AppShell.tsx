@@ -10,14 +10,20 @@
  * Mobil (v3 bilgi mimarisi): alt panel 5 sekmeden **3 sekmeye** indi —
  * `Bugün · Portföyüm · Diğer`. "Diğer" alttan tam yükseklik bir pencere açar;
  * içinde tüm modüller gruplu düğmeler olarak durur (bkz. `DigerPenceresi`).
+ *
+ * Kalıcı kabuk (docs/specs/2026-12-20-sayfa-gecisi.md): `app/(uygulama)/layout.tsx` kabuğu
+ * BİR KEZ sarar; sayfa geçişinde menü/üst bar yerinde kalır, yalnız içerik değişir.
+ * `data-baglanma` kaç kez bağlandığını gösterir (e2e: iki geçişten sonra 1 kalmalı).
+ * Geçiş çizgisi ve `gecisBaslat()` bağlamı: `SayfaGecisiSaglayici`.
  */
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Wordmark } from '@/components/new/brand';
 import { SymbolSearch } from '@/components/new/SymbolSearch';
 import { MisafirSeridi } from '@/components/new/MisafirSeridi';
+import { SayfaGecisiSaglayici } from '@/components/new/SayfaGecisi';
 import { MAINTENANCE } from '@/lib/maintenance';
 import { borsaDurumu } from '@/lib/bugun-ozet';
 
@@ -191,7 +197,27 @@ function DigerPenceresi({ open, onClose }: { open: boolean; onClose: () => void 
   );
 }
 
+// Oturum (sekme) boyunca kabuğun kaç kez bağlandığı — yalnız test/teşhis için DOM'a yazılır.
+let kabukBaglanmaSayisi = 0;
+
+/**
+ * Gerçek bağlanmaları sayar. React StrictMode geliştirmede efekti iki kez çalıştırır ama
+ * ref'i korur; ref bayrağı bu sahte ikinci çalışmayı saymaz. Yeni bağlanma = yeni ref.
+ */
+function useBaglanmaSayaci(): number {
+  const sayildi = useRef(false);
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (sayildi.current) return;
+    sayildi.current = true;
+    kabukBaglanmaSayisi += 1;
+    setN(kabukBaglanmaSayisi);
+  }, []);
+  return n;
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
+  const baglanma = useBaglanmaSayaci();
   const pathname = usePathname();
   const isActive = (href: string) => pathname === href || pathname?.startsWith(href + '/');
   const [digerAcik, setDigerAcik] = useState(false);
@@ -216,106 +242,108 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     }`;
 
   return (
-    <div className="min-h-screen bg-page font-manrope text-ink">
-      {/* Misafir oturumunda en üstte uyarı + hesaba geçiş (yalnız misafirde görünür) */}
-      <MisafirSeridi />
-      <div className="mx-auto flex min-h-screen w-full lg:items-start lg:gap-2 lg:p-3">
-        {/* ── Sidebar (masaüstü): yuvarlak köşeli ayrı ada, sayfa ile kayar ── */}
-        <aside className="ie-glass hidden w-[230px] shrink-0 flex-col rounded-[24px] p-4 lg:flex lg:min-h-[calc(100vh-24px)]">
-          <Link href="/bugun" className="flex items-center px-2">
-            <Wordmark size={16} markSize={30} />
-          </Link>
+    <SayfaGecisiSaglayici>
+      <div data-testid="app-shell" data-baglanma={baglanma} className="min-h-screen bg-page font-manrope text-ink">
+        {/* Misafir oturumunda en üstte uyarı + hesaba geçiş (yalnız misafirde görünür) */}
+        <MisafirSeridi />
+        <div className="mx-auto flex min-h-screen w-full lg:items-start lg:gap-2 lg:p-3">
+          {/* ── Sidebar (masaüstü): yuvarlak köşeli ayrı ada, sayfa ile kayar ── */}
+          <aside className="ie-glass hidden w-[230px] shrink-0 flex-col rounded-[24px] p-4 lg:flex lg:min-h-[calc(100vh-24px)]">
+            <Link href="/bugun" className="flex items-center px-2">
+              <Wordmark size={16} markSize={30} />
+            </Link>
 
-          <nav className="mt-6 flex flex-col gap-0.5">
-            {SIDEBAR.map((it) => {
-              const active = isActive(it.href);
-              return (
-                <Link
-                  key={it.href}
-                  href={it.href}
-                  className={`flex items-center gap-[11px] rounded-[12px] px-3 py-[11px] text-[14px] transition-colors ${
-                    active ? 'bg-ink font-bold text-onink' : 'font-semibold text-t2 hover:bg-fill'
-                  }`}
-                >
-                  {it.ai ? (
-                    <span className="font-mono text-[11px] font-bold text-ai">✦</span>
-                  ) : (
-                    <span className={`h-[6px] w-[6px] rounded-full ${active ? 'bg-up' : 'bg-[#d4d7dc]'}`} />
-                  )}
-                  {it.label}
-                  {it.bakim && (
-                    <span className="ml-auto rounded-full bg-fill px-[6px] py-[2px] font-manrope text-[10px] font-semibold text-t3">
-                      bakımda
-                    </span>
-                  )}
+            <nav className="mt-6 flex flex-col gap-0.5">
+              {SIDEBAR.map((it) => {
+                const active = isActive(it.href);
+                return (
+                  <Link
+                    key={it.href}
+                    href={it.href}
+                    className={`flex items-center gap-[11px] rounded-[12px] px-3 py-[11px] text-[14px] transition-colors ${
+                      active ? 'bg-ink font-bold text-onink' : 'font-semibold text-t2 hover:bg-fill'
+                    }`}
+                  >
+                    {it.ai ? (
+                      <span className="font-mono text-[11px] font-bold text-ai">✦</span>
+                    ) : (
+                      <span className={`h-[6px] w-[6px] rounded-full ${active ? 'bg-up' : 'bg-[#d4d7dc]'}`} />
+                    )}
+                    {it.label}
+                    {it.bakim && (
+                      <span className="ml-auto rounded-full bg-fill px-[6px] py-[2px] font-manrope text-[10px] font-semibold text-t3">
+                        bakımda
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
+            </nav>
+
+            <div className="flex-1" />
+            <Link href="/profil" className="flex items-center gap-[11px] rounded-[13px] p-2.5 hover:bg-fill">
+              <span className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-ink text-[13px] font-bold text-onink">
+                ◐
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[13px] font-bold text-ink">Hesabım</span>
+                <span className="block text-[11px] font-medium text-t3">Bireysel hesap</span>
+              </span>
+            </Link>
+          </aside>
+
+          {/* ── Ana alan ── */}
+          <div className="flex min-w-0 flex-1 flex-col">
+            {/* Topbar (masaüstü) — Bugün dışındaki sayfalarda hızlı sembol arama */}
+            {!bugun && (
+              <div className="hidden h-[68px] items-center justify-between border-b border-[#f0f1f3] px-7 lg:flex">
+                <SymbolSearch className="w-[320px]" />
+                <MarketChip />
+              </div>
+            )}
+
+            {/* Mobil üst bar (logo + chip) — Bugün kendi başlığını taşır */}
+            {!bugun && (
+              <div className="flex h-[56px] items-center justify-between border-b border-hairline bg-panel px-6 lg:hidden">
+                <Link href="/bugun" className="flex items-center">
+                  <Wordmark size={16} markSize={26} />
                 </Link>
-              );
-            })}
-          </nav>
+                <MarketChip />
+              </div>
+            )}
 
-          <div className="flex-1" />
-          <Link href="/profil" className="flex items-center gap-[11px] rounded-[13px] p-2.5 hover:bg-fill">
-            <span className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-ink text-[13px] font-bold text-onink">
-              ◐
-            </span>
-            <span className="min-w-0">
-              <span className="block text-[13px] font-bold text-ink">Hesabım</span>
-              <span className="block text-[11px] font-medium text-t3">Bireysel hesap</span>
-            </span>
-          </Link>
-        </aside>
-
-        {/* ── Ana alan ── */}
-        <div className="flex min-w-0 flex-1 flex-col">
-          {/* Topbar (masaüstü) — Bugün dışındaki sayfalarda hızlı sembol arama */}
-          {!bugun && (
-            <div className="hidden h-[68px] items-center justify-between border-b border-[#f0f1f3] px-7 lg:flex">
-              <SymbolSearch className="w-[320px]" />
-              <MarketChip />
-            </div>
-          )}
-
-          {/* Mobil üst bar (logo + chip) — Bugün kendi başlığını taşır */}
-          {!bugun && (
-            <div className="flex h-[56px] items-center justify-between border-b border-hairline bg-panel px-6 lg:hidden">
-              <Link href="/bugun" className="flex items-center">
-                <Wordmark size={16} markSize={26} />
-              </Link>
-              <MarketChip />
-            </div>
-          )}
-
-          {/* İçerik — mobilde yüzen alt panelin altında kalmasın */}
-          <main className="flex-1 pb-28 lg:pb-0">{children}</main>
+            {/* İçerik — mobilde yüzen alt panelin altında kalmasın */}
+            <main className="flex-1 pb-28 lg:pb-0">{children}</main>
+          </div>
         </div>
+
+        {/* ── Alt panel (mobil): 3 sekme, yüzen cam hap ── */}
+        <nav
+          aria-label="Ana gezinme"
+          className="fixed inset-x-0 bottom-0 z-40 bg-gradient-to-t from-page from-40% to-transparent px-3.5 pb-3.5 pt-2 lg:hidden"
+        >
+          <div className="ie-glass flex items-center gap-1.5 rounded-[20px] p-[7px]">
+            <Link href="/bugun" className={tab(altBugun && !digerAcik)} aria-current={altBugun ? 'page' : undefined}>
+              <span className={`h-[7px] w-[7px] rounded-full ${altBugun && !digerAcik ? 'bg-up-on-dark' : 'bg-[#d4d7dc]'}`} />
+              Bugün
+            </Link>
+            <Link href="/portfolyo" className={tab(altPortfoy && !digerAcik)} aria-current={altPortfoy ? 'page' : undefined}>
+              <span className={`h-[7px] w-[7px] rounded-full ${altPortfoy && !digerAcik ? 'bg-up-on-dark' : 'bg-[#d4d7dc]'}`} />
+              Portföyüm
+            </Link>
+            <button onClick={() => setDigerAcik(true)} className={tab(altDiger)} aria-haspopup="dialog" aria-expanded={digerAcik}>
+              <span className="flex gap-[2px]">
+                {[0, 1, 2].map((i) => (
+                  <span key={i} className={`h-[3px] w-[3px] rounded-full ${altDiger ? 'bg-onink' : 'bg-t2'}`} />
+                ))}
+              </span>
+              Diğer
+            </button>
+          </div>
+        </nav>
+
+        <DigerPenceresi open={digerAcik} onClose={kapat} />
       </div>
-
-      {/* ── Alt panel (mobil): 3 sekme, yüzen cam hap ── */}
-      <nav
-        aria-label="Ana gezinme"
-        className="fixed inset-x-0 bottom-0 z-40 bg-gradient-to-t from-page from-40% to-transparent px-3.5 pb-3.5 pt-2 lg:hidden"
-      >
-        <div className="ie-glass flex items-center gap-1.5 rounded-[20px] p-[7px]">
-          <Link href="/bugun" className={tab(altBugun && !digerAcik)} aria-current={altBugun ? 'page' : undefined}>
-            <span className={`h-[7px] w-[7px] rounded-full ${altBugun && !digerAcik ? 'bg-up-on-dark' : 'bg-[#d4d7dc]'}`} />
-            Bugün
-          </Link>
-          <Link href="/portfolyo" className={tab(altPortfoy && !digerAcik)} aria-current={altPortfoy ? 'page' : undefined}>
-            <span className={`h-[7px] w-[7px] rounded-full ${altPortfoy && !digerAcik ? 'bg-up-on-dark' : 'bg-[#d4d7dc]'}`} />
-            Portföyüm
-          </Link>
-          <button onClick={() => setDigerAcik(true)} className={tab(altDiger)} aria-haspopup="dialog" aria-expanded={digerAcik}>
-            <span className="flex gap-[2px]">
-              {[0, 1, 2].map((i) => (
-                <span key={i} className={`h-[3px] w-[3px] rounded-full ${altDiger ? 'bg-onink' : 'bg-t2'}`} />
-              ))}
-            </span>
-            Diğer
-          </button>
-        </div>
-      </nav>
-
-      <DigerPenceresi open={digerAcik} onClose={kapat} />
-    </div>
+    </SayfaGecisiSaglayici>
   );
 }
