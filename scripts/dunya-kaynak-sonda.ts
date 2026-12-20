@@ -158,11 +158,14 @@ async function gdelt(ad: string, sorgu: string): Promise<Sonuc> {
 async function rss(ad: string, url: string): Promise<Sonuc> {
   const { http, govde, hata } = await getir(url)
   writeFileSync(dosyaAdi(ad, 'xml'), govde)
-  hamLogla(ad, govde)
+  if (process.env.SONDA_SADECE_RSS === '1') hamLogla(ad, govde.slice(0, 2500))
+  else hamLogla(ad, govde)
   const s: Sonuc = { ad, url, http, hata, bayt: govde.length, ogeSayisi: null }
   if (http === 200) {
-    s.ogeSayisi = (govde.match(/<item[\s>]/g) ?? []).length
-    s.seendateOrnek = [...govde.matchAll(/<pubDate>([^<]+)<\/pubDate>/g)].slice(0, 3).map((m) => m[1])
+    s.ogeSayisi = (govde.match(/<item[\s>]/g) ?? []).length || (govde.match(/<entry[\s>]/g) ?? []).length
+    s.seendateOrnek = [...govde.matchAll(/<(?:pubDate|updated|dc:date)>([^<]+)<\/(?:pubDate|updated|dc:date)>/g)].slice(0, 3).map((m) => m[1])
+    const basliklar = [...govde.matchAll(/<title>(?:<!\[CDATA\[)?([^<\]]*)/g)].slice(1, 4).map((m) => m[1].trim())
+    s.not = `ilk başlıklar: ${JSON.stringify(basliklar)} · tarih örnek: ${JSON.stringify(s.seendateOrnek)}`
   }
   return s
 }
@@ -263,7 +266,47 @@ async function gkgIncele(ad: string, dizinUrl: string): Promise<Sonuc> {
   return s
 }
 
+// Faz 0 tur 4: doğrudan RSS adayları (GDELT yerine). Lisans/kullanım koşulları ayrıca okunur; burada yalnız erişim.
+const RSS_ADAYLARI: [string, string][] = [
+  ['aa_guncel', 'https://www.aa.com.tr/tr/rss/default?cat=guncel'],
+  ['aa_ekonomi', 'https://www.aa.com.tr/tr/rss/default?cat=ekonomi'],
+  ['aa_dunya', 'https://www.aa.com.tr/tr/rss/default?cat=dunya'],
+  ['aa_en_economy', 'https://www.aa.com.tr/en/rss/default?cat=economy'],
+  ['trt_manset', 'https://www.trthaber.com/manset_articles.rss'],
+  ['trt_ekonomi', 'https://www.trthaber.com/ekonomi_articles.rss'],
+  ['trt_dunya', 'https://www.trthaber.com/dunya_articles.rss'],
+  ['bloomberght', 'https://www.bloomberght.com/rss'],
+  ['dunya_gazetesi', 'https://www.dunya.com/rss'],
+  ['dw_tr', 'https://rss.dw.com/rdf/rss-tur-all'],
+  ['dw_en_business', 'https://rss.dw.com/rdf/rss-en-bus'],
+  ['bbc_turkce', 'https://feeds.bbci.co.uk/turkce/rss.xml'],
+  ['aljazeera', 'https://www.aljazeera.com/xml/rss/all.xml'],
+  ['guardian_world', 'https://www.theguardian.com/world/rss'],
+  ['guardian_business', 'https://www.theguardian.com/uk/business/rss'],
+  ['cnbc_world', 'https://www.cnbc.com/id/100727362/device/rss/rss.html'],
+  ['marketwatch_top', 'https://feeds.content.dowjones.io/public/rss/mw_topstories'],
+  ['france24_en', 'https://www.france24.com/en/rss'],
+  ['euronews_tr', 'https://tr.euronews.com/rss'],
+  ['fed_press', 'https://www.federalreserve.gov/feeds/press_all.xml'],
+  ['ecb_press', 'https://www.ecb.europa.eu/rss/press.html'],
+  ['opec_press', 'https://www.opec.org/opec_web/en/pressreleases.rss'],
+  ['tcmb_duyuru', 'https://www.tcmb.gov.tr/wps/wcm/connect/tr/tcmb+tr/main+menu/duyurular/basin/rss'],
+]
+
+async function sadeceRss() {
+  mkdirSync(HAM, { recursive: true })
+  const sonuclar: Sonuc[] = []
+  for (const [ad, url] of RSS_ADAYLARI) {
+    const s = await rss(ad, url)
+    sonuclar.push(s)
+    console.log(`${s.ad}: http=${s.http} öğe=${s.ogeSayisi} bayt=${s.bayt} ${s.hata ?? ''} ${s.not ?? ''}`.slice(0, 600))
+    await bekle(1000)
+  }
+  writeFileSync(join(CIKTI, 'ozet.json'), JSON.stringify({ sonuclar }, null, 2))
+}
+
 async function main() {
+  if (process.env.SONDA_SADECE_RSS === '1') return sadeceRss()
   mkdirSync(HAM, { recursive: true })
   const sonuclar: Sonuc[] = []
   const baslangic = new Date().toISOString()

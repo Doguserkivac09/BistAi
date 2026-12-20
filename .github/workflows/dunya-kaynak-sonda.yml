@@ -29,6 +29,7 @@ jobs:
           LOGA_HAM: '1'
           GDELT_BEKLEME_MS: '20000'
           SONDA_TEMALAR: 'hurmuz'
+          SONDA_SADECE_RSS: '1'
         run: npx --yes tsx@4 scripts/dunya-kaynak-sonda.ts dunya-sonda
       - uses: actions/upload-artifact@v4
         if: always()
