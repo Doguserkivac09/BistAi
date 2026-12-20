@@ -1,5 +1,5 @@
 # Sayfa geçişi: donmayı azaltma + Investable Edge geçiş animasyonu
-> 2026-12-20 (rev. 2: yazılım müdürü DÜZELT 1–6 + güvenlik ŞARTLI işlendi) · Durum: yazılım müdürü ONAY (rev. 2) · güvenlik ŞARTLI · kullanıcı onayı bekliyor · İsteyen: kullanıcı ("Sayfalar arası geçerken donma, bekleme süresi
+> 2026-12-20 (rev. 2: yazılım müdürü DÜZELT 1–6 + güvenlik ŞARTLI işlendi) · Durum: ✅ ONAYLANDI (yazılım müdürü + güvenlik şartlı + kullanıcı 2026-12-20) · Faz 1 geliştiriliyor · İsteyen: kullanıcı ("Sayfalar arası geçerken donma, bekleme süresi
 > var bunu minimuma indirelim ve ekran değişirken bir animasyon koyalım investableEdge ı temsil etsin.")
 
 ## Amaç
