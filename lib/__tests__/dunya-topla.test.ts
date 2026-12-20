@@ -125,13 +125,13 @@ function calistir(o: Ortam, maxSureMs = 120_000) {
     const url = String(girdi)
     o.cagrilar.push({ url, redirect: init?.redirect })
     const akis = RESMI_AKISLAR.find((a) => a.url === url)
-    if (akis) return o.resmiOzel.get(akis.kimlik)?.() ?? new Response(RSS[akis.kimlik])
+    if (akis) return o.resmiOzel.get(akis.kimlik)?.() ?? new Response(new Uint8Array(RSS[akis.kimlik]))
     if (url === LASTUPDATE_URL) return new Response(o.lastupdateMetni ?? lastupdate())
     const damga = /\/(\d{14})\.gkg\.csv\.zip$/.exec(url)?.[1]
     if (damga && url === gkgUrl(damga)) {
       o.saat.t += o.dosyaBasinaMs
       const durum = o.gkgDurum.get(damga) ?? 200
-      return durum === 200 ? new Response(gkgZip(damga)) : new Response('yok', { status: durum })
+      return durum === 200 ? new Response(new Uint8Array(gkgZip(damga))) : new Response('yok', { status: durum })
     }
     throw new Error(`beklenmeyen URL ${url}`)
   }) as typeof fetch
@@ -274,9 +274,9 @@ function calistirZipli(o: Ortam, zip: Buffer) {
   const getir = (async (girdi: string | URL | Request) => {
     const url = String(girdi)
     const akis = RESMI_AKISLAR.find((a) => a.url === url)
-    if (akis) return new Response(RSS[akis.kimlik])
+    if (akis) return new Response(new Uint8Array(RSS[akis.kimlik]))
     if (url === LASTUPDATE_URL) return new Response(o.lastupdateMetni!)
-    if (url === gkgUrl(L)) return new Response(zip)
+    if (url === gkgUrl(L)) return new Response(new Uint8Array(zip))
     throw new Error(`beklenmeyen URL ${url}`)
   }) as typeof fetch
   return toplaCalistir({ depo: o.depo, getir, saat: () => 0, simdi: () => SIMDI, maxSureMs: 120_000 })
