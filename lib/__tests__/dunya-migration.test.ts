@@ -23,6 +23,7 @@ const IZINLI: RegExp[] = [
   /^CREATE (UNIQUE )?INDEX IF NOT EXISTS [a-z_]+ ON public\.dunya_[a-z_]+ \(/,
   /^ALTER TABLE public\.dunya_[a-z_]+ ENABLE ROW LEVEL SECURITY$/,
   /^REVOKE ALL ON public\.dunya_[a-z_]+ FROM anon, authenticated$/,
+  /^REVOKE ALL ON SEQUENCE public\.dunya_[a-z_]+_seq FROM anon, authenticated$/,
   /^GRANT SELECT (\([a-z_, ]+\) )?ON public\.dunya_[a-z_]+ TO anon, authenticated$/,
   /^DROP POLICY IF EXISTS [a-z_]+ ON public\.dunya_[a-z_]+$/,
   /^CREATE POLICY [a-z_]+ ON public\.dunya_[a-z_]+ FOR SELECT TO anon, authenticated USING \(/,
