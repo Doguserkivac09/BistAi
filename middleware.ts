@@ -1,6 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
+import { cerezliYonlendirme, yonlendirmeHedefi } from '@/lib/auth/yonlendirme';
 
+/**
+ * Oturum kapısı — YALNIZ yönlendirme (veri koruması API'lerde/RLS'de; her kullanıcı verisi
+ * dokunan uç kendi `getUser` kontrolünü yapar). Karar: `lib/auth/yonlendirme.ts`.
+ *
+ * `getClaims()` (2026-12-20, docs/specs/2026-12-20-sayfa-gecisi.md madde 4): proje JWT'leri
+ * asimetrik (JWKS, ES256) → imza YEREL doğrulanır, her geçişte Supabase Auth'a ağ isteği
+ * gitmez (`getUser` gidiyordu). JWKS örnek başına önbellekte. Süresi dolmuş token'da
+ * `getClaims` önce yeniler (ağ isteği) ve yeni çerezler `setAll` ile yanıta — yönlendirme
+ * yanıtı dahil — yazılır. `getSession()` doğrulamasız olduğu için kullanılmaz.
+ */
 export async function middleware(request: NextRequest) {
   const response = NextResponse.next();
 
@@ -21,46 +32,18 @@ export async function middleware(request: NextRequest) {
     }
   );
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  const pathname = request.nextUrl.pathname;
-
-  // Oturum varsa: giriş/kayıt VEYA kök → "Bugün" (varsayılan landing, yeni tasarım)
-  if (user && (pathname.startsWith('/giris') || pathname.startsWith('/kayit') || pathname === '/')) {
-    return NextResponse.redirect(new URL('/bugun', request.url));
+  let oturumVar = false;
+  try {
+    const { data } = await supabase.auth.getClaims();
+    oturumVar = !!data?.claims;
+  } catch (err) {
+    // AuthError dışı istisna (ör. JWKS alınamadı): oturumsuz say — en kötü ihtimalle giriş
+    // sayfasına yönlenir; veri zaten API'lerde ayrıca korunur.
+    console.error('[middleware] getClaims başarısız:', err instanceof Error ? err.name : 'bilinmeyen');
   }
 
-  // Oturum YOKSA kök → yeni tasarımın karşılama ekranı (/giris: koyu hero + form).
-  // Bu kural eksikti: '/' yalnızca `user` dalında ele alınıyordu, anonim ziyaretçi
-  // aşağı düşüp app/page.tsx'i (o zamanki ESKİ tasarım landing) görüyordu — redesign'ın
-  // dışında kalan tek giriş noktasıydı. Eski landing 2026-12-13'te silindi (D-1);
-  // app/page.tsx artık yalnız /giris'e yönlendirir (bu kuralın yedeği).
-  if (!user && pathname === '/') {
-    return NextResponse.redirect(new URL('/giris', request.url));
-  }
-
-  if (
-    !user &&
-    (pathname.startsWith('/bugun') ||
-      pathname.startsWith('/karsilama') ||
-      pathname.startsWith('/dashboard') ||
-      pathname.startsWith('/tarama') ||
-      pathname.startsWith('/hisse/') ||
-      pathname.startsWith('/profil') ||
-      pathname.startsWith('/portfolyo') ||
-      pathname.startsWith('/viop') ||
-      pathname.startsWith('/watchlist') ||
-      pathname.startsWith('/backtesting') ||
-      pathname.startsWith('/topluluk') ||
-      pathname.startsWith('/karsilastir'))
-  ) {
-    const redirectTo = `${pathname}${request.nextUrl.search}`;
-    const loginUrl = new URL('/giris', request.url);
-    loginUrl.searchParams.set('redirect', redirectTo);
-    return NextResponse.redirect(loginUrl);
-  }
+  const hedef = yonlendirmeHedefi(request.nextUrl.pathname, request.nextUrl.search, oturumVar);
+  if (hedef) return cerezliYonlendirme(new URL(hedef, request.url), response);
 
   return response;
 }
@@ -68,4 +51,3 @@ export async function middleware(request: NextRequest) {
 export const config = {
   matcher: ['/', '/bugun', '/karsilama', '/dashboard', '/tarama', '/hisse/:path*', '/profil', '/portfolyo', '/viop', '/watchlist', '/backtesting', '/topluluk/:path*', '/karsilastir', '/giris', '/kayit'],
 };
-
