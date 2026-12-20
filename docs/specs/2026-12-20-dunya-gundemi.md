@@ -1,6 +1,6 @@
 # Dünya Gündemi: haber hikâyeleri, etki haritası ve "fiyatlandı mı?" ölçümü
 > 2026-12-20 · **rev. 5** (yalnız izinli kaynaklar: GDELT GKG + resmi akışlar; rev. 3 onaylıydı, Faz 0'dan sonra kaynak
-> değişti) · Durum: **iki müdür 2. görüş ONAY** (borsa: Ek A grup düzeltmesi işlendi) · kullanıcı onayı + açık soru 1 bekliyor · İsteyen: kullanıcı
+> değişti) · Durum: **iki müdür 2. görüş ONAY** (borsa: Ek A grup düzeltmesi işlendi) · ✅ kullanıcı ONAYLADI (2026-12-20) · açık soru 1 = (a) · Faz 1a geliştiriliyor · İsteyen: kullanıcı
 > (sözlü, 2026-12-20). Kararlar: günde 3 kez güncellenen pano (gerçek zamanlı/push değil) · yaklaşım **C (karma)** ·
 > hikâyeler Supabase'de kalıcı · Piyasa hub'ı altında, AppShell. Dal: `claude/dunya-gundemi`.
 
@@ -688,6 +688,8 @@ GDELT DOC sorgu havuzu ve rotasyonu.
      ve dayanıklılık düşer.
 
 **Kullanıcı kararları**
+- **Rev. 5 onayı (2026-12-20):** "Sayfa geçişi planını ve dünya gündemi planını onaylıyorum" → spec onaylı; açık soru 1 için
+  önerilen (a) uygulanır (başlık 30 gün gizli saklanır, gösterilmez; kullanıcıya bildirildi, itiraz ederse (b)'ye dönülür).
 - **Rev. 3 (2026-12-20):** "tüm önerilerine göre devam edebilirsin onaylıyorum" → Google News yok · her gün 3 koşu ·
   kanal kataloğu bu hâliyle · resmi endeks sepetin yanında (Faz 0: yalnız XBANK, XUSIN), birincil ölçü sepet ·
   `/makro/dunya` + Piyasa "Dünya" sekmesi · ≥2 farklı kaynak kimliği kuralı · ölçüm gecikmesi etiketlenip kabul edilir
