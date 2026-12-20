@@ -122,6 +122,7 @@ RLS → AI bütçe → Next 15.5+ · Faz 2 dürüstlük: Landing uydurma sinyall
 LLM talimatları). **Sicil:** eşiği geçen kural yok; canlı ölçüm bekliyor (`scripts/sicil-olcum/`).
 Deneme spec'i `docs/specs/2026-12-13-hisse-detay-gozlem-karti.md` müdürlerden DÜZELT aldı.
 **2026-12-15/16:** ✅ AI Portföyleri bakım bayrağı arkasında (PR #20) · ✅ fiyat alarmı/bilanço e-postası `auth.users`'tan (PR #26; teslim canlıda doğrulanmadı) · ✅ DB temizliği (PR #25, canlıda; 435 → 378 MB) · ✅ ABD evreni koddan kaldırıldı (PR #21).
+**Sayfa geçişi Faz 1 (2026-12-20):** 🔵 PR açıldı — yeni tasarım sayfaları `app/(uygulama)/` route grubunda kalıcı kabukla; `loading.tsx` + "Edge çizgisi" geçiş animasyonu; middleware `getClaims` (yerel JWT doğrulama). Oturumlu sayfalar preview'da doğrulanacak. Faz 2 (`sin1` bölgesi) ayrı PR — spec `docs/specs/2026-12-20-sayfa-gecisi.md`.
 **G-1 cron kapısı:** ✅ canlıda (2026-12-15, PR #19; `lib/auth/guards.ts` `requireCron`, yalnız Bearer; smoke 401/401 + 24 saat izleme temiz) —
 runbook `docs/denetim/2026-12-g1-deploy-runbook.md`. Sonrasında yerelde cron/dev uçları `.env.local`'da `CRON_SECRET` ister.
 
