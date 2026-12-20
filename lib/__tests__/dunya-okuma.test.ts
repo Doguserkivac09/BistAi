@@ -150,7 +150,7 @@ describe('GET /api/cron/dunya-gundemi', () => {
   it('başlıksız 401, sır yoksa 503, yalnız cron başlığıyla 401', async (t) => {
     t.mock.method(console, 'error', () => {})
     const { GET } = await import('../../app/api/cron/dunya-gundemi/route')
-    ortam.CRON_SECRET = 'sahte-sir-0123456789abcdef'
+    ortam.CRON_SECRET = 'test'
     assert.equal((await GET(new NextRequest('http://localhost/api/cron/dunya-gundemi?part=topla'))).status, 401)
     assert.equal((await GET(new NextRequest('http://localhost/api/cron/dunya-gundemi?part=topla', { headers: { ['x-vercel-' + 'cron']: '1' } }))).status, 401)
     delete ortam.CRON_SECRET
@@ -158,8 +158,8 @@ describe('GET /api/cron/dunya-gundemi', () => {
   })
   it('yetkili ama geçersiz part → 400 (Faz 1a yalnız topla)', async () => {
     const { GET } = await import('../../app/api/cron/dunya-gundemi/route')
-    ortam.CRON_SECRET = 'sahte-sir-0123456789abcdef'
-    const yetki = { authorization: 'Bearer sahte-sir-0123456789abcdef' }
+    ortam.CRON_SECRET = 'test'
+    const yetki = { authorization: 'Bearer test' }
     assert.equal((await GET(new NextRequest('http://localhost/api/cron/dunya-gundemi?part=hikaye', { headers: yetki }))).status, 400)
     assert.equal((await GET(new NextRequest('http://localhost/api/cron/dunya-gundemi', { headers: yetki }))).status, 400)
   })
