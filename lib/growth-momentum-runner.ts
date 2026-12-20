@@ -5,7 +5,7 @@
  *  - Sembol listesi için fetchFinancialStatements → computeGrowthMomentum
  *  - Banka/yetersiz-veri atlama + coverage raporu
  *  - Sonucu `ai_cache`'e TEK SATIR JSON olarak yazma (MIGRATION YOK — sector-medians
- *    ve news-catalyst ile aynı yaklaşım). Anahtar: `growth-momentum:BIST` / `:US`.
+ *    ve news-catalyst ile aynı yaklaşım). Anahtar: `growth-momentum:BIST`.
  *  - merge desteği: cron evreni ?part=1|2 ile bölebilir; her parça kendi dilimini
  *    mevcut cache'le birleştirir (619 sembol tek koşuda maxDuration=300'ü zorlar).
  */
@@ -20,7 +20,7 @@ export interface GrowthRow {
   sector: string
   score: number
   verdict: string
-  revenueCagr: number | null // reel (BIST) / nominal (US)
+  revenueCagr: number | null // reel (BIST)
   revenueCagrNominal: number | null
   netIncomeCagr: number | null // reel
   epsCagr: number | null // reel
@@ -69,7 +69,7 @@ function toRow(sembol: string, b: ReturnType<typeof computeGrowthMomentum>): Gro
 export async function runGrowthMomentum(
   sb: SupabaseClient,
   symbols: string[],
-  market: 'US' | 'BIST',
+  market: 'BIST',
   opts: {
     inflationYoy?: number | null
     batchSize?: number
@@ -121,7 +121,7 @@ export async function runGrowthMomentum(
 /** Sonucu ai_cache'e yazar. merge=true ise mevcut cache'le dilim bazında birleştirir. */
 export async function storeGrowthMomentum(
   sb: SupabaseClient,
-  market: 'US' | 'BIST',
+  market: 'BIST',
   rows: GrowthRow[],
   opts: { merge?: boolean; inflationYoy?: number | null } = {},
 ): Promise<void> {
@@ -160,7 +160,7 @@ export async function storeGrowthMomentum(
 /** Saklanan büyüme skorlarını okur. Yoksa/eskiyse null. */
 export async function getStoredGrowthMomentum(
   sb: SupabaseClient,
-  market: 'US' | 'BIST',
+  market: 'BIST',
 ): Promise<GrowthStore | null> {
   try {
     const { data } = await sb

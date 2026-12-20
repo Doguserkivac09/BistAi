@@ -11,12 +11,11 @@ interface ApiResp {
   peer?: PeerValuation
 }
 
-export default function PeerDegerleme({ sembol, market }: { sembol: string; market: 'BIST' | 'US' }) {
+export default function PeerDegerleme({ sembol }: { sembol: string }) {
   const [data, setData] = useState<ApiResp | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    if (market === 'US') { setData({ available: false }); setLoading(false); return }
     let alive = true
     setLoading(true)
     fetch(`/api/peer-valuation?symbol=${encodeURIComponent(sembol)}`)
@@ -25,10 +24,9 @@ export default function PeerDegerleme({ sembol, market }: { sembol: string; mark
       .catch(() => { if (alive) setData({ available: false }) })
       .finally(() => { if (alive) setLoading(false) })
     return () => { alive = false }
-  }, [sembol, market])
+  }, [sembol])
 
-  // US veya veri yoksa paneli hiç gösterme (Temel tab'ı kalabalıklaştırma)
-  if (market === 'US') return null
+  // Veri yoksa paneli hiç gösterme (Temel tab'ı kalabalıklaştırma)
   if (!loading && (!data || !data.available || !data.peer)) return null
 
   return (

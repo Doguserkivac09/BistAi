@@ -12,7 +12,6 @@ import { createClient } from '@supabase/supabase-js';
 import { checkRateLimit, getClientIP } from '@/lib/rate-limit';
 import { sanitizeTicker } from '@/lib/sanitize';
 import { getSectorId } from '@/lib/sectors';
-import { isUSSymbol } from '@/lib/us-symbols';
 import { fetchYahooFundamentals } from '@/lib/yahoo-fundamentals';
 import { getStoredSectorMedians } from '@/lib/sector-medians';
 import { computePeerValuation } from '@/lib/peer-valuation';
@@ -37,10 +36,6 @@ export async function GET(req: NextRequest) {
 
   const symbol = sanitizeTicker(req.nextUrl.searchParams.get('symbol') ?? '');
   if (!symbol) return NextResponse.json({ error: 'Sembol gerekli.' }, { status: 400 });
-  if (isUSSymbol(symbol)) {
-    return NextResponse.json({ symbol, available: false, message: 'US hisseleri kapsam dışı.' });
-  }
-
   try {
     const [f, medians, tufe] = await Promise.all([
       fetchYahooFundamentals(symbol),

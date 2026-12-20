@@ -27,9 +27,8 @@
  * Return değerleri: decimal kesir (0.05 = %5). nötr yön: raw fiyat değişimi.
  */
 
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { fetchOHLCV } from '@/lib/yahoo';
-import { fetchOHLCVUS } from '@/lib/yahoo-us';
 import { getMinEvalDays } from '@/lib/signal-horizons';
 import type { OHLCVCandle } from '@/types';
 import type { SignalPerformanceRecord } from '@/lib/performance-types';
@@ -190,7 +189,7 @@ function evaluateRecord(rec: EvalRecord, candles: OHLCVCandle[], now: Date): Upd
 
 // ── Ana Fonksiyon ─────────────────────────────────────────────────────
 
-export async function runEvaluateEngine(): Promise<{
+export async function runEvaluateEngine(opts?: { supabase?: SupabaseClient }): Promise<{
   updated: number;
   remaining?: number;
   deadMarked?: number;
@@ -200,12 +199,14 @@ export async function runEvaluateEngine(): Promise<{
 }> {
   const started = Date.now();
   try {
-    const supabase = createAdminClient();
+    // İstemci try İÇİNDE kurulur: env eksikse hata { error } olarak döner (cron davranışı korunur).
+    const supabase = opts?.supabase ?? createAdminClient();
     const now = new Date();
     const cutoffAge  = daysAgoIso(now, MIN_AGE_DAYS);   // en az bu kadar yaşlı
     const cutoffDead = daysAgoIso(now, DEAD_AGE_DAYS);  // bundan eskisi ölü
 
     // 0) Ölü kayıtları havuzdan çıkar (tek statement) — win-rate zaten null return'ü dışlar
+    // Bilinçli olarak market filtresiz: eski ABD satırları da (değerlendirilmeden) havuzdan çıkar.
     let deadMarked = 0;
     {
       const { count, error } = await supabase
@@ -227,6 +228,7 @@ export async function runEvaluateEngine(): Promise<{
         .from('signal_performance')
         .select('id, sembol, market, signal_type, direction, entry_price, entry_time')
         .eq('evaluated', false)
+        .or('market.eq.BIST,market.is.null') // D2: DB'de eski ABD satırları duruyor
         .lte('entry_time', cutoffAge)
         .gte('entry_time', cutoffDead)
         .gt('sembol', cursor)
@@ -263,14 +265,12 @@ export async function runEvaluateEngine(): Promise<{
 
       for (const [key, recs] of groups) {
         if (Date.now() - started >= TIME_BUDGET_MS) break;
-        const [market, sembol] = key.split(':');
+        const [, sembol] = key.split(':');
         if (skipLast && sembol === lastSembol) continue; // yarım sembolü atla
 
         let candles: OHLCVCandle[] = [];
         try {
-          const result = market === 'US'
-            ? await fetchOHLCVUS(sembol!.trim(), OHLCV_WINDOW_DAYS)
-            : await fetchOHLCV(sembol!.trim(), OHLCV_WINDOW_DAYS);
+          const result = await fetchOHLCV(sembol!.trim(), OHLCV_WINDOW_DAYS);
           candles = result.candles as OHLCVCandle[];
         } catch (err) {
           console.error(`[evaluate-engine] ${key} OHLCV hatası:`, err instanceof Error ? err.message : err);
@@ -315,6 +315,7 @@ export async function runEvaluateEngine(): Promise<{
         .from('signal_performance')
         .select('id', { count: 'exact', head: true })
         .eq('evaluated', false)
+        .or('market.eq.BIST,market.is.null') // asıl sorguyla aynı market kararı (D2)
         .lte('entry_time', cutoffAge)
         .gte('entry_time', cutoffDead);
       remaining = count ?? undefined;

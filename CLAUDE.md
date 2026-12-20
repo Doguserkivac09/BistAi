@@ -14,7 +14,7 @@ Repo: `github.com/Doguserkivac09/BistAi` · Canlı: `bistai.vercel.app` · Ekip:
 
 Stack: Next.js 14 App Router · TypeScript · React 18 · Tailwind · Supabase (Postgres + Auth) ·
 Vercel (cron dahil) · Anthropic Claude · Yahoo Finance, TEFAS, İş Yatırım, TradingEconomics, FRED.
-Evren: 619 BIST sembolü (+ ABD listesi bazı ekranlarda).
+Evren: 619 BIST sembolü. ABD hisse evreni 2026-12'de koddan kaldırıldı (DB'deki eski ABD satırları duruyor; BIST market filtresi kalır). ABD makro göstergeleri (FRED, US10Y, VIX, DXY) kalır.
 
 ## İlkeler — her işten önce
 
@@ -66,8 +66,8 @@ dürüstlük, hesap/veri değiştiyse veri, route/auth/bağımlılık/env/DB de�
 
 ## Git akışı
 
-- `main` korumalı olacak: PR + CI `kontrol` işi yeşil olmadan merge yok (`docs/MAIN-KORUMASI.md` —
-  **repo sahibinin GitHub ayarı bekliyor**). Doğrudan `main`'e push yok, `--force` yok.
+- `main` korumalı (ruleset, 2026-12-16): PR + CI `kontrol` yeşil + dal güncel olmadan merge yok (`docs/MAIN-KORUMASI.md`).
+  Doğrudan `main`'e push yok, `--force` yok.
 - Özellik dalı → PR → yeşil CI → merge. Claude oturumları kendi `claude/...` dalında çalışır.
 - **Push öncesi kullanıcıya sor.** Commit stili: `feat(scope):`, `fix(scope):`, `refactor(scope):`, `docs:`, `test:`, `ci:`.
 
@@ -88,9 +88,9 @@ Build `.env.local` olmadan sahte env ile geçer (ci.yml'deki set).
 ## Bekleyen manuel adımlar (kullanıcı tarafı)
 
 - [x] Supabase: `20261216_veritabani_temizligi.sql` ✅ çalıştırıldı (2026-12-16; DB 435 → 378 MB; rapor `docs/notlar/2026-12-16-veritabani-incelemesi.md`)
-- [ ] GitHub `main` koruması — `docs/MAIN-KORUMASI.md` (Doğuş)
+- [x] GitHub `main` koruması ✅ (2026-12-16, ruleset: PR zorunlu, `kontrol` yeşil + dal güncel, force push/silme engeli — API ile doğrulandı)
 - [ ] Denetim manuel adımları M-1…M-6 — `docs/denetim/2026-12-ozet.md` (Vercel `CRON_SECRET`, Make.com, Supabase SELECT'leri, MCP erişimi)
-- [ ] Supabase: `20260910_fund_real_category.sql` çalıştırılmadı (diğer tüm migration'lar canlıda — 2026-09-10 denetimi)
+- [x] Supabase: `20260910_fund_real_category.sql` ✅ canlıda (2026-12-16 SELECT: `fund_meta.category_name` sütunları mevcut)
 - [ ] Make.com senaryosu `/api/signals/latest` → `/api/changelog/latest` (Telegram yama notu)
 - [ ] Vercel env: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `TRADINGVIEW_WEBHOOK_SECRET` (TradingView köprüsü uçtan uca test edilmedi)
 - [ ] Supabase Google/Apple OAuth provider'ları
@@ -102,13 +102,13 @@ Build `.env.local` olmadan sahte env ile geçer (ci.yml'deki set).
 
 **Yeni tasarım (AppShell, açık/koyu tema):** Bugün v3 (`/bugun`, gözlem akışı — hüküm yok) ·
 Portföyüm hub · Fırsatlar (bakımda) · Piyasa hub (`/makro`) · AI Asistan (`/sohbet`) · Profil ·
-Giriş/Kayıt/Karşılama · Tarama · Sektör detay · AI Portföyleri · Yardım · Hisse Detay v2
+Giriş/Kayıt/Karşılama · Tarama · Sektör detay · AI Portföyleri (bakımda) · Yardım · Hisse Detay v2
 (sekmeli; Teknik/Temel native, Haberler eski bileşen) · VIOP hub (bakımda) · Fonlar + Fon detay.
 Eski tasarımda kalan sayfalar var (eski Navbar/Footer ile) — mimari envanterde kaldırma sırası çıkacak.
 
 **Motorlar:** Fon motoru (TEFAS 643 + BES 364 fon, 240 gün; yalnız F3 "sert düşüş" uyarısı
 doğrulandı) · Veri arşivi (`veri_arsivi`, point-in-time revizyon günlüğü, hafta içi 19:00) ·
-Gizli swing sicili (`swing_sicil`, ABD 1g, ürün yüzeyinde yok) · Fırsat sicili (`firsat_picks`) ·
+Swing sicili (H10, ABD 1g) durduruldu, kodu silindi — `swing_sicil` tablosu kalır, arşiv `docs/denetim/2026-12-abd-sicil-arsivi.md` · Fırsat sicili (`firsat_picks`) ·
 Temel analiz yığını (Piotroski/Altman/Beneish/DuPont, peer, GARP) · Uzun vade kompozit · Büyüyen şirketler ·
 Haber etkisi (event-study) · Telegram yama notu (`/api/changelog/latest`) · TradingView→Telegram köprüsü.
 
@@ -121,7 +121,8 @@ CDS ücretsiz kaynak yok (proxy etiketli) · yabancı takas ücretsiz kaynak yok
 RLS → AI bütçe → Next 15.5+ · Faz 2 dürüstlük: Landing uydurma sinyaller, Telegram, Hisse Detay hüküm kartları,
 LLM talimatları). **Sicil:** eşiği geçen kural yok; canlı ölçüm bekliyor (`scripts/sicil-olcum/`).
 Deneme spec'i `docs/specs/2026-12-13-hisse-detay-gozlem-karti.md` müdürlerden DÜZELT aldı.
-**G-1 cron kapısı:** 🔵 kod hazır (`lib/auth/guards.ts` `requireCron`, 40 cron + 4 dev), merge/deploy M-1/M-2 bekliyor —
+**2026-12-15/16:** ✅ AI Portföyleri bakım bayrağı arkasında (PR #20) · ✅ fiyat alarmı/bilanço e-postası `auth.users`'tan (PR #26; teslim canlıda doğrulanmadı) · ✅ DB temizliği (PR #25, canlıda; 435 → 378 MB) · ✅ ABD evreni koddan kaldırıldı (PR #21).
+**G-1 cron kapısı:** ✅ canlıda (2026-12-15, PR #19; `lib/auth/guards.ts` `requireCron`, yalnız Bearer; smoke 401/401 + 24 saat izleme temiz) —
 runbook `docs/denetim/2026-12-g1-deploy-runbook.md`. Sonrasında yerelde cron/dev uçları `.env.local`'da `CRON_SECRET` ister.
 
 ## Görev tamamlama kuralı

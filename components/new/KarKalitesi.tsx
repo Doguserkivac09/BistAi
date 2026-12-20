@@ -55,7 +55,6 @@ export default function KarKalitesi({ sembol }: { sembol: string }) {
 
   if (!data.applicable) {
     const msg = data.reason === 'bank' ? 'Banka/finans şirketleri için kâr kalitesi motoru henüz uygulanmıyor.'
-      : data.reason === 'us' ? 'Kâr kalitesi analizi BIST hisseleri içindir.'
       : (data.notes?.[0] ?? 'Çeyreklik mali tablo bulunamadı.');
     return (
       <div className="ie-glass-flat rounded-[18px] px-5 py-4">

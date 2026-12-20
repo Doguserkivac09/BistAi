@@ -16,7 +16,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { isUSSymbol } from '@/lib/us-symbols';
 import { getSector, getSectorId, SECTOR_REPRESENTATIVES } from '@/lib/sectors';
 import { calculateSRLevels } from '@/lib/support-resistance';
 import { detectAllSignals } from '@/lib/signals';
@@ -35,6 +34,7 @@ import YasalFeragat from '@/components/new/YasalFeragat';
 import KarKalitesi from '@/components/new/KarKalitesi';
 import BankaPaneli from '@/components/new/BankaPaneli';
 import { isBankSector } from '@/lib/bank-health';
+import { bistDisiVeriYok, hisseBaslikEylemleri, KAPSAM_DISI_METNI } from '@/lib/hisse-kapsam';
 import { toast } from 'sonner';
 
 interface InvestScoreLite {
@@ -83,15 +83,14 @@ const fmtVol = (v: number | null | undefined) => {
 };
 const pctColor = (v: number | null | undefined) => (v == null ? '#9aa0ad' : v >= 0 ? '#16a35b' : '#e5484d');
 
-async function fetchRangeCandles(sembol: string, key: RangeKey | 'signal', isUS: boolean): Promise<OHLCVCandle[]> {
-  const marketQ = isUS ? '&market=US' : '';
+async function fetchRangeCandles(sembol: string, key: RangeKey | 'signal'): Promise<OHLCVCandle[]> {
   if (key === '1G') {
-    const r = await fetch(`/api/ohlcv?symbol=${sembol}&tf=15m${marketQ}`);
+    const r = await fetch(`/api/ohlcv?symbol=${sembol}&tf=15m`);
     const d = await r.json();
     return d?.candles ?? [];
   }
   const days = key === 'signal' ? 120 : RANGE_DAYS[key];
-  const r = await fetch(`/api/ohlcv?symbol=${sembol}&days=${days}${marketQ}`);
+  const r = await fetch(`/api/ohlcv?symbol=${sembol}&days=${days}`);
   const d = await r.json();
   return d?.candles ?? [];
 }
@@ -207,8 +206,6 @@ interface HisseDetayScreenProps {
 
 export function HisseDetayScreen({ sembol, isInWatchlist, savedSignalTypes }: HisseDetayScreenProps) {
   const router = useRouter();
-  const isUS = isUSSymbol(sembol);
-  const market: 'BIST' | 'US' = isUS ? 'US' : 'BIST';
 
   const [tab, setTab] = useState<OuterTab>('genel');
   // Basit (casual) ↔ Gelişmiş (pro) görünüm — tercih localStorage'da; varsayılan Basit.
@@ -223,6 +220,9 @@ export function HisseDetayScreen({ sembol, isInWatchlist, savedSignalTypes }: Hi
   const [analiz, setAnaliz] = useState<HisseAnalizResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [watching, setWatching] = useState(isInWatchlist);
+  // Sayfa açıldığında izlemedeyse true; yalnız true'ya kilitlenir (BIST dışı sembolde yıldız = çıkarma yolu, aynı oturumda geri eklenebilir)
+  const [izlemedeyken, setIzlemedeyken] = useState(isInWatchlist);
+  useEffect(() => { if (watching) setIzlemedeyken(true); }, [watching]);
   const [watchBusy, setWatchBusy] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
 
@@ -237,26 +237,26 @@ export function HisseDetayScreen({ sembol, isInWatchlist, savedSignalTypes }: Hi
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    fetchRangeCandles(sembol, range, isUS)
+    fetchRangeCandles(sembol, range)
       .then((c) => { if (!cancelled) setCandles(c); })
       .catch(() => { if (!cancelled) setCandles([]); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [sembol, range, isUS]);
+  }, [sembol, range]);
 
   // Günlük istatistikler — aralık sekmesinden bağımsız, sabit (1 haftalık mum)
   useEffect(() => {
     let cancelled = false;
-    fetchRangeCandles(sembol, '1H', isUS)
+    fetchRangeCandles(sembol, '1H')
       .then((c) => { if (!cancelled) setDailyCandles(c); })
       .catch(() => {});
     return () => { cancelled = true; };
-  }, [sembol, isUS]);
+  }, [sembol]);
 
   // "En güvenilir sinyal" için geniş pencere (120g) + backtest kazanma oranları
   useEffect(() => {
     let cancelled = false;
-    fetchRangeCandles(sembol, 'signal', isUS)
+    fetchRangeCandles(sembol, 'signal')
       .then((c) => { if (!cancelled) setSignalCandles(c); })
       .catch(() => {});
     fetch('/api/signal-stats')
@@ -269,28 +269,27 @@ export function HisseDetayScreen({ sembol, isInWatchlist, savedSignalTypes }: Hi
       })
       .catch(() => {});
     return () => { cancelled = true; };
-  }, [sembol, isUS]);
+  }, [sembol]);
 
   // AI sinyal (karar, güven, hedef, 90g yüksek/düşük)
   useEffect(() => {
     let cancelled = false;
-    fetch(`/api/hisse-analiz?symbol=${encodeURIComponent(sembol)}&timeframe=1d${isUS ? '&market=US' : ''}`)
+    fetch(`/api/hisse-analiz?symbol=${encodeURIComponent(sembol)}&timeframe=1d`)
       .then((r) => (r.ok ? r.json() : null))
       .then((d: HisseAnalizResponse | null) => { if (!cancelled) setAnaliz(d); })
       .catch(() => {});
     return () => { cancelled = true; };
-  }, [sembol, isUS]);
+  }, [sembol]);
 
-  // Zaman dilimleri (MTF) — yalnızca BIST (endpoint US'i desteklemiyor)
+  // Zaman dilimleri (MTF)
   useEffect(() => {
-    if (isUS) return;
     let cancelled = false;
     fetch(`/api/mtf-analiz?symbol=${encodeURIComponent(sembol)}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((d: MtfResponse | null) => { if (!cancelled) setMtf(d); })
       .catch(() => {});
     return () => { cancelled = true; };
-  }, [sembol, isUS]);
+  }, [sembol]);
 
   // Yatırım Skoru (Değerleme/Büyüme/Kârlılık/Risk) — Temel sekmesi verdict'i
   useEffect(() => {
@@ -312,9 +311,8 @@ export function HisseDetayScreen({ sembol, isInWatchlist, savedSignalTypes }: Hi
     return () => { cancelled = true; };
   }, [sembol]);
 
-  // Sektöre göre değerleme — yalnızca BIST (sektör medyanı haftalık cron'dan)
+  // Sektöre göre değerleme (sektör medyanı haftalık cron'dan)
   useEffect(() => {
-    if (isUS) return;
     let cancelled = false;
     fetch(`/api/peer-valuation?symbol=${encodeURIComponent(sembol)}`)
       .then((r) => (r.ok ? r.json() : null))
@@ -323,11 +321,10 @@ export function HisseDetayScreen({ sembol, isInWatchlist, savedSignalTypes }: Hi
       })
       .catch(() => {});
     return () => { cancelled = true; };
-  }, [sembol, isUS]);
+  }, [sembol]);
 
   // Sektör emsalleri — temsilci hisseler + 20g performans (gerçek OHLCV, Yahoo fan-out YOK)
   useEffect(() => {
-    if (isUS) return;
     const sectorId = getSectorId(sembol);
     const reps = SECTOR_REPRESENTATIVES[sectorId];
     if (!reps || reps.length === 0) { setSectorPeers([]); return; }
@@ -350,7 +347,7 @@ export function HisseDetayScreen({ sembol, isInWatchlist, savedSignalTypes }: Hi
       setSectorPeers(results.map((r) => (r.status === 'fulfilled' ? r.value : null)).filter((p): p is SectorPeer => p !== null));
     })();
     return () => { cancelled = true; };
-  }, [sembol, isUS]);
+  }, [sembol]);
 
   const toggleWatch = useCallback(async () => {
     setWatchBusy(true);
@@ -361,11 +358,20 @@ export function HisseDetayScreen({ sembol, isInWatchlist, savedSignalTypes }: Hi
     finally { setWatchBusy(false); }
   }, [sembol, watching]);
 
-  const sectorName = useMemo(() => (isUS ? null : getSector(sembol).name), [sembol, isUS]);
+  const sectorName = useMemo(() => getSector(sembol).name, [sembol]);
 
   const lastDaily = dailyCandles[dailyCandles.length - 1];
   const prevDaily = dailyCandles[dailyCandles.length - 2];
   const currentPrice = analiz?.currentPrice ?? lastDaily?.close ?? null;
+  // BIST dışı sembol + veri yok → Genel/Teknik/Temel yerine, Haberler'de haberlerin üstünde kapsam mesajı ("— ₺" gösterilmez; Kabul 16)
+  const kapsamDisi = bistDisiVeriYok({
+    sembol,
+    yukleniyor: loading,
+    mumSayisi: candles.length + dailyCandles.length,
+    fiyat: currentPrice,
+  });
+  // BIST dışı sayfada yeni alarm/portföy kaydı ve "… · Diğer" alt satırı yok; izleme yıldızı yalnız açılışta izlemedeyse (kullanıcı kararı 2026-12-14)
+  const eylemler = hisseBaslikEylemleri(kapsamDisi, izlemedeyken);
   const changePercent = analiz?.changePercent ?? (
     lastDaily && prevDaily && prevDaily.close ? ((lastDaily.close - prevDaily.close) / prevDaily.close) * 100 : null
   );
@@ -829,9 +835,7 @@ export function HisseDetayScreen({ sembol, isInWatchlist, savedSignalTypes }: Hi
 
         <div className="ie-glass flex-1 rounded-[16px] px-[17px] py-[15px]">
           <div className="mb-2 text-[14px] font-extrabold text-ink">Zaman dilimleri</div>
-          {isUS ? (
-            <p className="text-[12px] text-t3">Bu özellik şu an yalnızca BIST hisseleri için kullanılabilir.</p>
-          ) : mtf ? (
+          {mtf ? (
             <div className="flex flex-col">
               {mtf.rows.map((r, i) => (
                 <div key={r.tf} className={`flex items-center gap-2.5 py-2 ${i > 0 ? 'border-t border-hairline' : ''}`}>
@@ -863,7 +867,7 @@ export function HisseDetayScreen({ sembol, isInWatchlist, savedSignalTypes }: Hi
       <div className="flex min-w-0 flex-col gap-3.5 lg:flex-[1.6]">
         {/* Banka rotası (K3): sanayi kâr-kalitesi motoru bankada "uygulanmaz" döner →
             yerine banka paneli (gelir kırılımı + marj + risk maliyeti). Sanayi DEĞİŞMEDİ. */}
-        {!isUS && (isBankSector(getSectorId(sembol)) ? <BankaPaneli sembol={sembol} /> : <KarKalitesi sembol={sembol} />)}
+        {isBankSector(getSectorId(sembol)) ? <BankaPaneli sembol={sembol} /> : <KarKalitesi sembol={sembol} />}
         {invScore ? (
           <div className="ie-glass flex items-center gap-5 rounded-[16px] px-[18px] py-[16px]">
             <svg width="82" height="82" viewBox="0 0 82 82" className="shrink-0">
@@ -892,34 +896,32 @@ export function HisseDetayScreen({ sembol, isInWatchlist, savedSignalTypes }: Hi
           <div className="ie-glass h-[130px] animate-pulse rounded-[16px]" />
         )}
 
-        {!isUS && (
-          <div className="ie-glass rounded-[16px] px-[18px] py-[15px]">
-            <div className="flex items-center justify-between">
-              <span className="text-[14px] font-extrabold text-ink">Sektöre göre değerleme</span>
-              {peerVal && (
-                <span
-                  className="rounded-[9px] px-3 py-1 text-[12px] font-extrabold"
-                  style={{ background: peerVal.label === 'sektöre göre ucuz' ? 'rgba(22,163,91,0.12)' : peerVal.label === 'sektöre göre pahalı' ? 'rgba(229,72,77,0.12)' : 'rgba(201,138,0,0.12)', color: peerVal.label === 'sektöre göre ucuz' ? '#16a35b' : peerVal.label === 'sektöre göre pahalı' ? '#e5484d' : '#c98a00' }}
-                >
-                  {peerVal.label}
-                </span>
-              )}
-            </div>
-            {peerVal ? (
-              <>
-                <div className="relative my-4 h-2 rounded-full bg-fill">
-                  <div className="absolute top-1/2 h-3 w-3 -translate-y-1/2 rounded-full border-2 border-panel bg-ink" style={{ left: `${peerVal.relativeScore}%`, transform: 'translate(-50%,-50%)' }} />
-                </div>
-                <div className="flex justify-between text-[10px] font-medium text-t3">
-                  <span>F/K {fmt(peerVal.pe.value, 1)} · medyan {fmt(peerVal.pe.median, 1)}</span>
-                  <span>PD/DD {fmt(peerVal.pb.value, 1)} · medyan {fmt(peerVal.pb.median, 1)}</span>
-                </div>
-              </>
-            ) : (
-              <p className="mt-2 text-[12px] text-t3">Sektör medyanı henüz hesaplanmadı.</p>
+        <div className="ie-glass rounded-[16px] px-[18px] py-[15px]">
+          <div className="flex items-center justify-between">
+            <span className="text-[14px] font-extrabold text-ink">Sektöre göre değerleme</span>
+            {peerVal && (
+              <span
+                className="rounded-[9px] px-3 py-1 text-[12px] font-extrabold"
+                style={{ background: peerVal.label === 'sektöre göre ucuz' ? 'rgba(22,163,91,0.12)' : peerVal.label === 'sektöre göre pahalı' ? 'rgba(229,72,77,0.12)' : 'rgba(201,138,0,0.12)', color: peerVal.label === 'sektöre göre ucuz' ? '#16a35b' : peerVal.label === 'sektöre göre pahalı' ? '#e5484d' : '#c98a00' }}
+              >
+                {peerVal.label}
+              </span>
             )}
           </div>
-        )}
+          {peerVal ? (
+            <>
+              <div className="relative my-4 h-2 rounded-full bg-fill">
+                <div className="absolute top-1/2 h-3 w-3 -translate-y-1/2 rounded-full border-2 border-panel bg-ink" style={{ left: `${peerVal.relativeScore}%`, transform: 'translate(-50%,-50%)' }} />
+              </div>
+              <div className="flex justify-between text-[10px] font-medium text-t3">
+                <span>F/K {fmt(peerVal.pe.value, 1)} · medyan {fmt(peerVal.pe.median, 1)}</span>
+                <span>PD/DD {fmt(peerVal.pb.value, 1)} · medyan {fmt(peerVal.pb.median, 1)}</span>
+              </div>
+            </>
+          ) : (
+            <p className="mt-2 text-[12px] text-t3">Sektör medyanı henüz hesaplanmadı.</p>
+          )}
+        </div>
 
         <div className="flex gap-2.5">
           {([
@@ -937,27 +939,25 @@ export function HisseDetayScreen({ sembol, isInWatchlist, savedSignalTypes }: Hi
       </div>
 
       <div className="mt-1 flex flex-col gap-3.5 lg:mt-0 lg:w-[300px] lg:shrink-0">
-        {!isUS && (
-          <div className="ie-glass rounded-[16px] px-[17px] py-[15px]">
-            <div className="mb-1.5 text-[14px] font-extrabold text-ink">Sektör emsalleri</div>
-            <div className="mb-1.5 text-[11px] font-medium text-t3">{sectorName ?? '—'}</div>
-            {sectorPeers.length > 0 ? (
-              sectorPeers
-                .slice()
-                .sort((a, b) => (b.perf20d ?? -999) - (a.perf20d ?? -999))
-                .map((p) => (
-                  <div key={p.sembol} className={`flex items-center justify-between gap-2 rounded-[8px] px-2 py-2 ${p.sembol === sembol ? 'bg-fill' : ''}`}>
-                    <span className="text-[13px] font-bold text-ink">{p.sembol}{p.sembol === sembol ? ' · siz' : ''}</span>
-                    <span className="font-mono text-[13px] font-semibold" style={{ color: pctColor(p.perf20d) }}>
-                      {p.perf20d == null ? '—' : `${p.perf20d >= 0 ? '+' : ''}${p.perf20d.toFixed(1)}%`}
-                    </span>
-                  </div>
-                ))
-            ) : (
-              <div className="animate-pulse space-y-1.5">{[1, 2, 3].map((i) => <div key={i} className="h-8 rounded-[8px] bg-fill" />)}</div>
-            )}
-          </div>
-        )}
+        <div className="ie-glass rounded-[16px] px-[17px] py-[15px]">
+          <div className="mb-1.5 text-[14px] font-extrabold text-ink">Sektör emsalleri</div>
+          <div className="mb-1.5 text-[11px] font-medium text-t3">{sectorName ?? '—'}</div>
+          {sectorPeers.length > 0 ? (
+            sectorPeers
+              .slice()
+              .sort((a, b) => (b.perf20d ?? -999) - (a.perf20d ?? -999))
+              .map((p) => (
+                <div key={p.sembol} className={`flex items-center justify-between gap-2 rounded-[8px] px-2 py-2 ${p.sembol === sembol ? 'bg-fill' : ''}`}>
+                  <span className="text-[13px] font-bold text-ink">{p.sembol}{p.sembol === sembol ? ' · siz' : ''}</span>
+                  <span className="font-mono text-[13px] font-semibold" style={{ color: pctColor(p.perf20d) }}>
+                    {p.perf20d == null ? '—' : `${p.perf20d >= 0 ? '+' : ''}${p.perf20d.toFixed(1)}%`}
+                  </span>
+                </div>
+              ))
+          ) : (
+            <div className="animate-pulse space-y-1.5">{[1, 2, 3].map((i) => <div key={i} className="h-8 rounded-[8px] bg-fill" />)}</div>
+          )}
+        </div>
 
         <div className="ie-glass flex-1 rounded-[16px] px-[18px] py-1">
           {([
@@ -992,25 +992,29 @@ export function HisseDetayScreen({ sembol, isInWatchlist, savedSignalTypes }: Hi
           <div className="min-w-0 flex-1 lg:flex-none">
             <div className="text-[18px] font-extrabold tracking-[-0.02em] text-ink lg:text-[22px]">{sembol}</div>
             <div className="truncate text-[11px] font-medium text-t3 lg:text-[13px]">
-              {analiz?.shortName ?? '…'}{sectorName ? ` · ${sectorName}` : ''}
+              {eylemler.altSatir && `${analiz?.shortName ?? '…'}${sectorName ? ` · ${sectorName}` : ''}`}
             </div>
           </div>
           <div className="hidden flex-1 lg:block" />
           <div className="flex items-center gap-2">
-            <BrokerLinkButton sembol={sembol} />
-            <PriceAlertButton sembol={sembol} currentPrice={currentPrice ?? undefined} />
-            <button onClick={toggleWatch} disabled={watchBusy} aria-label="İzleme listesi" aria-pressed={watching} className="disabled:opacity-50">
-              <StarIcon filled={watching} />
-            </button>
+            {eylemler.araciKurum && <BrokerLinkButton sembol={sembol} />}
+            {eylemler.fiyatAlarmi && <PriceAlertButton sembol={sembol} currentPrice={currentPrice ?? undefined} />}
+            {eylemler.izleme && (
+              <button onClick={toggleWatch} disabled={watchBusy} aria-label="İzleme listesi" aria-pressed={watching} className="disabled:opacity-50">
+                <StarIcon filled={watching} />
+              </button>
+            )}
           </div>
           {/* Masaüstü: portföy aksiyonları topbar'da (emir dili değil, işlevsel) */}
           <div className="hidden items-center gap-2.5 lg:flex">
             <Link href="/portfolyo" className="flex h-[42px] w-[110px] items-center justify-center rounded-[12px] border border-hairline text-[14px] font-bold text-ink hover:bg-fill">
               Portföyüm
             </Link>
-            <button onClick={() => setAddOpen(true)} className="flex h-[42px] w-[140px] items-center justify-center rounded-[12px] bg-up text-[14px] font-bold text-white hover:opacity-95">
-              Portföye Ekle
-            </button>
+            {eylemler.portfoyeEkle && (
+              <button onClick={() => setAddOpen(true)} className="flex h-[42px] w-[140px] items-center justify-center rounded-[12px] bg-up text-[14px] font-bold text-white hover:opacity-95">
+                Portföye Ekle
+              </button>
+            )}
           </div>
         </div>
 
@@ -1030,30 +1034,40 @@ export function HisseDetayScreen({ sembol, isInWatchlist, savedSignalTypes }: Hi
         </div>
 
         <div className="px-5 py-4 lg:px-7 lg:py-6">
-          {tab === 'genel' && (
+          {kapsamDisi && tab !== 'haberler' && (
+            <div className="ie-glass rounded-[16px] px-[18px] py-[16px]">
+              <p className="text-[14px] font-medium text-ink">{KAPSAM_DISI_METNI}</p>
+            </div>
+          )}
+          {!kapsamDisi && tab === 'genel' && (
             <div className="flex flex-col gap-4">
               {genelPane}
               {/* Gelişmiş AI Analiz — premium sentez raporu (yalnız Gelişmiş modda).
                   Eski "Kompozit Karar / Teknik Adil Değer / Teknik Profil" legacy bloğunun
                   yerini aldı — bu tek rapor aynı analizi kapsıyor, ayrıca gösterilmiyor. */}
-              {advanced && <GelismisAiAnaliz sembol={sembol} market={market} />}
+              {advanced && <GelismisAiAnaliz sembol={sembol} />}
             </div>
           )}
-          {tab === 'teknik' && teknikPane}
-          {tab === 'temel' && temelPane}
+          {!kapsamDisi && tab === 'teknik' && teknikPane}
+          {!kapsamDisi && tab === 'temel' && temelPane}
           {tab === 'haberler' && (
-            <div className="rounded-[20px] bg-surface-dark p-4 lg:p-6">
-              <HisseDetailClient
-                key={tab}
-                sembol={sembol}
-                isInWatchlist={isInWatchlist}
-                savedSignalTypes={savedSignalTypes}
-                hideHero
-                hideTabBar
-                controlledTab={tab}
-                onRequestTab={onRequestInnerTab}
-                advanced={advanced}
-              />
+            <div className="flex flex-col gap-3">
+              {kapsamDisi && (
+                <p className="ie-glass rounded-[12px] px-[14px] py-[10px] text-[13px] font-medium text-ink">{KAPSAM_DISI_METNI}</p>
+              )}
+              <div className="rounded-[20px] bg-surface-dark p-4 lg:p-6">
+                <HisseDetailClient
+                  key={tab}
+                  sembol={sembol}
+                  isInWatchlist={isInWatchlist}
+                  savedSignalTypes={savedSignalTypes}
+                  hideHero
+                  hideTabBar
+                  controlledTab={tab}
+                  onRequestTab={onRequestInnerTab}
+                  advanced={advanced}
+                />
+              </div>
             </div>
           )}
         </div>
@@ -1090,16 +1104,18 @@ export function HisseDetayScreen({ sembol, isInWatchlist, savedSignalTypes }: Hi
           <Link href="/portfolyo" className="flex h-[52px] flex-1 items-center justify-center rounded-[15px] border border-hairline text-[15px] font-bold text-ink">
             Portföyüm
           </Link>
-          <button onClick={() => setAddOpen(true)} className="flex h-[52px] flex-[1.4] items-center justify-center rounded-[15px] bg-up text-[15px] font-bold text-white">
-            Portföye Ekle
-          </button>
+          {eylemler.portfoyeEkle && (
+            <button onClick={() => setAddOpen(true)} className="flex h-[52px] flex-[1.4] items-center justify-center rounded-[15px] bg-up text-[15px] font-bold text-white">
+              Portföye Ekle
+            </button>
+          )}
         </div>
 
         {/* Kalıcı yasal feragat — karar-yoğun ekran */}
         <YasalFeragat className="mx-5 mb-6 mt-2" />
       </div>
 
-      {addOpen && (
+      {addOpen && eylemler.portfoyeEkle && (
         <QuickAddModal
           sembol={sembol}
           defaultFiyat={currentPrice}

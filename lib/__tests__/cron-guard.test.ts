@@ -264,9 +264,9 @@ describe('cronKapisiDenetle — negatif fixture\'lar kırmızı', () => {
 describe('Repo — tüm cron/dev uçları kapıdan geçer', () => {
   const { cron, dev } = cronVeDevRoutelari(KOK)
 
-  it('a. cron route sayısı ≥ 40, dev = 4 (sıfır dosyayla sessizce geçmesin)', () => {
-    assert.ok(cron.length >= 40, `cron route sayısı ${cron.length}`)
-    assert.equal(dev.length, 4, `dev route'ları: ${dev.join(', ')}`)
+  it('a. cron route sayısı ≥ 35, dev = 3 (sıfır dosyayla sessizce geçmesin)', () => {
+    assert.ok(cron.length >= 35, `cron route sayısı ${cron.length}`)
+    assert.equal(dev.length, 3, `dev route'ları: ${dev.join(', ')}`)
   })
 
   it('b. her route\'ta her handler\'ın ilk deyimi kapı', () => {

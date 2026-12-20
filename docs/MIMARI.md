@@ -43,6 +43,6 @@ doğrulanır; aşağıdaki ilkeler denetçinin ölçütleridir:
   Sayılar `font-mono`.
 - **Ağır hesap → cron precompute → `ai_cache` tek satır** (migration gerektirmez); route istek anında
   dış kaynağa fan-out yapmaz. Uzun cron'lar `?part=1|2` ile bölünür, `maxDuration` açık yazılır.
-- **Market filtresi:** BIST sorgularında `market.eq.BIST,market.is.null` (US sızıntısı dersi, `docs/DERSLER.md`).
+- **Market filtresi:** BIST sorgularında `market.eq.BIST,market.is.null` (US sızıntısı dersi, `docs/DERSLER.md`). ABD kodu 2026-12'de silindi, DB'deki eski ABD satırları duruyor; filtre kalır.
 - **Sinyal ufukları tek kaynak:** `lib/signal-horizons.ts`.
 - **Bakım/önizleme bayrakları tek anahtar:** `lib/maintenance.ts`, `lib/tier-guard.ts` (`PREMIUM_PREVIEW`).

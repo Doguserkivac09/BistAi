@@ -1,6 +1,6 @@
 /**
  * Büyüme Momentumu okuma API'si — ai_cache'ten precompute edilmiş skorları okur.
- * GET /api/growth-momentum?market=BIST|US&limit=50
+ * GET /api/growth-momentum?limit=50 (yalnız BIST)
  * İstek-zamanı fetch YOK; cron'un yazdığı sıralı listeyi döndürür.
  */
 
@@ -14,14 +14,13 @@ export const revalidate = 1800 // 30 dk
 export async function GET(req: NextRequest) {
   try {
     const sp = req.nextUrl.searchParams
-    const market = (sp.get('market') || 'BIST').toUpperCase() === 'US' ? 'US' : 'BIST'
     const limit = Math.min(parseInt(sp.get('limit') || '60'), 250)
 
     const sb = await createServerClient()
-    const store = await getStoredGrowthMomentum(sb, market)
+    const store = await getStoredGrowthMomentum(sb, 'BIST')
 
     return NextResponse.json({
-      market,
+      market: 'BIST',
       updatedAt: store?.scoredAt || null,
       inflationYoy: store?.inflationYoy ?? null,
       count: store?.rows.length ?? 0,

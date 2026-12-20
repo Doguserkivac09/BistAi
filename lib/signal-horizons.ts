@@ -4,7 +4,7 @@
  * Her sinyal tipinin "kanonik değerlendirme ufku" (hangi return_* kolonu) ve
  * bundan türeyen minimum değerlendirme yaşı burada tanımlanır.
  *
- * NEDEN TEK KAYNAK: Bu harita daha önce /api/firsatlar, /api/firsatlar-us ve
+ * NEDEN TEK KAYNAK: Bu harita daha önce /api/firsatlar, eski ABD fırsat route'u ve
  * /api/signal-stats-summary içinde üç kopya halindeydi; evaluate-engine ise
  * AYRI bir SIGNAL_MIN_DAYS tablosu tutuyordu. Sonradan eklenen formasyon ve
  * pre-signal tipleri evaluate tablosuna eklenmediği için varsayılan 7 günde

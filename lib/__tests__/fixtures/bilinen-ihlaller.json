@@ -1,16 +1,10 @@
 {
   "I1": {
-    "app/aegis-us-portfoyu/page.tsx": 5,
     "app/apex-portfoyu/page.tsx": 5,
-    "app/apex-us-portfoyu/page.tsx": 5,
     "app/api/apex-portfolio/route.ts": 2,
-    "app/api/apex-us-portfolio/route.ts": 2,
-    "app/api/cron/aegis-us/route.ts": 2,
     "app/api/cron/ai-portfolio/route.ts": 5,
     "app/api/cron/apex-portfolio/route.ts": 3,
-    "app/api/cron/apex-us/route.ts": 3,
     "app/api/emtia-analiz/route.ts": 12,
-    "app/api/firsatlar-us/route.ts": 2,
     "app/api/hisse-analiz/route.ts": 1,
     "app/api/ml/predict/route.ts": 4,
     "app/api/mtf-analiz/route.ts": 28,

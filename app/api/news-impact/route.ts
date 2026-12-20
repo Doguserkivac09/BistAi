@@ -14,7 +14,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { checkRateLimit, getClientIP } from '@/lib/rate-limit';
 import { sanitizeTicker } from '@/lib/sanitize';
-import { isUSSymbol } from '@/lib/us-symbols';
 import { fetchSymbolNews } from '@/lib/symbol-news';
 import { fetchOHLCV } from '@/lib/yahoo';
 import { rankNewsImpact } from '@/lib/news-impact';
@@ -30,8 +29,8 @@ export async function GET(req: NextRequest) {
   const symbol = sanitizeTicker(req.nextUrl.searchParams.get('symbol') ?? '');
   if (!symbol) return NextResponse.json({ error: 'Sembol gerekli.' }, { status: 400 });
 
-  const isUS = isUSSymbol(symbol);
-  const indexSymbol = isUS ? '^GSPC' : 'XU100.IS';
+  // Kıyas her zaman BIST 100
+  const indexSymbol = 'XU100.IS';
 
   try {
     const [news, stock, index] = await Promise.all([
@@ -52,7 +51,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({
         symbol,
         available: true,
-        index: isUS ? 'S&P 500' : 'BIST 100',
+        index: 'BIST 100',
         important: [], noise: [], noiseCount: 0,
         importantCount: 0, unpricedCount: 0, last7dCount: 0,
       }, { headers: { 'Cache-Control': 'public, s-maxage=1800, stale-while-revalidate=900' } });
@@ -82,7 +81,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       symbol,
       available: true,
-      index: isUS ? 'S&P 500' : 'BIST 100',
+      index: 'BIST 100',
       important,
       noise,
       importantCount: important.length,

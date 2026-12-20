@@ -47,8 +47,8 @@ const STATS_LOOKBACK_D  = 180;    // geçmiş win rate için örneklem penceresi
 const MIN_ADV_TL        = 10_000_000; // 10M TL altı likiditesi elenir (P0-3)
 const MIN_RR            = 1.5;        // 1.5 altı R/R sinyaller elenir (P2-1)
 
-// BIST market filtresi — scan-us cron'u aynı tabloya market='US' yazıyor;
-// filtre olmadan US hisseleri BIST sayfasına sızıyordu (2026-06-11 fix).
+// BIST market filtresi — DB'de eski ABD satırları duruyor (ABD kodu 2026-12'de silindi);
+// filtre olmadan bu satırlar BIST sayfasına sızıyordu (2026-06-11 fix).
 // Eski (migration öncesi) satırlar market=null olabilir → tolere edilir.
 const BIST_MARKET_OR = 'market.eq.BIST,market.is.null';
 
@@ -289,7 +289,7 @@ export async function GET(req: NextRequest) {
     // Paralel çek: win rate + makro + scan_cache + katalist + temel-veri precompute
     const [statsRes, macroRes, scanCacheRes, catalystRes, fundamentalsRes, bankHealthRes] = await Promise.allSettled([
       // Win rate istatistiği — yalnızca BIST (BUG-B: market filtresi yokken
-      // scan-us kayıtları BIST win-rate'lerini kirletiyordu)
+      // DB'deki eski ABD satırları BIST win-rate'lerini kirletiyordu)
       supabase
         .from('signal_performance')
         .select('signal_type, direction, return_3d, return_7d, return_14d, return_30d')
@@ -355,8 +355,8 @@ export async function GET(req: NextRequest) {
     const BASE_SELECT = 'sembol, signal_type, direction, entry_price, entry_time, confluence_score, regime, last_refreshed_at';
     const FULL_SELECT = `${BASE_SELECT}, avg_daily_volume_tl, weekly_aligned, stop_loss, target_price, risk_reward_ratio`;
 
-    // ÖNEMLİ: market filtresi olmadan scan-us'un US sinyalleri BIST sayfasına
-    // sızıyordu; üstelik Supabase'in 1000 satır tavanında US satırları BIST
+    // ÖNEMLİ: market filtresi olmadan DB'deki eski ABD satırları BIST sayfasına
+    // sızıyordu; üstelik Supabase'in 1000 satır tavanında bu satırlar BIST
     // satırlarını listeden itiyordu (canlıda doğrulandı, 2026-06-11).
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let sinyalData: { data: any[] | null; error: { message: string; code?: string } | null } =

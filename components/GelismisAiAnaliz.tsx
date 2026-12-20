@@ -36,22 +36,22 @@ interface CacheEntry { report: AdvancedReport | null; forbidden: boolean; expire
 const reportCache = new Map<string, CacheEntry>();
 const inflight = new Map<string, Promise<CacheEntry>>();
 
-const cacheKeyOf = (sembol: string, market: string) => `${market}:${sembol}`;
+const cacheKeyOf = (sembol: string) => `BIST:${sembol}`;
 const freshEntry = (key: string): CacheEntry | null => {
   const hit = reportCache.get(key);
   return hit && Date.now() < hit.expiresAt ? hit : null;
 };
 
 /** Raporu getir — taze cache varsa istek atmaz; eşzamanlı çağrıları tekilleştirir. */
-function loadReport(sembol: string, market: string): Promise<CacheEntry> {
-  const key = cacheKeyOf(sembol, market);
+function loadReport(sembol: string): Promise<CacheEntry> {
+  const key = cacheKeyOf(sembol);
   const hit = freshEntry(key);
   if (hit) return Promise.resolve(hit);
   const pending = inflight.get(key);
   if (pending) return pending;
 
   const p = (async (): Promise<CacheEntry> => {
-    const r = await fetch(`/api/hisse-ai-analiz?symbol=${encodeURIComponent(sembol)}${market === 'US' ? '&market=US' : ''}`);
+    const r = await fetch(`/api/hisse-ai-analiz?symbol=${encodeURIComponent(sembol)}`);
     if (r.status === 403) {
       // Premium değil — tekrar tekrar 403 almamak için oturumda 1sa hatırla
       const e: CacheEntry = { report: null, forbidden: true, expiresAt: Date.now() + 60 * 60 * 1000 };
@@ -89,12 +89,11 @@ const YAKINDA_MODULLER: { icon: string; title: string; desc: string }[] = [
 
 interface Props {
   sembol: string;
-  market?: 'BIST' | 'US';
 }
 
-export function GelismisAiAnaliz({ sembol, market = 'BIST' }: Props) {
+export function GelismisAiAnaliz({ sembol }: Props) {
   // Lazy init: taze oturum cache'i varsa İLK render'da rapor hazır → spinner hiç görünmez
-  const initial = freshEntry(cacheKeyOf(sembol, market));
+  const initial = freshEntry(cacheKeyOf(sembol));
   const [report, setReport] = useState<AdvancedReport | null>(initial?.report ?? null);
   const [forbidden, setForbidden] = useState(initial?.forbidden ?? false);
   const [loading, setLoading] = useState(false);
@@ -107,19 +106,19 @@ export function GelismisAiAnaliz({ sembol, market = 'BIST' }: Props) {
     setStarted(true);
     let cancelled = false;
     setLoading(true); setError(null); setForbidden(false); setReport(null);
-    loadReport(sembol, market)
+    loadReport(sembol)
       .then((e) => { if (cancelled) return; setReport(e.report); setForbidden(e.forbidden); })
       .catch((e) => { if (!cancelled) setError(e instanceof Error ? e.message : 'Hata'); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [sembol, market]);
+  }, [sembol]);
 
-  // Sembol/market değişince: taze cache varsa göster (tıklama gerekmez), yoksa "Çalıştır"a düş.
+  // Sembol değişince: taze cache varsa göster (tıklama gerekmez), yoksa "Çalıştır"a düş.
   useEffect(() => {
-    const hit = freshEntry(cacheKeyOf(sembol, market));
+    const hit = freshEntry(cacheKeyOf(sembol));
     if (hit) { setReport(hit.report); setForbidden(hit.forbidden); setError(null); setLoading(false); setStarted(true); }
     else { setReport(null); setError(null); setLoading(false); setStarted(false); }
-  }, [sembol, market]);
+  }, [sembol]);
 
   const Header = (
     <div className="mb-3 flex items-center gap-2">
