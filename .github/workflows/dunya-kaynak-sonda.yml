@@ -27,7 +27,7 @@ jobs:
       - name: Sonda
         env:
           LOGA_HAM: '1'
-          SONDA_FAZ1A: '1'
+          SONDA_FAZ1A3: '1'
         run: npx --yes tsx@4 scripts/dunya-kaynak-sonda.ts dunya-sonda
       - uses: actions/upload-artifact@v4
         if: always()

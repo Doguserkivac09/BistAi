@@ -580,7 +580,73 @@ async function faz1a() {
   }
 }
 
+
+// Faz 1a sonda v3: resmi akışların yönlendirme davranışı (ürün kodu redirect:'error' kullanır), OFAC akışının
+// tazeliği (tüm öğe tarihleri), kalan Ek A yayıncılarının ve Ek A genişletme adaylarının şart sayfaları.
+async function sartOku(alan: string, ekUrller: string[] = []) {
+  const ana = await getir(`https://www.${alan}/`)
+  const bulunan = [...ana.govde.matchAll(/href="([^"]*(?:terms|condition|termsofuse|tnc|copyright|disclaimer|legal)[^"]*)"/gi)]
+    .map((m) => { try { return new URL(m[1].replace(/&amp;/g, '&'), `https://www.${alan}/`).toString() } catch { return '' } })
+    .filter((v, i, a) => v && a.indexOf(v) === i && !/privacy|cookie|photo|video|\.(png|jpe?g|svg|webp)/i.test(v) && !/\/(story|article|news)\/|\d{5,}/i.test(v)).slice(0, 2)
+  const baglantilar = [...new Set([...bulunan, ...ekUrller])]
+  console.log(`\n### ŞART ${alan} ana=${ana.http} ${ana.hata ?? ''} bağlantılar=${JSON.stringify(baglantilar)}`)
+  for (const u of baglantilar) {
+    const g = await getir(u)
+    const metin = metneCevir(g.govde)
+    console.log(`  sayfa ${u} http=${g.http} metin=${metin.length}`)
+    const pencereler: [number, number][] = []
+    for (const m of metin.matchAll(SART_RE_DAR)) {
+      const b = Math.max(0, m.index! - 220), e = Math.min(metin.length, m.index! + 220)
+      const sonP = pencereler[pencereler.length - 1]
+      if (sonP && b <= sonP[1]) sonP[1] = e
+      else pencereler.push([b, e])
+    }
+    for (const [b, e] of pencereler.slice(0, 6)) console.log(`    …${metin.slice(b, e)}…`)
+    await bekle(400)
+  }
+}
+
+async function faz1a3() {
+  const akislar: [string, string][] = [
+    ['fed', 'https://www.federalreserve.gov/feeds/press_all.xml'],
+    ['ecb', 'https://www.ecb.europa.eu/rss/press.html'],
+    ['ab_komisyonu', 'https://ec.europa.eu/commission/presscorner/api/rss?language=en'],
+    ['ofac', 'https://home.treasury.gov/system/files/126/ofac.xml'],
+    ['eia', 'https://www.eia.gov/rss/todayinenergy.xml'],
+    ['lastupdate', 'https://data.gdeltproject.org/gdeltv2/lastupdate.txt'],
+  ]
+  for (const [ad, url] of akislar) {
+    try {
+      const r = await fetch(url, { headers: { 'User-Agent': UA }, redirect: 'manual', signal: AbortSignal.timeout(15_000) })
+      const govde = Buffer.from(await r.arrayBuffer()).toString('latin1')
+      const tarihler = [...govde.matchAll(/<pubDate>(?:<!\[CDATA\[)?([^<\]]+)/g)].map((m) => m[1].trim())
+      const ms = tarihler.map((t) => Date.parse(t.replace(/\s+/g, ' '))).filter(Number.isFinite)
+      console.log(`YÖNLENDİRME ${ad}: http=${r.status} location=${r.headers.get('location') ?? '-'} bayt=${govde.length} öğe=${(govde.match(/<item[\s>]/g) ?? []).length} ` +
+        `en yeni=${ms.length ? new Date(Math.max(...ms)).toISOString() : '-'} en eski=${ms.length ? new Date(Math.min(...ms)).toISOString() : '-'}`)
+    } catch (e) {
+      console.log(`YÖNLENDİRME ${ad}: hata ${e instanceof Error ? e.message : e}`)
+    }
+  }
+  const kalanlar: [string, string[]][] = [
+    ['arabnews.com', ['https://www.arabnews.com/terms-and-conditions', 'https://www.arabnews.com/terms-use']],
+    ['aawsat.com', ['https://english.aawsat.com/terms-and-conditions', 'https://english.aawsat.com/terms-use']],
+    ['thedailystar.net', ['https://www.thedailystar.net/terms-of-use', 'https://www.thedailystar.net/terms-and-conditions']],
+    ['freemalaysiatoday.com', []],
+    ['tribuneindia.com', ['https://www.tribuneindia.com/terms-of-use', 'https://www.tribuneindia.com/terms-and-conditions']],
+    ['middleeasteye.net', []],
+    ['al-monitor.com', ['https://www.al-monitor.com/terms-use', 'https://www.al-monitor.com/terms-of-use']],
+    ['hurriyetdailynews.com', ['https://www.hurriyetdailynews.com/terms-of-use', 'https://www.hurriyetdailynews.com/kullanim-kosullari']],
+  ]
+  for (const [alan, ek] of kalanlar) await sartOku(alan, ek)
+  const adaylar = ['thestar.com.my', 'bdnews24.com', 'sundaytimes.lk', 'punchng.com', 'thisdaylive.com', 'naharnet.com', 'deccanchronicle.com',
+    'newindianexpress.com', 'thenews.com.pk', 'abc.net.au', 'cbc.ca', 'smh.com.au', 'philstar.com', 'winnipegfreepress.com', 'arkansasonline.com',
+    'foxnews.com', 'freepressjournal.in', 'rediff.com', 'dailypioneer.com', 'leadership.ng', 'thehill.com', 'scmp.com', 'japantimes.co.jp',
+    'koreaherald.com', 'straitstimes.com', 'dawn.com', 'channelnewsasia.com', 'euronews.com', 'dw.com', 'kyivindependent.com']
+  for (const alan of adaylar) await sartOku(alan)
+}
+
 async function main() {
+  if (process.env.SONDA_FAZ1A3 === '1') return faz1a3()
   if (process.env.SONDA_FAZ1A === '1') return faz1a()
   if (process.env.SONDA_GKG24 === '1') return gkg24()
   if (process.env.SONDA_SARTLAR === '1') return sartlar()
