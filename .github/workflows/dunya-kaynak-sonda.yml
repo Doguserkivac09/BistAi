@@ -1,0 +1,34 @@
+# Dünya Gündemi — Faz 0 kaynak sondası (docs/specs/2026-12-20-dunya-gundemi.md, Y10).
+# Sır kullanmaz, veritabanına yazmaz; yalnız aday kaynakları çekip özet + ham yanıtları artifact olarak saklar.
+# workflow_dispatch yalnız varsayılan daldaki dosyadan tetiklenebildiği için, sonda dosyası değişen
+# claude/dunya-* dallarındaki push da tetikler.
+name: Dünya kaynak sondası
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/dunya-*']
+    paths:
+      - 'scripts/dunya-kaynak-sonda.ts'
+      - '.github/workflows/dunya-kaynak-sonda.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Sonda
+        run: npx --yes tsx@4 scripts/dunya-kaynak-sonda.ts dunya-sonda
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dunya-kaynak-sonda
+          path: dunya-sonda/
+          retention-days: 30
