@@ -1,19 +1,25 @@
 #!/usr/bin/env bash
 # Kullanım: scripts/hiz-olcum.sh <taban-url>
-# Her sayfa için 3 kez: tam belge (HTML) ve RSC gezinme isteği (sayfa içi geçiş) süreleri + x-vercel-id (bölge).
+# Herkese açık sayfa (HTML + RSC gezinme) ve ekranların çağırdığı herkese açık API'ler; her biri 3 kez.
+# Süre + x-vercel-id (bölge) + x-vercel-cache. Yük testi değil (toplam ~50 istek).
 set -u
 TABAN="$1"
-SAYFALAR=(/giris /makro /fonlar /yardim /sektorler /sohbet)
-printf '%-12s %-5s %-6s %8s %8s %s\n' sayfa tur http ttfb_ms toplam_ms x-vercel-id
-for s in "${SAYFALAR[@]}"; do
+olc() { # ad url [ek başlıklar...]
+  local ad="$1" url="$2"; shift 2
   for i in 1 2 3; do
-    for tur in html rsc; do
-      ek=()
-      [ "$tur" = rsc ] && ek=(-H 'RSC: 1' -H 'Next-Router-State-Tree: %5B%22%22%2C%7B%22children%22%3A%5B%22__PAGE__%22%2C%7B%7D%5D%7D%2Cnull%2Cnull%2Ctrue%5D')
-      cikti=$(curl -s -o /dev/null -D /tmp/h "${ek[@]}" -w '%{http_code} %{time_starttransfer} %{time_total}' "$TABAN$s")
-      read -r kod ttfb top <<<"$cikti"
-      vid=$(grep -i '^x-vercel-id' /tmp/h | tr -d '\r' | cut -d' ' -f2)
-      printf '%-12s %-5s %-6s %8.0f %8.0f %s\n' "$s" "$tur" "$kod" "$(echo "$ttfb*1000" | bc)" "$(echo "$top*1000" | bc)" "$vid"
-    done
+    cikti=$(curl -s -o /dev/null -D /tmp/h "$@" -w '%{http_code} %{time_starttransfer} %{time_total}' "$TABAN$url")
+    read -r kod ttfb top <<<"$cikti"
+    vid=$(grep -i '^x-vercel-id' /tmp/h | tr -d '\r' | cut -d' ' -f2)
+    cache=$(grep -i '^x-vercel-cache' /tmp/h | tr -d '\r' | cut -d' ' -f2)
+    printf '%-34s %-4s %7.0f %7.0f %-6s %s\n' "$ad" "$kod" "$(echo "$ttfb*1000" | bc)" "$(echo "$top*1000" | bc)" "${cache:--}" "$vid"
   done
-done
+}
+printf '%-34s %-4s %7s %7s %-6s %s\n' ad http ttfb toplam cache x-vercel-id
+RSC=(-H 'RSC: 1')
+for s in /giris /makro /fonlar /yardim /sektorler; do olc "sayfa-html $s" "$s"; olc "sayfa-rsc $s" "$s" "${RSC[@]}"; done
+olc "api /api/macro" "/api/macro"
+olc "api /api/sectors" "/api/sectors"
+olc "api /api/fonlar" "/api/fonlar"
+olc "api /api/haber" "/api/haber"
+olc "api /api/ohlcv THYAO" "/api/ohlcv?symbol=THYAO&interval=1d&days=90"
+olc "api /api/symbol-search" "/api/symbol-search?q=THY"
