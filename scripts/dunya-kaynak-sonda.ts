@@ -19,7 +19,17 @@ const HAM = join(CIKTI, 'ham')
 const UA = 'Mozilla/5.0 (compatible; BistAI-kaynak-sonda/1.0)'
 const ZAMAN_ASIMI_MS = 15_000
 const BOYUT_TAVANI = 2 * 1024 * 1024
-const GDELT_BEKLEME_MS = 6_000
+const GDELT_BEKLEME_MS = Number(process.env.GDELT_BEKLEME_MS ?? 20_000)
+// Artifact'ı indiremeyen ortamlar için ham yanıtı iş loguna da yazar (fixture kaynağı). Tavan: yanıt başına 60 KB.
+const LOGA_HAM = process.env.LOGA_HAM === '1'
+const LOG_HAM_TAVAN = 60_000
+
+function hamLogla(ad: string, govde: string) {
+  if (!LOGA_HAM) return
+  console.log(`<<<HAM ${ad} bayt=${govde.length}>>>`)
+  console.log(govde.slice(0, LOG_HAM_TAVAN))
+  console.log(`<<<HAM-SON ${ad}>>>`)
+}
 
 // Spec "Kaynak izin listesi" taslağı — sondada yalnız dağılımı raporlamak için.
 const IZINLI: Record<string, string[]> = {
@@ -83,13 +93,16 @@ function dosyaAdi(ad: string, uzanti: string) {
 }
 
 // ── GDELT DOC 2.0 ────────────────────────────────────────────────────────────
-const TEMALAR: Record<string, string> = {
+// SONDA_TEMALAR=hurmuz,fed gibi virgüllü liste ile daraltılabilir (oran sınırı denemeleri için).
+const TUM_TEMALAR: Record<string, string> = {
   hurmuz: '(Hormuz OR "Strait of Hormuz" OR Hürmüz)',
   fed: '("Federal Reserve" OR Powell OR "Fed faiz")',
   opec: '(OPEC OR "oil supply" OR petrol)',
   ukrayna: '(Ukraine OR Ukrayna) (Russia OR Rusya)',
   gumruk: '(tariff OR tariffs OR gümrük) (China OR Çin OR "United States")',
 }
+const SECILI = (process.env.SONDA_TEMALAR ?? '').split(',').filter(Boolean)
+const TEMALAR = SECILI.length ? Object.fromEntries(Object.entries(TUM_TEMALAR).filter(([k]) => SECILI.includes(k))) : TUM_TEMALAR
 const VARYANTLAR: Record<string, string> = {
   genel: '',
   tr_dil: ' sourcelang:turkish',
@@ -102,6 +115,7 @@ async function gdelt(ad: string, sorgu: string): Promise<Sonuc> {
     new URLSearchParams({ query: sorgu, mode: 'artlist', format: 'json', maxrecords: '75', timespan: '3d', sort: 'datedesc' })
   const { http, govde, hata } = await getir(url)
   writeFileSync(dosyaAdi(ad, 'json'), govde)
+  hamLogla(ad, govde)
   const s: Sonuc = { ad, url, http, hata, bayt: govde.length, ogeSayisi: null }
   if (http !== 200) return s
   try {
@@ -143,6 +157,7 @@ async function gdelt(ad: string, sorgu: string): Promise<Sonuc> {
 async function rss(ad: string, url: string): Promise<Sonuc> {
   const { http, govde, hata } = await getir(url)
   writeFileSync(dosyaAdi(ad, 'xml'), govde)
+  hamLogla(ad, govde)
   const s: Sonuc = { ad, url, http, hata, bayt: govde.length, ogeSayisi: null }
   if (http === 200) {
     s.ogeSayisi = (govde.match(/<item[\s>]/g) ?? []).length
@@ -158,6 +173,7 @@ async function yahoo(sembol: string): Promise<Sonuc> {
   const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sembol)}?range=1mo&interval=1d`
   const { http, govde, hata } = await getir(url)
   writeFileSync(dosyaAdi('yahoo_' + sembol, 'json'), govde)
+  if (['XU100.IS', 'USDTRY=X', 'XBANK.IS'].includes(sembol)) hamLogla('yahoo_' + sembol, govde)
   const s: Sonuc = { ad: 'yahoo_' + sembol, url, http, hata, bayt: govde.length, ogeSayisi: null }
   if (http !== 200) return s
   try {
@@ -196,6 +212,17 @@ async function main() {
   const domainDeneme = await gdelt('gdelt_domain_operatoru', '(Iran OR oil) (domain:reuters.com OR domain:bbc.co.uk OR domain:aa.com.tr)')
   sonuclar.push(domainDeneme)
   console.log(`${domainDeneme.ad}: http=${domainDeneme.http} öğe=${domainDeneme.ogeSayisi} izinli=${domainDeneme.izinliOge} ${domainDeneme.hata ?? ''}`)
+
+  // GDELT ham 15 dakikalık dosya dizini (API oran sınırına alternatif)
+  for (const [ad, url] of [
+    ['gdelt_lastupdate', 'http://data.gdeltproject.org/gdeltv2/lastupdate.txt'],
+    ['gdelt_lastupdate_https', 'https://data.gdeltproject.org/gdeltv2/lastupdate.txt'],
+  ] as const) {
+    const g = await getir(url)
+    hamLogla(ad, g.govde)
+    sonuclar.push({ ad, url, http: g.http, hata: g.hata, bayt: g.govde.length, ogeSayisi: g.govde.split('\n').filter(Boolean).length })
+    console.log(`${ad}: http=${g.http} satır=${g.govde.split('\n').filter(Boolean).length} ${g.hata ?? ''}`)
+  }
 
   for (const [ad, url] of [
     ['bbc_world', 'https://feeds.bbci.co.uk/news/world/rss.xml'],

@@ -18,13 +18,17 @@ permissions:
 jobs:
   sonda:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Sonda
+        env:
+          LOGA_HAM: '1'
+          GDELT_BEKLEME_MS: '20000'
+          SONDA_TEMALAR: 'hurmuz,fed'
         run: npx --yes tsx@4 scripts/dunya-kaynak-sonda.ts dunya-sonda
       - uses: actions/upload-artifact@v4
         if: always()
