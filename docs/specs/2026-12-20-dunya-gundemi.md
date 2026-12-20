@@ -1,6 +1,6 @@
 # Dünya Gündemi: haber hikâyeleri, etki haritası ve "fiyatlandı mı?" ölçümü
 > 2026-12-20 · **rev. 5** (yalnız izinli kaynaklar: GDELT GKG + resmi akışlar; rev. 3 onaylıydı, Faz 0'dan sonra kaynak
-> değişti) · Durum: **müdür 2. görüşü bekliyor** (borsa + yazılım DÜZELT maddeleri 1–17 işlendi) · İsteyen: kullanıcı
+> değişti) · Durum: **iki müdür 2. görüş ONAY** (borsa: Ek A grup düzeltmesi işlendi) · kullanıcı onayı + açık soru 1 bekliyor · İsteyen: kullanıcı
 > (sözlü, 2026-12-20). Kararlar: günde 3 kez güncellenen pano (gerçek zamanlı/push değil) · yaklaşım **C (karma)** ·
 > hikâyeler Supabase'de kalıcı · Piyasa hub'ı altında, AppShell. Dal: `claude/dunya-gundemi`.
 
