@@ -361,7 +361,83 @@ async function sartlar() {
   }
 }
 
+// Faz 0 tur 9: 24 saatlik GDELT GKG ölçümü (kullanıcı kararı: yalnız izinli kaynaklar)
+const ILGILI_TEMA = /^(ECON_|ENV_OIL|ENV_NATURALGAS|ENV_COAL|SANCTIONS|BLOCKADE|ARMEDCONFLICT|MILITARY|TAX_FNCACT_CENTRAL_BANK|WB_.*TRADE|CRISISLEX_C04_LOGISTICS|MARITIME)/
+const RESMI_AKISLAR: [string, string][] = [
+  ['ec_press', 'https://ec.europa.eu/commission/presscorner/api/rss?language=en'],
+  ['ofac', 'https://home.treasury.gov/system/files/126/ofac.xml'],
+  ['eia_today', 'https://www.eia.gov/rss/todayinenergy.xml'],
+]
+
+function gkgZamanlari(son: string, adet: number): string[] {
+  // son: YYYYMMDDHHMMSS (UTC)
+  const t = Date.UTC(+son.slice(0, 4), +son.slice(4, 6) - 1, +son.slice(6, 8), +son.slice(8, 10), +son.slice(10, 12))
+  const p = (n: number) => String(n).padStart(2, '0')
+  return Array.from({ length: adet }, (_, i) => {
+    const d = new Date(t - i * 15 * 60_000)
+    return `${d.getUTCFullYear()}${p(d.getUTCMonth() + 1)}${p(d.getUTCDate())}${p(d.getUTCHours())}${p(d.getUTCMinutes())}00`
+  })
+}
+
+async function gkg24() {
+  mkdirSync(HAM, { recursive: true })
+  for (const [ad, url] of RESMI_AKISLAR) {
+    const r = await rss(ad, url)
+    console.log(`${r.ad}: http=${r.http} öğe=${r.ogeSayisi} ${r.hata ?? ''} ${(r.not ?? '').slice(0, 300)}`)
+  }
+  const d = await getir('http://data.gdeltproject.org/gdeltv2/lastupdate.txt')
+  const son = /\/(\d{14})\.gkg\.csv\.zip/.exec(d.govde)?.[1]
+  if (!son) throw new Error('lastupdate okunamadı')
+  const zamanlar = gkgZamanlari(son, Number(process.env.GKG_DOSYA ?? 96))
+  let toplam = 0, ilgili = 0, ilgiliTr = 0, trAlan = 0, hata = 0, inenBayt = 0, sureMs = 0
+  const kaynak: Record<string, number> = {}, tema: Record<string, number> = {}, saatlik: Record<string, number> = {}
+  const ornek: string[] = [], hurmuz: string[] = [], trOrnek: string[] = []
+  const gorulenUrl = new Set<string>()
+  let tekrar = 0
+  for (const z of zamanlar) {
+    const t0 = Date.now()
+    try {
+      const y = await fetch(`http://data.gdeltproject.org/gdeltv2/${z}.gkg.csv.zip`, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(60_000) })
+      if (y.status !== 200) { hata++; continue }
+      const zip = Buffer.from(await y.arrayBuffer()); inenBayt += zip.length
+      const satirlar = zipAc(zip).toString('utf8').split('\n').filter(Boolean)
+      for (const satir of satirlar) {
+        const f = satir.split('\t'); if (f.length !== 27) continue
+        toplam++
+        if (gorulenUrl.has(f[4])) { tekrar++; continue }
+        gorulenUrl.add(f[4])
+        const temalar = [...new Set(f[7].split(';').filter(Boolean))]
+        const ilg = temalar.filter((t) => ILGILI_TEMA.test(t))
+        const host = hostOf(f[4])
+        if (host.endsWith('.tr')) trAlan++
+        if (ilg.length < 2) continue
+        ilgili++
+        say(kaynak, f[3]); say(saatlik, z.slice(8, 10))
+        for (const t of ilg) say(tema, t)
+        const baslik = /<PAGE_TITLE>(.*?)<\/PAGE_TITLE>/.exec(f[26])?.[1]?.trim() ?? '(başlıksız)'
+        if (/#TU#/.test(f[10])) { ilgiliTr++; if (trOrnek.length < 15) trOrnek.push(`${f[3]} | ${baslik}`) }
+        if (/hormuz/i.test(f[10] + baslik) && hurmuz.length < 10) hurmuz.push(`${f[3]} | ${baslik}`)
+        if (ornek.length < 40 && Math.random() < 0.02) ornek.push(`${f[3]} | ${baslik} | ${ilg.slice(0, 4).join(',')}`)
+      }
+    } catch (e) { hata++; console.log(`${z}: ${e instanceof Error ? e.message : e}`) }
+    sureMs += Date.now() - t0
+  }
+  const kaynakSayisi = Object.keys(kaynak).length
+  const sirali = Object.entries(kaynak).sort((a, b) => b[1] - a[1])
+  const ilk50Pay = sirali.slice(0, 50).reduce((a, [, n]) => a + n, 0) / Math.max(1, ilgili)
+  const ikiPlus = sirali.filter(([, n]) => n >= 2).length
+  console.log(`\n=== GKG 24s: dosya=${zamanlar.length} hata=${hata} indirilen=${(inenBayt / 1e6).toFixed(1)}MB süre=${(sureMs / 1000).toFixed(0)}s (dosya başı ${(sureMs / zamanlar.length / 1000).toFixed(2)}s)`)
+  console.log(`satır=${toplam} tekrar-url=${tekrar} ilgili(≥2 ilgili tema)=${ilgili} ilgili+Türkiye konumlu=${ilgiliTr} .tr alan adı=${trAlan} ilgili kaynak sayısı=${kaynakSayisi} (≥2 haberli ${ikiPlus}) ilk-50 kaynak payı=${(ilk50Pay * 100).toFixed(0)}%`)
+  console.log(`saatlik ilgili: ${JSON.stringify(saatlik)}`)
+  console.log(`ilk temalar: ${JSON.stringify(ilkN(tema, 30))}`)
+  console.log(`ilk 60 kaynak: ${JSON.stringify(Object.fromEntries(sirali.slice(0, 60)))}`)
+  console.log(`örnek başlıklar:\n  ` + ornek.join('\n  '))
+  console.log(`Hürmüz:\n  ` + hurmuz.join('\n  '))
+  console.log(`Türkiye konumlu:\n  ` + trOrnek.join('\n  '))
+}
+
 async function main() {
+  if (process.env.SONDA_GKG24 === '1') return gkg24()
   if (process.env.SONDA_SARTLAR === '1') return sartlar()
   if (process.env.SONDA_SADECE_RSS === '1') return sadeceRss()
   mkdirSync(HAM, { recursive: true })
