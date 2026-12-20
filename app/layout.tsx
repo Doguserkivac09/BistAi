@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Manrope, JetBrains_Mono } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
@@ -10,10 +10,12 @@ import { PwaInstallBanner } from '@/components/PwaInstallBanner';
 import { OnboardingBanner } from '@/components/OnboardingBanner';
 import { ThemeProvider, THEME_INIT_SCRIPT } from '@/components/ThemeProvider';
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
+// Yazı tipleri depodan (OFL, app/fonts/OFL.txt): derleme Google Fonts'a bağlı değil (2026-12-20, aralıklı
+// Google Fonts indirme çökmesi). Kaynak google/fonts; değişken ağırlık, Latin + Latin-ext (Türkçe harfler) alt kümesi.
+const inter = localFont({ src: './fonts/inter-var.woff2', weight: '100 900', variable: '--font-inter', display: 'swap' });
 // Yeni modern-minimalist tasarım fontları (design_handoff_bistai)
-const manrope = Manrope({ subsets: ['latin'], weight: ['400', '500', '600', '700', '800'], variable: '--font-manrope' });
-const jetbrains = JetBrains_Mono({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-jetbrains' });
+const manrope = localFont({ src: './fonts/manrope-var.woff2', weight: '200 800', variable: '--font-manrope', display: 'swap' });
+const jetbrains = localFont({ src: './fonts/jetbrains-mono-var.woff2', weight: '100 800', variable: '--font-jetbrains', display: 'swap' });
 
 // metadataBase: OG url ve JSON-LD buna göre çözülür; canlı alan adı (sitemap.ts ile aynı kaynak).
 // Sondaki '/' kırpılır (sitemap.ts ile aynı).
