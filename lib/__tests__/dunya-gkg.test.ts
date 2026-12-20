@@ -12,6 +12,7 @@ import { join } from 'node:path'
 import { gkgAyristir, gkgSatiriAyristir, ILGILI_TEMA } from '../dunya-gundemi/gkg'
 import { satirSuz } from '../dunya-gundemi/suzgec'
 import { baslikHash } from '../dunya-gundemi/metin'
+import { ulkeDisiGruplar } from '../dunya-gundemi/varlik-sozlugu'
 
 const METIN = readFileSync(join(process.cwd(), 'lib/__tests__/fixtures/dunya-gkg/gkg-20satir.csv'), 'utf8')
 const SATIRLAR = METIN.split('\n').filter(Boolean)
@@ -98,12 +99,28 @@ describe('satirSuz — sırayla süzgeç (kabul 7)', () => {
     assert.equal(k.alan_adi, 'www.tribuneindia.com')
     assert.equal(k.dil, 'en')
     assert.deepEqual(k.temalar.sort(), ['ECON_DEBT', 'SANCTIONS'])
-    assert.equal(k.baslik_ai_girdisi, 'Sanctions widen on Türkiye oil & gas trade')
+    // BM-1 (kullanıcı kararı 2026-12-20): şartı okunamayan yayının (tribune_in: okunmadi) başlık metni saklanmaz.
+    assert.equal(k.baslik_ai_girdisi, null)
     assert.equal(k.baslik_gosterilir, null)
+    assert.deepEqual(k.varlik_gruplari, ulkeDisiGruplar('Sanctions widen on Türkiye oil & gas trade'))
+    assert.ok(k.varlik_gruplari.length > 0)
     assert.equal(k.baslik_hash, baslikHash('Sanctions widen on Türkiye oil & gas trade'))
     assert.equal(k.gkg_damga, '20261220141500')
     assert.equal(k.haber_zamani, '2026-12-20T14:15:00.000Z')
     assert.deepEqual(k.ulke_kodlari, ['IN'])
+  })
+  it('BM-1: şartı okunup uygun bulunan yayında başlık metni AI girdisi olarak saklanır', async () => {
+    const { TANINMIS_YAYINLAR } = await import('../dunya-gundemi/taninmis-yayinlar')
+    const y = TANINMIS_YAYINLAR.find((x) => x.kimlik === 'tribune_in')!
+    const eski = y.sart
+    try {
+      y.sart = 'okundu_uygun'
+      const r = s(baslikli(degistir(SATIRLAR[5], { 7: 'ECON_DEBT;SANCTIONS;' }), 'Sanctions widen on oil trade'))
+      assert.ok(r.sonuc === 'sakla')
+      assert.equal(r.kayit.baslik_ai_girdisi, 'Sanctions widen on oil trade')
+    } finally {
+      y.sart = eski
+    }
   })
   it('başlıksız satır ilgisiz sayılır', () => {
     const f = SATIRLAR[5].split('\t')

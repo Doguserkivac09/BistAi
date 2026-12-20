@@ -104,14 +104,14 @@ export class SahteDepo implements ToplaDepo {
   }
   async bekleyenHaberler() {
     if (this.bayatHatasi) throw new Error('sahte DB hatası')
-    return [...this.haberler.values()].filter((h) => !h.islendi_zamani).map((h) => ({ id: h.id, haber_zamani: h.haber_zamani, kaynak_turu: h.kaynak_turu }))
+    return [...this.haberler.values()].filter((h) => !h.islendi_zamani && h.baslik_ai_girdisi !== null).map((h) => ({ id: h.id, haber_zamani: h.haber_zamani, kaynak_turu: h.kaynak_turu }))
   }
   async bayatYap(ids: string[], simdi: Date) {
     for (const h of this.haberler.values()) if (ids.includes(h.id)) Object.assign(h, { islendi_zamani: simdi.toISOString(), islem_sonucu: 'bayat' })
   }
   async adayHaberleri() {
     if (this.adayHatasi) throw new Error('sahte DB hatası')
-    return [...this.haberler.values()].filter((h) => h.kaynak_turu === 'gdelt' && h.baslik_ai_girdisi).map((h) => ({ alanAdi: h.alan_adi, yayinciKimligi: h.yayinci_kimligi, baslikHash: h.baslik_hash, baslik: h.baslik_ai_girdisi!, zaman: h.haber_zamani }))
+    return [...this.haberler.values()].map((h) => ({ alanAdi: h.alan_adi, yayinciKimligi: h.yayinci_kimligi, baslikHash: h.baslik_hash, varlikGruplari: h.varlik_gruplari, zaman: h.haber_zamani, kaynakTuru: h.kaynak_turu }))
   }
   gdeltSayisi() {
     return [...this.haberler.values()].filter((h) => h.kaynak_turu === 'gdelt').length

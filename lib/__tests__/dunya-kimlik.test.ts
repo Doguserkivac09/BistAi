@@ -7,6 +7,7 @@ import assert from 'node:assert/strict'
 
 import { basliktakiGruplar, GENEL_KELIMELER, KATALOG_SURUMU, tetikleyiciVar, VARLIK_SOZLUGU } from '../dunya-gundemi/varlik-sozlugu'
 import { adayKumeleri, kimlikBirlestir, kimlikSayisi, type KimlikGirdisi } from '../dunya-gundemi/kimlik'
+import { ulkeDisiGruplar } from '../dunya-gundemi/varlik-sozlugu'
 import { normalizeMetin, baslikHash } from '../dunya-gundemi/metin'
 
 describe('varlık sözlüğü', () => {
@@ -66,7 +67,8 @@ describe('kimlikBirlestir (kabul 6)', () => {
 describe('adayKumeleri — Faz 1b geçiş ölçüsü', () => {
   const simdi = new Date('2026-12-20T12:00:00Z')
   const saatOnce = (s: number) => new Date(simdi.getTime() - s * 3600_000).toISOString()
-  const hab = (alanAdi: string, kimlik: string, baslik: string, saat: number) => ({ alanAdi, yayinciKimligi: kimlik, baslik, baslikHash: baslikHash(baslik), zaman: saatOnce(saat) })
+  // Başlık metni saklanmaz (BM-1): küme ölçüsü topla anında türetilen varlık gruplarını okur.
+  const hab = (alanAdi: string, kimlik: string, baslik: string, saat: number) => ({ alanAdi, yayinciKimligi: kimlik, varlikGruplari: ulkeDisiGruplar(baslik), baslikHash: baslikHash(baslik), zaman: saatOnce(saat) })
 
   it('aynı ülke dışı grup, 72 saat içinde 2 farklı kimlik → 1 küme', () => {
     assert.equal(adayKumeleri([hab('thehindu.com', 'thehindu', 'Tanker hit near Hormuz', 10), hab('arabnews.com', 'srmg', 'Strait of Hormuz shipping halted', 20)], simdi), 1)
@@ -82,6 +84,12 @@ describe('adayKumeleri — Faz 1b geçiş ölçüsü', () => {
   })
   it('7 günden eski haber sayılmaz', () => {
     assert.equal(adayKumeleri([hab('thehindu.com', 'thehindu', 'Hormuz A', 170), hab('arabnews.com', 'srmg', 'Hormuz B', 175)], simdi), 0)
+  })
+  it('BM-1: başlık metni yok, yalnız varlık grupları — küme yine bulunur', () => {
+    const a = { alanAdi: 'arabnews.com', yayinciKimligi: 'srmg', varlikGruplari: ['hurmuz'], baslikHash: 'a', zaman: saatOnce(3) }
+    const b = { alanAdi: 'middleeasteye.net', yayinciKimligi: 'middleeasteye', varlikGruplari: ['hurmuz'], baslikHash: 'b', zaman: saatOnce(4) }
+    assert.equal(adayKumeleri([a, b], simdi), 1)
+    assert.ok(!('baslik' in a))
   })
   it('iki farklı grup iki küme sayılır', () => {
     assert.equal(adayKumeleri([

@@ -78,16 +78,18 @@ describe('V3 — GKG dosya hataları sessiz kalmaz; veri alınan koşu işaretle
 })
 
 describe('V4 — GDELT ve resmi kuyruk sayıları ayrı', () => {
-  it('kuyruga_alinan yalnız GDELT; resmi_kuyruga_alinan ayrı; kuyruk yalnız bekleyen GDELT haberi', async () => {
+  it('kuyruga_alinan yalnız GDELT (metinli); resmi_kuyruga_alinan ayrı; kuyruk = metni olan bekleyen satır', async () => {
     const o = ortam()
     const r = await calistir(o)
     const g = r.kaynakDurumu!.gkg
     const hepsi = [...o.depo.haberler.values()]
     const resmi = hepsi.filter((h) => h.kaynak_turu === 'resmi').length
     assert.ok(resmi > 0)
-    assert.equal(g.kuyruga_alinan, 48)
+    // BM-1: fixture'daki tanınmış yayın (tribune_in) şartı okunamadığı için metinsiz → saklanır ama kuyruğa alınmaz.
+    assert.equal(g.saklanan, 48)
+    assert.equal(g.kuyruga_alinan, 0)
     assert.equal(g.resmi_kuyruga_alinan, resmi)
-    assert.equal(g.kuyruk, hepsi.filter((h) => h.kaynak_turu === 'gdelt' && !h.islendi_zamani).length)
+    assert.equal(g.kuyruk, hepsi.filter((h) => h.baslik_ai_girdisi !== null && !h.islendi_zamani).length)
   })
 })
 

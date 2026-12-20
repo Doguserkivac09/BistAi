@@ -6,7 +6,6 @@
  * Ve Faz 1b geçiş ölçüsü `adayKumeleri`.
  */
 import { agAilesi } from './ag-aileleri'
-import { ulkeDisiGruplar } from './varlik-sozlugu'
 
 export interface KimlikGirdisi {
   alanAdi: string
@@ -57,16 +56,18 @@ export function kimlikSayisi(girdiler: KimlikGirdisi[]): number {
   return new Set(kimlikBirlestir(girdiler)).size
 }
 
+/** Aday küme girdisi: başlık metni yok (BM-1); topla anında türetilen ülke dışı varlık grupları. */
 export interface AdayHaber extends KimlikGirdisi {
-  baslik: string
+  varlikGruplari: string[]
   zaman: string
+  kaynakTuru?: 'gdelt' | 'resmi'
 }
 
 const KUME_PENCERESI_MS = 72 * 3600_000
 const OLCUM_PENCERESI_MS = 7 * 24 * 3600_000
 
 /**
- * Son 7 günde, başlığında aynı ülke dışı varlık grubu geçen ve birleştirmeden sonra ≥2 farklı kimlikten haber içeren
+ * Son 7 günde, aynı ülke dışı varlık grubunu taşıyan (topla anında başlıktan türetilmiş) ve birleştirmeden sonra ≥2 farklı kimlikten haber içeren
  * 72 saatlik kümelerin sayısı. Kümeler grup başına açgözlü kurulur: ilk haberden 72 saat; sonraki küme pencere
  * dışındaki ilk haberle başlar. Kimlik birleştirme tüm 7 günlük girdi üzerinde yapılır.
  */
@@ -79,7 +80,7 @@ export function adayKumeleri(haberler: AdayHaber[], simdi: Date): number {
   const kimlikler = kimlikBirlestir(icerde)
   const gruplar = new Map<string, { t: number; kimlik: string }[]>()
   icerde.forEach((h, i) => {
-    for (const g of ulkeDisiGruplar(h.baslik)) {
+    for (const g of h.varlikGruplari) {
       if (!gruplar.has(g)) gruplar.set(g, [])
       gruplar.get(g)!.push({ t: Date.parse(h.zaman), kimlik: kimlikler[i] })
     }

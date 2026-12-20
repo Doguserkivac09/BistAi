@@ -13,7 +13,7 @@ type Yanit = { data: unknown; error: { code?: string; message?: string } | null 
 function sahteIstemci(yanitlar: Record<string, Yanit[]>, kayit: { tablo: string; islem: string; arg?: unknown }[] = []) {
   const kurucu = (tablo: string) => {
     const zincir: Record<string, unknown> = {}
-    const yontemler = ['select', 'insert', 'update', 'upsert', 'delete', 'eq', 'neq', 'in', 'lt', 'lte', 'gte', 'gt', 'is', 'not', 'order', 'limit', 'range', 'single', 'maybeSingle']
+    const yontemler = ['select', 'insert', 'update', 'upsert', 'delete', 'eq', 'neq', 'in', 'lt', 'lte', 'gte', 'gt', 'is', 'not', 'or', 'order', 'limit', 'range', 'single', 'maybeSingle']
     for (const y of yontemler) {
       zincir[y] = (arg?: unknown) => {
         kayit.push({ tablo, islem: y, arg })
@@ -55,7 +55,7 @@ describe('{error} dalları fırlatır (sessiz hata yok)', () => {
   it('haberEkle: upsert hatası DepoHatasi; başarıda eklenen sayısı', async () => {
     const kayit: { tablo: string; islem: string; arg?: unknown }[] = []
     const d = supabaseToplaDepo(sahteIstemci({ dunya_haberleri: [{ data: null, error: { code: '23514', message: 'gizli ayrıntı' } }, { data: [{ id: 'a' }, { id: 'b' }], error: null }] }, kayit), 120)
-    const k = { kaynak_turu: 'resmi' as const, url: 'https://www.federalreserve.gov/a', alan_adi: 'www.federalreserve.gov', yayinci_kimligi: 'fed', dil: 'en', temalar: [], ulke_kodlari: [], haber_zamani: SIMDI.toISOString(), gkg_damga: null, baslik_hash: 'x', baslik_ai_girdisi: 'A', baslik_gosterilir: 'A' }
+    const k = { kaynak_turu: 'resmi' as const, url: 'https://www.federalreserve.gov/a', alan_adi: 'www.federalreserve.gov', yayinci_kimligi: 'fed', dil: 'en', temalar: [], ulke_kodlari: [], haber_zamani: SIMDI.toISOString(), gkg_damga: null, baslik_hash: 'x', baslik_ai_girdisi: 'A', baslik_gosterilir: 'A', varlik_gruplari: [] }
     await assert.rejects(d.haberEkle([k]), (e: unknown) => e instanceof DepoHatasi && e.kod === '23514' && !e.message.includes('gizli'))
     assert.equal(await d.haberEkle([k]), 2)
     const upsert = kayit.find((x) => x.islem === 'upsert')
@@ -74,11 +74,28 @@ describe('sorgu biçimi (V6, V2, V-not)', () => {
   type Kayit = { tablo: string; islem: string; arg?: unknown }
   const zincirde = (kayit: Kayit[], islem: string) => kayit.filter((k) => k.islem === islem)
 
-  it('saklama adayları yalnız başlığı NULL olmayan satırlar (bağlı + NULL\'lanmış satırlarda takılmaz)', async () => {
+  it('saklama adayları: başlığı duran ya da hikâyeye atanmamış satırlar (metinsiz satırlar da silinir; bağlı + NULL\'lanmış satırlarda takılmaz)', async () => {
     const kayit: Kayit[] = []
     const d = supabaseToplaDepo(sahteIstemci({}, kayit), 120)
     await d.saklamaAdaylari(SIMDI.toISOString())
-    assert.ok(kayit.some((k) => k.tablo === 'dunya_haberleri' && k.islem === 'not' && JSON.stringify(k.arg) === '"baslik_ai_girdisi"'))
+    const or = kayit.find((k) => k.tablo === 'dunya_haberleri' && k.islem === 'or')
+    assert.equal(or?.arg, 'baslik_ai_girdisi.not.is.null,islem_sonucu.is.null,islem_sonucu.neq.atandi')
+  })
+  it('BM-1: aday haberleri varlık gruplarını okur, başlık metnini okumaz; GDELT ve resmi birlikte', async () => {
+    const kayit: Kayit[] = []
+    const d = supabaseToplaDepo(sahteIstemci({ dunya_haberleri: [{ data: [{ alan_adi: 'www.ecb.europa.eu', yayinci_kimligi: 'ecb', baslik_hash: 'h', varlik_gruplari: ['opec'], haber_zamani: SIMDI.toISOString(), kaynak_turu: 'resmi' }], error: null }] }, kayit), 120)
+    const r = await d.adayHaberleri(SIMDI.toISOString())
+    const sec = zincirde(kayit, 'select').map((k) => String(k.arg))
+    assert.ok(sec.some((x) => x.includes('varlik_gruplari')))
+    assert.ok(!sec.some((x) => x.includes('baslik_ai_girdisi')))
+    assert.ok(!kayit.some((k) => k.islem === 'eq' && k.arg === 'kaynak_turu'))
+    assert.deepEqual(r, [{ alanAdi: 'www.ecb.europa.eu', yayinciKimligi: 'ecb', baslikHash: 'h', varlikGruplari: ['opec'], zaman: SIMDI.toISOString(), kaynakTuru: 'resmi' }])
+  })
+  it('BM-1: AI kuyruğu yalnız metni olan satırlar (bekleyenHaberler başlığı NULL olanı okumaz)', async () => {
+    const kayit: Kayit[] = []
+    const d = supabaseToplaDepo(sahteIstemci({}, kayit), 120)
+    await d.bekleyenHaberler()
+    assert.ok(kayit.some((k) => k.islem === 'not' && k.arg === 'baslik_ai_girdisi'))
   })
   it('sayfalı okumalarda ikincil sıralama id (kararlı sayfalama)', async () => {
     const kayit: Kayit[] = []

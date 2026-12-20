@@ -187,10 +187,11 @@ describe('topla — kuyruk ve saklama', () => {
     const o = ortam()
     for (let i = 0; i < 300; i++) {
       const url = `https://www.thehindu.com/a${i}`
-      o.depo.haberler.set(url, { kaynak_turu: 'gdelt', url, alan_adi: 'www.thehindu.com', yayinci_kimligi: 'thehindu', dil: 'en', temalar: [], ulke_kodlari: [], haber_zamani: new Date(SIMDI.getTime() - (i + 1) * 60_000).toISOString(), gkg_damga: null, baslik_hash: 'x', baslik_ai_girdisi: 'Hormuz', baslik_gosterilir: null, id: `e${i}`, islendi_zamani: null, islem_sonucu: null, bagli: false })
+      o.depo.haberler.set(url, { kaynak_turu: 'gdelt', url, alan_adi: 'www.thehindu.com', yayinci_kimligi: 'thehindu', dil: 'en', temalar: [], ulke_kodlari: [], haber_zamani: new Date(SIMDI.getTime() - (i + 1) * 60_000).toISOString(), gkg_damga: null, baslik_hash: 'x', varlik_gruplari: [], baslik_ai_girdisi: 'Hormuz', baslik_gosterilir: null, id: `e${i}`, islendi_zamani: null, islem_sonucu: null, bagli: false })
     }
     const r = await calistir(o)
-    const bekleyen = [...o.depo.haberler.values()].filter((h) => !h.islendi_zamani).length
+    // AI kuyruğu yalnız metni olan satırlar (BM-1); şartı okunamayan yayının metinsiz satırları kuyrukta değil.
+    const bekleyen = [...o.depo.haberler.values()].filter((h) => !h.islendi_zamani && h.baslik_ai_girdisi !== null).length
     assert.equal(bekleyen, 240)
     assert.equal(r.kaynakDurumu!.gkg.kuyruk, 240)
     assert.ok(r.kaynakDurumu!.gkg.bayat > 0)
@@ -198,7 +199,7 @@ describe('topla — kuyruk ve saklama', () => {
   })
   it('saklama: 31 günlük bağsız haber silinir, bağlı olanın başlığı NULL, 29 günlük kalır (kabul 16)', async () => {
     const o = ortam()
-    const ekle = (id: string, gun: number, bagli: boolean) => o.depo.haberler.set(id, { kaynak_turu: 'gdelt', url: id, alan_adi: 'www.thehindu.com', yayinci_kimligi: 'thehindu', dil: 'en', temalar: [], ulke_kodlari: [], haber_zamani: new Date(SIMDI.getTime() - gun * 86_400_000).toISOString(), gkg_damga: null, baslik_hash: 'x', baslik_ai_girdisi: 'baslik', baslik_gosterilir: null, id, islendi_zamani: 'x', islem_sonucu: 'bayat', bagli })
+    const ekle = (id: string, gun: number, bagli: boolean) => o.depo.haberler.set(id, { kaynak_turu: 'gdelt', url: id, alan_adi: 'www.thehindu.com', yayinci_kimligi: 'thehindu', dil: 'en', temalar: [], ulke_kodlari: [], haber_zamani: new Date(SIMDI.getTime() - gun * 86_400_000).toISOString(), gkg_damga: null, baslik_hash: 'x', varlik_gruplari: [], baslik_ai_girdisi: 'baslik', baslik_gosterilir: null, id, islendi_zamani: 'x', islem_sonucu: 'bayat', bagli })
     ekle('sil', 31, false)
     ekle('bagli', 31, true)
     ekle('kalir', 29, false)

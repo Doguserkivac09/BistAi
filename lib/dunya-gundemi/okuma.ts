@@ -57,6 +57,8 @@ export interface DunyaSayaclari {
   /** Bekleyen GDELT haberi; ölçülemediyse null. */
   kuyruk: number | null
   adayKume7g: number | null
+  /** Yalnız resmi kaynaklarla aday küme (BM-1). */
+  adayKume7gResmi: number | null
 }
 
 export interface DunyaOkumaYaniti {
@@ -82,7 +84,7 @@ const veriAlinan = (k: KosuSatiri) => tamamlanmis(k) && (k.durum === 'tam' || k.
 const yeniOnce = (a: KosuSatiri, b: KosuSatiri) => Date.parse(b.baslangic) - Date.parse(a.baslangic)
 
 /** Anlık ölçüm: aşaması hata verdiyse ya da yazılmadıysa null (V1). */
-function olcum(kd: KaynakDurumu, anahtar: 'kuyruk' | 'aday_kume_7g', asama: string): number | null {
+function olcum(kd: KaynakDurumu, anahtar: 'kuyruk' | 'aday_kume_7g' | 'aday_kume_7g_resmi', asama: string): number | null {
   if (kd.hata_kodlari.includes(asama as never)) return null
   const v = kd.gkg[anahtar]
   return typeof v === 'number' && Number.isFinite(v) ? v : null
@@ -126,6 +128,7 @@ export function okumaYaniti(haberler: HaberSatiri[], kosular: KosuSatiri[], simd
       kacirilanDosya: topla24((g) => g.dosya_kacirilan),
       kuyruk: olcum(son, 'kuyruk', 'bayat'),
       adayKume7g: olcum(son, 'aday_kume_7g', 'aday_kume'),
+      adayKume7gResmi: olcum(son, 'aday_kume_7g_resmi', 'aday_kume'),
     }
   }
 

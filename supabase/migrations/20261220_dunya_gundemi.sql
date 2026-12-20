@@ -5,9 +5,10 @@
 --
 -- YETKİ (Y4/Y5): her tabloda RLS açık + anon/authenticated'dan her şey geri alınır. Yazma politikası YOK:
 -- yalnız service_role (cron) yazar, RLS'yi atlar. Okunabilir tablolara yalnız SELECT verilir.
---   * dunya_haberleri: SÜTUN düzeyi GRANT (8 sütun). baslik_ai_girdisi (yayıncı başlığı, gizli AI girdisi,
---     30 gün sonra NULL), baslik_hash, temalar ve kuyruk sütunları anon'a VERİLMEZ. Üçüncü taraf başlığı
---     hiçbir yanıtta görünmez (spec "Başlık politikası", açık soru 1 = (a)).
+--   * dunya_haberleri: SÜTUN düzeyi GRANT (8 sütun). baslik_ai_girdisi (gizli AI girdisi; yalnız resmi akışta ve
+--     şartı okunup uygun bulunan yayında dolu, 30 gün sonra NULL), varlik_gruplari, baslik_hash, temalar ve kuyruk
+--     sütunları anon'a VERİLMEZ. Üçüncü taraf başlığı hiçbir yanıtta görünmez (spec "Başlık politikası"; açık soru 1,
+--     2026-12-20 kullanıcı kararı: şartı okunamayan yayının başlık metni saklanmaz).
 --   * dunya_kosular: 5 sütun (parca, baslangic, bitis, durum, kaynak_durumu). Token, hata özeti gizli.
 --   * dunya_gkg_dosyalari: GRANT yok (yalnız service_role).
 --   * SECURITY DEFINER görünüm/fonksiyon yok.
@@ -39,6 +40,7 @@ CREATE TABLE IF NOT EXISTS public.dunya_haberleri (
   gkg_damga          text        CHECK (gkg_damga IS NULL OR gkg_damga ~ '^[0-9]{14}$'),
   baslik_hash        text        NOT NULL,
   baslik_ai_girdisi  text CHECK (char_length(baslik_ai_girdisi) <= 300),
+  varlik_gruplari    text[]      NOT NULL DEFAULT '{}',
   baslik_gosterilir  text CHECK (char_length(baslik_gosterilir) <= 300),
   alinma_zamani      timestamptz NOT NULL DEFAULT now(),
   islendi_zamani     timestamptz,
@@ -46,6 +48,8 @@ CREATE TABLE IF NOT EXISTS public.dunya_haberleri (
   islem_sonucu       text        CHECK (islem_sonucu IN ('atandi', 'eslesmedi', 'hata', 'bayat')),
   CONSTRAINT dunya_haberleri_baslik_gosterilir_resmi CHECK (kaynak_turu = 'resmi' OR baslik_gosterilir IS NULL)
 );
+
+ALTER TABLE public.dunya_haberleri ADD COLUMN IF NOT EXISTS varlik_gruplari text[] NOT NULL DEFAULT '{}';
 
 CREATE INDEX IF NOT EXISTS dunya_haberleri_zaman ON public.dunya_haberleri (haber_zamani);
 CREATE INDEX IF NOT EXISTS dunya_haberleri_baslik_hash ON public.dunya_haberleri (baslik_hash);
@@ -238,18 +242,21 @@ CREATE POLICY dunya_kosular_okuma ON public.dunya_kosular FOR SELECT TO anon, au
   USING (true);
 
 COMMENT ON TABLE public.dunya_haberleri IS 'Dünya Gündemi haberleri (GDELT GKG tanınmış yayınlar + resmi akışlar). baslik_ai_girdisi gizli AI girdisidir, anon görmez, 30 gün sonra NULL.';
+COMMENT ON COLUMN public.dunya_haberleri.baslik_ai_girdisi IS 'Yalnız resmi akışta ve şartı okunup uygun bulunan yayında dolu; şartı okunamayan yayında NULL (kullanıcı kararı 2026-12-20). anon görmez.';
+COMMENT ON COLUMN public.dunya_haberleri.varlik_gruplari IS 'Topla anında başlıktan türetilen ülke dışı varlık grupları (aday küme ölçüsü). anon görmez.';
 COMMENT ON COLUMN public.dunya_haberleri.haber_zamani IS 'GKG: GDELT''in haberi gördüğü zaman (V2.1DATE), yayın zamanı değil. Resmi akış: yayın zamanı.';
 COMMENT ON TABLE public.dunya_kosular IS 'Cron koşuları: kilit (calisiyor kısmi UNIQUE) + kaynak_durumu (yalnız sabit kodlar ve sayılar).';
 
 COMMIT;
 
 -- Kontrol: RLS açık mı, anon tablo düzeyinde SELECT yetkisi var mı (dunya_haberleri ve dunya_kosular için false
--- beklenir: yalnız sütun düzeyi), baslik_ai_girdisi anon'a kapalı mı (false beklenir).
+-- beklenir: yalnız sütun düzeyi), baslik_ai_girdisi ve varlik_gruplari anon'a kapalı mı (false beklenir).
 SELECT c.relname,
        c.relrowsecurity AS rls_acik,
        has_table_privilege('anon', c.oid, 'SELECT') AS anon_tablo_select,
        has_table_privilege('anon', c.oid, 'INSERT') AS anon_insert,
-       has_column_privilege('anon', 'public.dunya_haberleri', 'baslik_ai_girdisi', 'SELECT') AS anon_baslik_ai_girdisi
+       has_column_privilege('anon', 'public.dunya_haberleri', 'baslik_ai_girdisi', 'SELECT') AS anon_baslik_ai_girdisi,
+       has_column_privilege('anon', 'public.dunya_haberleri', 'varlik_gruplari', 'SELECT') AS anon_varlik_gruplari
 FROM pg_class c
 WHERE c.relnamespace = 'public'::regnamespace
   AND c.relname IN ('dunya_haberleri', 'dunya_hikayeleri', 'dunya_hikaye_haberleri', 'dunya_baglantilar',

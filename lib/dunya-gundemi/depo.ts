@@ -115,7 +115,9 @@ export function supabaseToplaDepo(sb: SupabaseClient, maxDurationSn: number): To
         .from('dunya_haberleri')
         .select('id, haber_zamani, baslik_ai_girdisi')
         .lt('haber_zamani', sinirIso)
-        .not('baslik_ai_girdisi', 'is', null)
+        // Başlığı duran satırlar + hikâyeye atanmamış (islem_sonucu ≠ atandi) satırlar. Şartı okunamayan yayının
+        // metinsiz satırları da (BM-1) böylece 30 günde silinir; bağlı + NULL'lanmış satırlar pencereyi doldurmaz (V6).
+        .or('baslik_ai_girdisi.not.is.null,islem_sonucu.is.null,islem_sonucu.neq.atandi')
         .order('haber_zamani', { ascending: true })
         .limit(2000)
       denetle('dunya_haberleri', error)
@@ -208,6 +210,8 @@ export function supabaseToplaDepo(sb: SupabaseClient, maxDurationSn: number): To
           .from('dunya_haberleri')
           .select('id, haber_zamani, kaynak_turu')
           .is('islendi_zamani', null)
+          // AI kuyruğu yalnız metni olan satırlar (resmi + şartı okunup uygun bulunan yayın; BM-1).
+          .not('baslik_ai_girdisi', 'is', null)
           .order('haber_zamani', { ascending: true })
           .order('id', { ascending: true })
           .range(bas, son),
@@ -225,20 +229,22 @@ export function supabaseToplaDepo(sb: SupabaseClient, maxDurationSn: number): To
     },
 
     async adayHaberleri(sinceIso: string): Promise<AdayHaber[]> {
-      const satirlar = await sayfali<{ alan_adi: string; yayinci_kimligi: string; baslik_hash: string; baslik_ai_girdisi: string; haber_zamani: string }>(
+      // BM-1: başlık metni okunmaz; topla anında türetilen varlık grupları. GDELT ve resmi birlikte (ayrı ölçülür).
+      const satirlar = await sayfali<{ alan_adi: string; yayinci_kimligi: string; baslik_hash: string; varlik_gruplari: string[] | null; haber_zamani: string; kaynak_turu: 'gdelt' | 'resmi' }>(
         'dunya_haberleri',
         (bas, son) =>
           sb
             .from('dunya_haberleri')
-            .select('alan_adi, yayinci_kimligi, baslik_hash, baslik_ai_girdisi, haber_zamani')
-            .eq('kaynak_turu', 'gdelt')
+            .select('alan_adi, yayinci_kimligi, baslik_hash, varlik_gruplari, haber_zamani, kaynak_turu')
             .gte('haber_zamani', sinceIso)
-            .not('baslik_ai_girdisi', 'is', null)
             .order('haber_zamani', { ascending: true })
             .order('id', { ascending: true })
             .range(bas, son),
       )
-      return satirlar.map((s) => ({ alanAdi: s.alan_adi, yayinciKimligi: s.yayinci_kimligi, baslikHash: s.baslik_hash, baslik: s.baslik_ai_girdisi, zaman: s.haber_zamani }))
+      return satirlar.map((s) => ({
+        alanAdi: s.alan_adi, yayinciKimligi: s.yayinci_kimligi, baslikHash: s.baslik_hash,
+        varlikGruplari: s.varlik_gruplari ?? [], zaman: s.haber_zamani, kaynakTuru: s.kaynak_turu,
+      }))
     },
   }
 }

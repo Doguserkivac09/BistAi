@@ -19,6 +19,7 @@ import {
 } from './durum'
 import { gkgAyristir } from './gkg'
 import { adayKumeleri, type AdayHaber } from './kimlik'
+import { ulkeDisiGruplar } from './varlik-sozlugu'
 import { bayatKapat, type BekleyenHaber } from './kuyruk'
 import { baslikHash, hostAl } from './metin'
 import { RESMI_AKISLAR, resmiAkisAyristir, xmlCoz, type ResmiAkis } from './resmi-akislar'
@@ -118,7 +119,7 @@ async function resmiAkisCek(akis: ResmiAkis, b: ToplaBagimliliklari, onceki: Res
     const kayitlar: HaberKaydi[] = taze.map((o) => ({
       kaynak_turu: 'resmi', url: o.url, alan_adi: hostAl(o.url) ?? '', yayinci_kimligi: akis.kimlik, dil: 'en',
       temalar: [], ulke_kodlari: [], haber_zamani: o.zaman, gkg_damga: null, baslik_hash: baslikHash(o.baslik),
-      baslik_ai_girdisi: o.baslik, baslik_gosterilir: o.baslik,
+      baslik_ai_girdisi: o.baslik, baslik_gosterilir: o.baslik, varlik_gruplari: ulkeDisiGruplar(o.baslik),
     }))
     return { durum: sonuc('tamam', 200, ogeler.length, hatali), kayitlar }
   } catch (e) {
@@ -127,6 +128,27 @@ async function resmiAkisCek(akis: ResmiAkis, b: ToplaBagimliliklari, onceki: Res
 }
 
 /** `db_kacirilan`: yazım hatası yolu dosyayı 3. denemede `kacirilan` yaptı (biten sayılır, ardışık DB hatası da). */
+/** Toplu upsert; reddedilirse satır satır yeniden dener, reddedilen satır atlanır ve sayılır (V5). */
+async function satirlariYaz(liste: HaberKaydi[], b: ToplaBagimliliklari): Promise<{ eklenen: number; red: number }> {
+  if (!liste.length) return { eklenen: 0, red: 0 }
+  try {
+    return { eklenen: await b.depo.haberEkle(liste), red: 0 }
+  } catch (e) {
+    console.error('[dunya-gundemi] GKG toplu yazım reddedildi, satır satır deneniyor', e instanceof Error ? e.name : 'bilinmeyen')
+  }
+  let eklenen = 0
+  let red = 0
+  for (const k of liste) {
+    try {
+      eklenen += await b.depo.haberEkle([k])
+    } catch (e2) {
+      red++
+      console.error('[dunya-gundemi] GKG satırı reddedildi', e2 instanceof Error ? e2.name : 'bilinmeyen')
+    }
+  }
+  return { eklenen, red }
+}
+
 type DosyaSonucu = 'islendi' | 'hata' | 'kacirilan' | 'db_hatasi' | 'db_kacirilan'
 
 async function dosyaIsle(
@@ -191,21 +213,13 @@ async function dosyaIsle(
     else if (r.sonuc === 'gecersiz_url') g.gecersiz_url++
   }
   const yazilacak = [...kayitlar.values()]
-  let eklenen = 0
-  try {
-    eklenen = yazilacak.length ? await b.depo.haberEkle(yazilacak) : 0
-  } catch (e) {
-    // Toplu upsert reddedildi: satır satır yeniden dene; reddedilen satır atlanır ve sayılır (V5).
-    console.error('[dunya-gundemi] GKG toplu yazım reddedildi, satır satır deneniyor', e instanceof Error ? e.name : 'bilinmeyen')
-    let red = 0
-    for (const k of yazilacak) {
-      try {
-        eklenen += await b.depo.haberEkle([k])
-      } catch (e2) {
-        red++
-        console.error('[dunya-gundemi] GKG satırı reddedildi', e2 instanceof Error ? e2.name : 'bilinmeyen')
-      }
-    }
+  // Metni olan (AI kuyruğuna alınabilir) ve metinsiz (şartı okunamayan yayın, BM-1) satırlar ayrı yazılır ki
+  // "kuyruğa alınan" yalnız metinli eklenenleri saysın.
+  const metinli = await satirlariYaz(yazilacak.filter((k) => k.baslik_ai_girdisi !== null), b)
+  const metinsiz = await satirlariYaz(yazilacak.filter((k) => k.baslik_ai_girdisi === null), b)
+  const eklenen = metinli.eklenen + metinsiz.eklenen
+  const red = metinli.red + metinsiz.red
+  if (red > 0) {
     g.satir_red += red
     if (red === yazilacak.length) {
       // Hiçbir satır yazılamadı: deneme+1 (3. denemede kacirilan) — tek dosya hattı süresiz kilitlemez.
@@ -218,7 +232,7 @@ async function dosyaIsle(
     }
   }
   g.saklanan += eklenen
-  g.kuyruga_alinan += eklenen
+  g.kuyruga_alinan += metinli.eklenen
   try {
     await b.depo.dosyaYaz({
       damga, durum: 'islendi', deneme: oncekiDeneme, satir_sayisi: satirlar.length, saklanan_sayisi: eklenen,
@@ -352,14 +366,16 @@ export async function toplaCalistir(b: ToplaBagimliliklari): Promise<ToplaSonucu
       const bayat = bayatKapat(bekleyen, b.simdi())
       if (bayat.length) await b.depo.bayatYap(bayat, b.simdi())
       g.bayat = bayat.length
-      const bayatKume = new Set(bayat)
-      g.kuyruk = bekleyen.filter((h) => h.kaynak_turu === 'gdelt' && !bayatKume.has(h.id)).length
+      // Kuyruk = AI kuyruğunda bekleyen, metni olan satır (GDELT + resmi; depo yalnız metinlileri okur, BM-1).
+      g.kuyruk = bekleyen.length - bayat.length
     })
 
     // 6) Faz 1b geçiş ölçüsü
     await asama('aday_kume', async () => {
       const since = new Date(b.simdi().getTime() - 7 * 24 * 3600_000).toISOString()
-      g.aday_kume_7g = adayKumeleri(await b.depo.adayHaberleri(since), b.simdi())
+      const adaylar = await b.depo.adayHaberleri(since)
+      g.aday_kume_7g = adayKumeleri(adaylar.filter((h) => h.kaynakTuru === 'gdelt'), b.simdi())
+      g.aday_kume_7g_resmi = adayKumeleri(adaylar.filter((h) => h.kaynakTuru === 'resmi'), b.simdi())
     })
   } catch (e) {
     hatalar.add('beklenmeyen')

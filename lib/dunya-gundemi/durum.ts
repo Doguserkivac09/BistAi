@@ -34,8 +34,11 @@ const SAYAC_ANAHTARLARI = [
   'satir', 'alan_hatali', 'gecersiz_url', 'yasakli', 'ilgili_tema', 'taninmamis', 'taninmis', 'saklanan',
   'kuyruga_alinan', 'resmi_kuyruga_alinan', 'satir_red', 'bayat',
 ] as const
-/** Anlık ölçümler: ölçülemezse (aşama hata verdi ya da hiç çalışmadı) null — 0 yazılmaz (V1). `kuyruk` yalnız GDELT. */
-const OLCUM_ANAHTARLARI = ['kuyruk', 'aday_kume_7g'] as const
+/**
+ * Anlık ölçümler: ölçülemezse (aşama hata verdi ya da hiç çalışmadı) null — 0 yazılmaz (V1). `kuyruk`: AI kuyruğunda
+ * bekleyen, metni olan satır (GDELT + resmi; BM-1). `aday_kume_7g_resmi`: yalnız resmi kaynaklarla aday küme.
+ */
+const OLCUM_ANAHTARLARI = ['kuyruk', 'aday_kume_7g', 'aday_kume_7g_resmi'] as const
 export type GkgSayaclari = Record<(typeof SAYAC_ANAHTARLARI)[number], number> & Record<(typeof OLCUM_ANAHTARLARI)[number], number | null>
 
 export function bosGkgSayaclari(): GkgSayaclari {

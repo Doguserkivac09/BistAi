@@ -3,12 +3,14 @@
  * (1) URL http/https değilse at · (2) Ek B yasaklı → at (yalnız "yasaklı" sayılır) · (3) ≥2 ilgili tema VE başlıkta
  * ülke dışı varlık sözlüğü terimi yoksa at · (4) Ek A'da değilse yalnız sayılır · (5) kalan satır saklanır: başlık
  * temizlenir (HTML varlıkları, etiketler), ≤300.
+ * BM-1 (kullanıcı kararı 2026-12-20): başlık metni yalnız şartı okunup uygun bulunan (`okundu_uygun`) yayında saklanır;
+ * diğerlerinde url, kimlik, zaman, başlık hash'i ve topla anında türetilen varlık grupları tutulur, metin NULL.
  */
 import { ILGILI_TEMA, type GkgSatir } from './gkg'
 import { baslikHash, hostAl, htmlTemizle, urlNormalize } from './metin'
 import { taninmisKimlik } from './taninmis-yayinlar'
 import type { HaberKaydi } from './tipler'
-import { tetikleyiciVar } from './varlik-sozlugu'
+import { tetikleyiciVar, ulkeDisiGruplar } from './varlik-sozlugu'
 import { yasakliMi } from './yasakli-yayincilar'
 
 export type SuzgecSonucu =
@@ -38,7 +40,8 @@ export function satirSuz(s: GkgSatir, damga: string): SuzgecSonucu {
       haber_zamani: s.tarih,
       gkg_damga: damga,
       baslik_hash: baslikHash(baslik),
-      baslik_ai_girdisi: baslik,
+      baslik_ai_girdisi: yayin.sart === 'okundu_uygun' ? baslik : null,
+      varlik_gruplari: ulkeDisiGruplar(baslik),
       baslik_gosterilir: null,
     },
   }

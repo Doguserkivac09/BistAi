@@ -1,6 +1,6 @@
 /**
  * Resmi akışlar (spec "Veri kaynakları": Fed, ECB, Avrupa Komisyonu, EIA). Şartlar: kamu malı / serbest / CC BY 4.0 —
- * kaynak gösterilir. Başlıklar ekranda olduğu gibi ("resmi açıklama · EN") gösterilebilir. Ayrıştırıcı yalnız gerçek
+ * kaynak gösterilir. Başlıklar ekranda olduğu gibi ("resmi kurum yayını · EN") gösterilebilir. Ayrıştırıcı yalnız gerçek
  * fixture'larla yazıldı (`lib/__tests__/fixtures/dunya-rss/`). Faz 1a sondası (koşu 50636808464): dört akış da
  * yönlendirmesiz 200 (`redirect: 'error'` güvenli).
  *

@@ -28,6 +28,8 @@ const IZINLI: RegExp[] = [
   /^DROP POLICY IF EXISTS [a-z_]+ ON public\.dunya_[a-z_]+$/,
   /^CREATE POLICY [a-z_]+ ON public\.dunya_[a-z_]+ FOR SELECT TO anon, authenticated USING \(/,
   /^COMMENT ON (TABLE|COLUMN) public\.dunya_[a-z_.]+ IS '/,
+  // Tablo daha önce oluşturulduysa da sütun gelsin (BM-1; CREATE TABLE IF NOT EXISTS mevcut tabloyu değiştirmez).
+  /^ALTER TABLE public\.dunya_haberleri ADD COLUMN IF NOT EXISTS varlik_gruplari text\[\] NOT NULL DEFAULT '\{\}'$/,
 ]
 
 const ifadeler = () => sqlIfadeleri(readFileSync(DOSYA, 'utf8'))
@@ -97,6 +99,14 @@ describe('20261220_dunya_gundemi.sql — yapı', () => {
     assert.match(haber, /url text NOT NULL UNIQUE CHECK \(url ~ '\^https\?:\/\/'\)/)
     assert.match(haber, /baslik_ai_girdisi text CHECK \(char_length\(baslik_ai_girdisi\) <= 300\)/)
     assert.ok(govde().some((x) => /^CREATE UNIQUE INDEX IF NOT EXISTS [a-z_]+ ON public\.dunya_kosular \(parca\) WHERE durum = 'calisiyor'$/.test(x)))
+  })
+  it('BM-1: varlik_gruplari sütunu var (CREATE + idempotent ADD COLUMN), anon/authenticated GRANT\'inde yok; kontrol SELECT bunu da sorar', () => {
+    const haber = govde().find((x) => x.startsWith('CREATE TABLE IF NOT EXISTS public.dunya_haberleri ('))!
+    assert.match(haber, /varlik_gruplari text\[\] NOT NULL DEFAULT '\{\}'/)
+    assert.ok(govde().includes("ALTER TABLE public.dunya_haberleri ADD COLUMN IF NOT EXISTS varlik_gruplari text[] NOT NULL DEFAULT '{}'"))
+    assert.ok(!govde().some((x) => x.startsWith('GRANT') && x.includes('varlik_gruplari')))
+    const kontrol = ifadeler().at(-1)!
+    assert.match(kontrol, /has_column_privilege\('anon', 'public\.dunya_haberleri', 'varlik_gruplari', 'SELECT'\)/)
   })
   it('kontrol SELECT yalnız salt okuyan katalog fonksiyonlarını çağırır', () => {
     const s = ifadeler()

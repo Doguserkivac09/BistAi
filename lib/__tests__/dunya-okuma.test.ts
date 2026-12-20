@@ -60,7 +60,7 @@ describe('okumaYaniti', () => {
   })
   it('son 24 saat sayaçları toplanır; kuyruk ve aday küme son koşudan', () => {
     const y = okumaYaniti([], [kosu(2, 'tam', { satir: 100, yasakli: 5, taninmis: 3, kuyruga_alinan: 3, bayat: 1, dosya_kacirilan: 0, kuyruk: 7, aday_kume_7g: 2 }), kosu(10, 'tam', { satir: 50, yasakli: 1, taninmis: 2, kuyruga_alinan: 2, bayat: 4, dosya_kacirilan: 1, kuyruk: 9, aday_kume_7g: 1 }), kosu(30, 'tam', { satir: 999 })], SIMDI)
-    assert.deepEqual(y.sayaclar, { islenenGdelt: 150, yasakli: 6, taninmis: 5, kuyrugaAlinan: 5, kuyrugaAlinanResmi: 0, bayat: 5, kacirilanDosya: 1, kuyruk: 7, adayKume7g: 2 })
+    assert.deepEqual(y.sayaclar, { islenenGdelt: 150, yasakli: 6, taninmis: 5, kuyrugaAlinan: 5, kuyrugaAlinanResmi: 0, bayat: 5, kacirilanDosya: 1, kuyruk: 7, adayKume7g: 2, adayKume7gResmi: null })
   })
   it('D2: son 24 saatte tamamlanmış koşu yoksa sayaçlar null (0 değil)', () => {
     assert.equal(okumaYaniti([], [kosu(30, 'tam', { satir: 999 })], SIMDI).sayaclar, null)
@@ -73,6 +73,10 @@ describe('okumaYaniti', () => {
     const y2 = okumaYaniti([], [kosu(2, 'tam', { kuyruk: null, aday_kume_7g: 3 })], SIMDI)
     assert.equal(y2.sayaclar!.kuyruk, null)
     assert.equal(y2.sayaclar!.adayKume7g, 3)
+  })
+  it('BM-1: yalnız resmi kaynaklarla aday küme ayrı döner; aday_kume aşaması hata verdiyse null', () => {
+    assert.equal(okumaYaniti([], [kosu(2, 'tam', { aday_kume_7g: 1, aday_kume_7g_resmi: 3 })], SIMDI).sayaclar!.adayKume7gResmi, 3)
+    assert.equal(okumaYaniti([], [kosu(2, 'kismi', { aday_kume_7g_resmi: 3 }, {}, { hata_kodlari: ['aday_kume'] })], SIMDI).sayaclar!.adayKume7gResmi, null)
   })
   it('V4: GDELT ve resmi kuyruğa alınan ayrı', () => {
     const y = okumaYaniti([], [kosu(2, 'tam', { kuyruga_alinan: 4, resmi_kuyruga_alinan: 9 })], SIMDI)
