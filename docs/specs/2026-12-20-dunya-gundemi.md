@@ -240,7 +240,7 @@ ekonomi, piyasa, dünya, hükümet, savaş, kriz, haber.
 ## Veri modeli (`supabase/migrations/20261220_dunya_gundemi.sql`, kullanıcı SQL Editor'da çalıştırır)
 | Tablo | Kolonlar · kısıtlar |
 |---|---|
-| `dunya_haberleri` | id uuid · haber_kodu (kodun ürettiği, AI'a `h12` diye gider) · kaynak_turu (`gdelt`/`resmi`) · url UNIQUE (normalize, yalnız `http`/`https`) · alan_adi (`new URL(url).hostname`) · yayinci_kimligi (Ek A / resmi kimlik: `fed`, `ecb`, `ab_komisyonu`, `eia`) · dil (Ek A'dan; resmi `en`) · temalar text[] (yalnız ilgili temalar) · ulke_kodlari text[] (GKG konumu, FIPS 10-4) · haber_zamani (GKG `V2.1DATE` = GDELT'in gördüğü zaman; resmi akışta yayın zamanı) · gkg_damga null · baslik_hash (normalize başlığın sha256'sı; **indeks, UNIQUE değil**) · **baslik_ai_girdisi** ≤300 null (**gizli**; 30 gün sonra NULL) · **baslik_gosterilir** ≤300 null (yalnız resmi; `CHECK (kaynak_turu = 'resmi' OR baslik_gosterilir IS NULL)`) · alinma_zamani · islendi_zamani null · deneme_sayisi int 0 · islem_sonucu (`atandi`/`eslesmedi`/`hata`/`bayat`) null |
+| `dunya_haberleri` | id uuid · haber_kodu (kodun ürettiği, AI'a `h12` diye gider) · kaynak_turu (`gdelt`/`resmi`) · url UNIQUE (normalize, yalnız `http`/`https`) · alan_adi (`new URL(url).hostname`) · yayinci_kimligi (Ek A / resmi kimlik: `fed`, `ecb`, `ab_komisyonu`, `eia`) · dil (Ek A'dan; resmi `en`) · temalar text[] (yalnız ilgili temalar) · ulke_kodlari text[] (GKG konumu, FIPS 10-4) · haber_zamani (GKG `V2.1DATE` = GDELT'in gördüğü zaman; resmi akışta yayın zamanı) · gkg_damga null · baslik_hash (normalize başlığın sha256'sı; **indeks, UNIQUE değil**) · **baslik_ai_girdisi** ≤300 null (**gizli**; yalnız resmi akışta ve şartı okunup uygun bulunan (`okundu_uygun`) yayında dolu, şartı okunamayan yayında **NULL** — kullanıcı kararı 2026-12-20; 30 gün sonra NULL) · **varlik_gruplari** text[] (topla anında başlıktan türetilen ülke dışı varlık grupları; aday küme ölçüsü bunu okur; **gizli**, anon GRANT'i yok) · **baslik_gosterilir** ≤300 null (yalnız resmi; `CHECK (kaynak_turu = 'resmi' OR baslik_gosterilir IS NULL)`) · alinma_zamani · islendi_zamani null · deneme_sayisi int 0 · islem_sonucu (`atandi`/`eslesmedi`/`hata`/`bayat`) null |
 | `dunya_hikayeleri` | id · baslik ≤80 (AI) · ozet ≤300 (AI) · durum (`izleniyor`/`aktif`/`sonuk`) · varlik_gruplari text[] · ilk_haber_zamani · son_haber_zamani · gerilim_yonu (`artiyor`/`azaliyor`/`yatay`/`belirsiz`) · gerilim_neyin ≤120 (B9) · gerilim_gerekce ≤200 · gerilim_haber_id FK SET NULL · gerilim_degerlendirme_zamani · son_degerlendirilen_haber_zamani (BM1) · prompt_surumu · katalog_surumu · liste_surumu |
 | `dunya_hikaye_haberleri` | hikaye_id FK CASCADE · haber_id FK CASCADE · PK ikili · rol · gerilim_etkisi · **satir ≤120** (AI'ın zaman çizelgesi cümlesi) |
 | `dunya_baglantilar` | id · hikaye_id FK CASCADE (YM10) · haber_a, haber_b FK CASCADE · oge_a · oge_b · varlik_grubu · gecerli · red_nedeni · olusturma |
@@ -311,8 +311,11 @@ Sıra: kilit → saklama temizliği → resmi akışlar → `lastupdate.txt` →
 - **Süzgeç (sırayla):** (1) URL `http`/`https` değilse at. (2) Ek B yasaklı → at, yalnız "yasaklı" sayılır. (3) ≥2 ilgili
   tema **ve** başlıkta katalog tetikleyici terimi (EN, varlık sözlüğünden) yoksa → at. (4) Ek A'da değilse → yalnız sayılır,
   saklanmaz. (5) Kalan satır saklanır: HTML varlıkları çözülür (`&#xFC;` → ü), etiketler temizlenir, başlık ≤300.
-- **AI kuyruğu (kapasite):** `hikaye` 3 koşu × 80 = **240 haber/gün** işler. Tanınmış satır `islendi_zamani = NULL` ile
-  kuyruğa girer. **Bayat kuralı:** 36 saatten eski işlenmemiş haber `islem_sonucu='bayat'` ile kapanır. **Kuyruk tavanı:**
+  Varlık grupları başlıktan türetilip `varlik_gruplari`'na yazılır; başlık metni yalnız `sart='okundu_uygun'` kimlikte
+  `baslik_ai_girdisi`'ne yazılır, diğerlerinde NULL (url, kimlik, zaman, `baslik_hash`, varlık grupları kalır).
+- **AI kuyruğu (kapasite):** `hikaye` 3 koşu × 80 = **240 haber/gün** işler. AI kuyruğu yalnız **metni olan** satırlardır
+  (resmi akış + `okundu_uygun` yayın); metinsiz satır (şartı okunamayan yayın) kuyruğa girmez, bayat da düşmez, 30 günde
+  silinir. **Bayat kuralı:** 36 saatten eski işlenmemiş haber `islem_sonucu='bayat'` ile kapanır. **Kuyruk tavanı:**
   `topla` sonunda bekleyen >240 ise en eski fazlalık `bayat` olur. Bayat sayısı koşu satırına ve "Nasıl çalışır"a yazılır.
   Faz 1a'da "kuyruğa alınan/gün ÷ 240" oranı ölçülür; oran sürekli >1 ise süzgeç sıkılaştırılır ya da tavan artışı
   (maliyet) kullanıcıya sorulur.
@@ -527,21 +530,21 @@ Piyasa  [Sektörler] [Emtia] [Gündem] [Dünya]
 Dünya Gündemi                                                  günde 3 kez güncellenir
 Bu aşamada sayfada yalnız Fed, ECB, Avrupa Komisyonu ve ABD EIA'nın yayın başlıkları var; haber hikâyesi,
 sektörlere olası etki ve fiyat ölçümü yok.
-Kaynaklar: 20 Ara 14:02 · Hikâyeler: henüz yayında değil (kaynak yeterliliği 7 gün ölçülüyor) · kuyrukta 4 GDELT
-haberi (ekranda gösterilmez; hikâye aşaması için bekliyor)   🟡 <kaynak>: <durum>
+Kaynaklar: 20 Ara 14:02 · Haber hikâyeleri bu aşamada yok; yeterli izinli kaynak bulunursa eklenecek, bulunmazsa
+eklenmeyecek. Kaynak ölçümü 7 gün sürüyor.   🟡 <kaynak>: <durum>
 ⓘ B11 notu → Gündem sekmesi
-ⓘ Kaynaklar çoğunlukla yabancı ve İngilizce. Türkçe yayın yapan Türk basını lisans nedeniyle dahil değil (listede
-  yalnız İngilizce yayımlanan Hürriyet Daily News var); Türkiye'ye özgü gelişmeler eksik kalabilir. → Gündem sekmesi
+ⓘ Kaynaklar çoğunlukla yabancı ve İngilizce. Türkçe yayın yapan Türk basını lisans nedeniyle dahil değil. Listedeki
+  tek Türk yayını İngilizce Hürriyet Daily News; onun da kullanım şartı okunamadığı için başlık metni saklanmıyor,
+  haberleri yalnız sayılıyor. Türkiye'ye özgü gelişmeler eksik kalabilir. → Gündem sekmesi
 Resmi kurum yayınları (Son 7 gün · başlıklar kurumun kendi metnidir, olduğu gibi · resmi kurum yayını · EN)
 Bu sayfa nasıl çalışır ▸   [YasalFeragat]   Veri: GDELT Project ↗ · Fed · ECB · Avrupa Komisyonu · ABD EIA
 ```
-- **Hikâye durumu (Faz 1b geçiş ölçümüne bağlı):** ölçüm başlamadıysa "Hikâyeler: henüz yayında değil (kaynak
-  yeterliliği ölçümü henüz başlamadı)"; ilk `topla` koşusundan sonraki 7 gün "Hikâyeler: henüz yayında değil (kaynak
-  yeterliliği 7 gün ölçülüyor)"; 7 gün dolunca "Hikâyeler: henüz yayında değil (7 günlük kaynak ölçümü tamamlandı, sonuç
-  değerlendiriliyor)".
+- **Hikâye durumu (vaatsiz; Faz 1b geçiş ölçümüne bağlı ek):** "Haber hikâyeleri bu aşamada yok; yeterli izinli kaynak
+  bulunursa eklenecek, bulunmazsa eklenmeyecek." + ölçüm başlamadıysa "Kaynak ölçümü henüz başlamadı."; ilk `topla`
+  koşusundan sonraki 7 gün "Kaynak ölçümü 7 gün sürüyor."; 7 gün dolunca "7 günlük kaynak ölçümü tamamlandı; sonuç
+  değerlendiriliyor." Kuyruk sayısı üst satırda yok, yalnız "Nasıl çalışır" sayaçlarında.
 - **Durum satırının özel halleri:** hiç veri alınan koşu yoksa "Kaynaklar: henüz başarılı güncelleme yok (veri yok)";
-  son 24 saatte tamamlanmış koşu yoksa "Son 24 saatte tamamlanmış güncelleme yok (veri yok)."; ölçülemeyen kuyruk
-  gösterilmez. Uyarılar: resmi akış durumu, "GDELT dosya listesi", "GDELT dosyaları: bazı dosyalar alınamadı" (kaçırılan
+  son 24 saatte tamamlanmış koşu yoksa "Son 24 saatte tamamlanmış güncelleme yok (veri yok).". Uyarılar: resmi akış durumu, "GDELT dosya listesi", "GDELT dosyaları: bazı dosyalar alınamadı" (kaçırılan
   dosya ya da en yeni damga dışındaki dosya hatası), "GDELT kayıtları: bazı haberler kaydedilemedi".
 - **Resmi kurum yayınları boşsa:** hiç veri alınan koşu yoksa "Henüz veri toplanmadı; resmi kurum yayınları ilk
   güncellemeden sonra görünür."; kaynak bayatsa "Son başarılı güncelleme <tarih>; o tarihten sonra veri toplanmadı.";
@@ -556,14 +559,16 @@ Bu sayfa nasıl çalışır ▸   [YasalFeragat]   Veri: GDELT Project ↗ · Fe
   ("yayıncı başlıkları gösterilmez; özetler AI'ın kendi cümlesidir; kaynağa link verilir"); tanınmış yayın ölçütü ve
   liste sürümü; **şartı okunmamış yayıncılar** (Ek A'daki `sart='okunmadi'` olanlar adıyla) ve yasaklı yayıncılar (Ek B);
   Faz 1a metni: **"Tanınmış yayın listesi (sürüm N) şu an yalnız K yayından oluşuyor: <ad (ülke)>, …"**; tüm kimlikler
-  `okunmadi` ise ardından "Hiçbirinin kullanım şartı henüz okunamadı. Şartını okuyabildiğimiz ticari yayıncıların tamamı
+  `okunmadi` ise ardından "Hiçbirinin kullanım şartı henüz okunamadı; bu yüzden başlık metinleri saklanmıyor, haberleri
+  yalnız sayılıyor (adres, yayın, zaman ve konu grubu tutulur). Şartını okuyabildiğimiz ticari yayıncıların tamamı
   ticari kullanımı ya da yapay zekâ ile işlemeyi kısıtladığı için liste küçük kaldı; hikâye özeti için gereken kaynak
-  sayısına ulaşılamayabilir." (değilse yalnız şartı okunamayanlar adıyla); yasaklı gerekçesi "…ya da şartları belirsiz
-  olduğu için kullanılmayan"; hikâye paragrafı ölçüm durumuna bağlı (başlamadı / ölçülüyor / tamamlandı, sonuç
-  değerlendiriliyor); kimlik birleştirme kuralı; sayaçlar: **"Son 24 saatte işlenen GDELT haberi: N · kullanılmayan
-  yayıncılardan atılan: y · tanınmış yayından: M · kuyruğa alınan GDELT haberi: K · kuyruğa alınan resmi kurum yayını: R ·
-  bayat düşen (GDELT + resmi): b · kaçırılan dosya: d · son 7 günde aday konu: a"** (aday konu 7 gün dolana kadar "ölçüm
-  sürüyor (başlangıç: <tarih>)"; son 24 saatte tamamlanmış koşu yoksa sayaçlar yerine "veri yok"); 2 farklı kaynak kuralı; katalog; "belirgin"
+  sayısına ulaşılamayabilir." (değilse "Kullanım şartı henüz okunamayanlar (başlık metni saklanmıyor, haberleri yalnız sayılıyor): …"); yasaklı gerekçesi "…ya da şartları belirsiz
+  olduğu için kullanılmayan"; hikâye paragrafı "Haber hikâyeleri bu aşamada yok." + ölçüm durumu (başlamadı /
+  ölçülüyor / tamamlandı, sonuç değerlendiriliyor) + şart cümlesi; kimlik birleştirme kuralı; sayaçlar: **"Son 24 saatte işlenen GDELT haberi: N · kullanılmayan
+  yayıncılardan atılan: y · tanınmış yayından gelen (başlık metni olmadan): M · AI kuyruğuna alınan GDELT haberi (başlık
+  metni saklanabilen yayınlardan): K · AI kuyruğuna alınan resmi kurum yayını: R · AI kuyruğunda bekleyen (metni olan,
+  GDELT + resmi): Q · bayat düşen (GDELT + resmi): b · kaçırılan dosya: d · son 7 günde aday konu: a · yalnız resmi
+  kaynaklarla aday konu: ar"** (iki aday konu sayısı 7 gün dolana kadar "ölçüm sürüyor (başlangıç: <tarih>)"; son 24 saatte tamamlanmış koşu yoksa sayaçlar yerine "veri yok"); 2 farklı kaynak kuralı; katalog; "belirgin"
   tanımı; ~39 gün sınırı; şans payı; turizm sınırı.
 - Gerilim rozeti nötr token + ok (getiri rengi yok); gerekçe ve dayanak aynı ağırlıkta (İ4). AI metni "✦ AI", ölçüm "kod
   ölçümü" etiketli (İ6). Tazelik parça bazında (BM2); gerilim yönü ve etki yolları kendi değerlendirme zamanını taşır (BM1).
@@ -613,7 +618,9 @@ Bu sayfa nasıl çalışır ▸   [YasalFeragat]   Veri: GDELT Project ↗ · Fe
 - **Faz 1a:** 8 tablo, `topla` (GKG + resmi akışlar), `zip.ts`, `gkg.ts`, kaynak durumu, `/makro/dunya`'da **yalnız resmi
   akış listesi** + tazelik + iki sabit not + "Nasıl çalışır" sayaçları. AI yok. **7 günlük ölçüm** (spec'e yazılır):
   alınan/gün, tanınmış/gün, kuyruğa alınan/gün ÷ 240, bayat, kaçırılan dosya, MD5 uyuşmazlığı, tablo boyutları,
-  **aday küme/hafta**.
+  **aday küme/hafta** (tanınmış GDELT yayınları, varlık gruplarından) ve **yalnız resmi kaynaklarla aday küme/hafta**
+  (`aday_kume_7g_resmi`; şartı okunamayan yayınların metni saklanmadığı için hikâye yazımına elverişli tek kaynak bugün
+  resmi akışlar).
 - **Faz 1a başı ek sonda — sonuç (2026-12-20, koşular 50635460587 · 50635856562 · 50636808464):**
   - Fixture'lar: `dunya-rss/{ec_press,ofac,eia}.xml`, `dunya-gkg/lastupdate.txt`, `dunya-gkg/gkg-20satir.csv` (20 satır,
     `PAGE_TITLE` → `SENTETIK_BASLIK_n`, V2.1Quotations alıntıları → `SENTETIK_ALINTI`).
@@ -640,6 +647,10 @@ Bu sayfa nasıl çalışır ▸   [YasalFeragat]   Veri: GDELT Project ↗ · Fe
     arda 2 dosyada DB hatası döngüyü durdurur; saklama adayları yalnız başlığı NULL olmayan satırlar; resmi akışta
     şimdi + 1 saatten ileri tarihli öğe atılır (`hatali`); sayaç yoksa (son 24 saatte tamamlanmış koşu yok) "veri yok";
     aday konu 7 gün dolana kadar "ölçüm sürüyor (başlangıç: …)". Sonda betiği ve workflow silindi (son hali `01d6282`).
+  - **Açık soru 1 yeniden kararı uygulandı (2026-12-20, borsa müdürü DÜZELT BM-1/2/3/5):** `okunmadi` kimliklerde
+    `baslik_ai_girdisi` NULL, `varlik_gruplari` sütunu (migration'da, anon GRANT'i yok), aday küme varlık gruplarından,
+    AI kuyruğu yalnız metinli satır, `aday_kume_7g_resmi` ölçüsü; durum satırında kuyruk yok ve hikâye cümlesi vaatsiz;
+    Türk basını notu ve tanınmış liste paragrafı "başlık metni saklanmıyor, yalnız sayılıyor".
 - **Faz 1b geçiş şartı:** Faz 1a'da "≥2 tanınmış kimlikten gelen ilgili hikâye adayı" **haftada ≥5** olmalı. **<5 ise Faz
   1b yayınlanmaz ve kullanıcıya sorulur; kural (tanınmış liste, ≥2 kimlik, birleştirme) gevşetilmez.**
 - **Faz 1b:** `hikaye`, AI + V1–V10, hikâyeler, gerilim yönü, etki yolları. **Faz 2:** `lib/olay-calismasi.ts`, `olcum`,
@@ -747,6 +758,11 @@ GDELT DOC sorgu havuzu ve rotasyonu.
      ve dayanıklılık düşer.
 
 **Kullanıcı kararları**
+- **Açık soru 1, yeniden (2026-12-20):** "Metin saklanmasın" → **şartı okunamayan yayınların başlık metni saklanmaz;
+  yalnız url/kimlik/zaman/hash/varlık grupları.** Başlık metni (`baslik_ai_girdisi`) yalnız resmi akışta ve şartı okunup
+  uygun bulunan (`okundu_uygun`) yayında, (a)'daki gibi 30 gün gizli tutulur. Faz 1b AI kuyruğu yalnız bu metinli
+  satırlardır; şu an Ek A'nın 7 kimliğinin hepsi `okunmadi` olduğundan GDELT tarafı yalnız sayılır ve aday küme ölçüsüne
+  varlık gruplarıyla katılır. Önceki (a) kararı bu kapsamda geçersiz.
 - **Rev. 5 onayı (2026-12-20):** "Sayfa geçişi planını ve dünya gündemi planını onaylıyorum" → spec onaylı; açık soru 1 için
   önerilen (a) uygulanır (başlık 30 gün gizli saklanır, gösterilmez; kullanıcıya bildirildi, itiraz ederse (b)'ye dönülür).
 - **Rev. 3 (2026-12-20):** "tüm önerilerine göre devam edebilirsin onaylıyorum" → Google News yok · her gün 3 koşu ·

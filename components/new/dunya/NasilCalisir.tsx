@@ -49,11 +49,12 @@ export function NasilCalisir({ sayaclar, olcum }: { sayaclar: DunyaSayaclari | n
           </span>{' '}
           {yayinlar.join(', ')}.{' '}
           {hicOkunmadi
-            ? 'Hiçbirinin kullanım şartı henüz okunamadı.'
-            : okunmamis.length > 0 && `Kullanım şartı henüz okunamayanlar: ${okunmamis.join(', ')}.`}{' '}
+            ? 'Hiçbirinin kullanım şartı henüz okunamadı; bu yüzden başlık metinleri saklanmıyor, haberleri yalnız sayılıyor (adres, yayın, zaman ve konu grubu tutulur).'
+            : okunmamis.length > 0 &&
+              `Kullanım şartı henüz okunamayanlar (başlık metni saklanmıyor, haberleri yalnız sayılıyor): ${okunmamis.join(', ')}.`}{' '}
           {hicOkunmadi &&
             'Şartını okuyabildiğimiz ticari yayıncıların tamamı ticari kullanımı ya da yapay zekâ ile işlemeyi kısıtladığı için liste küçük kaldı; hikâye özeti için gereken kaynak sayısına ulaşılamayabilir. '}
-          Yalnız bu listedeki yayınların haberleri saklanır; diğerleri yalnız sayılır.
+          Yalnız bu listedeki yayınların haber kaydı tutulur; diğerleri yalnız sayılır.
         </p>
         <p>
           <span className="font-semibold text-ink">Kullanılmayan yayıncılar (sürüm {YASAKLI_SURUMU}):</span> kullanım
@@ -66,7 +67,7 @@ export function NasilCalisir({ sayaclar, olcum }: { sayaclar: DunyaSayaclari | n
           alan adıyla yayımlayan ağlar ve birebir aynı ajans metnini basan yayınlar tek kaynak sayılır.
         </p>
         <p>
-          <span className="font-semibold text-ink">Hikâyeler henüz yayında değil.</span> {OLCUM_CUMLESI[olcumAsamasi(olcum)]}
+          <span className="font-semibold text-ink">Haber hikâyeleri bu aşamada yok.</span> {OLCUM_CUMLESI[olcumAsamasi(olcum)]}
           Şart: haftada en az 5 kez, aynı konuda en az 2 farklı tanınmış kaynaktan haber gelmesi. Bu şart sağlanmazsa
           hikâye özeti yayınlanmaz.
         </p>
@@ -75,10 +76,13 @@ export function NasilCalisir({ sayaclar, olcum }: { sayaclar: DunyaSayaclari | n
         ) : (
           <p className="rounded-[10px] bg-fill px-3 py-2">
             Son 24 saatte işlenen GDELT haberi: <Sayi v={sayaclar.islenenGdelt} /> · kullanılmayan yayıncılardan
-            atılan: <Sayi v={sayaclar.yasakli} /> · tanınmış yayından: <Sayi v={sayaclar.taninmis} /> · kuyruğa alınan
-            GDELT haberi: <Sayi v={sayaclar.kuyrugaAlinan} /> · kuyruğa alınan resmi kurum yayını:{' '}
-            <Sayi v={sayaclar.kuyrugaAlinanResmi} /> · bayat düşen (GDELT + resmi): <Sayi v={sayaclar.bayat} /> · kaçırılan dosya:{' '}
-            <Sayi v={sayaclar.kacirilanDosya} /> · son 7 günde aday konu: <AdayKonu v={sayaclar.adayKume7g} olcum={olcum} />
+            atılan: <Sayi v={sayaclar.yasakli} /> · tanınmış yayından gelen{hicOkunmadi ? ' (başlık metni olmadan)' : ''}:{' '}
+            <Sayi v={sayaclar.taninmis} /> · AI kuyruğuna alınan GDELT haberi (başlık metni saklanabilen yayınlardan):{' '}
+            <Sayi v={sayaclar.kuyrugaAlinan} /> · AI kuyruğuna alınan resmi kurum yayını: <Sayi v={sayaclar.kuyrugaAlinanResmi} />{' '}
+            · AI kuyruğunda bekleyen (metni olan, GDELT + resmi): <Sayi v={sayaclar.kuyruk} /> · bayat düşen (GDELT +
+            resmi): <Sayi v={sayaclar.bayat} /> · kaçırılan dosya: <Sayi v={sayaclar.kacirilanDosya} /> · son 7 günde aday
+            konu: <AdayKonu v={sayaclar.adayKume7g} olcum={olcum} /> · yalnız resmi kaynaklarla aday konu:{' '}
+            <AdayKonu v={sayaclar.adayKume7gResmi} olcum={olcum} />
           </p>
         )}
       </div>
