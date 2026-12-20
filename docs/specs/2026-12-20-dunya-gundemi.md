@@ -1,5 +1,5 @@
 # Dünya Gündemi: haber hikâyeleri, etki haritası ve "fiyatlandı mı?" ölçümü
-> 2026-12-20 (rev. 3: 1. tur B1–B13, Y1–Y13 + 2. tur BM1–BM8, YM1–YM10 işlendi) · Durum: ✅ ONAYLANDI (müdürler 3. tur + kullanıcı 2026-12-20; tüm açık sorularda önerilen seçildi) · Faz 0 bitti — GDELT çalışmıyor, rev. 4 kaynak önerisi kullanıcı onayı bekliyor · İsteyen: kullanıcı (sözlü,
+> 2026-12-20 (rev. 3: 1. tur B1–B13, Y1–Y13 + 2. tur BM1–BM8, YM1–YM10 işlendi) · Durum: ✅ ONAYLANDI (müdürler 3. tur + kullanıcı 2026-12-20; tüm açık sorularda önerilen seçildi) · Faz 0 bitti — GDELT API çalışmıyor; RSS listesi onaylandı ama şartlar ticari kullanımı yasaklıyor → kaynak kararı kullanıcıda · İsteyen: kullanıcı (sözlü,
 > 2026-12-20). Kararlar: günde 2–3 kez güncellenen pano (gerçek zamanlı/push değil) · yaklaşım **C (karma)** · hikâyeler
 > Supabase'de kalıcı · Piyasa hub'ı altında, AppShell. Dal: `claude/dunya-gundemi`.
 
@@ -126,6 +126,33 @@ tablo; kimlik başına akışlar kod sabiti). GDELT tamamen çıkar. `topla` her
 tetikleyicilerinden türetilen TR+EN terim listesi) ilgisiz haberi (spor, magazin, yerel asayiş) AI'a gitmeden eler.
 "≥2 farklı kaynak kimliği" kuralı aynen kalır (TR'de aa/trt/bloomberght/dunya/dw/bbc/euronews = 7 kimlik).
 Ekranda kaynak satırı "Kaynak: AA · TRT Haber · Bloomberg HT · …" olur.
+
+### Kullanım şartları (2026-12-20, sayfalar GitHub Actions'tan okundu: koşular 50614656951 · 50614814003 · 50614960942)
+Kullanıcı RSS listesini onayladı ("evet RSS listesiyle devam et"); şartlar okununca liste **ticari kullanımda büyük ölçüde
+yasak** çıktı. Bu site ticari (freemium/Stripe) sayılır.
+
+| Kaynak | Okunan sayfa | Ticari site + AI işleme | Dayanak (alıntı) |
+|---|---|---|---|
+| AA | `aa.com.tr/tr/p/yasal-uyari` | **YASAK** (abonelik gerekir) | "…her türlü bilgi, abone olmayanlar tarafından hiçbir şekilde kullanılamaz." |
+| BBC | `usingthebbc/terms/can-i-use-bbc-content/` | **İZİN GEREKİR** (ücretli olabilir) | "For business use of our RSS feeds you'll need to get our permission, and there may be a fee to pay." Bilgisayar analizi de izne tabi. |
+| Dünya | `dunya.com` alt bilgi | **YASAK** | "…izinsiz olarak kaynak gösterilse dahi kısmen ya da tamamen kopyalanamaz…" |
+| France 24 | `francemm.com/en/legal-notice` | **YASAK** (AI açıkça) | "…strictly forbidden to collect, store, use, extract… particularly for training, development, and operation of any… artificial intelligence device." |
+| CNBC | `cnbc.com/terms/` | Kişisel/ticari olmayan | RSS için ayrı izin yok |
+| Al Jazeera | `aljazeera.com/terms-and-conditions` | Belirsiz → hayır | Tüm haklar saklı; RSS için izin maddesi yok |
+| TRT | `trt.net.tr/kurumsal/kullanim-kosullari` | Belirsiz → hayır | "…içerikler TRT'ye aittir"; md. 1.15 ticari amaçlı uygulama yapmama taahhüdü |
+| Bloomberg HT | `bloomberght.com/kullanimkosullari` | **Yazılı izin** (kısa alıntı + kaynak + aktif link istisnası var) | md. 8: önceden açık yazılı izin olmadan kopyalanamaz; alıntıda kaynak ve doğrudan link zorunlu |
+| DW, Euronews, Guardian | okunamadı (404/406/403/zaman aşımı) | Bilinmiyor → hayır | — |
+| Fed | `federalreserve.gov/disclaimer.htm` | **SERBEST** (kaynak göster) | "…in the public domain and may be copied and distributed without permission. Please cite to the Board…" |
+| ECB | `ecb.europa.eu/home/disclaimer` | **SERBEST** (doğru aktar, ECB'yi kaynak göster) | "…users… may make free use of the information… the ECB must be cited as the source." |
+| Avrupa Komisyonu | `commission.europa.eu/legal-notice_en` (basın RSS 200) | **SERBEST** (CC BY 4.0) | "…licensed under the Creative Commons Attribution 4.0…" |
+| ABD Hazine (OFAC), EIA | RSS 200 | ABD kamu malı (federal eser) | şart sayfası ayrıca okunmadı |
+| BM Haber | `un.org/en/about-us/terms-of-use` | Kişisel/ticari olmayan | "…personal, non-commercial use…" |
+| GDELT veri setleri (GKG 15 dk) | `gdeltproject.org/about.html` | **SERBEST** (atıf + link) | "…unlimited and unrestricted use for any academic, commercial, or governmental use of any kind without fee." |
+
+**Sonuç:** Rev. 4 (doğrudan RSS) bu hâliyle uygulanamaz. Hukuken temiz kalan: GDELT GKG dosyaları + resmi kurum akışları
+(Fed, ECB, Avrupa Komisyonu, ABD Hazine/EIA). Türkçe ticari kaynaklar ancak izin/abonelikle (AA, Bloomberg HT) veya hukuk
+görüşüyle. **Kullanıcı kararı bekliyor.** Not: mevcut uygulama `lib/symbol-news.ts` Google News RSS'i kullanıyor (Google
+şartı "kişisel, ticari olmayan") — aynı sorun canlıda var; envantere yazılır.
 
 ## Sabit kataloglar (kod sabiti; değişince `KATALOG_SURUMU` artar)
 **Etki grupları** (`etki-gruplari.ts`): sembollerin hepsi `SYMBOL_SECTOR_MAP`'te var (2026-12-20). Test ayrıca
