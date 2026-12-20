@@ -22,6 +22,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { PiyasaSekmeleri, PIYASA_SEKMELERI, type PiyasaSekme } from './PiyasaSekmeleri';
 import { ENABLE_ECONOMIC_CALENDAR } from '@/lib/flags';
 import { EKONOMI_EVENTS } from '@/lib/ekonomi-takvimi';
 import type { HaberItem } from '@/app/api/haber/route';
@@ -111,12 +112,7 @@ function trendVerdict(series: number[]): { label: string; color: string; note: s
   return { label: 'Yatay', color: '#c98a00', note };
 }
 
-type PiyasaTab = 'sektorler' | 'emtia' | 'gundem';
-const TABS: { key: PiyasaTab; label: string }[] = [
-  { key: 'sektorler', label: 'Sektörler' },
-  { key: 'emtia', label: 'Emtia' },
-  { key: 'gundem', label: 'Gündem' },
-];
+type PiyasaTab = PiyasaSekme;
 
 type GundemSrc = 'all' | 'haber' | 'kap' | 'takvim';
 
@@ -126,7 +122,7 @@ export function PiyasaScreen() {
   // `?tab=gundem` derin bağlantısı (Bugün "Haberler →" ve mobil "Diğer" penceresi).
   useEffect(() => {
     const t = new URLSearchParams(window.location.search).get('tab');
-    if (t && TABS.some((x) => x.key === t)) setTab(t as PiyasaTab);
+    if (t && PIYASA_SEKMELERI.some((x) => x.key === t)) setTab(t as PiyasaTab);
   }, []);
 
   // Sektörler
@@ -283,21 +279,8 @@ export function PiyasaScreen() {
         <h1 className="text-[25px] font-extrabold tracking-[-0.03em] text-ink lg:text-[27px]">Piyasa</h1>
         <p className="mt-0.5 text-[13px] font-medium text-t3">Sektör rotasyonu · emtia/döviz · gündem — tek bakışta</p>
 
-        <div className="mt-3.5 flex gap-1 overflow-x-auto border-b border-hairline">
-          {TABS.map((t) => (
-            <button
-              key={t.key}
-              onClick={() => setTab(t.key)}
-              className={`shrink-0 border-b-2 px-4 py-3 text-[14px] font-bold transition-colors ${tab === t.key ? 'border-up text-ink' : 'border-transparent text-t3 hover:text-ink'}`}
-            >
-              {t.label}
-            </button>
-          ))}
-          {/* Dünya Gündemi ayrı sayfada (/makro/dunya); sekme satırında bağlantı olarak durur. */}
-          <Link href="/makro/dunya" className="shrink-0 border-b-2 border-transparent px-4 py-3 text-[14px] font-bold text-t3 transition-colors hover:text-ink">
-            Dünya
-          </Link>
-        </div>
+        {/* Dünya Gündemi ayrı sayfada (/makro/dunya); sekme satırında bağlantı olarak durur. */}
+        <PiyasaSekmeleri aktif={tab} onSec={setTab} />
 
         <div className="mt-4">
           {tab === 'sektorler' && (

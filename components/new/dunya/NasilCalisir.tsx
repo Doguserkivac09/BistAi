@@ -1,12 +1,23 @@
-import type { DunyaOkumaYaniti } from '@/lib/dunya-gundemi/okuma';
+import type { DunyaOkumaYaniti, DunyaSayaclari } from '@/lib/dunya-gundemi/okuma';
 import { LISTE_SURUMU, TANINMIS_YAYINLAR } from '@/lib/dunya-gundemi/taninmis-yayinlar';
 import { YASAKLI_SURUMU, YASAKLI_YAYINCILAR } from '@/lib/dunya-gundemi/yasakli-yayincilar';
+import { tarihGun } from './bicim';
+import { SAYAC_YOK } from './metinler';
 
 const Sayi = ({ v }: { v: number | null }) => <span className="font-mono font-semibold text-ink">{v ?? '—'}</span>;
 
+/** Aday konu sayısı yalnız 7 günlük ölçüm dolunca gösterilir; öncesinde "ölçüm sürüyor (başlangıç: …)". */
+function AdayKonu({ v, olcum }: { v: number | null; olcum: DunyaOkumaYaniti['olcum'] | null }) {
+  if (olcum?.yediGunDoldu) return <Sayi v={v} />;
+  if (olcum?.baslangic) return <span className="font-semibold text-ink">ölçüm sürüyor (başlangıç: <span className="font-mono">{tarihGun(olcum.baslangic)}</span>)</span>;
+  return <span className="font-semibold text-ink">ölçüm başlamadı (veri yok)</span>;
+}
+
 /** "Bu sayfa nasıl çalışır" — kaynaklar, lisans, başlık politikası, listeler ve son 24 saat sayaçları. */
-export function NasilCalisir({ sayaclar }: { sayaclar: DunyaOkumaYaniti['sayaclar'] | null }) {
+export function NasilCalisir({ sayaclar, olcum }: { sayaclar: DunyaSayaclari | null; olcum: DunyaOkumaYaniti['olcum'] | null }) {
+  const yayinlar = TANINMIS_YAYINLAR.map((y) => `${y.ad} (${y.ulke})`);
   const okunmamis = TANINMIS_YAYINLAR.filter((y) => y.sart === 'okunmadi').map((y) => y.ad);
+  const hicOkunmadi = okunmamis.length === TANINMIS_YAYINLAR.length;
   const yasakli = YASAKLI_YAYINCILAR.flatMap((y) => y.alanlar);
   return (
     <details className="mt-5 rounded-[14px] border border-hairline bg-panel px-4 py-3">
@@ -27,15 +38,22 @@ export function NasilCalisir({ sayaclar }: { sayaclar: DunyaOkumaYaniti['sayacla
           zamandır.
         </p>
         <p>
-          <span className="font-semibold text-ink">Tanınmış yayın listesi (sürüm {LISTE_SURUMU}):</span> kendi editoryal
-          kadrosuyla haber üreten, toplayıcı, ilan sitesi ya da devlet propaganda organı olmayan ulusal/uluslararası
-          yayınlar. Yalnız bu listedeki yayınların haberleri saklanır; diğerleri yalnız sayılır. Kullanım şartı henüz
-          okunmamış olanlar: {okunmamis.join(', ')}.
+          <span className="font-semibold text-ink">
+            Tanınmış yayın listesi (sürüm {LISTE_SURUMU}) şu an yalnız {TANINMIS_YAYINLAR.length} yayından oluşuyor:
+          </span>{' '}
+          {yayinlar.join(', ')}.{' '}
+          {hicOkunmadi
+            ? 'Hiçbirinin kullanım şartı henüz okunamadı.'
+            : okunmamis.length > 0 && `Kullanım şartı henüz okunamayanlar: ${okunmamis.join(', ')}.`}{' '}
+          Şartını okuyabildiğimiz ticari yayıncıların tamamı ticari kullanımı ya da yapay zekâ ile işlemeyi kısıtladığı
+          için liste küçük kaldı; hikâye özeti için gereken kaynak sayısına ulaşılamayabilir. Yalnız bu listedeki
+          yayınların haberleri saklanır; diğerleri yalnız sayılır.
         </p>
         <p>
           <span className="font-semibold text-ink">Kullanılmayan yayıncılar (sürüm {YASAKLI_SURUMU}):</span> kullanım
-          şartları ticari kullanımı ya da yapay zekâ ile işlemeyi yasaklayan, izne bağlayan ya da yalnız kişisel kullanıma
-          izin veren yayıncıların haberleri saklanmaz ve işlenmez: {yasakli.join(', ')}.
+          şartları ticari kullanımı ya da yapay zekâ ile işlemeyi yasaklayan, izne bağlayan, yalnız kişisel kullanıma izin
+          veren ya da şartları belirsiz olduğu için kullanılmayan yayıncılar; haberleri saklanmaz ve işlenmez:{' '}
+          {yasakli.join(', ')}.
         </p>
         <p>
           <span className="font-semibold text-ink">Kaynak sayımı:</span> aynı kuruluşun farklı siteleri, aynı içeriği çok
@@ -46,13 +64,17 @@ export function NasilCalisir({ sayaclar }: { sayaclar: DunyaOkumaYaniti['sayacla
           olup olmadığı 7 gün ölçülüyor: haftada en az 5 kez, aynı konuda en az 2 farklı tanınmış kaynaktan haber gelmesi
           gerekiyor. Bu şart sağlanmazsa hikâye özeti yayınlanmaz.
         </p>
-        <p className="rounded-[10px] bg-fill px-3 py-2">
-          Son 24 saatte işlenen GDELT haberi: <Sayi v={sayaclar?.islenenGdelt ?? null} /> · kullanılmayan yayıncılardan
-          atılan: <Sayi v={sayaclar?.yasakli ?? null} /> · tanınmış yayından: <Sayi v={sayaclar?.taninmis ?? null} /> ·
-          kuyruğa alınan: <Sayi v={sayaclar?.kuyrugaAlinan ?? null} /> · bayat düşen: <Sayi v={sayaclar?.bayat ?? null} />{' '}
-          · kaçırılan dosya: <Sayi v={sayaclar?.kacirilanDosya ?? null} /> · son 7 günde aday konu:{' '}
-          <Sayi v={sayaclar?.adayKume7g ?? null} />
-        </p>
+        {sayaclar === null ? (
+          <p className="rounded-[10px] bg-fill px-3 py-2">{SAYAC_YOK}</p>
+        ) : (
+          <p className="rounded-[10px] bg-fill px-3 py-2">
+            Son 24 saatte işlenen GDELT haberi: <Sayi v={sayaclar.islenenGdelt} /> · kullanılmayan yayıncılardan
+            atılan: <Sayi v={sayaclar.yasakli} /> · tanınmış yayından: <Sayi v={sayaclar.taninmis} /> · kuyruğa alınan
+            GDELT haberi: <Sayi v={sayaclar.kuyrugaAlinan} /> · kuyruğa alınan resmi açıklama:{' '}
+            <Sayi v={sayaclar.kuyrugaAlinanResmi} /> · bayat düşen: <Sayi v={sayaclar.bayat} /> · kaçırılan dosya:{' '}
+            <Sayi v={sayaclar.kacirilanDosya} /> · son 7 günde aday konu: <AdayKonu v={sayaclar.adayKume7g} olcum={olcum} />
+          </p>
+        )}
       </div>
     </details>
   );

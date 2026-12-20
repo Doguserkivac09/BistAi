@@ -1,15 +1,21 @@
 /**
  * Herkese açık okuma ucunun saf yanıt kurucusu (spec "Güvenlik yüzeyi", BM2). Girdi satırları çerezsiz anon istemciyle
  * okunur (RLS + sütun GRANT'i geçerli); yanıt yalnız aşağıda açıkça kopyalanan alanları taşır — gizli sütun gelse
- * bile yanıta geçmez (sızıntı önlemi, ENGELLEYİCİ madde 9). Faz 1a: yalnız resmi akış listesi, tazelik, sayaçlar.
+ * bile yanıta geçmez (sızıntı önlemi, ENGELLEYİCİ madde 9). Faz 1a: yalnız resmi akış listesi, tazelik (yalnız veri alınan koşuyla ilerler), sayaçlar,
+ * aday konu ölçümünün başlangıcı.
  */
 import type { KaynakDurumu } from './durum'
 import { RESMI_AKISLAR } from './resmi-akislar'
+import { RESMI_GUN } from './sabitler'
+
+export { RESMI_GUN }
 
 export const HABER_SUTUNLARI = 'id,kaynak_turu,url,alan_adi,yayinci_kimligi,dil,haber_zamani,baslik_gosterilir'
 export const KOSU_SUTUNLARI = 'parca,baslangic,bitis,durum,kaynak_durumu'
-export const BAYAT_SAAT = 12
-export const RESMI_GUN = 7
+/** Tazelik eşiği: son veri alınan `topla` koşusu bundan eskiyse ekranda "(bayat)". */
+export const TAZELIK_BAYAT_SAAT = 12
+const SAAT = 3600_000
+const OLCUM_GUN = 7
 
 export interface HaberSatiri {
   id: string
@@ -28,6 +34,14 @@ export interface KosuSatiri {
   kaynak_durumu: KaynakDurumu | null
 }
 
+/** Ana listeden (son 48 saat) bağımsız okunan iki satır: tazelik ve ölçüm başlangıcı uzun kesintide de doğru kalsın. */
+export interface OkumaEk {
+  /** Son `tam`/`kismi` ve `veri_alindi` koşusu (zaman sınırı yok). */
+  sonVeriliKosu: KosuSatiri | null
+  /** İlk `topla` koşusunun başlangıcı (Faz 1b geçiş ölçümünün başlangıcı). */
+  ilkKosuBaslangic: string | null
+}
+
 export interface ResmiAciklama {
   id: string
   kaynak: string
@@ -36,13 +50,23 @@ export interface ResmiAciklama {
   zaman: string
 }
 
+export interface DunyaSayaclari {
+  islenenGdelt: number; yasakli: number; taninmis: number
+  /** Yalnız GDELT haberi. */
+  kuyrugaAlinan: number
+  kuyrugaAlinanResmi: number
+  bayat: number; kacirilanDosya: number
+  /** Bekleyen GDELT haberi; ölçülemediyse null. */
+  kuyruk: number | null
+  adayKume7g: number | null
+}
+
 export interface DunyaOkumaYaniti {
   resmi: ResmiAciklama[]
   tazelik: { kaynaklar: { zaman: string | null; bayat: boolean; sonKosuBasarisiz: boolean } }
-  sayaclar: {
-    islenenGdelt: number; yasakli: number; taninmis: number; kuyrugaAlinan: number
-    bayat: number; kacirilanDosya: number; kuyruk: number | null; adayKume7g: number | null
-  }
+  /** Son 24 saatte tamamlanmış koşu yoksa null (0 gösterilmez, D2). */
+  sayaclar: DunyaSayaclari | null
+  olcum: { baslangic: string | null; yediGunDoldu: boolean }
   uyarilar: { kaynak: string; kod: string }[]
 }
 
@@ -55,10 +79,21 @@ function guvenliUrl(url: string): string | null {
   }
 }
 
-export function okumaYaniti(haberler: HaberSatiri[], kosular: KosuSatiri[], simdi: Date): DunyaOkumaYaniti {
+const tamamlanmis = (k: KosuSatiri) => k.parca === 'topla' && k.durum !== 'calisiyor' && !!k.bitis && !!k.kaynak_durumu
+const veriAlinan = (k: KosuSatiri) => tamamlanmis(k) && (k.durum === 'tam' || k.durum === 'kismi') && k.kaynak_durumu!.veri_alindi === true
+const yeniOnce = (a: KosuSatiri, b: KosuSatiri) => Date.parse(b.baslangic) - Date.parse(a.baslangic)
+
+/** Anlık ölçüm: aşaması hata verdiyse ya da yazılmadıysa null (V1). */
+function olcum(kd: KaynakDurumu, anahtar: 'kuyruk' | 'aday_kume_7g', asama: string): number | null {
+  if (kd.hata_kodlari.includes(asama as never)) return null
+  const v = kd.gkg[anahtar]
+  return typeof v === 'number' && Number.isFinite(v) ? v : null
+}
+
+export function okumaYaniti(haberler: HaberSatiri[], kosular: KosuSatiri[], simdi: Date, ek: OkumaEk): DunyaOkumaYaniti {
   const t = simdi.getTime()
   const resmi = haberler
-    .filter((h) => h.kaynak_turu === 'resmi' && h.baslik_gosterilir && Date.parse(h.haber_zamani) >= t - RESMI_GUN * 24 * 3600_000)
+    .filter((h) => h.kaynak_turu === 'resmi' && h.baslik_gosterilir && Date.parse(h.haber_zamani) >= t - RESMI_GUN * 24 * SAAT)
     .sort((a, b) => Date.parse(b.haber_zamani) - Date.parse(a.haber_zamani))
     .slice(0, 60)
     .map((h) => ({
@@ -69,39 +104,45 @@ export function okumaYaniti(haberler: HaberSatiri[], kosular: KosuSatiri[], simd
       zaman: h.haber_zamani,
     }))
 
-  const topla = kosular
-    .filter((k) => k.parca === 'topla' && k.durum !== 'calisiyor')
-    .sort((a, b) => Date.parse(b.baslangic) - Date.parse(a.baslangic))
-  const sonBasarili = topla.find((k) => (k.durum === 'tam' || k.durum === 'kismi') && k.bitis)
-  const zaman = sonBasarili?.bitis ?? null
+  const topla = kosular.filter((k) => k.parca === 'topla' && k.durum !== 'calisiyor').sort(yeniOnce)
+  const verili = [...kosular, ...(ek.sonVeriliKosu ? [ek.sonVeriliKosu] : [])].filter(veriAlinan).sort(yeniOnce)
+  const zaman = verili[0]?.bitis ?? null
   const kaynaklar = {
     zaman,
-    bayat: zaman === null || t - Date.parse(zaman) > BAYAT_SAAT * 3600_000,
+    bayat: zaman === null || t - Date.parse(zaman) > TAZELIK_BAYAT_SAAT * SAAT,
     sonKosuBasarisiz: topla[0]?.durum === 'basarisiz',
   }
 
-  const durumlu = topla.filter((k) => k.kaynak_durumu)
-  const son24 = durumlu.filter((k) => Date.parse(k.baslangic) >= t - 24 * 3600_000)
-  const topla24 = (f: (g: KaynakDurumu['gkg']) => number) => son24.reduce((s, k) => s + (f(k.kaynak_durumu!.gkg) || 0), 0)
-  const sonDurum = durumlu[0]?.kaynak_durumu ?? null
-  const sayaclar = {
-    islenenGdelt: topla24((g) => g.satir),
-    yasakli: topla24((g) => g.yasakli),
-    taninmis: topla24((g) => g.taninmis),
-    kuyrugaAlinan: topla24((g) => g.kuyruga_alinan),
-    bayat: topla24((g) => g.bayat),
-    kacirilanDosya: topla24((g) => g.dosya_kacirilan),
-    kuyruk: sonDurum ? sonDurum.gkg.kuyruk : null,
-    adayKume7g: sonDurum ? sonDurum.gkg.aday_kume_7g : null,
+  const son24 = topla.filter((k) => tamamlanmis(k) && Date.parse(k.baslangic) >= t - 24 * SAAT)
+  let sayaclar: DunyaSayaclari | null = null
+  if (son24.length) {
+    const topla24 = (f: (g: KaynakDurumu['gkg']) => number | null | undefined) => son24.reduce((s, k) => s + (f(k.kaynak_durumu!.gkg) || 0), 0)
+    const son = son24[0].kaynak_durumu!
+    sayaclar = {
+      islenenGdelt: topla24((g) => g.satir),
+      yasakli: topla24((g) => g.yasakli),
+      taninmis: topla24((g) => g.taninmis),
+      kuyrugaAlinan: topla24((g) => g.kuyruga_alinan),
+      kuyrugaAlinanResmi: topla24((g) => g.resmi_kuyruga_alinan),
+      bayat: topla24((g) => g.bayat),
+      kacirilanDosya: topla24((g) => g.dosya_kacirilan),
+      kuyruk: olcum(son, 'kuyruk', 'bayat'),
+      adayKume7g: olcum(son, 'aday_kume_7g', 'aday_kume'),
+    }
   }
 
+  const baslangic = ek.ilkKosuBaslangic
+  const olcumDurumu = { baslangic, yediGunDoldu: baslangic !== null && t - Date.parse(baslangic) >= OLCUM_GUN * 24 * SAAT }
+
   const uyarilar: DunyaOkumaYaniti['uyarilar'] = []
+  const sonDurum = topla.find(tamamlanmis)?.kaynak_durumu ?? null
   if (sonDurum) {
     for (const a of RESMI_AKISLAR) {
       const r = sonDurum.resmi[a.kimlik]
       if (r && r.durum !== 'tamam') uyarilar.push({ kaynak: a.ad, kod: r.durum })
     }
     if (sonDurum.lastupdate !== 'tamam') uyarilar.push({ kaynak: 'GDELT dosya listesi', kod: sonDurum.lastupdate })
+    if (sonDurum.hata_kodlari.includes('gkg_dosya')) uyarilar.push({ kaynak: 'GDELT dosyaları', kod: 'dosya_hata' })
   }
-  return { resmi, tazelik: { kaynaklar }, sayaclar, uyarilar }
+  return { resmi, tazelik: { kaynaklar }, sayaclar, olcum: olcumDurumu, uyarilar }
 }

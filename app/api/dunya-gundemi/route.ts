@@ -31,18 +31,29 @@ export async function GET(req: NextRequest) {
   const sb = createClient(url, anon, { auth: { autoRefreshToken: false, persistSession: false } })
 
   const simdi = new Date()
-  const [haberler, kosular] = await Promise.all([
+  const [haberler, kosular, sonVerili, ilkKosu] = await Promise.all([
     sb.from('dunya_haberleri').select(HABER_SUTUNLARI).eq('kaynak_turu', 'resmi')
       .gte('haber_zamani', new Date(simdi.getTime() - RESMI_GUN * 24 * 3600_000).toISOString())
       .order('haber_zamani', { ascending: false }).limit(100),
     sb.from('dunya_kosular').select(KOSU_SUTUNLARI).eq('parca', 'topla')
       .gte('baslangic', new Date(simdi.getTime() - 48 * 3600_000).toISOString())
       .order('baslangic', { ascending: false }).limit(20),
+    // Tazelik: son veri alınan koşu, 48 saatlik pencereden bağımsız (uzun kesintide "henüz yok" denmesin).
+    sb.from('dunya_kosular').select(KOSU_SUTUNLARI).eq('parca', 'topla').in('durum', ['tam', 'kismi'])
+      .eq('kaynak_durumu->>veri_alindi', 'true')
+      .order('baslangic', { ascending: false }).limit(1),
+    // Faz 1b geçiş ölçümünün başlangıcı: ilk topla koşusu.
+    sb.from('dunya_kosular').select('baslangic').eq('parca', 'topla')
+      .order('baslangic', { ascending: true }).limit(1),
   ])
-  if (haberler.error || kosular.error) {
-    console.error('[dunya-gundemi] okuma hatası', haberler.error?.code ?? '-', kosular.error?.code ?? '-')
+  const hata = haberler.error ?? kosular.error ?? sonVerili.error ?? ilkKosu.error
+  if (hata) {
+    console.error('[dunya-gundemi] okuma hatası', hata.code ?? '-')
     return NextResponse.json({ error: 'Veri şu an okunamadı.' }, { status: 503 })
   }
-  const yanit = okumaYaniti(haberler.data as unknown as HaberSatiri[], kosular.data as unknown as KosuSatiri[], simdi)
+  const yanit = okumaYaniti(haberler.data as unknown as HaberSatiri[], kosular.data as unknown as KosuSatiri[], simdi, {
+    sonVeriliKosu: ((sonVerili.data ?? []) as unknown as KosuSatiri[])[0] ?? null,
+    ilkKosuBaslangic: ((ilkKosu.data ?? []) as { baslangic: string }[])[0]?.baslangic ?? null,
+  })
   return NextResponse.json(yanit, { headers: { 'Cache-Control': 'public, s-maxage=600, stale-while-revalidate=300' } })
 }

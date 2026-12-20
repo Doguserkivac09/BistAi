@@ -16,5 +16,6 @@ export const DURUM_METNI: Record<string, string> = {
   devre_kesik: 'art arda hata, geçici olarak denenmiyor',
   hata: 'alınamadı',
   bicim: 'beklenmeyen biçim',
+  dosya_hata: 'bazı dosyalar alınamadı',
   bilinmeyen: 'bilinmeyen durum',
 }
