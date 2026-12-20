@@ -1,31 +1,55 @@
 name: Sayfa hızı ölçümü
-# Sayfa geçişi spec'i (docs/specs/2026-12-20-sayfa-gecisi.md) Faz 2: sin1'e geçişten sonra canlı ölçüm.
-# Preview Vercel girişiyle korunduğu için ölçülemedi (2026-12-20, 48 deneme 302); geçiş öncesi canlı (iad1)
-# ölçümü koşu 50650350054'te. Yalnız herkese açık sayfa/API, her biri 3 istek (yük testi değil). Sır kullanmaz.
+# Sayfa geçişi spec'i (docs/specs/2026-12-20-sayfa-gecisi.md) Faz 2: bölge karşılaştırması.
+# vercel.json'daki bölge (yoksa iad1) canlıda görününce 10 dk ısınma, sonra 4 dk arayla 3 tur.
+# Ders (2026-12-20): deploy'dan hemen sonraki tek ölçüm soğuk başlangıçla bozuldu (macro 33,8 sn → ısınınca 0,37 sn).
+# Yalnız herkese açık sayfa/API (~150 istek, yük testi değil). Sır kullanmaz.
 on:
   workflow_dispatch:
   push:
     branches: ['main']
-    paths: ['vercel.json']
+    paths: ['vercel.json', '.github/workflows/hiz-olcum.yml', 'scripts/hiz-olcum.sh']
 permissions:
   contents: read
+concurrency:
+  group: hiz-olcum
+  cancel-in-progress: true
 jobs:
   olcum:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - name: Canlının sin1'de yayına çıkmasını bekle (en çok 12 dk)
+      - name: Beklenen bölge canlıda görünene kadar bekle (en çok 15 dk)
         run: |
-          for i in $(seq 1 48); do
-            kod=$(curl -s -o /dev/null -D /tmp/h -w '%{http_code}' "https://bistai.vercel.app/api/sectors")
-            vid=$(grep -i '^x-vercel-id' /tmp/h | tr -d '\r' | cut -d' ' -f2)
-            echo "deneme $i: $kod $vid"
-            case "$vid" in *sin1*) echo "canlı sin1'de"; exit 0;; esac
+          BOLGE=$(python3 -c "import json;print((json.load(open('vercel.json')).get('regions') or ['iad1'])[0])")
+          echo "beklenen bölge: $BOLGE"
+          for i in $(seq 1 60); do
+            vid=$(curl -s -o /dev/null -D - "https://bistai.vercel.app/api/symbol-search?q=THY&_olc=bekle$i" | grep -i '^x-vercel-id' | tr -d '\r' | cut -d' ' -f2)
+            echo "deneme $i: $vid"
+            case "$vid" in *"::$BOLGE::"*) echo "canlı $BOLGE'de"; exit 0;; esac
             sleep 15
           done
-          echo "canlı sin1'e geçmedi"
-      - name: Canlı ölçüm
-        run: bash scripts/hiz-olcum.sh https://bistai.vercel.app
+          echo "canlı $BOLGE'e geçmedi"; exit 1
+      - name: Isınma (10 dk)
+        run: sleep 600
+      - name: 3 tur ölçüm (4 dk arayla)
+        run: |
+          for t in 1 2 3; do
+            echo "== tur $t"; bash scripts/hiz-olcum.sh https://bistai.vercel.app "${GITHUB_RUN_ID}t$t" | tee -a /tmp/olcum.txt
+            [ $t -lt 3 ] && sleep 240
+          done
+      - name: Özet (fonksiyonun çalıştığı istekler; ortanca ttfb ms)
+        run: |
+          python3 - <<'PY'
+          import statistics, collections
+          d = collections.defaultdict(list)
+          for l in open('/tmp/olcum.txt'):
+              p = l.split()
+              if len(p) < 8 or p[0] not in ('api', 'sayfa-html', 'sayfa-rsc'): continue
+              ad = ' '.join(p[:-6]); cache = p[-2]; bolge = p[-1].split('::')[-2] if '::' in p[-1] else '?'
+              if cache in ('MISS', '-', 'BYPASS', 'PRERENDER'): d[(ad, bolge)].append(int(p[-5]))
+          for (ad, b), v in sorted(d.items()):
+              print(f"{ad:34s} {b:5s} n={len(v):2d} ortanca={statistics.median(v):6.0f} en_az={min(v):5d} en_cok={max(v):6d}")
+          PY
       - name: Ölçüm noktası
         run: curl -s -m 10 https://ipinfo.io/json | python3 -c 'import sys,json; d=json.load(sys.stdin); print("runner:", d.get("city"), d.get("country"))' || true
