@@ -21,6 +21,7 @@ const KRITIK_SAYFALAR = [
   { path: '/watchlist',   titlePattern: /İzleme|BistAI/i     },
   { path: '/portfolyo',   titlePattern: /Portföy|BistAI/i    },
   { path: '/makro',       titlePattern: /Makro|BistAI/i      },
+  { path: '/makro/dunya', titlePattern: /Dünya|BistAI/i      },
   { path: '/haberler',    titlePattern: /Haberler|BistAI/i   },
   { path: '/yardim',      titlePattern: /Yardım|BistAI/i     },
 ];

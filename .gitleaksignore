@@ -1,0 +1,4 @@
+# Sahte test değeri ('sahte-sir-…'), gerçek sır değil — lib/__tests__/dunya-okuma.test.ts eski commit'i.
+# Değer sonraki commit'te düşük entropili bir sahte değerle değiştirildi; bu satırlar yalnız geçmiş commit'i kapsar.
+dd5e59465893ec1945cb4b15f15e26f930b8b136:lib/__tests__/dunya-okuma.test.ts:generic-api-key:97
+dd5e59465893ec1945cb4b15f15e26f930b8b136:lib/__tests__/dunya-okuma.test.ts:generic-api-key:105

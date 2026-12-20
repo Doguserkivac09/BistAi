@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<?xml-stylesheet href="rss.xsl" type="text/xsl" media="screen"?>
+<rss version="2.0">
+	<channel>
+		<title>Today in Energy</title>
+		<link>http://www.eia.gov/todayinenergy</link>
+		<description>Short, timely articles with graphics on energy facts, issues, and trends.</description>
+		<language>en-us</language>
+		<lastBuildDate>Fri, 18 Dec 2026 09:00:00 EST</lastBuildDate>
+
+		<webMaster>wmaster@eia.gov</webMaster>
+
+		<image>
+		<title>EIA logo</title>
+		<url>http://www.eia.gov/global/images/logos/eia_logo_250.png</url>
+		<link>http://www.eia.gov/</link>
+		<description>U.S. Energy Information Administration</description>
+		</image>
+		
+		
+		<item>
+		<title>Operators plan to increase nuclear capacity by 1 gigawatt by 2034 from planned uprates</title>
+		<link>https://www.eia.gov/todayinenergy/detail.php?id=68644</link>
+		<pubDate>Fri, 18 Dec 2026  09:00:00 EST</pubDate>
+		<description>U.S. nuclear power plant operators plan to add about 1,049 megawatts of nuclear capacity additions through planned uprates by 2034, according to reports filed to us in our latest Preliminary Monthly Electric Generator Inventory (EIA-860M). The electrical output of the nuclear power plant fleet can increase from either new plants or uprates to operating plants. Uprates generally involve physically modifying the plant to increase its generating capacity. </description>
+		</item>
+<item>
+		<title>Global seaborne diesel exports recovered in October</title>
+		<link>https://www.eia.gov/todayinenergy/detail.php?id=68624</link>
+		<pubDate>Thu, 17 Dec 2026  09:00:00 EST</pubDate>
+		<description>Global seaborne diesel flows increased in October and November following disruptions in the Middle East and Russia that kept diesel flows 11% lower from March to September of this year compared with the same period in 2025. Global diesel exports were at their lowest level this year in June because of reductions in the refinery output of diesel in the Middle East and Russia. </description>
+		</item>
+<item>
+		<title>In-state refineries supply most of the transportation fuels consumed in Alaska</title>
+		<link>https://www.eia.gov/todayinenergy/detail.php?id=68605</link>
+		<pubDate>Wed, 9 Dec 2026  09:00:00 EST</pubDate>
+		<description>Alaska's transportation fuel market is heavily influenced by its vast geography, subarctic climate, and rugged terrain. Jet fuel demand is particularly strong in Alaska because air travel is necessary to connect remote communities. Distillate fuel demand, which includes diesel fuel demand, in Alaska is boosted by oil production and resource extraction, as well as marine transport, which plays a critical role in moving both people and goods throughout the state.</description>
+		</item>		
+		
+	</channel>
+</rss>
