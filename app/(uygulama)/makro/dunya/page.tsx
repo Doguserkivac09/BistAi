@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { AppShell } from '@/components/new/AppShell';
 import { DunyaGundemiScreen } from '@/components/new/DunyaGundemiScreen';
 
 export const metadata: Metadata = {
@@ -9,9 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function DunyaGundemiPage() {
-  return (
-    <AppShell>
-      <DunyaGundemiScreen />
-    </AppShell>
-  );
+  return <DunyaGundemiScreen />;
 }

@@ -736,7 +736,7 @@ Bu sayfa nasıl çalışır ▸   [YasalFeragat]   Veri: GDELT Project ↗ · Fe
 **Yeni:** `lib/dunya-gundemi/{kaynaklar,resmi-akislar,gkg,zip,yasakli-yayincilar,taninmis-yayinlar,ag-aileleri,kimlik,
 etki-gruplari,kanal-katalogu,varlik-sozlugu,tirmandirma,ai-talimat,dogrula,durum,kuyruk,olcum,ifadeler,depo}.ts` ·
 `lib/supabase-admin.ts` · `lib/olay-calismasi.ts` (Faz 2) · `app/api/cron/dunya-gundemi/route.ts` ·
-`app/api/dunya-gundemi/route.ts` · `app/makro/dunya/page.tsx` · `components/new/DunyaGundemiScreen.tsx` +
+`app/api/dunya-gundemi/route.ts` · `app/(uygulama)/makro/dunya/page.tsx` · `components/new/DunyaGundemiScreen.tsx` +
 `components/new/dunya/*` · `supabase/migrations/20261220_dunya_gundemi.sql` · `lib/__tests__/dunya-*.test.ts` ·
 `lib/__tests__/fixtures/dunya-gkg/*` ve `dunya-rss/{ec_press,ofac,eia}.xml` (Faz 1a sondasından).
 **Değişen:** `scripts/dunya-kaynak-sonda.ts` + workflow (fixture yakalama; Faz 1a'dan sonra silindi) · `vercel.json` (7 giriş) · `PiyasaScreen.tsx`
