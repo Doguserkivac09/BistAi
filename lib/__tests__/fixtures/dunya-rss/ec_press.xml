@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Press releases - RSS</title>
+    <link>https://10.226.41.22:1051/commission/presscorner/api/rss?language=EN&amp;pagesize=10&amp;pagenumber=0</link>
+    <description>Search={format=RSS,size=10}</description>
+    <language>EN</language>
+    <copyright>Copyright European Commission DG COMM</copyright>
+    <item>
+      <title>Jordan: Joint Statement by HR/VP Kallas and Commissioners Suica and Lahbib on latest executions</title>
+      <link>https://ec.europa.eu/commission/presscorner/detail/en/statement_26_2889</link>
+      <description>European Commission Statement Brussels, 20 Dec 2026 Jordan's execution of a number of convicted criminals on 19 December is a deeply regrettable step.
+The acts of terrorism committed by those convicted were abhor...</description>
+      <category>POLICY_AREA=HREXTRELS</category>
+      <pubDate>Sun, 20 Dec 2026 09:51:15 GMT</pubDate>
+      <guid>https://ec.europa.eu/commission/presscorner/detail/en/statement_26_2889</guid>
+    </item>
+<item>
+      <title>Statement by President von der Leyen on the attacks by Russia on commercial vessels in the Black sea</title>
+      <link>https://ec.europa.eu/commission/presscorner/detail/en/statement_26_2887</link>
+      <description>European Commission Statement Brussels, 19 Dec 2026 I strongly condemn Russia's attacks on 3 commercial vessels in Romania's territorial waters.
+They threaten freedom of navigation and European security.
+Europe s...</description>
+      <category>POLICY_AREA=PRESIDENCY,HREXTRELS</category>
+      <pubDate>Sat, 19 Dec 2026 14:10:22 GMT</pubDate>
+      <guid>https://ec.europa.eu/commission/presscorner/detail/en/statement_26_2887</guid>
+    </item>
+<item>
+      <title>EU and United Kingdom agree 2027 fishing opportunities worth more than €1.55 billion for EU fishers</title>
+      <link>https://ec.europa.eu/commission/presscorner/detail/en/ip_26_2885</link>
+      <description>European Commission Press release Brussels, 18 Dec 2026 Today, the European Union and the United Kingdom have reached an agreement securing fishing opportunities for the EU fleet of around 337,248 tonnes, with an estimated value of more than €1.55 billion based on EU wholesale prices.</description>
+      <category>POLICY_AREA=MARAFFISH</category>
+      <pubDate>Fri, 18 Dec 2026 14:01:51 GMT</pubDate>
+      <guid>https://ec.europa.eu/commission/presscorner/detail/en/ip_26_2885</guid>
+    </item>
+  </channel>
+</rss>
