@@ -8,7 +8,7 @@
       "items": [
         {
           "category": "yeni",
-          "text": "Piyasa bölümüne Dünya sekmesi eklendi: Fed, ECB, Avrupa Komisyonu ve EIA'nın resmi yayınları günde 3 kez toplanıp listeleniyor; her kaynağın ne zaman güncellendiği gösteriliyor. Bu aşamada haber yorumu, yapay zekâ özeti ya da piyasa etkisi yok; bunlar ancak yeterli izinli kaynak bulunursa eklenecek."
+          "text": "Piyasa bölümüne Dünya sekmesi eklendi: Fed, ECB, Avrupa Komisyonu ve ABD EIA'nın resmi yayınları (İngilizce başlıklarıyla) günde 3 kez toplanıp listeleniyor; son güncelleme zamanı ve kaynak sorunları gösteriliyor. Bu aşamada haber yorumu, yapay zekâ özeti ya da piyasa etkisi yok; yeterli izinli kaynak bulunursa eklenecek, bulunmazsa eklenmeyecek."
         }
       ]
     },
