@@ -41,10 +41,23 @@ export default defineConfig({
       testMatch: /auth\.setup\.ts/,
     },
 
+    // Herkese açık sayfalar — oturum gerekmez (sayfa geçişi: kalıcı kabuk + Edge çizgisi)
+    {
+      name: 'acik-sayfalar',
+      testMatch: /05-sayfa-gecisi\.spec\.ts/,
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1280, height: 720 },
+        isMobile: false,
+        hasTouch: false,
+      },
+    },
+
     // Mobil — iPhone 14 (gerçek kullanıcı profili)
     {
       name: 'mobile-chrome',
       dependencies: ['setup'],
+      testIgnore: /05-sayfa-gecisi\.spec\.ts/,
       use: {
         ...devices['iPhone 14'],
         storageState: 'e2e/.auth/user.json',
@@ -55,6 +68,7 @@ export default defineConfig({
     {
       name: 'desktop-chrome',
       dependencies: ['setup'],
+      testIgnore: /05-sayfa-gecisi\.spec\.ts/,
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 1280, height: 720 },

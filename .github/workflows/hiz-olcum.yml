@@ -1,0 +1,17 @@
+name: Sayfa hızı ölçümü
+# Sayfa geçişi spec'i (docs/specs/2026-12-20-sayfa-gecisi.md) için önce/sonra ölçümü.
+# Yalnız herkese açık sayfalar, sayfa başına 3 istek (yük testi değil). Sır kullanmaz.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/sayfa-gecisi']
+    paths: ['.github/workflows/hiz-olcum.yml', 'scripts/hiz-olcum.sh']
+permissions:
+  contents: read
+jobs:
+  olcum:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/hiz-olcum.sh https://bistai.vercel.app

@@ -320,3 +320,97 @@ footer {
   border: 1px solid rgba(139, 143, 255, 0.28);
   color: #c7c9ff;
 }
+
+/* ── Investable Edge — sayfa geçişi "Edge çizgisi" (docs/specs/2026-12-20-sayfa-gecisi.md) ──
+   Bileşen: components/new/SayfaGecisi.tsx · mantık: lib/sayfa-gecisi.ts (SONME_MS = 320).
+   Çizgi transition ile koşar: hedef değişince kaldığı yerden devam eder (bitiş = kaldığı
+   noktadan sona tamamlanır). Marka yeşili: açık #16a35b, koyu #9fe8c6. Yapay bekleme yok. */
+.ie-edge-cizgi {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 90;
+  height: 2px;
+  pointer-events: none;
+  --ie-edge: #16a35b;
+}
+.dark .ie-edge-cizgi {
+  --ie-edge: #9fe8c6;
+}
+.ie-edge-ilerleme {
+  position: absolute;
+  inset: 0;
+  background: var(--ie-edge);
+  transform: translateX(-97%);
+  transition: transform 8s cubic-bezier(0.05, 0.8, 0.2, 1);
+}
+.ie-edge-cizgi[data-faz='kosu'] .ie-edge-ilerleme {
+  transform: translateX(-8%);
+}
+/* Logodaki küçük kare — çizginin ucunda taşınır */
+.ie-edge-kare {
+  position: absolute;
+  right: 0;
+  top: -2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 1.5px;
+  background: var(--ie-edge);
+  box-shadow: 0 0 8px var(--ie-edge);
+}
+.ie-edge-cizgi[data-evre='bitiyor'] {
+  opacity: 0;
+  transition: opacity 140ms ease-in 180ms;
+}
+.ie-edge-cizgi[data-evre='bitiyor'] .ie-edge-ilerleme {
+  transform: translateX(0);
+  transition: transform 180ms ease-out;
+}
+
+/* Yeni içerik: kısa belirme + 6 px yukarı kayma. Yalnız `backwards` dolgu: animasyon bitince
+   transform kalmaz (kalıcı transform `position: fixed` çocukları — pencere/alt panel — bozar). */
+@keyframes ie-sayfa-giris {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.ie-sayfa-giris {
+  animation: ie-sayfa-giris 180ms ease-out backwards;
+}
+
+/* Yükleme ekranı: 400 ms'den kısa beklemede hiç görünmez; logo karesi "nefes alır". */
+@keyframes ie-yukleme-belir {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.ie-yukleme {
+  animation: ie-yukleme-belir 160ms ease-out 400ms backwards;
+}
+@keyframes ie-nefes {
+  0%, 100% { transform: scale(0.9); }
+  50% { transform: scale(1); }
+}
+.ie-nefes {
+  animation: ie-nefes 1.6s ease-in-out infinite;
+}
+
+/* Azaltılmış hareket: hareket yok — sabit çizgi, anında geçiş, duran logo. */
+@media (prefers-reduced-motion: reduce) {
+  .ie-edge-ilerleme,
+  .ie-edge-cizgi[data-faz='kosu'] .ie-edge-ilerleme {
+    transition: none;
+    transform: translateX(-40%);
+  }
+  .ie-edge-cizgi[data-evre='bitiyor'] {
+    transition: none;
+    opacity: 0;
+  }
+  .ie-edge-kare {
+    box-shadow: none;
+  }
+  .ie-sayfa-giris,
+  .ie-yukleme,
+  .ie-nefes {
+    animation: none;
+  }
+}

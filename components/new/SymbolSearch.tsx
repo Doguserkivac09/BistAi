@@ -10,6 +10,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useSayfaGecisi } from '@/components/new/SayfaGecisi';
 
 interface Result {
   sym: string;
@@ -29,6 +30,8 @@ export function SymbolSearch({
   const [open, setOpen] = useState(false);
   const debounce = useRef<ReturnType<typeof setTimeout> | null>(null);
   const router = useRouter();
+  // router.push bağlantı tıklaması değil — geçiş çizgisini elle başlat (kabuk dışında etkisiz).
+  const { gecisBaslat } = useSayfaGecisi();
 
   useEffect(() => {
     if (debounce.current) clearTimeout(debounce.current);
@@ -56,6 +59,7 @@ export function SymbolSearch({
   function go(sym: string) {
     setQ('');
     setOpen(false);
+    gecisBaslat();
     router.push(`/hisse/${sym}`);
   }
 
