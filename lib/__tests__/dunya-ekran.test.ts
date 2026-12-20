@@ -43,20 +43,20 @@ describe('ResmiAciklamalar', () => {
   it('"Son N gün" RESMI_GUN sabitinden (M4); veri varken boş liste "veri yok" der (İ3)', () => {
     const html = renderToStaticMarkup(createElement(ResmiAciklamalar, { veriVar: true, liste: [] }))
     assert.match(metin(html), new RegExp(`Son ${RESMI_GUN} gün ·`))
-    assert.match(metin(html), new RegExp(`Son ${RESMI_GUN} günde kayıtlı resmi açıklama yok \\(veri yok\\)`))
+    assert.match(metin(html), new RegExp(`Son ${RESMI_GUN} günde kayıtlı resmi kurum yayını yok \\(veri yok\\)`))
   })
   it('2: kaynak bayat ve liste boşsa son başarılı güncelleme tarihi söylenir', () => {
     const t = metin(renderToStaticMarkup(createElement(ResmiAciklamalar, { veriVar: true, liste: [], sonGuncelleme: '2026-12-10T11:02:00.000Z', bayat: true })))
     assert.match(t, /Son başarılı güncelleme 10 Ara 14:02; o tarihten sonra veri toplanmadı\./)
-    assert.ok(!t.includes('kayıtlı resmi açıklama yok'))
+    assert.ok(!t.includes('kayıtlı resmi kurum yayını yok'))
   })
   it('3: bölüm başlığı "Resmi kurum yayınları"', () => {
     assert.match(renderToStaticMarkup(createElement(ResmiAciklamalar, { veriVar: true, liste: [] })), /<h2[^>]*>Resmi kurum yayınları<\/h2>/)
   })
   it('D3: hiç başarılı toplama yokken boş liste yerine "henüz veri toplanmadı"', () => {
     const t = metin(renderToStaticMarkup(createElement(ResmiAciklamalar, { veriVar: false, liste: [] })))
-    assert.match(t, /Henüz veri toplanmadı; resmi açıklamalar ilk güncellemeden sonra görünür/)
-    assert.ok(!t.includes('kayıtlı resmi açıklama yok'))
+    assert.match(t, /Henüz veri toplanmadı; resmi kurum yayınları ilk güncellemeden sonra görünür/)
+    assert.ok(!t.includes('kayıtlı resmi kurum yayını yok'))
   })
 })
 
@@ -114,7 +114,7 @@ describe('NasilCalisir', () => {
     assert.match(html, /<p>Bu sayfa yalnız dünya gündemini izler/)
     assert.match(html, /Son 24 saatte işlenen GDELT haberi: <span[^>]*>1500<\/span>/)
     assert.match(metin(html), /kuyruğa alınan GDELT haberi: 9/)
-    assert.match(metin(html), /kuyruğa alınan resmi açıklama: 4/)
+    assert.match(metin(html), /kuyruğa alınan resmi kurum yayını: 4/)
     assert.match(html, /aa\.com\.tr/)
   })
   it('D4: tanınmış liste metni — 7 yayın, ülkeleriyle, şartı okunamadı, liste neden küçük', () => {

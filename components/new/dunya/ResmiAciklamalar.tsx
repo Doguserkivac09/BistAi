@@ -9,10 +9,10 @@ import { tarihGun, tarihSaat } from './bicim';
  */
 export function ResmiAciklamalar({ liste, veriVar, sonGuncelleme = null, bayat = false }: { liste: ResmiAciklama[]; veriVar: boolean; sonGuncelleme?: string | null; bayat?: boolean }) {
   const bosMetin = !veriVar
-    ? 'Henüz veri toplanmadı; resmi açıklamalar ilk güncellemeden sonra görünür.'
+    ? 'Henüz veri toplanmadı; resmi kurum yayınları ilk güncellemeden sonra görünür.'
     : bayat && sonGuncelleme
       ? `Son başarılı güncelleme ${tarihSaat(sonGuncelleme)}; o tarihten sonra veri toplanmadı.`
-      : `Son ${RESMI_GUN} günde kayıtlı resmi açıklama yok (veri yok).`;
+      : `Son ${RESMI_GUN} günde kayıtlı resmi kurum yayını yok (veri yok).`;
   return (
     <section className="mt-5 rounded-[14px] border border-hairline bg-panel px-4 py-3.5">
       <h2 className="text-[15px] font-extrabold text-ink">Resmi kurum yayınları</h2>

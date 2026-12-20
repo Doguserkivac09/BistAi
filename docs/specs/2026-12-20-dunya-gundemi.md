@@ -543,9 +543,9 @@ Bu sayfa nasıl çalışır ▸   [YasalFeragat]   Veri: GDELT Project ↗ · Fe
   son 24 saatte tamamlanmış koşu yoksa "Son 24 saatte tamamlanmış güncelleme yok (veri yok)."; ölçülemeyen kuyruk
   gösterilmez. Uyarılar: resmi akış durumu, "GDELT dosya listesi", "GDELT dosyaları: bazı dosyalar alınamadı" (kaçırılan
   dosya ya da en yeni damga dışındaki dosya hatası), "GDELT kayıtları: bazı haberler kaydedilemedi".
-- **Resmi kurum yayınları boşsa:** hiç veri alınan koşu yoksa "Henüz veri toplanmadı; resmi açıklamalar ilk
+- **Resmi kurum yayınları boşsa:** hiç veri alınan koşu yoksa "Henüz veri toplanmadı; resmi kurum yayınları ilk
   güncellemeden sonra görünür."; kaynak bayatsa "Son başarılı güncelleme <tarih>; o tarihten sonra veri toplanmadı.";
-  aksi halde "Son 7 günde kayıtlı resmi açıklama yok (veri yok)."
+  aksi halde "Son 7 günde kayıtlı resmi kurum yayını yok (veri yok)."
 - **Kaynak satırı biçimi:** "yayıncı adı ↗ · tarih". Görünen ad Ek A'daki `ad`'dır; link metni **asla başlık değildir**.
   Tarih GDELT'in haberi gördüğü zamandır (yayın zamanı değil; "Nasıl çalışır"da yazılır). Üçüncü taraf başlığı
   ekranda, API yanıtında ya da HTML'de **hiç bulunmaz**. Resmi akış başlığı tırnak içinde ve **"resmi kurum yayını · EN"**
@@ -561,7 +561,7 @@ Bu sayfa nasıl çalışır ▸   [YasalFeragat]   Veri: GDELT Project ↗ · Fe
   sayısına ulaşılamayabilir." (değilse yalnız şartı okunamayanlar adıyla); yasaklı gerekçesi "…ya da şartları belirsiz
   olduğu için kullanılmayan"; hikâye paragrafı ölçüm durumuna bağlı (başlamadı / ölçülüyor / tamamlandı, sonuç
   değerlendiriliyor); kimlik birleştirme kuralı; sayaçlar: **"Son 24 saatte işlenen GDELT haberi: N · kullanılmayan
-  yayıncılardan atılan: y · tanınmış yayından: M · kuyruğa alınan GDELT haberi: K · kuyruğa alınan resmi açıklama: R ·
+  yayıncılardan atılan: y · tanınmış yayından: M · kuyruğa alınan GDELT haberi: K · kuyruğa alınan resmi kurum yayını: R ·
   bayat düşen (GDELT + resmi): b · kaçırılan dosya: d · son 7 günde aday konu: a"** (aday konu 7 gün dolana kadar "ölçüm
   sürüyor (başlangıç: <tarih>)"; son 24 saatte tamamlanmış koşu yoksa sayaçlar yerine "veri yok"); 2 farklı kaynak kuralı; katalog; "belirgin"
   tanımı; ~39 gün sınırı; şans payı; turizm sınırı.

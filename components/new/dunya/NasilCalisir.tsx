@@ -76,7 +76,7 @@ export function NasilCalisir({ sayaclar, olcum }: { sayaclar: DunyaSayaclari | n
           <p className="rounded-[10px] bg-fill px-3 py-2">
             Son 24 saatte işlenen GDELT haberi: <Sayi v={sayaclar.islenenGdelt} /> · kullanılmayan yayıncılardan
             atılan: <Sayi v={sayaclar.yasakli} /> · tanınmış yayından: <Sayi v={sayaclar.taninmis} /> · kuyruğa alınan
-            GDELT haberi: <Sayi v={sayaclar.kuyrugaAlinan} /> · kuyruğa alınan resmi açıklama:{' '}
+            GDELT haberi: <Sayi v={sayaclar.kuyrugaAlinan} /> · kuyruğa alınan resmi kurum yayını:{' '}
             <Sayi v={sayaclar.kuyrugaAlinanResmi} /> · bayat düşen (GDELT + resmi): <Sayi v={sayaclar.bayat} /> · kaçırılan dosya:{' '}
             <Sayi v={sayaclar.kacirilanDosya} /> · son 7 günde aday konu: <AdayKonu v={sayaclar.adayKume7g} olcum={olcum} />
           </p>
