@@ -293,6 +293,10 @@ export function PiyasaScreen() {
               {t.label}
             </button>
           ))}
+          {/* Dünya Gündemi ayrı sayfada (/makro/dunya); sekme satırında bağlantı olarak durur. */}
+          <Link href="/makro/dunya" className="shrink-0 border-b-2 border-transparent px-4 py-3 text-[14px] font-bold text-t3 transition-colors hover:text-ink">
+            Dünya
+          </Link>
         </div>
 
         <div className="mt-4">

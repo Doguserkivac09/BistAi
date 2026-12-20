@@ -581,6 +581,24 @@ Veri: GDELT Project (gdeltproject.org ↗) · Fed · ECB · Avrupa Komisyonu · 
   akış listesi** + tazelik + iki sabit not + "Nasıl çalışır" sayaçları. AI yok. **7 günlük ölçüm** (spec'e yazılır):
   alınan/gün, tanınmış/gün, kuyruğa alınan/gün ÷ 240, bayat, kaçırılan dosya, MD5 uyuşmazlığı, tablo boyutları,
   **aday küme/hafta**.
+- **Faz 1a başı ek sonda — sonuç (2026-12-20, koşular 50635460587 · 50635856562 · 50636808464):**
+  - Fixture'lar: `dunya-rss/{ec_press,ofac,eia}.xml`, `dunya-gkg/lastupdate.txt`, `dunya-gkg/gkg-20satir.csv` (20 satır,
+    `PAGE_TITLE` → `SENTETIK_BASLIK_n`, V2.1Quotations alıntıları → `SENTETIK_ALINTI`).
+  - GDELT zip'leri: 96/96 dosya tek giriş, yöntem 8, bayrak 0, ZIP64 yok → `zip.ts` kuralları gerçek dosyaları reddetmez.
+    En son dosya MD5 + boyut `lastupdate.txt` ile eşit. `http://` artık 301 → https; lastupdate yeni damgayı listeledikten
+    sonra dosya birkaç dakika 404 verebiliyor (v1'de 4 dosya, v2'de 0) → 404 × 3 kuralı yeterli.
+  - Resmi akışlar `redirect: 'manual'` ile yönlendirmesiz 200. **OFAC RSS donmuş** (41 öğe, en yenisi 2023-03-31) →
+    etkin listeden çıkarıldı (4 akış: Fed, ECB, Avrupa Komisyonu, EIA); fixture ayrıştırıcı testinde kalır.
+  - **Şart sayfaları:** okunabilen her ticari yayıncı "yalnız kişisel/ticari olmayan kullanım" ya da "önceden yazılı izin"
+    diyor. Ek A'dan Ek B'ye taşınanlar (ölçüt gereği): HT Media, The Jerusalem Post, Gulf Daily News, The National, The
+    Hindu grubu, The Times of India, Business Standard, The Express Tribune, The Manila Times, Business Today; Moneycontrol
+    çıkarıldı. **Ek A sürüm 1 = 7 kimlik** (srmg, dailystar_bd, fmt, tribune_in, middleeasteye, almonitor, hurriyetdaily;
+    hepsi `okunmadi`). Ek A genişletme adayları (30 alan adı) okundu: okunabilenlerin tamamı (thestar.com.my, thisdaylive,
+    naharnet, philstar, winnipegfreepress, foxnews, rediff, scmp, koreaherald, straitstimes) aynı kısıtı taşıyor → eklenmedi.
+    **Faz 1b geçiş şartının sağlanması bu yüzden şüpheli; 7 günlük ölçüm sonunda kullanıcıya sorulur (kural gevşetilmez).**
+- **Faz 1a 🔵 KISMİ (2026-12-20, kod tamam):** 8 tablo migration'ı (kullanıcı çalıştıracak), `topla`, okuma ucu,
+  `/makro/dunya` (resmi akış listesi, tazelik, iki not, "Nasıl çalışır" sayaçları), Piyasa "Dünya" bağlantısı. Bekleyen:
+  migration + deploy + 7 günlük ölçüm.
 - **Faz 1b geçiş şartı:** Faz 1a'da "≥2 tanınmış kimlikten gelen ilgili hikâye adayı" **haftada ≥5** olmalı. **<5 ise Faz
   1b yayınlanmaz ve kullanıcıya sorulur; kural (tanınmış liste, ≥2 kimlik, birleştirme) gevşetilmez.**
 - **Faz 1b:** `hikaye`, AI + V1–V10, hikâyeler, gerilim yönü, etki yolları. **Faz 2:** `lib/olay-calismasi.ts`, `olcum`,
@@ -698,7 +716,7 @@ GDELT DOC sorgu havuzu ve rotasyonu.
 - **Rev. 5 (2026-12-20):** "izinli kaynaklarla başlayalım ayrıca, ticari kullanım için kullanmayacağız en azından
   başlangıçta" → GDELT GKG + resmi akışlar; yayıncı başlığı gösterilmez; yasaklı ve tanınmış listeler.
 
-## Ek A — Tanınmış yayın listesi (TASLAK, liste sürümü 0)
+## Ek A — Tanınmış yayın listesi (liste sürümü 1 kodda: `lib/dunya-gundemi/taninmis-yayinlar.ts`; aşağıdaki sürüm 0 taslağı tarihçedir, Faz 1a sondası sonucu yukarıda "Fazlar"da)
 Kaynak: GKG 24 saat ölçümünün ilk 60 kaynağı (sayı = ilgili haber/gün) ve log örnekleri. Hiçbirinin şart sayfası henüz
 okunmadı (`sart='okunmadi'`) → "Nasıl çalışır"da listelenir. **Reuters, AP, Bloomberg, FT örnekte yok.** Faz 1a'da tam
 listeden 60–100'e genişletilir.
@@ -725,7 +743,7 @@ dailymail, express.co.uk, nypost, torontosun, theprovince (tabloid) · english.n
 stcatharinesstandard, orissapost, dailyexcelsior (yerel) · zerohedge, theepochtimes, funkytaurusmedia, riotimesonline,
 zehabesha, cubaheadlines, naija247news (künye/editoryal kadro doğrulanamadı → hayır) · aljazeera, aa.com.tr (Ek B).
 
-## Ek B — Yasaklı yayıncılar (`yasakli-yayincilar.ts`, sürüm 1)
+## Ek B — Yasaklı yayıncılar (`yasakli-yayincilar.ts`; sürüm 2 kodda — Faz 1a sondasıyla eklenenler "Fazlar"da)
 Gerekçeler şart tablosundandır. aa.com.tr (abonelik) · dunya.com (izinsiz kopyalama yasak) · france24.com, francemm.com
 (AI işleme yasak) · bbc.com, bbc.co.uk (ticari kullanım izne bağlı) · bloomberght.com (önceden yazılı izin) · cnbc.com ve
 un.org — news.un.org dahil (kişisel/ticari olmayan) · trthaber.com, trt.net.tr, trtworld.com (belirsiz → hayır; trtworld.com
