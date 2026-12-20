@@ -84,7 +84,7 @@ export function SektorDetayScreen({ sectorId }: { sectorId: SectorId }) {
       .then((d) => d && setAnalysis(d))
       .catch(() => {});
 
-    // Şirket fiyatları: sembol başına OHLCV (30g) — eski SectorDetailClient deseni
+    // Şirket fiyatları: sembol başına OHLCV (30g) — sembol başına ayrı istek
     Promise.allSettled(
       symbols.map(async (sym) => {
         const r = await fetch(`/api/ohlcv?symbol=${sym}&days=30`, { signal: ctrl.signal });

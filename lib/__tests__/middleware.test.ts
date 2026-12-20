@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { NextResponse } from 'next/server'
 
-import { cerezliYonlendirme, yonlendirmeHedefi } from '@/lib/auth/yonlendirme'
+import { KORUMALI_ONEKLER, cerezliYonlendirme, yonlendirmeHedefi } from '@/lib/auth/yonlendirme'
 import { kodDosyalari } from './yardimci/cron-kapisi'
 
 const KOK = process.cwd()
@@ -108,6 +108,16 @@ describe('middleware.ts — yapı', () => {
 
   it('karar tek kaynaktan (yonlendirmeHedefi)', () => {
     assert.match(src, /yonlendirmeHedefi\(/)
+  })
+
+  it('her korumalı önek matcher tarafından karşılanır (unutulan yol sessizce korumasız kalmaz)', () => {
+    const blok = src.match(/matcher:\s*\[([^\]]*)\]/)
+    assert.ok(blok, 'matcher dizisi bulunamadı')
+    const yollar = [...blok[1].matchAll(/'([^']+)'/g)].map((m) => m[1].replace(/\/:path\*$/, ''))
+    for (const onek of KORUMALI_ONEKLER) {
+      const yol = onek.replace(/\/$/, '')
+      assert.ok(yollar.includes(yol), `${onek} matcher'da yok`)
+    }
   })
 })
 

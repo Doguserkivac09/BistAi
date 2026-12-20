@@ -21,8 +21,12 @@ export default function UygulamaHata({ error, reset }: { error: Error & { digest
       </span>
       <h2 className="mb-2 text-[18px] font-extrabold tracking-[-0.02em] text-ink">Bu sayfa yüklenemedi</h2>
       <p className="mb-5 max-w-xs text-[13px] font-medium leading-[1.5] text-t2">
-        Veri kaynağına şu an ulaşılamamış olabilir. Birkaç saniye sonra tekrar dene.
+        Bir sorun oluştu; veri kaynağından ya da bizden kaynaklanıyor olabilir. Birkaç saniye
+        sonra tekrar dene, sürerse bize bildir.
       </p>
+      {error.digest && (
+        <p className="-mt-3 mb-5 font-mono text-[11px] text-t3">Hata kodu: {error.digest}</p>
+      )}
       <div className="flex gap-2">
         <button
           onClick={reset}
