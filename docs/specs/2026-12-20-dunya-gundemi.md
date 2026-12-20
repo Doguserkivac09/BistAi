@@ -1,5 +1,5 @@
 # Dünya Gündemi: haber hikâyeleri, etki haritası ve "fiyatlandı mı?" ölçümü
-> 2026-12-20 (rev. 3: 1. tur B1–B13, Y1–Y13 + 2. tur BM1–BM8, YM1–YM10 işlendi) · Durum: ✅ ONAYLANDI (müdürler 3. tur + kullanıcı 2026-12-20; tüm açık sorularda önerilen seçildi) · Faz 0 bitti — GDELT API çalışmıyor; RSS listesi onaylandı ama şartlar ticari kullanımı yasaklıyor → kaynak kararı kullanıcıda · İsteyen: kullanıcı (sözlü,
+> 2026-12-20 (rev. 3: 1. tur B1–B13, Y1–Y13 + 2. tur BM1–BM8, YM1–YM10 işlendi) · Durum: ✅ ONAYLANDI (müdürler 3. tur + kullanıcı 2026-12-20; tüm açık sorularda önerilen seçildi) · Rev. 5 (yalnız izinli kaynaklar: GDELT GKG + resmi akışlar) — kullanıcı yönü onayladı, müdür görüşü bekliyor · İsteyen: kullanıcı (sözlü,
 > 2026-12-20). Kararlar: günde 2–3 kez güncellenen pano (gerçek zamanlı/push değil) · yaklaşım **C (karma)** · hikâyeler
 > Supabase'de kalıcı · Piyasa hub'ı altında, AppShell. Dal: `claude/dunya-gundemi`.
 
@@ -120,7 +120,7 @@ gösterilebilir; diğer gruplarda yalnız sepet. USDTRY hacmi hep 0 (hacim kulla
 kullanım) Faz 1a'dan önce okunup bu tabloya yazılır. Gövde metni hiçbir kaynaktan saklanmaz/gösterilmez; yalnız başlık,
 kısa özet (RSS `description`, ≤300 karakter, yalnız AI girdisi olarak), link, kaynak adı, zaman.
 
-**Rev. 4 önerisi (kullanıcı onayı bekliyor):** birincil kaynak GDELT yerine **doğrudan RSS izin listesi** (yukarıdaki
+**~~Rev. 4 önerisi~~ (onaylandı, sonra şartlar yüzünden İPTAL — aşağıdaki "Rev. 5" geçerli):** birincil kaynak GDELT yerine **doğrudan RSS izin listesi** (yukarıdaki
 tablo; kimlik başına akışlar kod sabiti). GDELT tamamen çıkar. `topla` her koşuda tüm akışları sırayla çeker (≈25 istek,
 1 sn aralık, istek başına 10 sn zaman aşımı, 2 MB tavan); tema sorgusu yerine **anahtar kelime ön süzgeci** (katalog
 tetikleyicilerinden türetilen TR+EN terim listesi) ilgisiz haberi (spor, magazin, yerel asayiş) AI'a gitmeden eler.
@@ -153,6 +153,60 @@ yasak** çıktı. Bu site ticari (freemium/Stripe) sayılır.
 (Fed, ECB, Avrupa Komisyonu, ABD Hazine/EIA). Türkçe ticari kaynaklar ancak izin/abonelikle (AA, Bloomberg HT) veya hukuk
 görüşüyle. **Kullanıcı kararı bekliyor.** Not: mevcut uygulama `lib/symbol-news.ts` Google News RSS'i kullanıyor (Google
 şartı "kişisel, ticari olmayan") — aynı sorun canlıda var; envantere yazılır.
+
+### GDELT GKG 24 saat ölçümü (koşu 50617718443, 2026-12-19 10:30 → 12-20 10:30 UTC)
+- **Teknik:** 96 dosya, 226 MB zip, hata 0, indirme+açma+ayrıştırma toplam **14 sn** (dosya başına 0,15 sn). 8 saatlik
+  pencere (32 dosya ≈ 75 MB) tek Vercel çağrısında rahat sığar.
+- **Hacim:** 53.126 haber/gün (aynı URL tekrarı 0). "İlgili tema" (≥2 tane: `ECON_*`, `ENV_OIL`, `ENV_NATURALGAS`,
+  `SANCTIONS`, `BLOCKADE`, `ARMEDCONFLICT`, `MILITARY`, `MARITIME*`, ticaret) → **9.818/gün**, 1.869 farklı kaynak, ilk 50
+  kaynağın payı %29. Saatlik 300–590, gün içinde dengeli.
+- **Kalite sorunu (ölçüldü):** tema süzgeci gürültülü (ilan sitesinde iPhone satışı `ECON_STOCKMARKET`, vefat ilanı
+  `ARMEDCONFLICT` etiketli). En çok yazan kaynaklar düşük kaliteli toplayıcılar (ghanamma 478, dhal3 271 ilan sitesi,
+  aol 200, iheart 179). **Aynı yayıncı ağı çok alan adıyla görünüyor:** Hürmüz haberi middleeaststar, russiaherald,
+  floridastatesman, heraldglobe, greekherald, kenyastar'da birebir aynı başlıkla (hepsi Big News Network) → alan adına
+  göre "≥2 farklı kaynak" sayımı kandırılır.
+- **Sinyal var:** "Rubio: Hürmüz akışı %80 toparlandı", "Hürmüz'de 4 tanker yanıyor", "TCMB %5 enflasyon hedefini korudu"
+  (hurriyetdailynews) gibi tam bizim aradığımız haberler mevcut.
+- **Türkiye:** ilgili + Türkiye konumlu 205/gün; `.tr` alan adı 51/gün (aa.com.tr 26 — AA şartı yasaklıyor).
+- **Resmi akışlar (aynı koşu):** Avrupa Komisyonu basın 10 öğe, OFAC 41, EIA 20, Fed 20, ECB 15 — hepsi `200`.
+
+## Rev. 5 (2026-12-20): yalnız izinli kaynaklar — bu bölüm önceki bölümlerle çelişirse geçerlidir
+**Kullanıcı kararı:** "izinli kaynaklarla başlayalım ayrıca, ticari kullanım için kullanmayacağız en azından başlangıçta".
+Not: "ticari kullanmama" listeyi genişletmez — AA/Dünya ayrım yapmadan yasaklıyor, France 24 AI işlemeyi her koşulda
+yasaklıyor, BBC "business use" tanımı kâr amacını kapsıyor ve kodda Stripe/premium katmanı var.
+
+**R5.1 Kaynaklar.** (a) **GDELT GKG 15 dk dosyaları** (`data.gdeltproject.org/gdeltv2/<YYYYMMDDHHMMSS>.gkg.csv.zip`;
+lisans: ticari dahil serbest, **atıf "GDELT Project" + gdeltproject.org linki zorunlu**). (b) **Resmi akışlar:** Fed basın,
+ECB basın, Avrupa Komisyonu basın (CC BY 4.0), OFAC, EIA "Today in Energy" — kamu malı/serbest, kaynak gösterilir.
+GDELT DOC API, Google News ve tüm ticari yayıncı RSS'leri **kullanılmaz**.
+**R5.2 Yasaklı yayıncılar işlenmez.** `yasakli-yayincilar.ts` sabiti: `aa.com.tr`, `dunya.com`, `france24.com`,
+`francemm.com`, `bbc.com`, `bbc.co.uk` (şartı yasaklayan/izne bağlayanlar, nokta sınırlı sonek). Bu alan adlarından gelen GKG
+satırları **saklanmaz, AI'a gönderilmez, sayılmaz.** Şartı sonradan izin veren/izin alınan kaynak listeden çıkarılır.
+**R5.3 Başlık politikası (telif).** GDELT lisansı GDELT'in verisini kapsar, **yayıncının başlık metni üzerindeki hakkını
+kapsamaz.** Bu yüzden üçüncü taraf başlıkları kullanıcıya **gösterilmez**; yalnız AI'a girdi olur (gruplamak için). Ekranda:
+hikâye başlığı ve özeti **AI'ın kendi Türkçe cümlesiyle** ("✦ AI özeti" etiketli, olgu düzeyinde, V1–V9 doğrulamalı) +
+"Kaynaklar" satırında yalnız **yayıncı adı + tarih + link** (link metni yayıncı adı, başlık değil). Resmi akışların
+başlıkları (kamu malı/CC BY) olduğu gibi gösterilebilir. Hukuki son söz kullanıcıda; bu tasarım riski en aza indirir.
+**R5.4 Kaynak kalitesi.** (a) **Tanınmış yayın listesi** (`taninmis-yayinlar.ts`, kod sabiti, sürümlü, ~60–100 alan adı,
+24 saat ölçümünün ilk 300 kaynağından elle seçilir; ilan/toplayıcı/içerik çiftliği hariç). "≥2 farklı kaynak kimliği" yalnız
+bu listedekilerle sayılır; listede olmayan haber hikâyeye ek kanıt olarak bağlanabilir ama sayıma girmez ve gerilim yönünü
+tek başına değiştiremez. (b) **Yayıncı ağı birleştirme:** aynı ağın alan adları tek kimlik (Big News Network ailesi vb.;
+ayrıca aynı başlığı ≥3 alan adında birebir yayınlayan grup tek kimlik sayılır). (c) Tema ön süzgeci: ≥2 ilgili tema **ve**
+başlıkta katalog tetikleyici terimi (EN) — iki koşul birden; aksi halde satır atılır.
+**R5.5 `topla` (eski "12 sorgu/rotasyon" maddesinin yerine).** Son başarılı koşudan bu yana yayınlanmış tüm GKG dosyaları
+(en çok 40 = 10 saat; daha eskisi atlanır ve koşu satırına "kaçırılan dosya" yazılır) sırayla indirilir; dosya başına
+`AbortSignal.timeout(20s)`, zip tavanı 10 MB, açılmış tavan 40 MB. Dosya adı (zaman damgası) `dunya_kosular`'a işlenir;
+aynı dosya iki kez işlenmez (idempotens). Sonra 5 resmi akış (10 sn zaman aşımı, 2 MB tavan). Haber satırına saklanan:
+URL, yayıncı kimliği, GDELT tarihi, temalar (yalnız ilgili olanlar), konum ülke kodları, AI girdisi olarak başlık
+(`baslik_ai_girdisi`, **API'den dönmez**, 30 gün sonra NULL'lanır). Tahmini hacim: süzgeç sonrası ~1–2 bin/gün (Faz 1a'da
+ölçülür; >3 bin/gün ise süzgeç sıkılaştırılır).
+**R5.6 Faz 1a kapsamı değişir.** Faz 1a: tablolar + `topla` + kaynak durumu + `/makro/dunya`'da **yalnız resmi akışlar
+listesi** ve "son 24 saatte işlenen GDELT haberi: N (tanınmış yayın: M)" sayacı. GDELT haberleri ekrana Faz 1b'de AI
+özetli hikâye olarak gelir. Ekran alt bilgisi: "Veri: GDELT Project (gdeltproject.org) · Fed · ECB · Avrupa Komisyonu ·
+ABD Hazine (OFAC) · ABD EIA".
+**R5.7 Türkçe kapsam.** Başlangıçta zayıf (Türkiye konumlu ilgili haber ~200/gün, çoğu İngilizce). AI özeti zaten Türkçe.
+Türkçe yayıncılar ancak izin/abonelikle eklenir (kullanıcı tarafı iş).
+**R5.8 Canlıdaki benzer sorun (kapsam dışı, envantere):** `lib/symbol-news.ts` Google News RSS ("kişisel, ticari olmayan").
 
 ## Sabit kataloglar (kod sabiti; değişince `KATALOG_SURUMU` artar)
 **Etki grupları** (`etki-gruplari.ts`): sembollerin hepsi `SYMBOL_SECTOR_MAP`'te var (2026-12-20). Test ayrıca
