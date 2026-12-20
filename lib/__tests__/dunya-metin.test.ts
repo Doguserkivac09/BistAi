@@ -31,6 +31,15 @@ describe('htmlTemizle (süzgeç 5)', () => {
   it('300 karakterle sınırlar', () => {
     assert.equal(htmlTemizle('a'.repeat(400)).length, 300)
   })
+  it('kesim vekil çifti (surrogate) bölmez; sınır kod noktası sayısıdır (V5)', () => {
+    const t = htmlTemizle('a'.repeat(299) + '😀'.repeat(5))
+    assert.equal(Array.from(t).length, 300)
+    assert.ok(t.endsWith('😀'))
+    assert.ok(!/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(t), 'yalnız kalmış vekil yok')
+    const t2 = htmlTemizle('😀'.repeat(400))
+    assert.equal(Array.from(t2).length, 300)
+    assert.ok(!/[\uD800-\uDBFF]$/.test(t2))
+  })
 })
 
 describe('baslikHash', () => {

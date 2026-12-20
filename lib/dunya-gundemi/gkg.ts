@@ -2,7 +2,7 @@
  * GDELT GKG 2.1 satır ayrıştırıcısı (spec "GKG indirme ve zip güvenliği" → `gkg.ts`). Yalnız gerçek fixture ile
  * yazıldı (`lib/__tests__/fixtures/dunya-gkg/gkg-20satir.csv`). Sekmeyle ayrılmış 27 alan; alan sayısı 27 değilse satır
  * atılır ve sayılır. Kullanılan alanlar: 1 V2.1DATE · 3 SourceCommonName · 4 DocumentIdentifier · 7 V1Themes ·
- * 9 V1Locations (ülke kodu FIPS 10-4, `#` ile 3. parça) · 26 V2ExtrasXML (`PAGE_TITLE`).
+ * 9 V1Locations (ülke kodu `#` ile 3. parça; FIPS 10-4, ISO 3166 DEĞİL — ör. SP İspanya, TU Türkiye, UK Birleşik Krallık) · 26 V2ExtrasXML (`PAGE_TITLE`).
  */
 
 export const GKG_ALAN_SAYISI = 27
@@ -22,7 +22,10 @@ export interface GkgSatir {
 function tarihIso(d: string): string | null {
   if (!/^\d{14}$/.test(d)) return null
   const ms = Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8), +d.slice(8, 10), +d.slice(10, 12), +d.slice(12, 14))
-  return Number.isFinite(ms) ? new Date(ms).toISOString() : null
+  if (!Number.isFinite(ms)) return null
+  const iso = new Date(ms).toISOString()
+  // Gidiş-dönüş: Date.UTC taşmayı sessizce düzeltir (30 Şubat → 2 Mart); takvimde olmayan tarih atılır.
+  return iso.replace(/[-:T]/g, '').slice(0, 14) === d ? iso : null
 }
 
 export function gkgSatiriAyristir(satir: string): GkgSatir | null {

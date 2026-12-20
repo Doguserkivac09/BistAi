@@ -11,7 +11,8 @@ export type ResmiDurumKodu = (typeof RESMI_DURUM_KODLARI)[number]
 export const LASTUPDATE_KODLARI = ['tamam', 'hata', 'bicim', 'denenmedi'] as const
 export type LastupdateKodu = (typeof LASTUPDATE_KODLARI)[number]
 
-export const HATA_KODLARI = ['saklama', 'resmi_yazim', 'lastupdate', 'dosya_kaydi', 'gkg_yazim', 'sure', 'bayat', 'aday_kume', 'beklenmeyen', 'bilinmeyen'] as const
+/** `gkg_dosya`: en az bir GKG dosyası indirilemedi / MD5 uyuşmadı / zip reddedildi (V3). */
+export const HATA_KODLARI = ['saklama', 'resmi_yazim', 'lastupdate', 'dosya_kaydi', 'gkg_dosya', 'gkg_yazim', 'sure', 'bayat', 'aday_kume', 'beklenmeyen', 'bilinmeyen'] as const
 export type HataKodu = (typeof HATA_KODLARI)[number]
 
 export interface ResmiAkisDurumu {
@@ -19,18 +20,29 @@ export interface ResmiAkisDurumu {
   http: number | null
   oge: number
   saklanan: number
+  /** Ayrıştırılamayan, izinli alan dışına link veren ya da şimdi + 1 saatten ileri tarihli öğe sayısı. */
+  hatali: number
   ardisik_hata: number
 }
 
-const GKG_ANAHTARLARI = [
+/**
+ * Koşu içi sayaçlar (0'dan başlar). `kuyruga_alinan` yalnız GDELT, `resmi_kuyruga_alinan` yalnız resmi akış (V4).
+ * `satir_red`: toplu yazım reddedilince tek tek denenip yine reddedilen satır (V5).
+ */
+const SAYAC_ANAHTARLARI = [
   'dosya_islenen', 'dosya_bekleyen', 'dosya_kacirilan', 'md5_dogrulanan', 'md5_uyusmaz', 'zip_red', 'dosya_hata',
   'satir', 'alan_hatali', 'gecersiz_url', 'yasakli', 'ilgili_tema', 'taninmamis', 'taninmis', 'saklanan',
-  'kuyruga_alinan', 'bayat', 'kuyruk', 'aday_kume_7g',
+  'kuyruga_alinan', 'resmi_kuyruga_alinan', 'satir_red', 'bayat',
 ] as const
-export type GkgSayaclari = Record<(typeof GKG_ANAHTARLARI)[number], number>
+/** Anlık ölçümler: ölçülemezse (aşama hata verdi ya da hiç çalışmadı) null — 0 yazılmaz (V1). `kuyruk` yalnız GDELT. */
+const OLCUM_ANAHTARLARI = ['kuyruk', 'aday_kume_7g'] as const
+export type GkgSayaclari = Record<(typeof SAYAC_ANAHTARLARI)[number], number> & Record<(typeof OLCUM_ANAHTARLARI)[number], number | null>
 
 export function bosGkgSayaclari(): GkgSayaclari {
-  return Object.fromEntries(GKG_ANAHTARLARI.map((k) => [k, 0])) as GkgSayaclari
+  return {
+    ...Object.fromEntries(SAYAC_ANAHTARLARI.map((k) => [k, 0])),
+    ...Object.fromEntries(OLCUM_ANAHTARLARI.map((k) => [k, null])),
+  } as GkgSayaclari
 }
 
 export interface KaynakDurumu {
@@ -38,6 +50,8 @@ export interface KaynakDurumu {
   gkg: GkgSayaclari
   lastupdate: LastupdateKodu
   hata_kodlari: HataKodu[]
+  /** En az bir kaynaktan (resmi akış `tamam` ya da ≥1 GKG dosyası işlendi) veri alındı mı; tazelik yalnız bununla ilerler. */
+  veri_alindi: boolean
 }
 
 const RESMI_KIMLIKLER = RESMI_AKISLAR.map((a) => a.kimlik)
@@ -60,14 +74,17 @@ export function kaynakDurumuYaz(girdi: KaynakDurumu): KaynakDurumu {
       http: typeof r.http === 'number' && Number.isInteger(r.http) && r.http >= 100 && r.http <= 599 ? r.http : null,
       oge: sayi(r.oge),
       saklanan: sayi(r.saklanan),
+      hatali: sayi(r.hatali),
       ardisik_hata: sayi(r.ardisik_hata),
     }
   }
   const gkg = bosGkgSayaclari()
-  for (const k of GKG_ANAHTARLARI) gkg[k] = sayi((girdi.gkg as Record<string, unknown>)[k])
+  const ham = girdi.gkg as Record<string, unknown>
+  for (const k of SAYAC_ANAHTARLARI) gkg[k] = sayi(ham[k])
+  for (const k of OLCUM_ANAHTARLARI) gkg[k] = ham[k] === null || ham[k] === undefined ? null : sayi(ham[k])
   const lastupdate = (LASTUPDATE_KODLARI as readonly string[]).includes(girdi.lastupdate) ? girdi.lastupdate : 'hata'
   const hata_kodlari = [...new Set(girdi.hata_kodlari.map((h) => kod(h, HATA_KODLARI)))]
-  return { resmi, gkg, lastupdate, hata_kodlari }
+  return { resmi, gkg, lastupdate, hata_kodlari, veri_alindi: girdi.veri_alindi === true }
 }
 
 /** Devre kesici (D18): 3 ardışık hatadan sonra iki koşu atlanır, üçüncüde yeniden denenir (günde ~1 deneme). */

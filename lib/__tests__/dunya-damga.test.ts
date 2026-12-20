@@ -104,6 +104,28 @@ describe('adayDamgalar (kabul 9)', () => {
   it('tavan parametresi uygulanır', () => {
     assert.equal(adayDamgalar(L, new Map(), [], 5).adaylar.length, 5)
   })
+  it('hiç denenmemiş damgalar pencereden düşünce kacirilan olur: 3 koşu kaçtı, 32 saatlik boşluk (V2)', () => {
+    const ilk = pencere(L)[0]
+    const son = damgaKaydir(L, -128) // L − 32 saat: son işlenen damga
+    const { kacirilacak } = adayDamgalar(L, new Map(), [], 48, son)
+    assert.equal(kacirilacak.length, 32)
+    assert.equal(kacirilacak[0], damgaKaydir(son, 1))
+    assert.equal(kacirilacak.at(-1), damgaKaydir(ilk, -1))
+    assert.ok(!kacirilacak.includes(son) && !kacirilacak.includes(ilk))
+  })
+  it('boşluk + pencere öncesi bekleyen birlikte, tekrarsız; son damga pencereye bitişikse boşluk yok', () => {
+    const ilk = pencere(L)[0]
+    const bekleyen = damgaKaydir(ilk, -200)
+    const r = adayDamgalar(L, new Map(), [bekleyen], 48, damgaKaydir(ilk, -3))
+    assert.deepEqual(r.kacirilacak, [bekleyen, damgaKaydir(ilk, -2), damgaKaydir(ilk, -1)])
+    assert.deepEqual(adayDamgalar(L, new Map(), [], 48, damgaKaydir(ilk, -1)).kacirilacak, [])
+    assert.deepEqual(adayDamgalar(L, new Map(), [], 48, null).kacirilacak, [])
+  })
+  it('boşluk üretimi 30 günle sınırlı (saklama süresi)', () => {
+    const { kacirilacak } = adayDamgalar(L, new Map(), [], 48, damgaKaydir(L, -96 * 400))
+    assert.equal(kacirilacak.length, 30 * 96)
+    assert.equal(kacirilacak.at(-1), damgaKaydir(pencere(L)[0], -1))
+  })
 })
 
 describe('denemeSonrasi — 404 × 3 kuralı (kabul 9)', () => {

@@ -88,6 +88,7 @@ export function supabaseToplaDepo(sb: SupabaseClient, maxDurationSn: number): To
         .select('kaynak_durumu')
         .eq('parca', 'topla')
         .in('durum', ['tam', 'kismi', 'basarisiz'])
+        .not('kaynak_durumu', 'is', null)
         .order('baslangic', { ascending: false })
         .limit(1)
       denetle('dunya_kosular', error)
@@ -96,10 +97,14 @@ export function supabaseToplaDepo(sb: SupabaseClient, maxDurationSn: number): To
     },
 
     async saklamaAdaylari(sinirIso: string): Promise<SaklamaAdayi[]> {
+      // Yalnız başlığı duran satırlar (V6): bağlı olup başlığı zaten NULL'lanmış satırlar 2000'lik pencereyi
+      // doldurup temizliği kilitlemesin. Bağsız + başlığı NULL satır oluşmaz (başlık yalnız bağlıyken NULL'lanır;
+      // Faz 1b'de bağ silinirse ayrıca ele alınmalı).
       const { data, error } = await sb
         .from('dunya_haberleri')
         .select('id, haber_zamani, baslik_ai_girdisi')
         .lt('haber_zamani', sinirIso)
+        .not('baslik_ai_girdisi', 'is', null)
         .order('haber_zamani', { ascending: true })
         .limit(2000)
       denetle('dunya_haberleri', error)
@@ -163,14 +168,38 @@ export function supabaseToplaDepo(sb: SupabaseClient, maxDurationSn: number): To
       return ((data ?? []) as { damga: string }[]).map((x) => x.damga)
     },
 
+    async pencereOncesiSonDamga(ilkDamga: string) {
+      const { data, error } = await sb
+        .from('dunya_gkg_dosyalari')
+        .select('damga')
+        .lt('damga', ilkDamga)
+        .order('damga', { ascending: false })
+        .limit(1)
+      denetle('dunya_gkg_dosyalari', error)
+      return ((data ?? []) as { damga: string }[])[0]?.damga ?? null
+    },
+
     async dosyaYaz(satir: DosyaSatiri) {
       const { error } = await sb.from('dunya_gkg_dosyalari').upsert(satir, { onConflict: 'damga' })
       denetle('dunya_gkg_dosyalari', error)
     },
 
+    async dosyalarYaz(satirlar: DosyaSatiri[]) {
+      for (const p of parcala(satirlar)) {
+        const { error } = await sb.from('dunya_gkg_dosyalari').upsert(p, { onConflict: 'damga' })
+        denetle('dunya_gkg_dosyalari', error)
+      }
+    },
+
     async bekleyenHaberler(): Promise<BekleyenHaber[]> {
       return sayfali<BekleyenHaber>('dunya_haberleri', (bas, son) =>
-        sb.from('dunya_haberleri').select('id, haber_zamani').is('islendi_zamani', null).order('haber_zamani', { ascending: true }).range(bas, son),
+        sb
+          .from('dunya_haberleri')
+          .select('id, haber_zamani, kaynak_turu')
+          .is('islendi_zamani', null)
+          .order('haber_zamani', { ascending: true })
+          .order('id', { ascending: true })
+          .range(bas, son),
       )
     },
 
@@ -195,6 +224,7 @@ export function supabaseToplaDepo(sb: SupabaseClient, maxDurationSn: number): To
             .gte('haber_zamani', sinceIso)
             .not('baslik_ai_girdisi', 'is', null)
             .order('haber_zamani', { ascending: true })
+            .order('id', { ascending: true })
             .range(bas, son),
       )
       return satirlar.map((s) => ({ alanAdi: s.alan_adi, yayinciKimligi: s.yayinci_kimligi, baslikHash: s.baslik_hash, baslik: s.baslik_ai_girdisi, zaman: s.haber_zamani }))

@@ -6,6 +6,9 @@
  * Kurallar: her istek https + `redirect: 'error'`; GKG URL'si damgadan kurulur (sabit host); indirme akışla 10 MB'ta
  * kesilir; yalnız en son dosyada (L) MD5 + boyut; upsert hatasız bitmeden dosya `islendi` olmaz; 404/MD5/zip/zaman
  * aşımı → deneme+1, 3. denemede `kacirilan`; kalan süre <30 sn ise yeni dosya başlamaz (`kismi`); koşu başına ≤48 dosya.
+ * Toplu upsert reddedilirse satırlar tek tek denenir (zehirli satır atlanır, `satir_red`); dosyanın hiçbir satırı
+ * yazılamazsa deneme+1 (3. denemede `kacirilan`) ve sonraki dosyaya geçilir; art arda 2 dosya böyle biterse DB düşmüş
+ * sayılır, döngü durur (V5). Ölçülemeyen kuyruk / aday küme null kalır (V1).
  */
 import { createHash } from 'node:crypto'
 
@@ -30,6 +33,9 @@ const RESMI_TAVAN = 2 * 1024 * 1024
 const RESMI_ZAMAN_ASIMI = 10_000
 const DOSYA_ZAMAN_ASIMI = 20_000
 const MIN_KALAN_MS = 30_000
+/** Resmi akışta saat farkı payı: şimdi + 1 saatten ileri tarihli öğe atılır ve `hatali` sayılır. */
+const GELECEK_PAYI_MS = 3600_000
+const ARDISIK_DB_HATASI_TAVANI = 2
 
 export type KosuDurumu = 'tam' | 'kismi' | 'basarisiz'
 
@@ -56,7 +62,11 @@ export interface ToplaDepo {
   haberEkle(kayitlar: HaberKaydi[]): Promise<number>
   dosyaKayitlari(damgalar: string[]): Promise<Map<string, DosyaKaydi>>
   pencereOncesiBekleyenler(ilkDamga: string): Promise<string[]>
+  /** Pencere başından önceki en büyük kayıtlı damga (durumu ne olursa olsun); hiç yoksa null (V2). */
+  pencereOncesiSonDamga(ilkDamga: string): Promise<string | null>
   dosyaYaz(satir: DosyaSatiri): Promise<void>
+  /** Toplu yazım (boşluktan gelen `kacirilan` satırları; parçalı). */
+  dosyalarYaz(satirlar: DosyaSatiri[]): Promise<void>
   bekleyenHaberler(): Promise<BekleyenHaber[]>
   bayatYap(ids: string[], simdi: Date): Promise<void>
   adayHaberleri(sinceIso: string): Promise<AdayHaber[]>
@@ -85,8 +95,8 @@ function hataSinifi(e: unknown): ResmiDurumKodu {
 
 async function resmiAkisCek(akis: ResmiAkis, b: ToplaBagimliliklari, onceki: ResmiAkisDurumu | undefined): Promise<{ durum: ResmiAkisDurumu; kayitlar: HaberKaydi[] }> {
   const oncekiHata = onceki?.ardisik_hata ?? 0
-  const sonuc = (durum: ResmiDurumKodu, http: number | null, oge = 0): ResmiAkisDurumu => ({
-    durum, http, oge, saklanan: 0, ardisik_hata: durum === 'tamam' ? 0 : oncekiHata + 1,
+  const sonuc = (durum: ResmiDurumKodu, http: number | null, oge = 0, hatali = 0): ResmiAkisDurumu => ({
+    durum, http, oge, saklanan: 0, hatali, ardisik_hata: durum === 'tamam' ? 0 : oncekiHata + 1,
   })
   if (devreKesikMi(oncekiHata)) return { durum: sonuc('devre_kesik', null), kayitlar: [] }
   try {
@@ -95,17 +105,20 @@ async function resmiAkisCek(akis: ResmiAkis, b: ToplaBagimliliklari, onceki: Res
       await yanit.body?.cancel()
       return { durum: sonuc('http', yanit.status), kayitlar: [] }
     }
-    const { ogeler } = resmiAkisAyristir(xmlCoz(await akisOku(yanit.body, RESMI_TAVAN)), akis)
-    if (ogeler.length === 0) return { durum: sonuc('bos', 200), kayitlar: [] }
+    const ayrisan = resmiAkisAyristir(xmlCoz(await akisOku(yanit.body, RESMI_TAVAN)), akis)
+    const ust = b.simdi().getTime() + GELECEK_PAYI_MS
+    const ogeler = ayrisan.ogeler.filter((o) => Date.parse(o.zaman) <= ust)
+    const hatali = ayrisan.hatali + (ayrisan.ogeler.length - ogeler.length)
+    if (ogeler.length === 0) return { durum: sonuc('bos', 200, 0, hatali), kayitlar: [] }
     const sinir = Date.parse(saklamaSiniri(b.simdi()))
     const taze = ogeler.filter((o) => Date.parse(o.zaman) >= sinir)
-    if (taze.length === 0) return { durum: sonuc('eski', 200, ogeler.length), kayitlar: [] }
+    if (taze.length === 0) return { durum: sonuc('eski', 200, ogeler.length, hatali), kayitlar: [] }
     const kayitlar: HaberKaydi[] = taze.map((o) => ({
       kaynak_turu: 'resmi', url: o.url, alan_adi: hostAl(o.url) ?? '', yayinci_kimligi: akis.kimlik, dil: 'en',
       temalar: [], ulke_kodlari: [], haber_zamani: o.zaman, gkg_damga: null, baslik_hash: baslikHash(o.baslik),
       baslik_ai_girdisi: o.baslik, baslik_gosterilir: o.baslik,
     }))
-    return { durum: sonuc('tamam', 200, ogeler.length), kayitlar }
+    return { durum: sonuc('tamam', 200, ogeler.length, hatali), kayitlar }
   } catch (e) {
     return { durum: sonuc(hataSinifi(e), null), kayitlar: [] }
   }
@@ -118,12 +131,15 @@ async function dosyaIsle(
 ): Promise<DosyaSonucu> {
   const oncekiDeneme = kayit?.deneme ?? 0
   const simdiIso = () => b.simdi().toISOString()
-  const basarisiz = async (): Promise<DosyaSonucu> => {
+  const denemeYaz = async (): Promise<'kacirilan' | 'hata'> => {
     const { durum, deneme } = denemeSonrasi(oncekiDeneme)
-    g.dosya_hata++
     if (durum === 'kacirilan') g.dosya_kacirilan++
     await b.depo.dosyaYaz({ damga, durum, deneme, satir_sayisi: null, saklanan_sayisi: null, zip_bayt: null, md5_dogrulandi: null, son_deneme: simdiIso() })
     return durum === 'kacirilan' ? 'kacirilan' : 'hata'
+  }
+  const basarisiz = async (): Promise<DosyaSonucu> => {
+    g.dosya_hata++
+    return denemeYaz()
   }
   let zip: Buffer
   try {
@@ -171,13 +187,32 @@ async function dosyaIsle(
     } else if (r.sonuc === 'yasakli') g.yasakli++
     else if (r.sonuc === 'gecersiz_url') g.gecersiz_url++
   }
-  let eklenen: number
+  const yazilacak = [...kayitlar.values()]
+  let eklenen = 0
   try {
-    eklenen = kayitlar.size ? await b.depo.haberEkle([...kayitlar.values()]) : 0
+    eklenen = yazilacak.length ? await b.depo.haberEkle(yazilacak) : 0
   } catch (e) {
-    // Upsert hatası: dosya `bekliyor` kalır (deneme artmaz), koşu `kismi`; hata kodu çağıranda yazılır.
-    console.error('[dunya-gundemi] GKG satırları yazılamadı', e instanceof Error ? e.name : 'bilinmeyen')
-    return 'db_hatasi'
+    // Toplu upsert reddedildi: satır satır yeniden dene; reddedilen satır atlanır ve sayılır (V5).
+    console.error('[dunya-gundemi] GKG toplu yazım reddedildi, satır satır deneniyor', e instanceof Error ? e.name : 'bilinmeyen')
+    let red = 0
+    for (const k of yazilacak) {
+      try {
+        eklenen += await b.depo.haberEkle([k])
+      } catch (e2) {
+        red++
+        console.error('[dunya-gundemi] GKG satırı reddedildi', e2 instanceof Error ? e2.name : 'bilinmeyen')
+      }
+    }
+    g.satir_red += red
+    if (red === yazilacak.length) {
+      // Hiçbir satır yazılamadı: deneme+1 (3. denemede kacirilan) — tek dosya hattı süresiz kilitlemez.
+      try {
+        await denemeYaz()
+      } catch (e3) {
+        console.error('[dunya-gundemi] deneme sayısı yazılamadı', e3 instanceof Error ? e3.name : 'bilinmeyen')
+      }
+      return 'db_hatasi'
+    }
   }
   g.saklanan += eklenen
   g.kuyruga_alinan += eklenen
@@ -238,7 +273,7 @@ export async function toplaCalistir(b: ToplaBagimliliklari): Promise<ToplaSonucu
       await asama('resmi_yazim', async () => {
         const n = await b.depo.haberEkle(kayitlar)
         durum.saklanan = n
-        g.kuyruga_alinan += n
+        g.resmi_kuyruga_alinan += n
       })
     }
 
@@ -261,13 +296,18 @@ export async function toplaCalistir(b: ToplaBagimliliklari): Promise<ToplaSonucu
     if (lu) {
       const L = lu
       await asama('dosya_kaydi', async () => {
+        const ilk = pencere(L.damga)[0]
         const kayitlar = await b.depo.dosyaKayitlari(pencere(L.damga))
-        const { adaylar, kacirilacak, geride } = adayDamgalar(L.damga, kayitlar, await b.depo.pencereOncesiBekleyenler(pencere(L.damga)[0]), b.dosyaTavani)
-        for (const d of kacirilacak) {
-          await b.depo.dosyaYaz({ damga: d, durum: 'kacirilan', deneme: 0, satir_sayisi: null, saklanan_sayisi: null, zip_bayt: null, md5_dogrulandi: null, son_deneme: b.simdi().toISOString() })
-          g.dosya_kacirilan++
+        const { adaylar, kacirilacak, geride } = adayDamgalar(
+          L.damga, kayitlar, await b.depo.pencereOncesiBekleyenler(ilk), b.dosyaTavani, await b.depo.pencereOncesiSonDamga(ilk),
+        )
+        if (kacirilacak.length) {
+          const zaman = b.simdi().toISOString()
+          await b.depo.dosyalarYaz(kacirilacak.map((d) => ({ damga: d, durum: 'kacirilan' as const, deneme: 0, satir_sayisi: null, saklanan_sayisi: null, zip_bayt: null, md5_dogrulandi: null, son_deneme: zaman })))
+          g.dosya_kacirilan += kacirilacak.length
         }
         let biten = 0
+        let ardisikDb = 0
         for (const d of adaylar) {
           if (kalan() < MIN_KALAN_MS) {
             hatalar.add('sure')
@@ -276,11 +316,15 @@ export async function toplaCalistir(b: ToplaBagimliliklari): Promise<ToplaSonucu
           const sonuc = await dosyaIsle(d, kayitlar.get(d), L, Math.min(DOSYA_ZAMAN_ASIMI, kalan() - 10_000), b, g)
           if (sonuc === 'db_hatasi') {
             hatalar.add('gkg_yazim')
-            break
+            if (++ardisikDb >= ARDISIK_DB_HATASI_TAVANI) break
+            continue
           }
+          ardisikDb = 0
           if (sonuc === 'islendi' || sonuc === 'kacirilan') biten++
         }
         g.dosya_bekleyen = Math.max(0, geride - biten)
+        if (g.satir_red > 0) hatalar.add('gkg_yazim')
+        if (g.dosya_hata > 0 || g.md5_uyusmaz > 0 || g.zip_red > 0) hatalar.add('gkg_dosya')
       })
     }
 
@@ -290,7 +334,8 @@ export async function toplaCalistir(b: ToplaBagimliliklari): Promise<ToplaSonucu
       const bayat = bayatKapat(bekleyen, b.simdi())
       if (bayat.length) await b.depo.bayatYap(bayat, b.simdi())
       g.bayat = bayat.length
-      g.kuyruk = bekleyen.length - bayat.length
+      const bayatKume = new Set(bayat)
+      g.kuyruk = bekleyen.filter((h) => h.kaynak_turu === 'gdelt' && !bayatKume.has(h.id)).length
     })
 
     // 6) Faz 1b geçiş ölçüsü
@@ -304,7 +349,8 @@ export async function toplaCalistir(b: ToplaBagimliliklari): Promise<ToplaSonucu
     console.error('[dunya-gundemi] topla beklenmeyen hata', e instanceof Error ? e.name : 'bilinmeyen')
   }
 
-  const kaynakDurumu = kaynakDurumuYaz({ resmi, gkg: g, lastupdate, hata_kodlari: [...hatalar] })
+  const veriAlindi = Object.values(resmi).some((r) => r?.durum === 'tamam') || g.dosya_islenen > 0
+  const kaynakDurumu = kaynakDurumuYaz({ resmi, gkg: g, lastupdate, hata_kodlari: [...hatalar], veri_alindi: veriAlindi })
   const resmiHata = Object.values(resmi).some((r) => r && r.durum !== 'tamam')
   const durum: KosuDurumu = basarisiz ? 'basarisiz' : hatalar.size || resmiHata ? 'kismi' : 'tam'
   await b.depo.kosuBitir(kilit.kosuId, durum, kaynakDurumu, hatalar.size ? [...hatalar].join(',') : null)

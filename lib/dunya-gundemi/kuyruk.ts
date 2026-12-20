@@ -4,16 +4,17 @@
  * fazlalık `bayat` olur. Faz 1a'da AI çalışmadığı için kuyruğa giren her haber sonunda `bayat` olur; oran ölçülür.
  */
 export const KUYRUK_TAVANI = 240
-export const BAYAT_SAAT = 36
+export const KUYRUK_BAYAT_SAAT = 36
 
 export interface BekleyenHaber {
   id: string
   haber_zamani: string
+  kaynak_turu: 'gdelt' | 'resmi'
 }
 
 /** `bayat` yapılacak haber kimlikleri: önce yaşlılar, sonra en eski fazlalık. */
 export function bayatKapat(bekleyenler: BekleyenHaber[], simdi: Date): string[] {
-  const sinir = simdi.getTime() - BAYAT_SAAT * 3600_000
+  const sinir = simdi.getTime() - KUYRUK_BAYAT_SAAT * 3600_000
   const sirali = [...bekleyenler].sort((a, b) => Date.parse(a.haber_zamani) - Date.parse(b.haber_zamani))
   const yasli = sirali.filter((h) => Date.parse(h.haber_zamani) < sinir)
   const kalan = sirali.filter((h) => Date.parse(h.haber_zamani) >= sinir)

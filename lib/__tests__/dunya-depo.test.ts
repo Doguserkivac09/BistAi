@@ -65,7 +65,48 @@ describe('{error} dalları fırlatır (sessiz hata yok)', () => {
     const hata = { data: null, error: { code: 'XX000' } }
     const d = supabaseToplaDepo(sahteIstemci({ dunya_gkg_dosyalari: [hata], dunya_kosular: [hata], dunya_haberleri: [hata] }), 120)
     await assert.rejects(d.dosyaYaz({ damga: '20261220141500', durum: 'islendi', deneme: 0, satir_sayisi: 1, saklanan_sayisi: 0, zip_bayt: 1, md5_dogrulandi: null, son_deneme: '' }), DepoHatasi)
-    await assert.rejects(d.kosuBitir('k', 'tam', { resmi: {}, gkg: {} as never, lastupdate: 'tamam', hata_kodlari: [] }, null), DepoHatasi)
+    await assert.rejects(d.kosuBitir('k', 'tam', { resmi: {}, gkg: {} as never, lastupdate: 'tamam', hata_kodlari: [], veri_alindi: false }, null), DepoHatasi)
     await assert.rejects(d.bayatYap(['a'], SIMDI), DepoHatasi)
+  })
+})
+
+describe('sorgu biçimi (V6, V2, V-not)', () => {
+  type Kayit = { tablo: string; islem: string; arg?: unknown }
+  const zincirde = (kayit: Kayit[], islem: string) => kayit.filter((k) => k.islem === islem)
+
+  it('saklama adayları yalnız başlığı NULL olmayan satırlar (bağlı + NULL\'lanmış satırlarda takılmaz)', async () => {
+    const kayit: Kayit[] = []
+    const d = supabaseToplaDepo(sahteIstemci({}, kayit), 120)
+    await d.saklamaAdaylari(SIMDI.toISOString())
+    assert.ok(kayit.some((k) => k.tablo === 'dunya_haberleri' && k.islem === 'not' && JSON.stringify(k.arg) === '"baslik_ai_girdisi"'))
+  })
+  it('sayfalı okumalarda ikincil sıralama id (kararlı sayfalama)', async () => {
+    const kayit: Kayit[] = []
+    const d = supabaseToplaDepo(sahteIstemci({}, kayit), 120)
+    await d.bekleyenHaberler()
+    await d.adayHaberleri(SIMDI.toISOString())
+    assert.deepEqual(zincirde(kayit, 'order').map((k) => k.arg), ['haber_zamani', 'id', 'haber_zamani', 'id'])
+    assert.ok(zincirde(kayit, 'select').some((k) => String(k.arg).includes('kaynak_turu')))
+  })
+  it('sonResmiDurumu kaynak_durumu NULL olan koşuyu atlar', async () => {
+    const kayit: Kayit[] = []
+    const d = supabaseToplaDepo(sahteIstemci({}, kayit), 120)
+    await d.sonResmiDurumu()
+    assert.ok(kayit.some((k) => k.islem === 'not' && k.arg === 'kaynak_durumu'))
+  })
+  it('pencereOncesiSonDamga: en büyük damga; kayıt yoksa null; hata fırlatır', async () => {
+    const d = supabaseToplaDepo(sahteIstemci({ dunya_gkg_dosyalari: [{ data: [{ damga: '20261219010000' }], error: null }, { data: [], error: null }, { data: null, error: { code: 'XX000' } }] }), 120)
+    assert.equal(await d.pencereOncesiSonDamga('20261219143000'), '20261219010000')
+    assert.equal(await d.pencereOncesiSonDamga('20261219143000'), null)
+    await assert.rejects(d.pencereOncesiSonDamga('20261219143000'), DepoHatasi)
+  })
+  it('dosyalarYaz 200\'lük parçalarla upsert eder, hata fırlatır', async () => {
+    const kayit: Kayit[] = []
+    const satir = (i: number) => ({ damga: String(20261101000000 + i), durum: 'kacirilan' as const, deneme: 0, satir_sayisi: null, saklanan_sayisi: null, zip_bayt: null, md5_dogrulandi: null, son_deneme: '' })
+    const d = supabaseToplaDepo(sahteIstemci({}, kayit), 120)
+    await d.dosyalarYaz(Array.from({ length: 450 }, (_, i) => satir(i)))
+    assert.deepEqual(zincirde(kayit, 'upsert').map((k) => (k.arg as unknown[]).length), [200, 200, 50])
+    const d2 = supabaseToplaDepo(sahteIstemci({ dunya_gkg_dosyalari: [{ data: null, error: { code: 'XX000' } }] }), 120)
+    await assert.rejects(d2.dosyalarYaz([satir(1)]), DepoHatasi)
   })
 })

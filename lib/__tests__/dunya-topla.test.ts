@@ -4,140 +4,9 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 
-import { LASTUPDATE_URL, toplaCalistir, type DosyaSatiri, type ToplaDepo, type KosuDurumu } from '../dunya-gundemi/topla'
-import { damgaKaydir, gkgUrl, pencere, type DosyaKaydi } from '../dunya-gundemi/damga'
-import { RESMI_AKISLAR } from '../dunya-gundemi/resmi-akislar'
-import type { HaberKaydi } from '../dunya-gundemi/tipler'
-import type { KaynakDurumu } from '../dunya-gundemi/durum'
-import { zipYap } from './yardimci/zip-yap'
-
-const KOK = process.cwd()
-const GKG = readFileSync(join(KOK, 'lib/__tests__/fixtures/dunya-gkg/gkg-20satir.csv'), 'utf8').split('\n').filter(Boolean)
-const RSS: Record<string, Buffer> = {
-  fed: readFileSync(join(KOK, 'lib/__tests__/fixtures/dunya-rss/fed_press.xml')),
-  ecb: readFileSync(join(KOK, 'lib/__tests__/fixtures/dunya-rss/ecb_press.xml')),
-  ab_komisyonu: readFileSync(join(KOK, 'lib/__tests__/fixtures/dunya-rss/ec_press.xml')),
-  eia: readFileSync(join(KOK, 'lib/__tests__/fixtures/dunya-rss/eia.xml')),
-}
-const L = '20261220141500'
-const SIMDI = new Date('2026-12-20T14:20:00Z')
-
-/** Her damga için: gerçek fixture satırları + 1 saklanacak (tanınmış, ilgili) türetilmiş satır. */
-function gkgZip(damga: string): Buffer {
-  const f = GKG[5].split('\t')
-  f[4] = `https://www.tribuneindia.com/news/world/sanctions-${damga}`
-  f[7] = 'ECON_DEBT;SANCTIONS;'
-  f[26] = f[26].replace(/<PAGE_TITLE>[\s\S]*?<\/PAGE_TITLE>/, `<PAGE_TITLE>Sentetik: sanctions widen ${damga}</PAGE_TITLE>`)
-  return zipYap([{ veri: Buffer.from([...GKG, f.join('\t')].join('\n') + '\n') }])
-}
-
-interface Haber extends HaberKaydi { id: string; islendi_zamani: string | null; islem_sonucu: string | null; bagli: boolean }
-
-class SahteDepo implements ToplaDepo {
-  haberler = new Map<string, Haber>()
-  dosyalar = new Map<string, DosyaSatiri>()
-  kosular: { id: string; durum: KosuDurumu | 'calisiyor'; kaynakDurumu?: KaynakDurumu; hata: string | null }[] = []
-  mesgul = false
-  dosyaYazHatasi: (s: DosyaSatiri) => boolean = () => false
-  private sayac = 0
-
-  async kilitAl() {
-    if (this.mesgul) return { durum: 'mesgul' as const }
-    const id = `k${this.kosular.length}`
-    this.kosular.push({ id, durum: 'calisiyor', hata: null })
-    return { durum: 'alindi' as const, kosuId: id }
-  }
-  async kosuBitir(id: string, durum: KosuDurumu, kaynakDurumu: KaynakDurumu, hata: string | null) {
-    Object.assign(this.kosular.find((k) => k.id === id)!, { durum, kaynakDurumu, hata })
-  }
-  async sonResmiDurumu() {
-    return [...this.kosular].reverse().find((k) => k.kaynakDurumu)?.kaynakDurumu?.resmi ?? null
-  }
-  async saklamaAdaylari(sinir: string) {
-    return [...this.haberler.values()].filter((h) => h.haber_zamani < sinir).map((h) => ({ id: h.id, haber_zamani: h.haber_zamani, bagli: h.bagli, baslik_var: h.baslik_ai_girdisi !== null }))
-  }
-  async haberleriSil(ids: string[]) {
-    for (const [u, h] of this.haberler) if (ids.includes(h.id)) this.haberler.delete(u)
-  }
-  async basliklariNullla(ids: string[]) {
-    for (const h of this.haberler.values()) if (ids.includes(h.id)) (h as { baslik_ai_girdisi: string | null }).baslik_ai_girdisi = null
-  }
-  async eskiKayitlariSil() {}
-  async haberEkle(kayitlar: HaberKaydi[]) {
-    let n = 0
-    for (const k of kayitlar) {
-      if (this.haberler.has(k.url)) continue
-      this.haberler.set(k.url, { ...k, id: `h${this.sayac++}`, islendi_zamani: null, islem_sonucu: null, bagli: false })
-      n++
-    }
-    return n
-  }
-  async dosyaKayitlari(damgalar: string[]) {
-    return new Map<string, DosyaKaydi>(damgalar.filter((d) => this.dosyalar.has(d)).map((d) => [d, this.dosyalar.get(d)!]))
-  }
-  async pencereOncesiBekleyenler(ilk: string) {
-    return [...this.dosyalar.values()].filter((d) => d.damga < ilk && d.durum === 'bekliyor').map((d) => d.damga)
-  }
-  async dosyaYaz(s: DosyaSatiri) {
-    if (this.dosyaYazHatasi(s)) throw new Error('sahte DB hatası')
-    this.dosyalar.set(s.damga, s)
-  }
-  async bekleyenHaberler() {
-    return [...this.haberler.values()].filter((h) => !h.islendi_zamani).map((h) => ({ id: h.id, haber_zamani: h.haber_zamani }))
-  }
-  async bayatYap(ids: string[], simdi: Date) {
-    for (const h of this.haberler.values()) if (ids.includes(h.id)) Object.assign(h, { islendi_zamani: simdi.toISOString(), islem_sonucu: 'bayat' })
-  }
-  async adayHaberleri() {
-    return [...this.haberler.values()].filter((h) => h.kaynak_turu === 'gdelt' && h.baslik_ai_girdisi).map((h) => ({ alanAdi: h.alan_adi, yayinciKimligi: h.yayinci_kimligi, baslikHash: h.baslik_hash, baslik: h.baslik_ai_girdisi!, zaman: h.haber_zamani }))
-  }
-  gdeltSayisi() {
-    return [...this.haberler.values()].filter((h) => h.kaynak_turu === 'gdelt').length
-  }
-}
-
-interface Ortam {
-  depo: SahteDepo
-  cagrilar: { url: string; redirect?: RequestRedirect }[]
-  saat: { t: number }
-  /** damga → HTTP durumu (varsayılan 200) */
-  gkgDurum: Map<string, number>
-  lastupdateMetni?: string
-  dosyaBasinaMs: number
-  resmiOzel: Map<string, () => Response>
-}
-
-function ortam(): Ortam {
-  return { depo: new SahteDepo(), cagrilar: [], saat: { t: 0 }, gkgDurum: new Map(), dosyaBasinaMs: 100, resmiOzel: new Map() }
-}
-
-function lastupdate(): string {
-  const zip = gkgZip(L)
-  return `100 ${'0'.repeat(32)} http://data.gdeltproject.org/gdeltv2/${L}.export.CSV.zip\n${zip.length} ${createHash('md5').update(zip).digest('hex')} http://data.gdeltproject.org/gdeltv2/${L}.gkg.csv.zip\n`
-}
-
-function calistir(o: Ortam, maxSureMs = 120_000) {
-  const getir = (async (girdi: string | URL | Request, init?: RequestInit) => {
-    const url = String(girdi)
-    o.cagrilar.push({ url, redirect: init?.redirect })
-    const akis = RESMI_AKISLAR.find((a) => a.url === url)
-    if (akis) return o.resmiOzel.get(akis.kimlik)?.() ?? new Response(new Uint8Array(RSS[akis.kimlik]))
-    if (url === LASTUPDATE_URL) return new Response(o.lastupdateMetni ?? lastupdate())
-    const damga = /\/(\d{14})\.gkg\.csv\.zip$/.exec(url)?.[1]
-    if (damga && url === gkgUrl(damga)) {
-      o.saat.t += o.dosyaBasinaMs
-      const durum = o.gkgDurum.get(damga) ?? 200
-      return durum === 200 ? new Response(new Uint8Array(gkgZip(damga))) : new Response('yok', { status: durum })
-    }
-    throw new Error(`beklenmeyen URL ${url}`)
-  }) as typeof fetch
-  return toplaCalistir({ depo: o.depo, getir, saat: () => o.saat.t, simdi: () => SIMDI, maxSureMs })
-}
-
-const gkgCagrilari = (o: Ortam) => o.cagrilar.filter((c) => c.url.endsWith('.gkg.csv.zip')).map((c) => /(\d{14})/.exec(c.url)![1])
+import { damgaKaydir, pencere } from '../dunya-gundemi/damga'
+import { calistir, calistirZipli, gkgCagrilari, gkgZip, L, ortam, RSS, SIMDI } from './yardimci/topla-ortam'
 
 describe('topla — temel akış', () => {
   it('tüm istekler https ve redirect: error; GKG URL\'si sabit host', async () => {
@@ -215,8 +84,8 @@ describe('topla — idempotens ve watermark (kabul 9)', () => {
     assert.equal(r1.durum, 'kismi')
     assert.ok(r1.kaynakDurumu!.hata_kodlari.includes('gkg_yazim'))
     assert.equal(o.depo.dosyalar.has(d), false)
-    const satir = o.depo.gdeltSayisi()
-    assert.equal(satir, 6)
+    // V5'ten beri tek dosyanın yazım hatası döngüyü durdurmaz: kalan 47 dosya da işlenir.
+    assert.equal(o.depo.gdeltSayisi(), 48)
     o.cagrilar.length = 0
     await calistir(o)
     assert.equal(gkgCagrilari(o)[0], d)
@@ -273,19 +142,6 @@ describe('topla — idempotens ve watermark (kabul 9)', () => {
     assert.equal(o.depo.dosyalar.get(L)?.deneme, 1)
   })
 })
-
-/** L için verilen zip'i döndüren varyant. */
-function calistirZipli(o: Ortam, zip: Buffer) {
-  const getir = (async (girdi: string | URL | Request) => {
-    const url = String(girdi)
-    const akis = RESMI_AKISLAR.find((a) => a.url === url)
-    if (akis) return new Response(new Uint8Array(RSS[akis.kimlik]))
-    if (url === LASTUPDATE_URL) return new Response(o.lastupdateMetni!)
-    if (url === gkgUrl(L)) return new Response(new Uint8Array(zip))
-    throw new Error(`beklenmeyen URL ${url}`)
-  }) as typeof fetch
-  return toplaCalistir({ depo: o.depo, getir, saat: () => 0, simdi: () => SIMDI, maxSureMs: 120_000 })
-}
 
 describe('topla — kilit, lastupdate, resmi akış hataları', () => {
   it('aynı parça çalışıyorsa koşu atlanır, ağa çıkılmaz', async () => {

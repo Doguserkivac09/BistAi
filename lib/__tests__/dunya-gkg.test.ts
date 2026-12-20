@@ -55,6 +55,11 @@ describe('gkgAyristir — gerçek fixture (kabul 1)', () => {
   it('tarihi bozuk satır atılır', () => {
     assert.equal(gkgSatiriAyristir(degistir(SATIRLAR[0], { 1: '2026' })), null)
   })
+  it('takvimde olmayan tarih (30 Şubat, 25. saat) atılır — gidiş-dönüş denetimi', () => {
+    assert.equal(gkgSatiriAyristir(degistir(SATIRLAR[0], { 1: '20260230120000' })), null)
+    assert.equal(gkgSatiriAyristir(degistir(SATIRLAR[0], { 1: '20261220250000' })), null)
+    assert.equal(gkgSatiriAyristir(degistir(SATIRLAR[0], { 1: '20261220146100' })), null)
+  })
 })
 
 describe('ILGILI_TEMA', () => {

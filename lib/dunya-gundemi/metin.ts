@@ -37,12 +37,13 @@ export const BASLIK_TAVANI = 300
  * silinir, kontrol karakterleri atılır, boşluk sadeleşir, ≤300 karakter.
  */
 export function htmlTemizle(metin: string): string {
-  return varlikCoz(metin)
+  const temiz = varlikCoz(metin)
     .replace(/<[^>]*>/g, ' ')
     .replace(/[\u0000-\u001f\u007f]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
-    .slice(0, BASLIK_TAVANI)
+  // Kod noktasıyla kes (vekil çifti bölünmez; Postgres char_length da kod noktası sayar).
+  return Array.from(temiz).slice(0, BASLIK_TAVANI).join('')
 }
 
 /** Normalize başlığın sha256'sı (aynı ajans metni tespiti; UNIQUE değil). */

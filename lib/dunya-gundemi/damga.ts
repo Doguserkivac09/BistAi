@@ -4,7 +4,8 @@
  *
  * - URL veriden alınmaz: `lastupdate.txt` satırından yalnız damga regex ile alınır, URL koddan kurulur (sabit host).
  * - Watermark = en büyük D öyle ki pencere başından D'ye kadar her damga `islendi` ya da `kacirilan`.
- * - Pencere = L dahil son 24 saat (96 damga). Pencereden eski ve işlenmemiş damga `kacirilan` olur.
+ * - Pencere = L dahil son 24 saat (96 damga). Pencereden eski ve işlenmemiş damga (denenmiş ya da hiç denenmemiş)
+ *   `kacirilan` olur.
  */
 
 export const GKG_HOST = 'data.gdeltproject.org'
@@ -86,23 +87,35 @@ export function watermark(L: string, kayitlar: Map<string, DosyaKaydi>): string 
   return w
 }
 
+/** Boşluk üretiminin tavanı: GKG dosya kayıtlarının saklama süresi (30 gün). */
+export const BOSLUK_TAVANI = 30 * PENCERE_DAMGA
+
 /**
- * Bu koşuda denenecek damgalar (watermark'tan sonra bitmemiş olanlar; en eski önce, en çok `tavan`) ve pencereden
- * eski olup hâlâ `bekliyor` olan damgalar (→ `kacirilan`).
+ * Bu koşuda denenecek damgalar (watermark'tan sonra bitmemiş olanlar; en eski önce, en çok `tavan`) ve `kacirilan`
+ * yazılacak damgalar: pencereden eski olup hâlâ `bekliyor` olanlar + hiç denenmeden pencereden düşenler (V2: pencere
+ * öncesindeki son kayıtlı damga `sonOnceki` ile pencere başı arasındaki boşluk; ör. 3 koşu kaçtıysa). İlk koşuda
+ * (`sonOnceki` null) boşluk yoktur. Boşluk en çok 30 gün geriye üretilir.
  */
 export function adayDamgalar(
   L: string,
   kayitlar: Map<string, DosyaKaydi>,
   pencereOncesiBekleyenler: string[],
   tavan: number = DOSYA_TAVANI,
+  sonOnceki: string | null = null,
 ): { adaylar: string[]; kacirilacak: string[]; geride: number } {
   const ilk = pencere(L)[0]
   const bitmemis = pencere(L).filter((d) => !bitti(kayitlar.get(d)))
-  return {
-    adaylar: bitmemis.slice(0, tavan),
-    kacirilacak: pencereOncesiBekleyenler.filter((d) => d < ilk),
-    geride: bitmemis.length,
+  const bosluk: string[] = []
+  if (sonOnceki && damgaGecerli(sonOnceki) && sonOnceki < ilk) {
+    const alt = damgaKaydir(ilk, -BOSLUK_TAVANI)
+    let d = sonOnceki < alt ? alt : damgaKaydir(sonOnceki, 1)
+    while (d < ilk) {
+      bosluk.push(d)
+      d = damgaKaydir(d, 1)
+    }
   }
+  const kacirilacak = [...new Set([...pencereOncesiBekleyenler.filter((d) => d < ilk), ...bosluk])].sort()
+  return { adaylar: bitmemis.slice(0, tavan), kacirilacak, geride: bitmemis.length }
 }
 
 /** Başarısız deneme sonrası durum: 3. başarısız denemede `kacirilan`. */
