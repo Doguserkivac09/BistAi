@@ -316,26 +316,20 @@ async function sadeceRss() {
 
 // Faz 0 tur 6: kaynakların kullanım şartı sayfaları (ajan ortamından erişilemiyor; iş loguna anahtar kelime çevresi yazılır)
 const SART_SAYFALARI: [string, string][] = [
-  ['aa', 'https://www.aa.com.tr/tr/p/kullanim-kosullari'],
-  ['aa_rss', 'https://www.aa.com.tr/tr/rss'],
-  ['trt', 'https://www.trthaber.com/sitene-ekle/'],
-  ['trt_kunye', 'https://www.trthaber.com/kunye.html'],
-  ['bloomberght', 'https://www.bloomberght.com/kullanim-kosullari'],
-  ['bloomberght_rss', 'https://www.bloomberght.com/rss-servisleri'],
-  ['dunya', 'https://www.dunya.com/kullanim-kosullari'],
-  ['dunya_rss', 'https://www.dunya.com/rss-servisi'],
-  ['dw', 'https://www.dw.com/en/rss-feeds/s-31500'],
-  ['dw_terms', 'https://www.dw.com/en/terms-of-use/a-17862237'],
-  ['bbc', 'https://www.bbc.co.uk/usingthebbc/terms-of-use/'],
-  ['aljazeera', 'https://www.aljazeera.com/terms-and-conditions'],
-  ['cnbc', 'https://www.cnbc.com/nbcuniversal-terms-of-service/'],
-  ['france24', 'https://www.france24.com/en/terms-of-use'],
-  ['euronews', 'https://www.euronews.com/terms-and-conditions'],
-  ['guardian', 'https://www.theguardian.com/help/terms-of-service'],
-  ['fed', 'https://www.federalreserve.gov/disclaimer.htm'],
-  ['ecb', 'https://www.ecb.europa.eu/home/disclaimer/html/index.en.html'],
+  ['aa_yasal', 'https://www.aa.com.tr/tr/p/yasal-uyari'],
+  ['trt_ana', 'https://www.trthaber.com/'],
+  ['bloomberght_ana', 'https://www.bloomberght.com/'],
+  ['dw_legal', 'https://www.dw.com/en/legal-notice/a-63500643'],
+  ['dw_tr_ana', 'https://www.dw.com/tr/'],
+  ['bbc_bolum15', 'https://www.bbc.co.uk/usingthebbc/terms-of-use/'],
+  ['bbc_sss', 'https://www.bbc.co.uk/usingthebbc/terms/can-i-use-bbc-content/'],
+  ['bbc_is', 'https://www.bbc.co.uk/usingthebbc/terms/can-i-use-bbc-content-for-my-business/'],
+  ['france24_rss', 'https://www.france24.com/en/rss-feeds'],
+  ['francemm_legal', 'https://www.francemm.com/en/legal-notice'],
+  ['cnbc_rss', 'https://www.cnbc.com/rss-feeds/'],
+  ['cnbc_terms', 'https://www.cnbc.com/terms/'],
 ]
-const SART_RE = /rss|ticari|commercial|non-commercial|izin|yeniden yay|reproduc|kopyala|copyright|telif|feed|atıf|attribution|personal|kişisel/gi
+const SART_RE = /metadata|headline|başlık|kaynak göster|rss|ticari|commercial|non-commercial|izin|yeniden yay|reproduc|kopyala|copyright|telif|feed|atıf|attribution|personal|kişisel/gi
 
 function metneCevir(html: string): string {
   return html
@@ -360,7 +354,7 @@ async function sartlar() {
       if (son && b <= son[1]) son[1] = e
       else pencereler.push([b, e])
     }
-    for (const [b, e] of pencereler.slice(0, 10)) console.log(`  …${metin.slice(b, e)}…`)
+    for (const [b, e] of pencereler.slice(0, 25)) console.log(`  …${metin.slice(b, e)}…`)
     await bekle(1000)
   }
 }
