@@ -314,7 +314,59 @@ async function sadeceRss() {
   writeFileSync(join(CIKTI, 'ozet.json'), JSON.stringify({ sonuclar }, null, 2))
 }
 
+// Faz 0 tur 6: kaynakların kullanım şartı sayfaları (ajan ortamından erişilemiyor; iş loguna anahtar kelime çevresi yazılır)
+const SART_SAYFALARI: [string, string][] = [
+  ['aa', 'https://www.aa.com.tr/tr/p/kullanim-kosullari'],
+  ['aa_rss', 'https://www.aa.com.tr/tr/rss'],
+  ['trt', 'https://www.trthaber.com/sitene-ekle/'],
+  ['trt_kunye', 'https://www.trthaber.com/kunye.html'],
+  ['bloomberght', 'https://www.bloomberght.com/kullanim-kosullari'],
+  ['bloomberght_rss', 'https://www.bloomberght.com/rss-servisleri'],
+  ['dunya', 'https://www.dunya.com/kullanim-kosullari'],
+  ['dunya_rss', 'https://www.dunya.com/rss-servisi'],
+  ['dw', 'https://www.dw.com/en/rss-feeds/s-31500'],
+  ['dw_terms', 'https://www.dw.com/en/terms-of-use/a-17862237'],
+  ['bbc', 'https://www.bbc.co.uk/usingthebbc/terms-of-use/'],
+  ['aljazeera', 'https://www.aljazeera.com/terms-and-conditions'],
+  ['cnbc', 'https://www.cnbc.com/nbcuniversal-terms-of-service/'],
+  ['france24', 'https://www.france24.com/en/terms-of-use'],
+  ['euronews', 'https://www.euronews.com/terms-and-conditions'],
+  ['guardian', 'https://www.theguardian.com/help/terms-of-service'],
+  ['fed', 'https://www.federalreserve.gov/disclaimer.htm'],
+  ['ecb', 'https://www.ecb.europa.eu/home/disclaimer/html/index.en.html'],
+]
+const SART_RE = /rss|ticari|commercial|non-commercial|izin|yeniden yay|reproduc|kopyala|copyright|telif|feed|atıf|attribution|personal|kişisel/gi
+
+function metneCevir(html: string): string {
+  return html
+    .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#39;|&#039;|&apos;/g, "'").replace(/&quot;/g, '"')
+    .replace(/\s+/g, ' ')
+}
+
+async function sartlar() {
+  for (const [ad, url] of SART_SAYFALARI) {
+    const g = await getir(url)
+    const metin = metneCevir(g.govde)
+    const baglantilar = [...g.govde.matchAll(/href="([^"]*(?:kosul|koşul|terms|condition|rss|yasal|legal|copyright|telif)[^"]*)"/gi)]
+      .map((m) => m[1]).filter((v, i, a) => a.indexOf(v) === i).slice(0, 12)
+    console.log(`\n### ŞART ${ad} http=${g.http} metin=${metin.length} ${g.hata ?? ''} ${url}`)
+    console.log(`bağlantılar: ${JSON.stringify(baglantilar)}`)
+    const pencereler: [number, number][] = []
+    for (const m of metin.matchAll(SART_RE)) {
+      const b = Math.max(0, m.index! - 350), e = Math.min(metin.length, m.index! + 350)
+      const son = pencereler[pencereler.length - 1]
+      if (son && b <= son[1]) son[1] = e
+      else pencereler.push([b, e])
+    }
+    for (const [b, e] of pencereler.slice(0, 10)) console.log(`  …${metin.slice(b, e)}…`)
+    await bekle(1000)
+  }
+}
+
 async function main() {
+  if (process.env.SONDA_SARTLAR === '1') return sartlar()
   if (process.env.SONDA_SADECE_RSS === '1') return sadeceRss()
   mkdirSync(HAM, { recursive: true })
   const sonuclar: Sonuc[] = []
