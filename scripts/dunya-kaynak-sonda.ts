@@ -155,10 +155,21 @@ async function gdelt(ad: string, sorgu: string): Promise<Sonuc> {
 }
 
 // ── RSS (BBC) ────────────────────────────────────────────────────────────────
+/** Ayrıştırıcı fixture'ı: akış başlığı + ilk 3 öğe (item/entry) tam + kapanış etiketleri. */
+function fixtureKes(govde: string): string {
+  const re = /<(item|entry)[\s>][\s\S]*?<\/\1>/g
+  const ogeler = [...govde.matchAll(re)]
+  if (ogeler.length === 0) return govde.slice(0, 3000)
+  const bas = govde.slice(0, ogeler[0].index)
+  const son = ogeler[ogeler.length - 1]
+  const kapanis = govde.slice(son.index! + son[0].length)
+  return bas + ogeler.slice(0, 3).map((m) => m[0]).join('\n') + kapanis
+}
+
 async function rss(ad: string, url: string): Promise<Sonuc> {
   const { http, govde, hata } = await getir(url)
   writeFileSync(dosyaAdi(ad, 'xml'), govde)
-  if (process.env.SONDA_SADECE_RSS === '1') hamLogla(ad, govde.slice(0, 2500))
+  if (process.env.SONDA_SADECE_RSS === '1') hamLogla(ad, fixtureKes(govde))
   else hamLogla(ad, govde)
   const s: Sonuc = { ad, url, http, hata, bayt: govde.length, ogeSayisi: null }
   if (http === 200) {
@@ -280,17 +291,15 @@ const RSS_ADAYLARI: [string, string][] = [
   ['dw_tr', 'https://rss.dw.com/rdf/rss-tur-all'],
   ['dw_en_business', 'https://rss.dw.com/rdf/rss-en-bus'],
   ['bbc_turkce', 'https://feeds.bbci.co.uk/turkce/rss.xml'],
+  ['bbc_world', 'https://feeds.bbci.co.uk/news/world/rss.xml'],
+  ['bbc_business', 'https://feeds.bbci.co.uk/news/business/rss.xml'],
   ['aljazeera', 'https://www.aljazeera.com/xml/rss/all.xml'],
-  ['guardian_world', 'https://www.theguardian.com/world/rss'],
   ['guardian_business', 'https://www.theguardian.com/uk/business/rss'],
   ['cnbc_world', 'https://www.cnbc.com/id/100727362/device/rss/rss.html'],
-  ['marketwatch_top', 'https://feeds.content.dowjones.io/public/rss/mw_topstories'],
   ['france24_en', 'https://www.france24.com/en/rss'],
   ['euronews_tr', 'https://tr.euronews.com/rss'],
   ['fed_press', 'https://www.federalreserve.gov/feeds/press_all.xml'],
   ['ecb_press', 'https://www.ecb.europa.eu/rss/press.html'],
-  ['opec_press', 'https://www.opec.org/opec_web/en/pressreleases.rss'],
-  ['tcmb_duyuru', 'https://www.tcmb.gov.tr/wps/wcm/connect/tr/tcmb+tr/main+menu/duyurular/basin/rss'],
 ]
 
 async function sadeceRss() {
