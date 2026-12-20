@@ -702,11 +702,10 @@ okunmadı (`sart='okunmadi'`) → "Nasıl çalışır"da listelenir. **Reuters, 
 listeden 60–100'e genişletilir.
 
 Biçim: `kimlik` Görünen ad — alan adları (dil · ülke · ilgili haber/24 saat).
-`mint` Mint — livemint.com (en · IN · 69) · `thehindu` The Hindu — thehindu.com, thehindubusinessline.com (en · IN ·
-59+40) · `jpost` The Jerusalem Post — jpost.com (en · IL · 57) · `moneycontrol` Moneycontrol — moneycontrol.com (en · IN ·
-45) · `toi` The Times of India — indiatimes.com (en · IN · 38) · `business_standard` Business Standard —
-business-standard.com (en · IN · 38) · `arabnews` Arab News — arabnews.com (en · SA · 36) · `aawsat` Asharq Al-Awsat —
-aawsat.com (en · SA · 34) · `hindustantimes` Hindustan Times — hindustantimes.com (en · IN · 31) · `dailystar_bd` The
+`htmedia` HT Media (Mint + Hindustan Times, tek kimlik) — livemint.com, hindustantimes.com (en · IN · 69+31) · `thehindu` The Hindu — thehindu.com, thehindubusinessline.com (en · IN ·
+59+40) · `jpost` The Jerusalem Post — jpost.com (en · IL · 57) · `moneycontrol` Moneycontrol — moneycontrol.com (en · IN · 45; **sınırda**: yatırım tavsiyesi içeriği yoğun → Faz 1a'da ya
+yalnız haber bölümü URL'leri ya da listeden çıkar) · `toi` The Times of India — indiatimes.com (en · IN · 38) · `business_standard` Business Standard —
+business-standard.com (en · IN · 38) · `srmg` SRMG (Arab News + Asharq Al-Awsat, tek kimlik) — arabnews.com, aawsat.com (en · SA · 36+34) · `dailystar_bd` The
 Daily Star — thedailystar.net (en · BD · 30) · `fmt` Free Malaysia Today — freemalaysiatoday.com (en · MY · 27) ·
 `tribune_in` The Tribune — tribuneindia.com (en · IN · 24) · `tribune_pk` The Express Tribune — tribune.com.pk (en · PK ·
 23) · `manilatimes` The Manila Times — manilatimes.net (en · PH · 23) · `gdn` Gulf Daily News — gdnonline.com (en · BH ·
@@ -714,7 +713,10 @@ Daily Star — thedailystar.net (en · BD · 30) · `fmt` Free Malaysia Today �
 (en · AE · örnekte) · `middleeasteye` Middle East Eye — middleeasteye.net (en · GB · örnekte) · `almonitor` Al-Monitor —
 al-monitor.com (en · US · örnekte) · `hurriyetdaily` Hürriyet Daily News — hurriyetdailynews.com (en · TR · örnekte).
 **Beklemede (şart okununca karar):** theguardian.com (27; şart sayfası Faz 0'da okunamadı, 403) · israelnationalnews.com
-(22; yayın çizgisi tartışmalı, ölçüt 3/4 borsa müdürüne).
+(22; borsa müdürü 2. görüş: şimdilik **hayır**, tanınmış sayılmaz).
+**Grup kuralı (borsa müdürü 2. görüş):** aynı kuruluşa ait yayınlar tek kimliktir (HT Media, SRMG; Faz 1a genişletmesinde
+her yeni ad için sahiplik kontrol edilir; fixture testine girer). **Ülke dağılımı:** listenin yaklaşık yarısı Hindistan; Faz
+1a 7 günlük ölçümüne "kimliklerin ülke dağılımı" eklenir ve "Nasıl çalışır"da yazılır.
 **Ölçüt dışı (örnekteki büyük kaynaklar):** ghanamma, dhal3 (ilan) · aol, iheart, asiaone, eurasiareview, webindia123,
 prokerala (toplayıcı) · Big News Network ailesi (ağ, toplayıcı) · fool, 247wallst (kişisel finans/yatırım tavsiyesi) ·
 dailymail, express.co.uk, nypost, torontosun, theprovince (tabloid) · english.news.cn, presstv (devlet propaganda organı) ·
