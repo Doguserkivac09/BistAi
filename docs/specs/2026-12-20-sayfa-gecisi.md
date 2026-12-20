@@ -1,5 +1,5 @@
 # Sayfa geçişi: donmayı azaltma + Investable Edge geçiş animasyonu
-> 2026-12-20 (rev. 2: yazılım müdürü DÜZELT 1–6 + güvenlik ŞARTLI işlendi) · Durum: kullanıcı onayı bekliyor · İsteyen: kullanıcı ("Sayfalar arası geçerken donma, bekleme süresi
+> 2026-12-20 (rev. 2: yazılım müdürü DÜZELT 1–6 + güvenlik ŞARTLI işlendi) · Durum: yazılım müdürü ONAY (rev. 2) · güvenlik ŞARTLI · kullanıcı onayı bekliyor · İsteyen: kullanıcı ("Sayfalar arası geçerken donma, bekleme süresi
 > var bunu minimuma indirelim ve ekran değişirken bir animasyon koyalım investableEdge ı temsil etsin.")
 
 ## Amaç
@@ -86,7 +86,7 @@ veri hazırsa beklemeden geçilir; yapay gecikme eklenmez.
    olarak açılır (bu spec'te ölçüm ve liste, düzeltme ayrı).
 
 ## Hedefler / hedef olmayanlar
-- Hedef: tıklamadan sonra ≤ 100 ms içinde görsel tepki (çizgi başlar); kabuk geçişte kaybolmaz; Faz 2 sonrası
+- Hedef: tıklamadan sonra, ilk sunucu yanıtı gelmeden görsel tepki (çizgi başlar; kabul 3); kabuk geçişte kaybolmaz; Faz 2 sonrası
   ölçülen API MISS süreleri belirgin düşer (hedef: medyan %40+ düşüş, ölçümle raporlanır).
 - Hedef olmayan: eski tasarımdaki (eski Navbar'lı) sayfaların geçişi — onlar zaten kaldırma sırasında; ekran içi veri
   mantığı; yeni bağımlılık.
@@ -120,3 +120,5 @@ veri hazırsa beklemeden geçilir; yapay gecikme eklenmez.
 `app/(uygulama)/layout.tsx`, `app/(uygulama)/loading.tsx` (yeni) · 17 sayfa klasörü `app/(uygulama)/` altına taşınır ·
 `components/new/SayfaGecisi.tsx` (yeni) · `components/new/AppShell.tsx` (çizgi bileşeni eklenir) · `app/globals.css`
 (keyframe) · `middleware.ts` · Faz 2: `vercel.json` · ölçüm: `scripts/hiz-olcum.sh`, `.github/workflows/hiz-olcum.yml`.
+
+**Ölçüm notu (müdür):** süresi dolmuş token'da `getClaims` önce yeniler (ağ isteği) → ölçümde ara sıra yavaş istek beklenir, hata sayılmaz. Faz 2 ayrı PR.
