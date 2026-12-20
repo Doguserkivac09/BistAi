@@ -42,7 +42,7 @@ export interface Haber extends HaberKaydi { id: string; islendi_zamani: string |
 export class SahteDepo implements ToplaDepo {
   haberler = new Map<string, Haber>()
   dosyalar = new Map<string, DosyaSatiri>()
-  kosular: { id: string; durum: KosuDurumu | 'calisiyor'; kaynakDurumu?: KaynakDurumu; hata: string | null }[] = []
+  kosular: { id: string; durum: KosuDurumu | 'calisiyor'; baslangic: string; kaynakDurumu?: KaynakDurumu; hata: string | null }[] = []
   mesgul = false
   dosyaYazHatasi: (s: DosyaSatiri) => boolean = () => false
   /** true dönerse `haberEkle` çağrısı (toplu ya da tek satır) DB hatasıyla reddedilir. */
@@ -51,14 +51,17 @@ export class SahteDepo implements ToplaDepo {
   adayHatasi = false
   private sayac = 0
 
-  async kilitAl() {
+  async kilitAl(simdi: Date) {
     if (this.mesgul) return { durum: 'mesgul' as const }
     const id = `k${this.kosular.length}`
-    this.kosular.push({ id, durum: 'calisiyor', hata: null })
+    this.kosular.push({ id, durum: 'calisiyor', baslangic: simdi.toISOString(), hata: null })
     return { durum: 'alindi' as const, kosuId: id }
   }
   async kosuBitir(id: string, durum: KosuDurumu, kaynakDurumu: KaynakDurumu, hata: string | null) {
     Object.assign(this.kosular.find((k) => k.id === id)!, { durum, kaynakDurumu, hata })
+  }
+  async ilkKosuBaslangic() {
+    return this.kosular.map((k) => k.baslangic).sort()[0] ?? null
   }
   async sonResmiDurumu() {
     return [...this.kosular].reverse().find((k) => k.kaynakDurumu)?.kaynakDurumu?.resmi ?? null

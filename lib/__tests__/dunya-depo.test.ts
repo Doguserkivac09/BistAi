@@ -110,3 +110,14 @@ describe('sorgu biçimi (V6, V2, V-not)', () => {
     await assert.rejects(d2.dosyalarYaz([satir(1)]), DepoHatasi)
   })
 })
+
+describe('ilkKosuBaslangic (son tur, madde 9)', () => {
+  it('en eski topla koşusunun başlangıcı; yoksa null; hata fırlatır', async () => {
+    const kayit: { tablo: string; islem: string; arg?: unknown }[] = []
+    const d = supabaseToplaDepo(sahteIstemci({ dunya_kosular: [{ data: [{ baslangic: '2026-11-01T03:00:00Z' }], error: null }, { data: [], error: null }, { data: null, error: { code: 'XX000' } }] }, kayit), 120)
+    assert.equal(await d.ilkKosuBaslangic(), '2026-11-01T03:00:00Z')
+    assert.equal(await d.ilkKosuBaslangic(), null)
+    await assert.rejects(d.ilkKosuBaslangic(), DepoHatasi)
+    assert.ok(kayit.some((k) => k.islem === 'order' && k.arg === 'baslangic'))
+  })
+})

@@ -84,6 +84,10 @@ describe('okumaYaniti', () => {
     assert.equal(y.tazelik.kaynaklar.zaman, saatOnce(8.98))
     assert.deepEqual(y.uyarilar, [{ kaynak: 'GDELT dosyaları', kod: 'dosya_hata' }])
   })
+  it('8: satır yazım hatası (gkg_yazim) uyarı olur', () => {
+    const y = okumaYaniti([], [kosu(1, 'kismi', { satir_red: 2 }, {}, { hata_kodlari: ['gkg_yazim'] })], SIMDI)
+    assert.deepEqual(y.uyarilar, [{ kaynak: 'GDELT kayıtları', kod: 'yazim' }])
+  })
   it('tazelik 48 saatlik pencerenin dışındaki son veri alınan koşudan da gelir; hiç yoksa null', () => {
     const eski = kosu(60, 'tam')
     const y = okumaYaniti([], [kosu(1, 'basarisiz', {}, {}, { veri_alindi: false })], SIMDI, { sonVeriliKosu: eski, ilkKosuBaslangic: saatOnce(100) })
@@ -114,6 +118,12 @@ describe('GET /api/dunya-gundemi (kabul 13)', () => {
     const kaynak = readFileSync(join(process.cwd(), 'app/api/dunya-gundemi/route.ts'), 'utf8')
     assert.ok(kaynak.includes("kaynak_durumu->>veri_alindi"))
     assert.ok(/ascending: true \}\)\.limit\(1\)/.test(kaynak))
+  })
+  it('11: RESMI_GUN sabitler.ts\'ten; okuma.ts yeniden dışa aktarmıyor', () => {
+    const route = readFileSync(join(process.cwd(), 'app/api/dunya-gundemi/route.ts'), 'utf8')
+    const okuma = readFileSync(join(process.cwd(), 'lib/dunya-gundemi/okuma.ts'), 'utf8')
+    assert.match(route, /import \{ RESMI_GUN \} from '@\/lib\/dunya-gundemi\/sabitler'/)
+    assert.ok(!/export \{ RESMI_GUN \}/.test(okuma))
   })
   it('yapısal: çerezsiz anon istemci; service-role, supabase-server ve dış fetch yok; açık sütun listesi', () => {
     const kaynak = readFileSync(join(process.cwd(), 'app/api/dunya-gundemi/route.ts'), 'utf8')

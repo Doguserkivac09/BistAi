@@ -12,7 +12,7 @@
  */
 import { createHash } from 'node:crypto'
 
-import { adayDamgalar, denemeSonrasi, gkgUrl, lastupdateAyristir, pencere, type DosyaKaydi, type DosyaDurumu, type LastupdateGkg } from './damga'
+import { adayDamgalar, damgaKaydir, denemeSonrasi, gkgUrl, lastupdateAyristir, msDamga, pencere, PENCERE_DAMGA, type DosyaKaydi, type DosyaDurumu, type LastupdateGkg } from './damga'
 import {
   bosGkgSayaclari, devreKesikMi, kaynakDurumuYaz,
   type GkgSayaclari, type HataKodu, type KaynakDurumu, type ResmiAkisDurumu, type ResmiDurumKodu,
@@ -55,6 +55,8 @@ export interface ToplaDepo {
   kilitAl(simdi: Date): Promise<{ durum: 'alindi'; kosuId: string } | { durum: 'mesgul' } | { durum: 'hata' }>
   kosuBitir(kosuId: string, durum: KosuDurumu, kaynakDurumu: KaynakDurumu, hataOzeti: string | null): Promise<void>
   sonResmiDurumu(): Promise<KaynakDurumu['resmi'] | null>
+  /** En eski `topla` koşusunun başlangıcı (bu koşu dahil); 30 günü aşan kesintide boşluğun alt sınırı. */
+  ilkKosuBaslangic(): Promise<string | null>
   saklamaAdaylari(sinirIso: string): Promise<SaklamaAdayi[]>
   haberleriSil(ids: string[]): Promise<void>
   basliklariNullla(ids: string[]): Promise<void>
@@ -124,7 +126,8 @@ async function resmiAkisCek(akis: ResmiAkis, b: ToplaBagimliliklari, onceki: Res
   }
 }
 
-type DosyaSonucu = 'islendi' | 'hata' | 'kacirilan' | 'db_hatasi'
+/** `db_kacirilan`: yazım hatası yolu dosyayı 3. denemede `kacirilan` yaptı (biten sayılır, ardışık DB hatası da). */
+type DosyaSonucu = 'islendi' | 'hata' | 'kacirilan' | 'db_hatasi' | 'db_kacirilan'
 
 async function dosyaIsle(
   damga: string, kayit: DosyaKaydi | undefined, lu: LastupdateGkg, zamanAsimi: number, b: ToplaBagimliliklari, g: GkgSayaclari,
@@ -207,7 +210,7 @@ async function dosyaIsle(
     if (red === yazilacak.length) {
       // Hiçbir satır yazılamadı: deneme+1 (3. denemede kacirilan) — tek dosya hattı süresiz kilitlemez.
       try {
-        await denemeYaz()
+        return (await denemeYaz()) === 'kacirilan' ? 'db_kacirilan' : 'db_hatasi'
       } catch (e3) {
         console.error('[dunya-gundemi] deneme sayısı yazılamadı', e3 instanceof Error ? e3.name : 'bilinmeyen')
       }
@@ -298,8 +301,18 @@ export async function toplaCalistir(b: ToplaBagimliliklari): Promise<ToplaSonucu
       await asama('dosya_kaydi', async () => {
         const ilk = pencere(L.damga)[0]
         const kayitlar = await b.depo.dosyaKayitlari(pencere(L.damga))
+        let sonOnceki = await b.depo.pencereOncesiSonDamga(ilk)
+        if (sonOnceki === null) {
+          // Dosya kaydı yok: ya ilk koşu ya da kesinti 30 günü aştı ve saklama kayıtları sildi. İlk koşunun penceresi
+          // başından önceki damga alt sınırdır (ilk koşuda bu, bu pencerenin hemen öncesi → boşluk yok); 30 günle sınırlı.
+          const ilkKosu = await b.depo.ilkKosuBaslangic()
+          if (ilkKosu) {
+            const ms = Date.parse(ilkKosu)
+            sonOnceki = damgaKaydir(msDamga(ms - (ms % (15 * 60_000))), -PENCERE_DAMGA)
+          }
+        }
         const { adaylar, kacirilacak, geride } = adayDamgalar(
-          L.damga, kayitlar, await b.depo.pencereOncesiBekleyenler(ilk), b.dosyaTavani, await b.depo.pencereOncesiSonDamga(ilk),
+          L.damga, kayitlar, await b.depo.pencereOncesiBekleyenler(ilk), b.dosyaTavani, sonOnceki,
         )
         if (kacirilacak.length) {
           const zaman = b.simdi().toISOString()
@@ -308,23 +321,28 @@ export async function toplaCalistir(b: ToplaBagimliliklari): Promise<ToplaSonucu
         }
         let biten = 0
         let ardisikDb = 0
+        // Uyarı ve `kismi` için sayılan dosya hataları: en yeni damga (L) dışındakiler. L'nin yayından hemen sonraki
+        // geçici 404'ü olağandır (sonda) ve 3. denemede kacirilan olursa zaten sayılır.
+        let eskiDosyaHatasi = 0
         for (const d of adaylar) {
           if (kalan() < MIN_KALAN_MS) {
             hatalar.add('sure')
             break
           }
           const sonuc = await dosyaIsle(d, kayitlar.get(d), L, Math.min(DOSYA_ZAMAN_ASIMI, kalan() - 10_000), b, g)
-          if (sonuc === 'db_hatasi') {
+          if (sonuc === 'db_hatasi' || sonuc === 'db_kacirilan') {
             hatalar.add('gkg_yazim')
+            if (sonuc === 'db_kacirilan') biten++
             if (++ardisikDb >= ARDISIK_DB_HATASI_TAVANI) break
             continue
           }
           ardisikDb = 0
+          if ((sonuc === 'hata' || sonuc === 'kacirilan') && d !== L.damga) eskiDosyaHatasi++
           if (sonuc === 'islendi' || sonuc === 'kacirilan') biten++
         }
         g.dosya_bekleyen = Math.max(0, geride - biten)
         if (g.satir_red > 0) hatalar.add('gkg_yazim')
-        if (g.dosya_hata > 0 || g.md5_uyusmaz > 0 || g.zip_red > 0) hatalar.add('gkg_dosya')
+        if (g.dosya_kacirilan > 0 || eskiDosyaHatasi > 0) hatalar.add('gkg_dosya')
       })
     }
 

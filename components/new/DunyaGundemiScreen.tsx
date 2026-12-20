@@ -69,7 +69,7 @@ export function DunyaGundemiScreen() {
         {TURK_BASINI_NOTU} <Link href="/makro?tab=gundem" className="font-semibold text-ink underline-offset-2 hover:underline">→ Gündem sekmesi</Link>
       </Not>
 
-      {!yukleniyor && !hata && veri && <ResmiAciklamalar liste={veri.resmi} veriVar={veri.tazelik.kaynaklar.zaman !== null} />}
+      {!yukleniyor && !hata && veri && <ResmiAciklamalar liste={veri.resmi} veriVar={veri.tazelik.kaynaklar.zaman !== null} sonGuncelleme={veri.tazelik.kaynaklar.zaman} bayat={veri.tazelik.kaynaklar.bayat} />}
 
       <NasilCalisir sayaclar={veri?.sayaclar ?? null} olcum={veri?.olcum ?? null} />
 

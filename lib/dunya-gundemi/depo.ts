@@ -96,6 +96,17 @@ export function supabaseToplaDepo(sb: SupabaseClient, maxDurationSn: number): To
       return kd?.resmi ?? null
     },
 
+    async ilkKosuBaslangic() {
+      const { data, error } = await sb
+        .from('dunya_kosular')
+        .select('baslangic')
+        .eq('parca', 'topla')
+        .order('baslangic', { ascending: true })
+        .limit(1)
+      denetle('dunya_kosular', error)
+      return ((data ?? []) as { baslangic: string }[])[0]?.baslangic ?? null
+    },
+
     async saklamaAdaylari(sinirIso: string): Promise<SaklamaAdayi[]> {
       // Yalnız başlığı duran satırlar (V6): bağlı olup başlığı zaten NULL'lanmış satırlar 2000'lik pencereyi
       // doldurup temizliği kilitlemesin. Bağsız + başlığı NULL satır oluşmaz (başlık yalnız bağlıyken NULL'lanır;

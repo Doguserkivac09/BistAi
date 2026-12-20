@@ -8,7 +8,8 @@ import { createClient } from '@supabase/supabase-js'
 import { z } from 'zod'
 
 import { checkRateLimit, getClientIP } from '@/lib/rate-limit'
-import { HABER_SUTUNLARI, KOSU_SUTUNLARI, okumaYaniti, RESMI_GUN, type HaberSatiri, type KosuSatiri } from '@/lib/dunya-gundemi/okuma'
+import { HABER_SUTUNLARI, KOSU_SUTUNLARI, okumaYaniti, type HaberSatiri, type KosuSatiri } from '@/lib/dunya-gundemi/okuma'
+import { RESMI_GUN } from '@/lib/dunya-gundemi/sabitler'
 
 export const dynamic = 'force-dynamic'
 

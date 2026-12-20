@@ -8,8 +8,6 @@ import type { KaynakDurumu } from './durum'
 import { RESMI_AKISLAR } from './resmi-akislar'
 import { RESMI_GUN } from './sabitler'
 
-export { RESMI_GUN }
-
 export const HABER_SUTUNLARI = 'id,kaynak_turu,url,alan_adi,yayinci_kimligi,dil,haber_zamani,baslik_gosterilir'
 export const KOSU_SUTUNLARI = 'parca,baslangic,bitis,durum,kaynak_durumu'
 /** Tazelik eşiği: son veri alınan `topla` koşusu bundan eskiyse ekranda "(bayat)". */
@@ -143,6 +141,7 @@ export function okumaYaniti(haberler: HaberSatiri[], kosular: KosuSatiri[], simd
     }
     if (sonDurum.lastupdate !== 'tamam') uyarilar.push({ kaynak: 'GDELT dosya listesi', kod: sonDurum.lastupdate })
     if (sonDurum.hata_kodlari.includes('gkg_dosya')) uyarilar.push({ kaynak: 'GDELT dosyaları', kod: 'dosya_hata' })
+    if (sonDurum.hata_kodlari.includes('gkg_yazim')) uyarilar.push({ kaynak: 'GDELT kayıtları', kod: 'yazim' })
   }
   return { resmi, tazelik: { kaynaklar }, sayaclar, olcum: olcumDurumu, uyarilar }
 }

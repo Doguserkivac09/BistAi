@@ -10,10 +10,10 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { ResmiAciklamalar } from '../../components/new/dunya/ResmiAciklamalar'
 import { NasilCalisir } from '../../components/new/dunya/NasilCalisir'
 import { DurumSatiri } from '../../components/new/dunya/DurumSatiri'
-import { KAPSAM_NOTU, TURK_BASINI_NOTU } from '../../components/new/dunya/metinler'
+import { hikayeDurumu, KAPSAM_NOTU, TURK_BASINI_NOTU } from '../../components/new/dunya/metinler'
 import { PiyasaSekmeleri } from '../../components/new/PiyasaSekmeleri'
 import type { DunyaOkumaYaniti, DunyaSayaclari } from '../dunya-gundemi/okuma'
-import { RESMI_GUN } from '../dunya-gundemi/okuma'
+import { RESMI_GUN } from '../dunya-gundemi/sabitler'
 
 // tsx klasik JSX dönüşümü kullanır (tsconfig jsx: preserve); bileşenler global React bekler.
 ;(globalThis as { React?: typeof React }).React = React
@@ -45,6 +45,14 @@ describe('ResmiAciklamalar', () => {
     assert.match(metin(html), new RegExp(`Son ${RESMI_GUN} gün ·`))
     assert.match(metin(html), new RegExp(`Son ${RESMI_GUN} günde kayıtlı resmi açıklama yok \\(veri yok\\)`))
   })
+  it('2: kaynak bayat ve liste boşsa son başarılı güncelleme tarihi söylenir', () => {
+    const t = metin(renderToStaticMarkup(createElement(ResmiAciklamalar, { veriVar: true, liste: [], sonGuncelleme: '2026-12-10T11:02:00.000Z', bayat: true })))
+    assert.match(t, /Son başarılı güncelleme 10 Ara 14:02; o tarihten sonra veri toplanmadı\./)
+    assert.ok(!t.includes('kayıtlı resmi açıklama yok'))
+  })
+  it('3: bölüm başlığı "Resmi kurum yayınları"', () => {
+    assert.match(renderToStaticMarkup(createElement(ResmiAciklamalar, { veriVar: true, liste: [] })), /<h2[^>]*>Resmi kurum yayınları<\/h2>/)
+  })
   it('D3: hiç başarılı toplama yokken boş liste yerine "henüz veri toplanmadı"', () => {
     const t = metin(renderToStaticMarkup(createElement(ResmiAciklamalar, { veriVar: false, liste: [] })))
     assert.match(t, /Henüz veri toplanmadı; resmi açıklamalar ilk güncellemeden sonra görünür/)
@@ -58,7 +66,17 @@ describe('DurumSatiri', () => {
     const t = r({ veri: yanit(), hata: false, yukleniyor: false })
     assert.match(t, /^Kaynaklar: /)
     assert.match(t, /Hikâyeler: henüz yayında değil \(kaynak yeterliliği 7 gün ölçülüyor\)/)
-    assert.match(t, /kuyrukta 4 haber \(ekranda gösterilmez; hikâye aşaması için bekliyor\)/)
+    assert.match(t, /kuyrukta 4 GDELT haberi \(ekranda gösterilmez; hikâye aşaması için bekliyor\)/)
+  })
+  it('1: hikâye durumu ölçüme bağlı — başlamadı / sürüyor / tamamlandı', () => {
+    assert.equal(hikayeDurumu({ baslangic: null, yediGunDoldu: false }), 'Hikâyeler: henüz yayında değil (kaynak yeterliliği ölçümü henüz başlamadı)')
+    assert.equal(hikayeDurumu(OLCUM_SURUYOR), 'Hikâyeler: henüz yayında değil (kaynak yeterliliği 7 gün ölçülüyor)')
+    assert.equal(hikayeDurumu({ baslangic: '2026-12-01T03:00:00.000Z', yediGunDoldu: true }), 'Hikâyeler: henüz yayında değil (7 günlük kaynak ölçümü tamamlandı, sonuç değerlendiriliyor)')
+    const t = r({ veri: yanit({ olcum: { baslangic: '2026-12-01T03:00:00.000Z', yediGunDoldu: true } }), hata: false, yukleniyor: false })
+    assert.match(t, /7 günlük kaynak ölçümü tamamlandı, sonuç değerlendiriliyor/)
+  })
+  it('8: GDELT kayıt uyarısı', () => {
+    assert.match(r({ veri: yanit({ uyarilar: [{ kaynak: 'GDELT kayıtları', kod: 'yazim' }] }), hata: false, yukleniyor: false }), /GDELT kayıtları: bazı haberler kaydedilemedi/)
   })
   it('D3: hiç başarılı güncelleme yoksa "henüz başarılı güncelleme yok (veri yok)"', () => {
     const t = r({ veri: yanit({ tazelik: { kaynaklar: { zaman: null, bayat: true, sonKosuBasarisiz: true } } }), hata: false, yukleniyor: false })
@@ -85,12 +103,12 @@ describe('sabit notlar (D1, D-not)', () => {
     assert.equal(TURK_BASINI_NOTU, "Kaynaklar çoğunlukla yabancı ve İngilizce. Türkçe yayın yapan Türk basını lisans nedeniyle dahil değil (listede yalnız İngilizce yayımlanan Hürriyet Daily News var); Türkiye'ye özgü gelişmeler eksik kalabilir.")
   })
   it('kapsam satırı bu aşamada olmayanları söyler', () => {
-    assert.equal(KAPSAM_NOTU, "Bu aşamada sayfada yalnız Fed, ECB, Avrupa Komisyonu ve ABD EIA'nın açıklama başlıkları var; haber hikâyesi, sektörlere olası etki ve fiyat ölçümü yok.")
+    assert.equal(KAPSAM_NOTU, "Bu aşamada sayfada yalnız Fed, ECB, Avrupa Komisyonu ve ABD EIA'nın yayın başlıkları var; haber hikâyesi, sektörlere olası etki ve fiyat ölçümü yok.")
   })
 })
 
 describe('NasilCalisir', () => {
-  const r = (sayaclar: DunyaSayaclari | null, olcum = OLCUM_SURUYOR) => renderToStaticMarkup(createElement(NasilCalisir, { sayaclar, olcum }))
+  const r = (sayaclar: DunyaSayaclari | null, olcum: DunyaOkumaYaniti['olcum'] = OLCUM_SURUYOR) => renderToStaticMarkup(createElement(NasilCalisir, { sayaclar, olcum }))
   it('B11 notu ilk cümle; sayaçlar; GDELT ve resmi kuyruk ayrı etiketli', () => {
     const html = r(SAYAC)
     assert.match(html, /<p>Bu sayfa yalnız dünya gündemini izler/)
@@ -106,6 +124,29 @@ describe('NasilCalisir', () => {
     assert.match(t, /Hürriyet Daily News \(Türkiye\)/)
     assert.match(t, /Hiçbirinin kullanım şartı henüz okunamadı\./)
     assert.match(t, /Şartını okuyabildiğimiz ticari yayıncıların tamamı ticari kullanımı ya da yapay zekâ ile işlemeyi kısıtladığı için liste küçük kaldı; hikâye özeti için gereken kaynak sayısına ulaşılamayabilir\./)
+  })
+  it('4: "Şartını okuyabildiğimiz…" cümlesi yalnız hiçbirinin şartı okunamadıysa', async () => {
+    const { TANINMIS_YAYINLAR } = await import('../dunya-gundemi/taninmis-yayinlar')
+    const eski = TANINMIS_YAYINLAR[0].sart
+    try {
+      TANINMIS_YAYINLAR[0].sart = 'okundu_uygun'
+      const t = metin(r(SAYAC))
+      assert.ok(!t.includes('Şartını okuyabildiğimiz'))
+      assert.ok(!t.includes('Hiçbirinin'))
+    } finally {
+      TANINMIS_YAYINLAR[0].sart = eski
+    }
+    assert.match(metin(r(SAYAC)), /Şartını okuyabildiğimiz ticari yayıncıların tamamı/)
+  })
+  it('1: Nasıl çalışır hikâye paragrafı ölçüm durumuna bağlı', () => {
+    assert.match(metin(r(SAYAC)), /kaynakların yeterli olup olmadığı 7 gün ölçülüyor/)
+    const t = metin(r(SAYAC, { baslangic: '2026-12-01T03:00:00.000Z', yediGunDoldu: true }))
+    assert.match(t, /7 günlük kaynak ölçümü tamamlandı, sonuç değerlendiriliyor/)
+    assert.ok(!t.includes('7 gün ölçülüyor'))
+    assert.match(metin(r(SAYAC, { baslangic: null, yediGunDoldu: false })), /ölçümü henüz başlamadı/)
+  })
+  it('7: bayat düşen sayacı GDELT + resmi olarak etiketli', () => {
+    assert.match(metin(r(SAYAC)), /bayat düşen \(GDELT \+ resmi\): 3/)
   })
   it('D-not: kullanılmayan yayıncı gerekçesi "şartları belirsiz" durumunu da kapsar', () => {
     assert.match(metin(r(SAYAC)), /ya da şartları belirsiz olduğu için kullanılmayan/)

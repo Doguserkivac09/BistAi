@@ -2,9 +2,15 @@ import type { DunyaOkumaYaniti, DunyaSayaclari } from '@/lib/dunya-gundemi/okuma
 import { LISTE_SURUMU, TANINMIS_YAYINLAR } from '@/lib/dunya-gundemi/taninmis-yayinlar';
 import { YASAKLI_SURUMU, YASAKLI_YAYINCILAR } from '@/lib/dunya-gundemi/yasakli-yayincilar';
 import { tarihGun } from './bicim';
-import { SAYAC_YOK } from './metinler';
+import { olcumAsamasi, SAYAC_YOK } from './metinler';
 
 const Sayi = ({ v }: { v: number | null }) => <span className="font-mono font-semibold text-ink">{v ?? '—'}</span>;
+
+const OLCUM_CUMLESI = {
+  baslamadi: 'İlk aşamada kaynakların yeterli olup olmadığı 7 gün ölçülecek; kaynak yeterliliği ölçümü henüz başlamadı.',
+  suruyor: 'İlk aşamada kaynakların yeterli olup olmadığı 7 gün ölçülüyor.',
+  tamamlandi: 'İlk aşamada kaynakların yeterli olup olmadığı ölçüldü: 7 günlük kaynak ölçümü tamamlandı, sonuç değerlendiriliyor.',
+} as const;
 
 /** Aday konu sayısı yalnız 7 günlük ölçüm dolunca gösterilir; öncesinde "ölçüm sürüyor (başlangıç: …)". */
 function AdayKonu({ v, olcum }: { v: number | null; olcum: DunyaOkumaYaniti['olcum'] | null }) {
@@ -45,9 +51,9 @@ export function NasilCalisir({ sayaclar, olcum }: { sayaclar: DunyaSayaclari | n
           {hicOkunmadi
             ? 'Hiçbirinin kullanım şartı henüz okunamadı.'
             : okunmamis.length > 0 && `Kullanım şartı henüz okunamayanlar: ${okunmamis.join(', ')}.`}{' '}
-          Şartını okuyabildiğimiz ticari yayıncıların tamamı ticari kullanımı ya da yapay zekâ ile işlemeyi kısıtladığı
-          için liste küçük kaldı; hikâye özeti için gereken kaynak sayısına ulaşılamayabilir. Yalnız bu listedeki
-          yayınların haberleri saklanır; diğerleri yalnız sayılır.
+          {hicOkunmadi &&
+            'Şartını okuyabildiğimiz ticari yayıncıların tamamı ticari kullanımı ya da yapay zekâ ile işlemeyi kısıtladığı için liste küçük kaldı; hikâye özeti için gereken kaynak sayısına ulaşılamayabilir. '}
+          Yalnız bu listedeki yayınların haberleri saklanır; diğerleri yalnız sayılır.
         </p>
         <p>
           <span className="font-semibold text-ink">Kullanılmayan yayıncılar (sürüm {YASAKLI_SURUMU}):</span> kullanım
@@ -60,9 +66,9 @@ export function NasilCalisir({ sayaclar, olcum }: { sayaclar: DunyaSayaclari | n
           alan adıyla yayımlayan ağlar ve birebir aynı ajans metnini basan yayınlar tek kaynak sayılır.
         </p>
         <p>
-          <span className="font-semibold text-ink">Hikâyeler henüz yayında değil.</span> İlk aşamada kaynakların yeterli
-          olup olmadığı 7 gün ölçülüyor: haftada en az 5 kez, aynı konuda en az 2 farklı tanınmış kaynaktan haber gelmesi
-          gerekiyor. Bu şart sağlanmazsa hikâye özeti yayınlanmaz.
+          <span className="font-semibold text-ink">Hikâyeler henüz yayında değil.</span> {OLCUM_CUMLESI[olcumAsamasi(olcum)]}
+          Şart: haftada en az 5 kez, aynı konuda en az 2 farklı tanınmış kaynaktan haber gelmesi. Bu şart sağlanmazsa
+          hikâye özeti yayınlanmaz.
         </p>
         {sayaclar === null ? (
           <p className="rounded-[10px] bg-fill px-3 py-2">{SAYAC_YOK}</p>
@@ -71,7 +77,7 @@ export function NasilCalisir({ sayaclar, olcum }: { sayaclar: DunyaSayaclari | n
             Son 24 saatte işlenen GDELT haberi: <Sayi v={sayaclar.islenenGdelt} /> · kullanılmayan yayıncılardan
             atılan: <Sayi v={sayaclar.yasakli} /> · tanınmış yayından: <Sayi v={sayaclar.taninmis} /> · kuyruğa alınan
             GDELT haberi: <Sayi v={sayaclar.kuyrugaAlinan} /> · kuyruğa alınan resmi açıklama:{' '}
-            <Sayi v={sayaclar.kuyrugaAlinanResmi} /> · bayat düşen: <Sayi v={sayaclar.bayat} /> · kaçırılan dosya:{' '}
+            <Sayi v={sayaclar.kuyrugaAlinanResmi} /> · bayat düşen (GDELT + resmi): <Sayi v={sayaclar.bayat} /> · kaçırılan dosya:{' '}
             <Sayi v={sayaclar.kacirilanDosya} /> · son 7 günde aday konu: <AdayKonu v={sayaclar.adayKume7g} olcum={olcum} />
           </p>
         )}

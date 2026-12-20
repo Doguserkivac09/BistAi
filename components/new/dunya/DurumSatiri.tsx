@@ -5,7 +5,7 @@
  */
 import type { DunyaOkumaYaniti } from '@/lib/dunya-gundemi/okuma';
 import { DURUM_METNI, tarihSaat } from './bicim';
-import { HIKAYE_DURUMU, SAYAC_YOK } from './metinler';
+import { hikayeDurumu, SAYAC_YOK } from './metinler';
 
 export function DurumSatiri({ veri, hata, yukleniyor }: { veri: DunyaOkumaYaniti | null; hata: boolean; yukleniyor: boolean }) {
   if (yukleniyor) return <span className="text-t3">Yükleniyor…</span>;
@@ -23,12 +23,12 @@ export function DurumSatiri({ veri, hata, yukleniyor }: { veri: DunyaOkumaYaniti
         <>Kaynaklar: henüz başarılı güncelleme yok (veri yok)</>
       )}
       {' · '}
-      {HIKAYE_DURUMU}
+      {hikayeDurumu(veri.olcum)}
       {veri.sayaclar === null ? (
         <> · {SAYAC_YOK}</>
       ) : (
         kuyruk !== null && (
-          <> · kuyrukta <span className="font-mono">{kuyruk}</span> haber (ekranda gösterilmez; hikâye aşaması için bekliyor)</>
+          <> · kuyrukta <span className="font-mono">{kuyruk}</span> GDELT haberi (ekranda gösterilmez; hikâye aşaması için bekliyor)</>
         )
       )}
       {veri.uyarilar.length > 0 && (

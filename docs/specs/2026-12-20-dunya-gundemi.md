@@ -515,12 +515,37 @@ Kaynaklar: 20 Ara 11:08 · Hikâyeler: 20 Ara 12:14 · kuyrukta 4 haber   🟡 1
 │   kaynaklandığı ölçülmedi; aynı dönemde başka etkenler de var.               │
 │  Banka, Brent, Faz 3 hisse satırları: "Fiyatlandı mı?" ifade şablonlarıyla    │
 └──────────────────────────────────────────────────────────────────────────────┘
-Resmi açıklamalar (son 7 gün; başlıklar olduğu gibi · resmi kurum yayını · EN)
+Resmi kurum yayınları (son 7 gün; başlıklar olduğu gibi · resmi kurum yayını · EN)
  20 Ara  "Federal Reserve Board announces …" — Fed ↗
  19 Ara  "ECB publishes …" — ECB ↗
 Geçmiş hikâyeler ▸   Bu sayfa nasıl çalışır ▸   [YasalFeragat]
 Veri: GDELT Project (gdeltproject.org ↗) · Fed · ECB · Avrupa Komisyonu · ABD EIA
 ```
+**Faz 1a ekranı (kodda: `components/new/dunya/metinler.ts`, `DurumSatiri.tsx`, `ResmiAciklamalar.tsx`, `NasilCalisir.tsx`):**
+```
+Piyasa  [Sektörler] [Emtia] [Gündem] [Dünya]
+Dünya Gündemi                                                  günde 3 kez güncellenir
+Bu aşamada sayfada yalnız Fed, ECB, Avrupa Komisyonu ve ABD EIA'nın yayın başlıkları var; haber hikâyesi,
+sektörlere olası etki ve fiyat ölçümü yok.
+Kaynaklar: 20 Ara 14:02 · Hikâyeler: henüz yayında değil (kaynak yeterliliği 7 gün ölçülüyor) · kuyrukta 4 GDELT
+haberi (ekranda gösterilmez; hikâye aşaması için bekliyor)   🟡 <kaynak>: <durum>
+ⓘ B11 notu → Gündem sekmesi
+ⓘ Kaynaklar çoğunlukla yabancı ve İngilizce. Türkçe yayın yapan Türk basını lisans nedeniyle dahil değil (listede
+  yalnız İngilizce yayımlanan Hürriyet Daily News var); Türkiye'ye özgü gelişmeler eksik kalabilir. → Gündem sekmesi
+Resmi kurum yayınları (Son 7 gün · başlıklar kurumun kendi metnidir, olduğu gibi · resmi kurum yayını · EN)
+Bu sayfa nasıl çalışır ▸   [YasalFeragat]   Veri: GDELT Project ↗ · Fed · ECB · Avrupa Komisyonu · ABD EIA
+```
+- **Hikâye durumu (Faz 1b geçiş ölçümüne bağlı):** ölçüm başlamadıysa "Hikâyeler: henüz yayında değil (kaynak
+  yeterliliği ölçümü henüz başlamadı)"; ilk `topla` koşusundan sonraki 7 gün "Hikâyeler: henüz yayında değil (kaynak
+  yeterliliği 7 gün ölçülüyor)"; 7 gün dolunca "Hikâyeler: henüz yayında değil (7 günlük kaynak ölçümü tamamlandı, sonuç
+  değerlendiriliyor)".
+- **Durum satırının özel halleri:** hiç veri alınan koşu yoksa "Kaynaklar: henüz başarılı güncelleme yok (veri yok)";
+  son 24 saatte tamamlanmış koşu yoksa "Son 24 saatte tamamlanmış güncelleme yok (veri yok)."; ölçülemeyen kuyruk
+  gösterilmez. Uyarılar: resmi akış durumu, "GDELT dosya listesi", "GDELT dosyaları: bazı dosyalar alınamadı" (kaçırılan
+  dosya ya da en yeni damga dışındaki dosya hatası), "GDELT kayıtları: bazı haberler kaydedilemedi".
+- **Resmi kurum yayınları boşsa:** hiç veri alınan koşu yoksa "Henüz veri toplanmadı; resmi açıklamalar ilk
+  güncellemeden sonra görünür."; kaynak bayatsa "Son başarılı güncelleme <tarih>; o tarihten sonra veri toplanmadı.";
+  aksi halde "Son 7 günde kayıtlı resmi açıklama yok (veri yok)."
 - **Kaynak satırı biçimi:** "yayıncı adı ↗ · tarih". Görünen ad Ek A'daki `ad`'dır; link metni **asla başlık değildir**.
   Tarih GDELT'in haberi gördüğü zamandır (yayın zamanı değil; "Nasıl çalışır"da yazılır). Üçüncü taraf başlığı
   ekranda, API yanıtında ya da HTML'de **hiç bulunmaz**. Resmi akış başlığı tırnak içinde ve **"resmi kurum yayını · EN"**
@@ -530,8 +555,15 @@ Veri: GDELT Project (gdeltproject.org ↗) · Fed · ECB · Avrupa Komisyonu · 
 - **"Nasıl çalışır":** ilk cümle B11 notu; sonra kaynaklar ve lisans (GDELT atfı, resmi kurumlar); başlık politikası
   ("yayıncı başlıkları gösterilmez; özetler AI'ın kendi cümlesidir; kaynağa link verilir"); tanınmış yayın ölçütü ve
   liste sürümü; **şartı okunmamış yayıncılar** (Ek A'daki `sart='okunmadi'` olanlar adıyla) ve yasaklı yayıncılar (Ek B);
-  kimlik birleştirme kuralı; sayaçlar: **"Son 24 saatte işlenen GDELT haberi: N · yasaklı kaynaktan atılan: y · tanınmış
-  yayından: M · kuyruğa alınan: K · bayat düşen: b · kaçırılan dosya: d"**; 2 farklı kaynak kuralı; katalog; "belirgin"
+  Faz 1a metni: **"Tanınmış yayın listesi (sürüm N) şu an yalnız K yayından oluşuyor: <ad (ülke)>, …"**; tüm kimlikler
+  `okunmadi` ise ardından "Hiçbirinin kullanım şartı henüz okunamadı. Şartını okuyabildiğimiz ticari yayıncıların tamamı
+  ticari kullanımı ya da yapay zekâ ile işlemeyi kısıtladığı için liste küçük kaldı; hikâye özeti için gereken kaynak
+  sayısına ulaşılamayabilir." (değilse yalnız şartı okunamayanlar adıyla); yasaklı gerekçesi "…ya da şartları belirsiz
+  olduğu için kullanılmayan"; hikâye paragrafı ölçüm durumuna bağlı (başlamadı / ölçülüyor / tamamlandı, sonuç
+  değerlendiriliyor); kimlik birleştirme kuralı; sayaçlar: **"Son 24 saatte işlenen GDELT haberi: N · kullanılmayan
+  yayıncılardan atılan: y · tanınmış yayından: M · kuyruğa alınan GDELT haberi: K · kuyruğa alınan resmi açıklama: R ·
+  bayat düşen (GDELT + resmi): b · kaçırılan dosya: d · son 7 günde aday konu: a"** (aday konu 7 gün dolana kadar "ölçüm
+  sürüyor (başlangıç: <tarih>)"; son 24 saatte tamamlanmış koşu yoksa sayaçlar yerine "veri yok"); 2 farklı kaynak kuralı; katalog; "belirgin"
   tanımı; ~39 gün sınırı; şans payı; turizm sınırı.
 - Gerilim rozeti nötr token + ok (getiri rengi yok); gerekçe ve dayanak aynı ağırlıkta (İ4). AI metni "✦ AI", ölçüm "kod
   ölçümü" etiketli (İ6). Tazelik parça bazında (BM2); gerilim yönü ve etki yolları kendi değerlendirme zamanını taşır (BM1).
