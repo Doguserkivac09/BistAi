@@ -1,5 +1,5 @@
 # Dünya Gündemi: haber hikâyeleri, etki haritası ve "fiyatlandı mı?" ölçümü
-> 2026-12-20 (rev. 3: 1. tur B1–B13, Y1–Y13 + 2. tur BM1–BM8, YM1–YM10 işlendi) · Durum: ✅ ONAYLANDI (müdürler 3. tur + kullanıcı 2026-12-20; tüm açık sorularda önerilen seçildi) · Faz 0 başladı · İsteyen: kullanıcı (sözlü,
+> 2026-12-20 (rev. 3: 1. tur B1–B13, Y1–Y13 + 2. tur BM1–BM8, YM1–YM10 işlendi) · Durum: ✅ ONAYLANDI (müdürler 3. tur + kullanıcı 2026-12-20; tüm açık sorularda önerilen seçildi) · Faz 0 bitti — GDELT çalışmıyor, rev. 4 kaynak önerisi kullanıcı onayı bekliyor · İsteyen: kullanıcı (sözlü,
 > 2026-12-20). Kararlar: günde 2–3 kez güncellenen pano (gerçek zamanlı/push değil) · yaklaşım **C (karma)** · hikâyeler
 > Supabase'de kalıcı · Piyasa hub'ı altında, AppShell. Dal: `claude/dunya-gundemi`.
 
@@ -83,6 +83,49 @@ artar. GDELT `domain:` operatörü (listeyi sorgu içinde süzmek için) Faz 0'd
 **Bedel (çelişki notu):** izin listesi ve aşağıdaki "≥2 farklı kaynak kimliği" kuralı haber hacmini ve Türkçe kapsamı
 düşürür. Bazı gelişmeler hiç hikâye olmayabilir ya da gerilim yönü daha geç değişebilir. Bu bedel Faz 0'da ölçülür
 (alan adı başına öğe sayısı, Türkçe öğe sayısı) ve karar kullanıcıya bırakılır (açık soru 6).
+
+## Faz 0 sonucu (2026-12-20, GitHub Actions koşuları 50612360516 · 50612941007 · 50613521599 · 50613857655)
+
+**GDELT DOC 2.0 (planlanan birincil kaynak) — ÇALIŞMIYOR.** 5 tema × 3 varyant + `domain:` denemesi: istekler 6 sn ve
+20 sn aralıkla gönderildi; neredeyse tamamı `429` döndü ("Please limit requests to one every 5 seconds… high-traffic users
+should switch to our ngrams dataset"), kalanı `fetch failed`. 16 istekten yalnız 1'i `200` döndü (1 öğe). Paylaşılan
+bulut IP'sinden (GitHub runner; Vercel de paylaşılan IP) oran sınırı aşılıyor; aralığı açmak çözmedi. `domain:` operatörü
+denenemedi (429).
+**GDELT GKG 15 dk ham dosyaları — erişilebilir ama işe yaramıyor.** `lastupdate.txt` 200; GKG zip 2,1 MB, açınca 6,7 MB,
+457 satır, 39 ms'de ayrıştı, 27 alan tutarlı, `PAGE_TITLE` var. Ama 457 haberin 3'ü izin listesinden (BBC); Reuters/AP/
+Bloomberg/AA/TRT yok; `.tr` alan adlı kaynak 0. Çeviri akışı (`lastupdate-translation.txt`) `404`.
+**Doğrudan RSS — ÇALIŞIYOR** (hepsi `200`, tarih alanı RFC822 ya da ISO-8601):
+
+| Kimlik | Akış | Öğe |
+|---|---|---|
+| aa | `aa.com.tr/tr/rss/default?cat=guncel` · `…cat=ekonomi` · `…cat=dunya` · `/en/…cat=economy` | 30'ar |
+| trt | `trthaber.com/manset_articles.rss` · `ekonomi_articles.rss` · `dunya_articles.rss` | 60'ar |
+| bloomberght | `bloomberght.com/rss` | 50 |
+| dunya | `dunya.com/rss` | 25 |
+| dw | `rss.dw.com/rdf/rss-tur-all` (TR) · `rss-en-bus` (EN) | 15 · 20 |
+| bbc | `feeds.bbci.co.uk/news/world/rss.xml` · `business` · `turkce/rss.xml` | 23 · 49 · 16 |
+| aljazeera | `aljazeera.com/xml/rss/all.xml` | 25 |
+| guardian | `theguardian.com/uk/business/rss` (world akışı `403`) | 40 |
+| cnbc | `cnbc.com/id/100727362/device/rss/rss.html` | 30 |
+| france24 | `france24.com/en/rss` | 24 |
+| euronews | `tr.euronews.com/rss` | 50 |
+| fed · ecb (resmi) | `federalreserve.gov/feeds/press_all.xml` · `ecb.europa.eu/rss/press.html` | 20 · 15 |
+
+Çalışmayan: OPEC (`403`), TCMB duyuru RSS (`404`), Guardian world (`403`). MarketWatch çalışıyor ama içerik kişisel finans
+(alınmaz). Reuters, AP, AFP, FT, Bloomberg'in açık RSS'i yok → izin listesinde kalsalar da kaynak olarak gelmezler.
+**Yahoo:** XU100.IS, USDTRY=X, BZ=F, XBANK.IS, XUSIN.IS ~1 ay günlük geçmişle tam. XULAS, XELKT, XGIDA, XHOLD, XUTEK,
+XKMYA, XMANA, XGMYO, XTRZM yalnız **1 mum** (anlık kotasyon, geçmiş yok) → resmi endeks yalnız XBANK ve XUSIN için
+gösterilebilir; diğer gruplarda yalnız sepet. USDTRY hacmi hep 0 (hacim kullanılmaz).
+**Kullanım şartları:** RSS erişimi teknik olarak açık; her kaynağın şartları (başlık + link + atıf yeterli mi, ticari
+kullanım) Faz 1a'dan önce okunup bu tabloya yazılır. Gövde metni hiçbir kaynaktan saklanmaz/gösterilmez; yalnız başlık,
+kısa özet (RSS `description`, ≤300 karakter, yalnız AI girdisi olarak), link, kaynak adı, zaman.
+
+**Rev. 4 önerisi (kullanıcı onayı bekliyor):** birincil kaynak GDELT yerine **doğrudan RSS izin listesi** (yukarıdaki
+tablo; kimlik başına akışlar kod sabiti). GDELT tamamen çıkar. `topla` her koşuda tüm akışları sırayla çeker (≈25 istek,
+1 sn aralık, istek başına 10 sn zaman aşımı, 2 MB tavan); tema sorgusu yerine **anahtar kelime ön süzgeci** (katalog
+tetikleyicilerinden türetilen TR+EN terim listesi) ilgisiz haberi (spor, magazin, yerel asayiş) AI'a gitmeden eler.
+"≥2 farklı kaynak kimliği" kuralı aynen kalır (TR'de aa/trt/bloomberght/dunya/dw/bbc/euronews = 7 kimlik).
+Ekranda kaynak satırı "Kaynak: AA · TRT Haber · Bloomberg HT · …" olur.
 
 ## Sabit kataloglar (kod sabiti; değişince `KATALOG_SURUMU` artar)
 **Etki grupları** (`etki-gruplari.ts`): sembollerin hepsi `SYMBOL_SECTOR_MAP`'te var (2026-12-20). Test ayrıca
