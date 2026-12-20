@@ -51,8 +51,8 @@ katalog dışı grup/kanal · nedensellik dili (B2) · hisseleri etkiye göre s�
   Son tarama 14:50 UTC'de, kapanıştan önce: son **kapanmış** mum bir gün geride (BM4). Makro: `lib/macro-data.ts:48-59`.
 - **Admin istemcisi:** `lib/supabase-admin.ts` yok; 69 dosyada kopya var (`docs/MIMARI.md`). Okuma istemcisi
   `lib/supabase-server.ts:21`.
-- **Faz 0 betiği (var):** `scripts/dunya-kaynak-sonda.ts` + `.github/workflows/dunya-kaynak-sonda.yml`. Fixture'lar:
-  `lib/__tests__/fixtures/dunya-rss/{fed_press,ecb_press}.xml`.
+- **Faz 0 betiği (silindi, 2026-12-20):** `scripts/dunya-kaynak-sonda.ts` + `.github/workflows/dunya-kaynak-sonda.yml`;
+  son hali `01d6282` (git geçmişinde). Sonuçlar bu spec'te, fixture'lar `lib/__tests__/fixtures/dunya-{rss,gkg}/`.
 
 ## Kapsam / Kapsam dışı
 **Kapsam:** `lib/dunya-gundemi/*`, `lib/supabase-admin.ts` (yalnız yeni kod kullanır), Faz 2'de `lib/olay-calismasi.ts`,
@@ -240,7 +240,7 @@ ekonomi, piyasa, dünya, hükümet, savaş, kriz, haber.
 ## Veri modeli (`supabase/migrations/20261220_dunya_gundemi.sql`, kullanıcı SQL Editor'da çalıştırır)
 | Tablo | Kolonlar · kısıtlar |
 |---|---|
-| `dunya_haberleri` | id uuid · haber_kodu (kodun ürettiği, AI'a `h12` diye gider) · kaynak_turu (`gdelt`/`resmi`) · url UNIQUE (normalize, yalnız `http`/`https`) · alan_adi (`new URL(url).hostname`) · yayinci_kimligi (Ek A / resmi kimlik: `fed`, `ecb`, `ab_komisyonu`, `ofac`, `eia`) · dil (Ek A'dan; resmi `en`) · temalar text[] (yalnız ilgili temalar) · ulke_kodlari text[] (GKG konumu, FIPS 10-4) · haber_zamani (GKG `V2.1DATE` = GDELT'in gördüğü zaman; resmi akışta yayın zamanı) · gkg_damga null · baslik_hash (normalize başlığın sha256'sı; **indeks, UNIQUE değil**) · **baslik_ai_girdisi** ≤300 null (**gizli**; 30 gün sonra NULL) · **baslik_gosterilir** ≤300 null (yalnız resmi; `CHECK (kaynak_turu = 'resmi' OR baslik_gosterilir IS NULL)`) · alinma_zamani · islendi_zamani null · deneme_sayisi int 0 · islem_sonucu (`atandi`/`eslesmedi`/`hata`/`bayat`) null |
+| `dunya_haberleri` | id uuid · haber_kodu (kodun ürettiği, AI'a `h12` diye gider) · kaynak_turu (`gdelt`/`resmi`) · url UNIQUE (normalize, yalnız `http`/`https`) · alan_adi (`new URL(url).hostname`) · yayinci_kimligi (Ek A / resmi kimlik: `fed`, `ecb`, `ab_komisyonu`, `eia`) · dil (Ek A'dan; resmi `en`) · temalar text[] (yalnız ilgili temalar) · ulke_kodlari text[] (GKG konumu, FIPS 10-4) · haber_zamani (GKG `V2.1DATE` = GDELT'in gördüğü zaman; resmi akışta yayın zamanı) · gkg_damga null · baslik_hash (normalize başlığın sha256'sı; **indeks, UNIQUE değil**) · **baslik_ai_girdisi** ≤300 null (**gizli**; 30 gün sonra NULL) · **baslik_gosterilir** ≤300 null (yalnız resmi; `CHECK (kaynak_turu = 'resmi' OR baslik_gosterilir IS NULL)`) · alinma_zamani · islendi_zamani null · deneme_sayisi int 0 · islem_sonucu (`atandi`/`eslesmedi`/`hata`/`bayat`) null |
 | `dunya_hikayeleri` | id · baslik ≤80 (AI) · ozet ≤300 (AI) · durum (`izleniyor`/`aktif`/`sonuk`) · varlik_gruplari text[] · ilk_haber_zamani · son_haber_zamani · gerilim_yonu (`artiyor`/`azaliyor`/`yatay`/`belirsiz`) · gerilim_neyin ≤120 (B9) · gerilim_gerekce ≤200 · gerilim_haber_id FK SET NULL · gerilim_degerlendirme_zamani · son_degerlendirilen_haber_zamani (BM1) · prompt_surumu · katalog_surumu · liste_surumu |
 | `dunya_hikaye_haberleri` | hikaye_id FK CASCADE · haber_id FK CASCADE · PK ikili · rol · gerilim_etkisi · **satir ≤120** (AI'ın zaman çizelgesi cümlesi) |
 | `dunya_baglantilar` | id · hikaye_id FK CASCADE (YM10) · haber_a, haber_b FK CASCADE · oge_a · oge_b · varlik_grubu · gecerli · red_nedeni · olusturma |
@@ -289,7 +289,7 @@ sınanır (yalnız sabit kod kümesi ve sayı).
 
 ### 1. `topla` (`maxDuration=120`, AI yok)
 Sıra: kilit → saklama temizliği → resmi akışlar → `lastupdate.txt` → GKG dosyaları.
-- **Resmi akışlar:** 5 akış **paralel** çekilir (farklı hostlar), her biri `AbortSignal.timeout(10s)`, 2 MB tavan,
+- **Resmi akışlar:** 4 akış (Fed, ECB, Avrupa Komisyonu, EIA; OFAC donmuş olduğu için çıkarıldı) **paralel** çekilir (farklı hostlar), her biri `AbortSignal.timeout(10s)`, 2 MB tavan,
   `redirect: 'error'`. Boş yanıt başarı sayılmaz (D6), devre kesici (D18). Başlık `baslik_gosterilir` ve
   `baslik_ai_girdisi`'ne yazılır, kuyruğa girer.
 - **Dosya listesi:** `lastupdate.txt` (https, 10 sn) okunur; GKG satırından **yalnız damga** regex ile alınır (`L`), satırdaki
@@ -480,8 +480,9 @@ Dünya Gündemi                                                  günde 3 kez g�
 Kaynaklar: 20 Ara 11:08 · Hikâyeler: 20 Ara 12:14 · kuyrukta 4 haber   🟡 1 resmi akış yanıt vermedi
 ⓘ Bu sayfa yalnız dünya gündemini izler; BIST'in başlıca sürücüleri olan TCMB kararları, iç siyaset ve
   ülke risk primi burada yok. → Gündem sekmesi
-ⓘ Kaynaklar çoğunlukla yabancı ve İngilizce. Türk basını lisans nedeniyle dahil değil; Türkiye'ye özgü
-  gelişmeler eksik kalabilir → Gündem sekmesi
+ⓘ Kaynaklar çoğunlukla yabancı ve İngilizce. Türkçe yayın yapan Türk basını lisans nedeniyle dahil değil
+  (listede yalnız İngilizce yayımlanan Hürriyet Daily News var); Türkiye'ye özgü gelişmeler eksik kalabilir.
+  → Gündem sekmesi
 ┌ ✦ AI özeti                                                                  ┐
 │ Hürmüz Boğazı'nda petrol taşımacılığı gerilimi                               │
 │ İran'ın gemiden gemiye petrol aktarımlarına yönelik uyarısı ve bölgede       │
@@ -500,7 +501,7 @@ Kaynaklar: 20 Ara 11:08 · Hikâyeler: 20 Ara 12:14 · kuyrukta 4 haber   🟡 1
 │  19 Ara  Bölgede tankerlerde yangın bildirildi — Arab News ↗ · 19 Ara  ▲      │
 │  18 Ara  (başlatan) ABD, bölgedeki deniz trafiğine ilişkin açıklama yaptı    │
 │          — Jerusalem Post ↗ · 18 Ara                                         │
-│  17 Ara  "Treasury Sanctions …" — OFAC ↗ · resmi açıklama · EN               │
+│  17 Ara  "EIA expects …" — ABD EIA ↗ · resmi kurum yayını · EN               │
 │  Ortak öğe: Hürmüz Boğazı (varlık sözlüğü) ⓘ                                 │
 │ Olası etki yolları (katalog · değerlendirme 20 Ara 12:14)                    │
 │  Petrol ↑ → yakıt maliyeti → Havayolu: baskı altında kalabilir               │
@@ -514,15 +515,15 @@ Kaynaklar: 20 Ara 11:08 · Hikâyeler: 20 Ara 12:14 · kuyrukta 4 haber   🟡 1
 │   kaynaklandığı ölçülmedi; aynı dönemde başka etkenler de var.               │
 │  Banka, Brent, Faz 3 hisse satırları: "Fiyatlandı mı?" ifade şablonlarıyla    │
 └──────────────────────────────────────────────────────────────────────────────┘
-Resmi açıklamalar (son 7 gün; başlıklar olduğu gibi · resmi açıklama · EN)
+Resmi açıklamalar (son 7 gün; başlıklar olduğu gibi · resmi kurum yayını · EN)
  20 Ara  "Federal Reserve Board announces …" — Fed ↗
  19 Ara  "ECB publishes …" — ECB ↗
 Geçmiş hikâyeler ▸   Bu sayfa nasıl çalışır ▸   [YasalFeragat]
-Veri: GDELT Project (gdeltproject.org ↗) · Fed · ECB · Avrupa Komisyonu · ABD Hazine (OFAC) · ABD EIA
+Veri: GDELT Project (gdeltproject.org ↗) · Fed · ECB · Avrupa Komisyonu · ABD EIA
 ```
 - **Kaynak satırı biçimi:** "yayıncı adı ↗ · tarih". Görünen ad Ek A'daki `ad`'dır; link metni **asla başlık değildir**.
   Tarih GDELT'in haberi gördüğü zamandır (yayın zamanı değil; "Nasıl çalışır"da yazılır). Üçüncü taraf başlığı
-  ekranda, API yanıtında ya da HTML'de **hiç bulunmaz**. Resmi akış başlığı tırnak içinde ve **"resmi açıklama · EN"**
+  ekranda, API yanıtında ya da HTML'de **hiç bulunmaz**. Resmi akış başlığı tırnak içinde ve **"resmi kurum yayını · EN"**
   etiketiyle gösterilir.
 - **Türkçe kaynak: k/N:** N = hikâyedeki farklı kimlik sayısı, k = Ek A'da `dil='tr'` olanlar. Sabit Türkçe kapsam notu
   her zaman görünür (Faz 1a dahil).
@@ -599,6 +600,14 @@ Veri: GDELT Project (gdeltproject.org ↗) · Fed · ECB · Avrupa Komisyonu · 
 - **Faz 1a 🔵 KISMİ (2026-12-20, kod tamam):** 8 tablo migration'ı (kullanıcı çalıştıracak), `topla`, okuma ucu,
   `/makro/dunya` (resmi akış listesi, tazelik, iki not, "Nasıl çalışır" sayaçları), Piyasa "Dünya" bağlantısı. Bekleyen:
   migration + deploy + 7 günlük ölçüm.
+  - **Denetçi DÜZELT turu (2026-12-20):** ölçülemeyen kuyruk / aday küme `null` (0 değil); hiç denenmeden pencereden
+    düşen damgalar `kacirilan` (pencere öncesi son kayıtlı damgadan pencere başına kadar boşluk, en çok 30 gün); GKG dosya
+    hatası `gkg_dosya` kodu + ekranda "GDELT dosyaları" uyarısı; tazelik yalnız veri alınan koşuyla ilerler
+    (`kaynak_durumu.veri_alindi`); GDELT ve resmi "kuyruğa alınan" ayrı; `kuyruk` yalnız bekleyen GDELT haberi; toplu
+    upsert reddedilince satır satır yazım (zehirli satır `satir_red`), dosyanın hiçbir satırı yazılamazsa deneme+1, art
+    arda 2 dosyada DB hatası döngüyü durdurur; saklama adayları yalnız başlığı NULL olmayan satırlar; resmi akışta
+    şimdi + 1 saatten ileri tarihli öğe atılır (`hatali`); sayaç yoksa (son 24 saatte tamamlanmış koşu yok) "veri yok";
+    aday konu 7 gün dolana kadar "ölçüm sürüyor (başlangıç: …)". Sonda betiği ve workflow silindi (son hali `01d6282`).
 - **Faz 1b geçiş şartı:** Faz 1a'da "≥2 tanınmış kimlikten gelen ilgili hikâye adayı" **haftada ≥5** olmalı. **<5 ise Faz
   1b yayınlanmaz ve kullanıcıya sorulur; kural (tanınmış liste, ≥2 kimlik, birleştirme) gevşetilmez.**
 - **Faz 1b:** `hikaye`, AI + V1–V10, hikâyeler, gerilim yönü, etki yolları. **Faz 2:** `lib/olay-calismasi.ts`, `olcum`,
@@ -663,7 +672,7 @@ Veri: GDELT Project (gdeltproject.org ↗) · Fed · ECB · Avrupa Komisyonu · 
     satırı kalır; 29 günlük haber değişmez.
 17. **Ekran:** `/makro/dunya` açık ve koyu temada çalışır. B11 notu, Türkçe kapsam notu, "✦ AI özeti", "Türkçe kaynak: k/N",
     "dayanak: N tanınmış kaynak", GDELT atfı + link, `YasalFeragat` görünür. Sayfa HTML'inde fixture'daki üçüncü taraf
-    başlık metni **geçmez**; resmi başlık "resmi açıklama · EN" etiketiyle geçer. `javascript:` URL'li haber linksiz
+    başlık metni **geçmez**; resmi başlık "resmi kurum yayını · EN" etiketiyle geçer. `javascript:` URL'li haber linksiz
     gösterilir. `npm run e2e:smoke` sayfayı içerir. tsc, test ve build yeşil.
 
 ## Test stratejisi (TDD, `node --test` + tsx, `lib/__tests__/dunya-*.test.ts`)
@@ -687,7 +696,7 @@ etki-gruplari,kanal-katalogu,varlik-sozlugu,tirmandirma,ai-talimat,dogrula,durum
 `app/api/dunya-gundemi/route.ts` · `app/makro/dunya/page.tsx` · `components/new/DunyaGundemiScreen.tsx` +
 `components/new/dunya/*` · `supabase/migrations/20261220_dunya_gundemi.sql` · `lib/__tests__/dunya-*.test.ts` ·
 `lib/__tests__/fixtures/dunya-gkg/*` ve `dunya-rss/{ec_press,ofac,eia}.xml` (Faz 1a sondasından).
-**Değişen:** `scripts/dunya-kaynak-sonda.ts` + workflow (fixture yakalama) · `vercel.json` (7 giriş) · `PiyasaScreen.tsx`
+**Değişen:** `scripts/dunya-kaynak-sonda.ts` + workflow (fixture yakalama; Faz 1a'dan sonra silindi) · `vercel.json` (7 giriş) · `PiyasaScreen.tsx`
 (sekme linki) · `lib/time-align.ts` (`toTRTime` export, kapanış sabitleri) · `lib/news-impact.ts` (Faz 2, davranış
 değişmez) · `cron-guard.test.ts` · `docs/ILKELER.md` (İ6) · `changelog.json` · `CLAUDE.md` · Faz 3: `HisseDetayScreen.tsx`.
 **Kaldırılan (rev. 3 planından):** `izinli-alanlar.ts` (yerini `taninmis-yayinlar.ts` + `yasakli-yayincilar.ts` aldı) ·
