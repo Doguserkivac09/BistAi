@@ -1,7 +1,7 @@
 # ABD sicil arşivi (H10 swing sicili + APEX ABD + Aegis ABD)
 
 > 2026-12-14 · Kaynak: `docs/specs/2026-12-14-abd-portfoy-temizligi.md` (PR-B, İlke riskleri → "İ9, H10 arşivi")
-> **Durum: 🔵 KISMİ (2026-12-15).** 1–7 koşuldu ve SONUÇ dolduruldu. Kesim sorgusunun (6) deploy sonrası koşumu bekliyor.
+> **Durum: ✅ TAMAMLANDI (2026-12-20).** 1–7 koşuldu, SONUÇ dolduruldu; kesim sorgusu (6) PR-B (#21) deploy'undan sonra koşuldu.
 
 ## Sıra (İ9 kanıtı)
 
@@ -246,7 +246,15 @@ Not: karar sonrası 6 sinyal açıldı ve karardan önce açılan 3 pozisyon kar
 
 ### 6. Kesim sorgusu — deploy sonrası
 
-_(boş)_
+PR-B (#21) squash merge `6ce7f18`, Vercel production deploy 2026-12-20 ~00:30 UTC; sorgu 2026-12-20 00:31 UTC.
+
+```
+{"son_guncelleme": "2026-12-18T23:26:31.911+00:00", "son_sinyal": "2026-12-14", "kapali_toplam": 83, "karar_sonrasi_kapali": 0, "karar_sonrasi_sinyal": 6, "karar_sonrasi_kapanan": 3}
+```
+
+- `max(updated_at)` (2026-12-18 23:26 UTC) deploy anından önce ✓. Cron route'u (`/api/cron/swing-sicil`) ve `vercel.json` girdisi silindi; bundan sonra yazım yolu yok.
+- Merge öncesi ile fark: `kapali_toplam` 83 → 83 (0); yeni sinyal yok (`son_sinyal` 2026-12-14). 2026-12-14 ile 12-18 arasındaki `updated_at` artışı açık 6 pozisyonun günlük güncellemesidir, kapanış eklenmedi.
+- `karar_sonrasi_kapali` = 0 → SONUÇ'a ek not gerekmez. Açık kalan 6 pozisyon kapanmadan donduruldu (sicile girmez).
 
 ### 7. scan_cache ABD son tarama
 
