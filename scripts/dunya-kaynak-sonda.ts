@@ -466,6 +466,7 @@ function zipBasliklari(buf: Buffer): string {
     `sikisik=${sikisik} yerelSikisik=${yerelSikisik} acik=${acik} zip64=${zip64} cdOfset=${cd} ad=${buf.toString('utf8', cd + 46, cd + 46 + buf.readUInt16LE(cd + 28))}`
 }
 
+const SART_RE_DAR = /non-?commercial|personal use|personal,|commercial use|artificial intelligence|AI\/ML|machine learning|data mining|scrap|crawl|RSS|headline|prior written/gi
 const EK_A_ALANLAR = [
   'livemint.com', 'hindustantimes.com', 'thehindu.com', 'thehindubusinessline.com', 'jpost.com', 'moneycontrol.com',
   'indiatimes.com', 'business-standard.com', 'arabnews.com', 'aawsat.com', 'thedailystar.net', 'freemalaysiatoday.com',
@@ -491,7 +492,19 @@ async function faz1a() {
   const son = /\/(\d{14})\.gkg\.csv\.zip/.exec(gkgSatir)?.[1]
   if (!son) throw new Error('lastupdate okunamadı')
   // 3) 96 dosya: zip başlık bayrakları dağılımı + kaynak listesi; en son dosyada MD5 + fixture
+  // Faz 1a sonda v2 teşhisi: v1'de en yeni 4 dosya https'te 404 verdi. http ile karşılaştır, bekleyip yeniden dene.
+  for (const z of gkgZamanlari(son, 6)) {
+    const h1 = await fetch(`https://data.gdeltproject.org/gdeltv2/${z}.gkg.csv.zip`, { method: 'HEAD', redirect: 'manual', signal: AbortSignal.timeout(20_000) }).then((r) => r.status, (e) => String(e))
+    const h0 = await fetch(`http://data.gdeltproject.org/gdeltv2/${z}.gkg.csv.zip`, { method: 'HEAD', redirect: 'manual', signal: AbortSignal.timeout(20_000) }).then((r) => r.status, (e) => String(e))
+    console.log(`TEŞHİS ${z}: https HEAD=${h1} http HEAD=${h0} (şimdi ${new Date().toISOString()})`)
+  }
+  for (const bekleMs of [90_000, 180_000]) {
+    await bekle(bekleMs)
+    const r = await fetch(`https://data.gdeltproject.org/gdeltv2/${son}.gkg.csv.zip`, { method: 'HEAD', redirect: 'manual', signal: AbortSignal.timeout(20_000) }).then((x) => x.status, (e) => String(e))
+    console.log(`TEŞHİS L=${son} +${bekleMs / 1000}s https HEAD=${r} (şimdi ${new Date().toISOString()})`)
+  }
   const zamanlar = gkgZamanlari(son, Number(process.env.GKG_DOSYA ?? 96))
+  let fixtureAlindi = false
   const bayrakDag: Record<string, number> = {}
   const kaynakIlgili: Record<string, number> = {}, kaynakTum: Record<string, number> = {}
   let ekA = 0, yasakli = 0, ilgiliToplam = 0, toplam = 0, hata = 0
@@ -504,9 +517,9 @@ async function faz1a() {
       const bilgi = zipBasliklari(zip)
       const anahtar = bilgi.replace(/sikisik=\d+ yerelSikisik=\d+ acik=\d+ /, '').replace(/cdOfset=\d+ ad=\S+/, '')
       say(bayrakDag, anahtar)
-      if (z === son) {
+      if (!fixtureAlindi) {
         const md5 = createHash('md5').update(zip).digest('hex')
-        console.log(`EN SON ${z}: ${bilgi} · lastupdate boyut=${boyutStr} gerçek=${zip.length} · md5 bek=${md5Bek} gerçek=${md5} eşit=${md5 === md5Bek}`)
+        console.log(`İNEN EN YENİ ${z} (L=${son}): ${bilgi} · lastupdate boyut=${boyutStr} gerçek=${zip.length} · md5 bek=${md5Bek} gerçek=${md5} eşit=${md5 === md5Bek}`)
       }
       const satirlar = zipAc(zip).toString('utf8').split('\n').filter(Boolean)
       for (const satir of satirlar) {
@@ -518,7 +531,8 @@ async function faz1a() {
         if (sonekEslesir(host, YASAKLI_ALANLAR)) yasakli++
         if (ilg.length >= 2) { ilgiliToplam++; say(kaynakIlgili, f[3]); if (sonekEslesir(host, EK_A_ALANLAR)) ekA++ }
       }
-      if (z === son) {
+      if (!fixtureAlindi) {
+        fixtureAlindi = true
         const ekAIlgili = satirlar.filter((s) => { const f = s.split('\t'); return f.length === 27 && sonekEslesir(hostOf(f[4]).toLowerCase(), EK_A_ALANLAR) })
         const yasak = satirlar.filter((s) => { const f = s.split('\t'); return f.length === 27 && sonekEslesir(hostOf(f[4]).toLowerCase(), YASAKLI_ALANLAR) })
         const ilgiliDiger = satirlar.filter((s) => { const f = s.split('\t'); return f.length === 27 && [...new Set(f[7].split(';'))].filter((t) => ILGILI_TEMA.test(t)).length >= 2 })
@@ -542,24 +556,25 @@ async function faz1a() {
   console.log(`tüm ilk 150 kaynak: ${JSON.stringify(ilkN(kaynakTum, 150))}`)
   fixtureLogla('gkg_20satir', fixtureSatirlari.join('\n') + '\n')
   // 4) Ek A yayıncıları + Guardian şart sayfaları: ana sayfadaki şart/yasal bağlantılar izlenir
-  for (const alan of [...EK_A_ALANLAR, 'theguardian.com']) {
+  const SART_ATLA = new Set(['livemint.com', 'hindustantimes.com', 'jpost.com', 'gdnonline.com', 'thenationalnews.com'])  // v1'de okundu
+  for (const alan of [...EK_A_ALANLAR, 'theguardian.com'].filter((a) => !SART_ATLA.has(a))) {
     const ana = await getir(`https://www.${alan}/`)
-    const baglantilar = [...ana.govde.matchAll(/href="([^"]*(?:terms|condition|tos|legal|copyright|disclaimer|usage|policy)[^"]*)"/gi)]
-      .map((m) => { try { return new URL(m[1], `https://www.${alan}/`).toString() } catch { return '' } })
-      .filter((v, i, a) => v && a.indexOf(v) === i && !/privacy|cookie/i.test(v)).slice(0, 2)
+    const baglantilar = [...ana.govde.matchAll(/href="([^"]*(?:terms|condition|termsofuse|tnc|copyright|disclaimer)[^"]*)"/gi)]
+      .map((m) => { try { return new URL(m[1].replace(/&amp;/g, '&'), `https://www.${alan}/`).toString() } catch { return '' } })
+      .filter((v, i, a) => v && a.indexOf(v) === i && !/privacy|cookie|photo|video|\.(png|jpe?g|svg|webp)/i.test(v) && !/\/(story|article|news)\/|\d{5,}/i.test(v)).slice(0, 3)
     console.log(`\n### ŞART ${alan} ana=${ana.http} ${ana.hata ?? ''} bağlantılar=${JSON.stringify(baglantilar)}`)
     for (const u of baglantilar) {
       const g = await getir(u)
       const metin = metneCevir(g.govde)
       console.log(`  sayfa ${u} http=${g.http} metin=${metin.length}`)
       const pencereler: [number, number][] = []
-      for (const m of metin.matchAll(SART_RE)) {
-        const b = Math.max(0, m.index! - 250), e = Math.min(metin.length, m.index! + 250)
+      for (const m of metin.matchAll(SART_RE_DAR)) {
+        const b = Math.max(0, m.index! - 220), e = Math.min(metin.length, m.index! + 220)
         const sonP = pencereler[pencereler.length - 1]
         if (sonP && b <= sonP[1]) sonP[1] = e
         else pencereler.push([b, e])
       }
-      for (const [b, e] of pencereler.slice(0, 10)) console.log(`    …${metin.slice(b, e)}…`)
+      for (const [b, e] of pencereler.slice(0, 8)) console.log(`    …${metin.slice(b, e)}…`)
       await bekle(500)
     }
   }
