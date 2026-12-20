@@ -316,18 +316,20 @@ async function sadeceRss() {
 
 // Faz 0 tur 6: kaynakların kullanım şartı sayfaları (ajan ortamından erişilemiyor; iş loguna anahtar kelime çevresi yazılır)
 const SART_SAYFALARI: [string, string][] = [
-  ['aa_yasal', 'https://www.aa.com.tr/tr/p/yasal-uyari'],
-  ['trt_ana', 'https://www.trthaber.com/'],
-  ['bloomberght_ana', 'https://www.bloomberght.com/'],
-  ['dw_legal', 'https://www.dw.com/en/legal-notice/a-63500643'],
-  ['dw_tr_ana', 'https://www.dw.com/tr/'],
-  ['bbc_bolum15', 'https://www.bbc.co.uk/usingthebbc/terms-of-use/'],
-  ['bbc_sss', 'https://www.bbc.co.uk/usingthebbc/terms/can-i-use-bbc-content/'],
-  ['bbc_is', 'https://www.bbc.co.uk/usingthebbc/terms/can-i-use-bbc-content-for-my-business/'],
-  ['france24_rss', 'https://www.france24.com/en/rss-feeds'],
-  ['francemm_legal', 'https://www.francemm.com/en/legal-notice'],
-  ['cnbc_rss', 'https://www.cnbc.com/rss-feeds/'],
-  ['cnbc_terms', 'https://www.cnbc.com/terms/'],
+  ['bloomberght_kosul', 'https://www.bloomberght.com/kullanimkosullari'],
+  ['trt_kosul1', 'https://www.trthaber.com/kullanim-kosullari.html'],
+  ['trt_kosul2', 'https://www.trt.net.tr/kurumsal/kullanim-kosullari'],
+  ['dw_terms', 'https://www.dw.com/en/terms-of-use/a-62574093'],
+  ['dw_rss_tr', 'https://corporate.dw.com/en/rss/s-31500'],
+  ['gdelt_about', 'https://www.gdeltproject.org/about.html'],
+  ['un_news_rss', 'https://news.un.org/feed/subscribe/en/news/all/rss.xml'],
+  ['un_terms', 'https://www.un.org/en/about-us/terms-of-use'],
+  ['ec_press_rss', 'https://ec.europa.eu/commission/presscorner/api/rss?language=en'],
+  ['ec_legal', 'https://commission.europa.eu/legal-notice_en'],
+  ['treasury_rss', 'https://home.treasury.gov/system/files/126/ofac.xml'],
+  ['eia_rss', 'https://www.eia.gov/rss/todayinenergy.xml'],
+  ['imf_rss', 'https://www.imf.org/en/News/RSS?language=eng'],
+  ['imf_copyright', 'https://www.imf.org/external/terms.htm'],
 ]
 const SART_RE = /metadata|headline|başlık|kaynak göster|rss|ticari|commercial|non-commercial|izin|yeniden yay|reproduc|kopyala|copyright|telif|feed|atıf|attribution|personal|kişisel/gi
 
