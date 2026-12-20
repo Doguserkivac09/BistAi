@@ -1,5 +1,5 @@
 # Dünya Gündemi: haber hikâyeleri, etki haritası ve "fiyatlandı mı?" ölçümü
-> 2026-12-20 (rev. 3: 1. tur B1–B13, Y1–Y13 + 2. tur BM1–BM8, YM1–YM10 işlendi) · Durum: MÜDÜRLER ONAY (borsa 3. tur, yazılım 3. tur kalan 2 madde işlendi) — KULLANICI ONAYI BEKLİYOR · İsteyen: kullanıcı (sözlü,
+> 2026-12-20 (rev. 3: 1. tur B1–B13, Y1–Y13 + 2. tur BM1–BM8, YM1–YM10 işlendi) · Durum: ✅ ONAYLANDI (müdürler 3. tur + kullanıcı 2026-12-20; tüm açık sorularda önerilen seçildi) · Faz 0 başladı · İsteyen: kullanıcı (sözlü,
 > 2026-12-20). Kararlar: günde 2–3 kez güncellenen pano (gerçek zamanlı/push değil) · yaklaşım **C (karma)** · hikâyeler
 > Supabase'de kalıcı · Piyasa hub'ı altında, AppShell. Dal: `claude/dunya-gundemi`.
 
@@ -486,4 +486,7 @@ sabitleri) · `lib/news-impact.ts` (Faz 2, davranış değişmez) · `cron-guard
    edilsin ("son kapanmış mum: <tarih>") — *önerilen, Faz 2*; ya da (b) `olcum` parçası grup mumlarını Yahoo'dan çeksin
    (~45 sembol, daha taze ama fan-out ve süre maliyeti var).
 
-Müdür görüşü bekleniyor (3. tur): borsa + yazılım.
+**Kullanıcı kararı (2026-12-20):** "tüm önerilerine göre devam edebilirsin onaylıyorum" → 1 Google News yok (GDELT + BBC) ·
+2 her gün 3 koşu · 3 katalog bu hâliyle · 4 resmi endeks sepetin yanında, birincil ölçü sepet · 5 `/makro/dunya` + Piyasa
+"Dünya" sekmesi · 6 izin listesi + ≥2 farklı kaynak kimliği bu hâliyle (Faz 0'da Türkçe öğe az çıkarsa yeniden sorulur);
+AA ve TRT ayrı kimlik · 7 ölçüm gecikmesi etiketlenip kabul edilir (Faz 2).
