@@ -188,6 +188,7 @@ ALTER TABLE public.dunya_kosular ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.dunya_gkg_dosyalari ENABLE ROW LEVEL SECURITY;
 
 REVOKE ALL ON public.dunya_haberleri FROM anon, authenticated;
+REVOKE ALL ON SEQUENCE public.dunya_haberleri_haber_kodu_seq FROM anon, authenticated;
 REVOKE ALL ON public.dunya_hikayeleri FROM anon, authenticated;
 REVOKE ALL ON public.dunya_hikaye_haberleri FROM anon, authenticated;
 REVOKE ALL ON public.dunya_baglantilar FROM anon, authenticated;
