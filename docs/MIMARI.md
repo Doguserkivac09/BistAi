@@ -34,8 +34,12 @@ doğrulanır; aşağıdaki ilkeler denetçinin ölçütleridir:
 ## Yerleşik desenler (yeni kod bunları izler)
 
 - **Yeni tasarım ekranı:** `components/new/<Ekran>Screen.tsx` (`'use client'`, tasarım
-  token'ları, mevcut API'leri tüketir) → `app/<route>/page.tsx` = metadata + `<AppShell><Ekran/></AppShell>`
-  → `lib/new-design-routes.ts` (`NEW_DESIGN_ROUTES` / `NEW_DESIGN_EXACT` / `NEW_DESIGN_CHILD_ONLY`)
+  token'ları, mevcut API'leri tüketir) → `app/(uygulama)/<route>/page.tsx` = yalnız metadata + `<Ekran/>`
+  (kabuk `app/(uygulama)/layout.tsx`'te BİR KEZ sarılır, sayfa `<AppShell>` sarmaz; grup adı URL'ye
+  girmez; yükleme/hata/belirme grup düzeyinde: `loading.tsx`, `error.tsx`, `template.tsx`)
+  → `lib/new-design-routes.ts` (`NEW_DESIGN_ROUTES` / `NEW_DESIGN_EXACT` / `NEW_DESIGN_CHILD_ONLY`;
+  grup ↔ liste eşleşmesi `lib/__tests__/uygulama-grubu.test.ts`'te) · `router.push` ile gezinen yer
+  önce `useSayfaGecisi().gecisBaslat()` çağırır (geçiş çizgisi; bağlantı tıklamaları kendiliğinden yakalanır)
   → auth gerekiyorsa `middleware.ts` matcher + koruma listesi. Tasarım kaynağı `design_handoff_*/README.md`
   (`*.dc.html` yalnız görsel referans, port edilmez).
 - **Tema:** renkler token sınıflarıyla (`ink`, `onink`, `page`, `panel`, `fill`, `hairline`, `t2-t4`,

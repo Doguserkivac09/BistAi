@@ -209,7 +209,7 @@ describe('AI Portföyleri — 3 okuma API: GET ilk deyimi bakım kontrolü', () 
 
 describe('AI Portföyleri — sayfalar bayrağa doğru YÖNDE bağlı', () => {
   it('hub: BakimEkrani yalnız açıkken, AiPortfoyleriScreen ve eski metadata yalnız kapalıyken', () => {
-    const yol = 'app/ai-portfoyler/page.tsx'
+    const yol = 'app/(uygulama)/ai-portfoyler/page.tsx' // kalıcı kabuk grubuna taşındı (2026-12-20)
     const sf = ayristir(yol)
     const src = sf.getFullText()
     assert.match(src, /AI_PORTFOY_BAKIM_BODY\.title/, 'sayfa ve API aynı başlığı kullanmalı')
