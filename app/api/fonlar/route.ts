@@ -11,6 +11,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { checkRateLimit, getClientIP } from '@/lib/rate-limit';
 import { getFundStore, MIN_INVESTORS, MIN_PEER } from '@/lib/fund-runner';
+import { FONLAR_CACHE_CONTROL } from '@/lib/cache-headers';
 import type { FundUniverse } from '@/lib/fund-universe';
 
 export const dynamic = 'force-dynamic';
@@ -58,6 +59,6 @@ export async function GET(req: NextRequest) {
       coverage: store.coverage ?? null,
       note: store.note,
     },
-    { headers: { 'Cache-Control': 'public, s-maxage=1800' } },
+    { headers: { 'Cache-Control': FONLAR_CACHE_CONTROL } },
   );
 }

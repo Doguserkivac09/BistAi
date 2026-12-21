@@ -6,12 +6,18 @@ import { fetchOHLCV } from '@/lib/yahoo';
 import { getMacroScore } from '@/lib/macro-service';
 import type { SectorId } from '@/lib/sectors';
 import type { OHLCVCandle } from '@/types';
+import { sektorlerCacheHeader } from '@/lib/cache-headers';
+import { sektorSembolOzetleri } from '@/lib/sector-returns';
+import { sinirliParalel } from '@/lib/havuz';
 
 /**
  * Sektör Momentum API.
  *
  * GET /api/sectors
  *   → Tüm sektörlerin listesi + momentum skorları
+ *     + `asOf` (yanıtın üretildiği an), `semboller` (temsilci hisse 5/20/60g getiri + son fiyat),
+ *     `eksik` (verisi gelmeyen ya da son mumu 5 takvim gününden eski semboller).
+ *     Sektörler sayfası yalnız bu ucu çağırır (61 ayrı /api/ohlcv yerine).
  *
  * GET /api/sectors?id=banka
  *   → Tek sektör detaylı analiz
@@ -26,6 +32,8 @@ import type { OHLCVCandle } from '@/types';
 
 const MAX_REQUESTS = 20;
 const WINDOW_MS = 60 * 1000;
+/** Yahoo'ya aynı anda en çok bu kadar istek (61 temsilci hisse tek seferde gitmesin). */
+const SEKTOR_ESZAMANLILIK = 8;
 
 export async function GET(request: NextRequest) {
   const ip = getClientIP(request.headers);
@@ -86,27 +94,32 @@ async function handleAllSectors(): Promise<NextResponse> {
     const allSectors = getAllSectors();
     const macroScore = await getMacroScore().catch(() => null);
 
-    const sectorDataMap = {} as Record<SectorId, Record<string, OHLCVCandle[]>>;
-    const fetchPromises: Array<Promise<void>> = [];
-
     // Tek SoT: frontend'in kullandığı SECTOR_REPRESENTATIVES (B3 fix)
     // → API ve UI aynı hisse seti üzerinden hesaplar, makro alignment + composite tutarlı.
-    for (const sector of allSectors) {
+    const symbolsBySector = allSectors.map((sector) => {
       const reps = SECTOR_REPRESENTATIVES[sector.id];
-      const symbols = reps && reps.length > 0 ? reps : sector.symbols.slice(0, 5);
-      fetchPromises.push(
-        fetchSectorData(symbols).then((data) => {
-          sectorDataMap[sector.id] = data;
-        })
-      );
+      return { id: sector.id, symbols: reps && reps.length > 0 ? reps : sector.symbols.slice(0, 5) };
+    });
+    const istenen = [...new Set(symbolsBySector.flatMap((s) => s.symbols))];
+    const dataBySymbol = await fetchSectorData(istenen);
+
+    const sectorDataMap = {} as Record<SectorId, Record<string, OHLCVCandle[]>>;
+    for (const { id, symbols } of symbolsBySector) {
+      const data: Record<string, OHLCVCandle[]> = {};
+      for (const s of symbols) if (dataBySymbol[s]) data[s] = dataBySymbol[s];
+      sectorDataMap[id] = data;
     }
 
-    await Promise.all(fetchPromises);
-
     const snapshot = analyzeAllSectors(sectorDataMap, macroScore);
+    const simdi = new Date();
+    const { semboller, eksik } = sektorSembolOzetleri(dataBySymbol, istenen, simdi);
     return NextResponse.json(
-      snapshot,
-      { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' } },
+      { ...snapshot, asOf: simdi.toISOString(), semboller, eksik },
+      {
+        headers: {
+          'Cache-Control': sektorlerCacheHeader(Object.keys(semboller).length > 0, eksik.length > 0, simdi),
+        },
+      },
     );
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Bilinmeyen hata';
@@ -120,13 +133,11 @@ async function handleAllSectors(): Promise<NextResponse> {
 async function fetchSectorData(
   symbols: string[]
 ): Promise<Record<string, OHLCVCandle[]>> {
-  const results = await Promise.allSettled(
-    symbols.map(async (s) => {
-      // 60 işlem günü için en az ~90 takvim günü gerek; 120 güvenli (B1 fix)
-      const { candles: data } = await fetchOHLCV(s, 120);
-      return { symbol: s, data };
-    })
-  );
+  const results = await sinirliParalel(symbols, SEKTOR_ESZAMANLILIK, async (s) => {
+    // 60 işlem günü için en az ~90 takvim günü gerek; 120 güvenli (B1 fix)
+    const { candles: data } = await fetchOHLCV(s, 120);
+    return { symbol: s, data };
+  });
 
   const out: Record<string, OHLCVCandle[]> = {};
   for (const r of results) {

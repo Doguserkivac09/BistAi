@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { fetchOHLCV, fetchOHLCVByTimeframe, type YahooTimeframe } from '@/lib/yahoo';
 import { checkRateLimit, getClientIP } from '@/lib/rate-limit';
+import { ohlcvCacheHeader, ONBELLEK_YOK } from '@/lib/cache-headers';
 import type { OHLCVCandle } from '@/types';
 
 // IP başına dakikada 400 istek (tarama 164 sembol × birden fazla zaman dilimi)
@@ -15,14 +16,20 @@ export async function GET(request: NextRequest) {
       { error: 'Çok fazla istek. Lütfen biraz bekleyin.' },
       {
         status: 429,
-        headers: { 'Retry-After': String(Math.ceil(resetMs / 1000)), 'X-RateLimit-Remaining': '0' },
+        headers: {
+          'Retry-After': String(Math.ceil(resetMs / 1000)),
+          'X-RateLimit-Remaining': '0',
+          'Cache-Control': ONBELLEK_YOK,
+        },
       }
     );
   }
   const symbol   = request.nextUrl.searchParams.get('symbol');
   const tfParam  = request.nextUrl.searchParams.get('tf');
   const daysParam = request.nextUrl.searchParams.get('days');
-  const days     = daysParam ? Math.min(365, Math.max(1, parseInt(daysParam, 10))) : 90;
+  // Sayı olmayan `days` → 90 (NaN önbellek anahtarı üretmesin)
+  const daysRaw  = daysParam ? parseInt(daysParam, 10) : NaN;
+  const days     = Number.isFinite(daysRaw) ? Math.min(365, Math.max(1, daysRaw)) : 90;
 
   if (!symbol || !symbol.trim()) {
     return NextResponse.json(
@@ -53,13 +60,17 @@ export async function GET(request: NextRequest) {
       }
 
       const candles = await fetchOHLCVByTimeframe(trimmed, tf);
-      return NextResponse.json({ candles } as { candles: OHLCVCandle[] });
+      return NextResponse.json({ candles } as { candles: OHLCVCandle[] }, {
+        headers: { 'Cache-Control': ohlcvCacheHeader(tf, candles.length === 0, new Date()) },
+      });
     }
 
     const { candles, changePercent, currentPrice } = await fetchOHLCV(trimmed, days);
-    return NextResponse.json({ candles, changePercent, currentPrice });
+    return NextResponse.json({ candles, changePercent, currentPrice }, {
+      headers: { 'Cache-Control': ohlcvCacheHeader(null, candles.length === 0, new Date()) },
+    });
   } catch (err) {
     console.error('[ohlcv] Hata:', err instanceof Error ? err.message : err);
-    return NextResponse.json({ candles: [] });
+    return NextResponse.json({ candles: [] }, { headers: { 'Cache-Control': ONBELLEK_YOK } });
   }
 }
