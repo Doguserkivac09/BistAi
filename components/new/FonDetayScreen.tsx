@@ -16,6 +16,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import YasalFeragat from '@/components/new/YasalFeragat';
 import type { FundEntry } from '@/lib/fund-runner';
+import { taramaZamaniMetni } from '@/lib/zaman-metni';
 
 type Universe = 'TEFAS' | 'BES';
 type Fund = FundEntry;
@@ -254,6 +255,11 @@ export function FonDetayScreen({ kod, universe: baslangic }: { kod: string; univ
               )}
             </div>
             <p className="mt-1 max-w-[640px] text-[12.5px] font-medium leading-[1.45] text-t2">{f.name}</p>
+            {taramaZamaniMetni(data.scannedAt) && (
+              <p className="mt-0.5 text-[11px] font-medium text-t3">
+                Tarama: <span className="font-mono">{taramaZamaniMetni(data.scannedAt)}</span>
+              </p>
+            )}
           </div>
 
           <div className="flex shrink-0 gap-5">

@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { checkRateLimit, getClientIP } from '@/lib/rate-limit';
-import { getAllSectors, getSymbolsBySector, SECTORS, SECTOR_REPRESENTATIVES } from '@/lib/sectors';
-import { analyzeSector, analyzeAllSectors } from '@/lib/sector-engine';
+import { getAllSectors, getSymbolsBySector, SECTORS } from '@/lib/sectors';
+import { analyzeSector } from '@/lib/sector-engine';
 import { fetchOHLCV } from '@/lib/yahoo';
 import { getMacroScore } from '@/lib/macro-service';
 import type { SectorId } from '@/lib/sectors';
 import type { OHLCVCandle } from '@/types';
 import { sektorlerCacheHeader, ONBELLEK_YOK } from '@/lib/cache-headers';
-import { sektorSembolOzetleri } from '@/lib/sector-returns';
 import { sinirliParalel } from '@/lib/havuz';
+import { tumSektorlerOkumaKur } from '@/lib/sektorler-okuma';
 
 /**
  * Sektör Momentum API.
@@ -18,6 +18,7 @@ import { sinirliParalel } from '@/lib/havuz';
  *     + `asOf` (yanıtın üretildiği an), `semboller` (temsilci hisse 5/20/60g getiri + son fiyat),
  *     `eksik` (verisi gelmeyen ya da son mumundan sonra 2'den fazla BIST işlem günü geçmiş semboller).
  *     Sektörler sayfası yalnız bu ucu çağırır (61 ayrı /api/ohlcv yerine).
+ *     Gövde paylaşımlı sunucu önbelleğinden gelir (lib/sektorler-okuma.ts); `asOf` hesap anıdır.
  *
  * GET /api/sectors?id=banka
  *   → Tek sektör detaylı analiz
@@ -89,38 +90,17 @@ async function handleSingleSector(sectorId: SectorId): Promise<NextResponse> {
   }
 }
 
+/** Paylaşımlı sunucu önbellekli okuma yolu (modül düzeyinde bir kez kurulur). */
+const tumSektorlerOkuma = tumSektorlerOkumaKur(fetchSectorData);
+
 async function handleAllSectors(): Promise<NextResponse> {
   try {
-    const allSectors = getAllSectors();
-    const macroScore = await getMacroScore().catch(() => null);
-
-    // Tek SoT: frontend'in kullandığı SECTOR_REPRESENTATIVES (B3 fix)
-    // → API ve UI aynı hisse seti üzerinden hesaplar, makro alignment + composite tutarlı.
-    const symbolsBySector = allSectors.map((sector) => {
-      const reps = SECTOR_REPRESENTATIVES[sector.id];
-      return { id: sector.id, symbols: reps && reps.length > 0 ? reps : sector.symbols.slice(0, 5) };
-    });
-    const istenen = [...new Set(symbolsBySector.flatMap((s) => s.symbols))];
-    const dataBySymbol = await fetchSectorData(istenen);
-
-    const sectorDataMap = {} as Record<SectorId, Record<string, OHLCVCandle[]>>;
-    for (const { id, symbols } of symbolsBySector) {
-      const data: Record<string, OHLCVCandle[]> = {};
-      for (const s of symbols) if (dataBySymbol[s]) data[s] = dataBySymbol[s];
-      sectorDataMap[id] = data;
-    }
-
-    const snapshot = analyzeAllSectors(sectorDataMap, macroScore);
-    const simdi = new Date();
-    const { semboller, eksik } = sektorSembolOzetleri(dataBySymbol, istenen, simdi);
-    return NextResponse.json(
-      { ...snapshot, asOf: simdi.toISOString(), semboller, eksik },
-      {
-        headers: {
-          'Cache-Control': sektorlerCacheHeader(Object.keys(semboller).length > 0, eksik.length > 0, simdi),
-        },
+    const govde = await tumSektorlerOkuma();
+    return NextResponse.json(govde, {
+      headers: {
+        'Cache-Control': sektorlerCacheHeader(Object.keys(govde.semboller).length > 0, govde.eksik.length > 0, new Date()),
       },
-    );
+    });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Bilinmeyen hata';
     console.error('[api/sectors] Hata:', message);

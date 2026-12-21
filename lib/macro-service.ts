@@ -14,6 +14,8 @@ import { fetchAllTurkeyMacro, type TurkeyMacroData } from '@/lib/turkey-macro';
 import { fetchAllFredData, type FredSnapshot } from '@/lib/fred';
 import { calculateMacroScore, calculateUSEconomyHealth, type MacroScoreResult } from '@/lib/macro-score';
 import { calculateRiskScore, type RiskScoreResult } from '@/lib/risk-engine';
+import { paylasimliOnbellek, OnbellegeYazilmaz } from '@/lib/sunucu-onbellek';
+import { onbellekBayatMi } from '@/lib/cache-headers';
 
 // ── Türler ──────────────────────────────────────────────────────────
 
@@ -128,6 +130,61 @@ export async function getMacroScore(): Promise<MacroScoreResult> {
 export async function getRiskScore(): Promise<RiskScoreResult> {
   const { riskScore } = await getMacroFull();
   return riskScore;
+}
+
+// ── Okuma yolu: paylaşımlı sunucu önbelleği ─────────────────────────
+// Yalnız kullanıcıya gösterilen okuma uçları (/api/macro güncel yanıt, sektör okuma yolu) kullanır.
+// Cron ve sicil yolları (viop-scan, apex, ai-portfolio, firsatlar, alerts, simulasyon...) `getMacroFull`
+// ile önbelleksiz kalır (point-in-time). Spec: docs/specs/2026-12-22-sunucu-onbellegi.md
+
+/** Hesaplanan ama ekranda tahmin/sabit değer yerine geçen kaynaklar (`createFallbackIndicator`). */
+const YEDEK_KAYNAK = /hardcoded|error-fallback|^proxy-estimate$/;
+
+/**
+ * Bundle'da kısmi ya da yedek değer var mı: bir kaynak tümden düştüyse veya bir TR göstergesi sabit
+ * yedek değerle dolduysa. Böyle sonuç paylaşımlı önbelleğe yazılmaz (bir sonraki istek yeniden dener).
+ * CDS'in USD/TRY volatilite proxy'si kalıcı ve etiketli olduğundan yedek sayılmaz.
+ * FRED anahtarı hiç tanımlı değilse FRED boşluğu kalıcı yapılandırmadır, kısmi sayılmaz.
+ */
+export function makroBundleKismiMi(
+  bundle: MacroBundle,
+  fredAnahtariVar: boolean = Boolean(process.env.FRED_API_KEY),
+): boolean {
+  const { yahoo, turkey, fred } = bundle;
+  const yahooDegerleri = [yahoo?.vix, yahoo?.dxy, yahoo?.us10y, yahoo?.usdtry, yahoo?.eem, yahoo?.brent,
+    yahoo?.gold, yahoo?.silver, yahoo?.copper, yahoo?.bist100];
+  if (yahooDegerleri.every((v) => v == null)) return true;
+
+  if (!turkey) return true;
+  for (const g of [turkey.policyRate, turkey.inflation, turkey.bond10y, turkey.cds5y]) {
+    if (!g || YEDEK_KAYNAK.test(g.source)) return true;
+  }
+
+  if (fredAnahtariVar) {
+    const fredDegerleri = [fred?.fedFundsRate, fred?.cpiYoY, fred?.gdpGrowth, fred?.unemployment, fred?.pmi];
+    if (fredDegerleri.every((v) => v == null)) return true;
+  }
+  return false;
+}
+
+const makroOkumaOnbellekli = paylasimliOnbellek(
+  async (): Promise<MacroFullResult> => {
+    const full = await getMacroFull();
+    if (makroBundleKismiMi(full.bundle)) throw new OnbellegeYazilmaz(full, 'makro kısmi/yedek değerli');
+    return full;
+  },
+  'makro-full-okuma',
+  { saniye: 60 },
+);
+
+/**
+ * `getMacroFull`'un okuma uçları için paylaşımlı önbellekli hâli. `bundle.fetchedAt` hesap anını taşır.
+ * Önbellekteki sonuç yaş sınırını (seans içinde 10 dk, dışında 2 saat) aşmışsa önbelleksiz hesaplanır.
+ */
+export async function getMacroFullOkuma(): Promise<MacroFullResult> {
+  const full = await makroOkumaOnbellekli();
+  if (onbellekBayatMi(full.bundle?.fetchedAt, new Date())) return getMacroFull();
+  return full;
 }
 
 // ── Format Helpers (route'lar için) ─────────────────────────────────

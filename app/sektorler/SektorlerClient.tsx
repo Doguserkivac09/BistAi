@@ -14,6 +14,7 @@ import type { SectorId } from '@/lib/sectors';
 import type { CommodityQuote } from '@/lib/commodity';
 import { tradingDays, classifyDirection, sektorYonDagilimi, type SembolOzeti } from '@/lib/sector-returns';
 import { createClient as createSupabaseClient } from '@/lib/supabase';
+import { veriYasiMetni } from '@/lib/zaman-metni';
 
 // ─── Türler ───────────────────────────────────────────────────────────────────
 
@@ -1343,15 +1344,8 @@ export function SektorlerClient() {
   const total     = yonDagilimi.veriVar || 1;
 
   // "Veri X dk önce" — saniye/dakika/saat
-  const lastUpdatedText = useMemo(() => {
-    if (!lastUpdated) return null;
-    const diffSec = Math.floor((Date.now() - lastUpdated.getTime()) / 1000);
-    if (diffSec < 30) return 'şimdi';
-    if (diffSec < 60) return `${diffSec} sn önce`;
-    const m = Math.floor(diffSec / 60);
-    if (m < 60) return `${m} dk önce`;
-    return `${Math.floor(m / 60)} sa önce`;
-  }, [lastUpdated, refreshTick]);
+  // refreshTick: metin periyodik tazelenir (lib/zaman-metni.ts, Piyasa ekranıyla ortak)
+  const lastUpdatedText = useMemo(() => veriYasiMetni(lastUpdated, Date.now()), [lastUpdated, refreshTick]);
 
   return (
     <div className="min-h-screen bg-background">
