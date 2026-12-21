@@ -1,0 +1,62 @@
+# Sayfa hızı Faz 4 — sunucu tarafı paylaşımlı önbellek (soğuk istekler)
+
+Tarih: 2026-12-22 · Durum: rev.2 (müdür DÜZELT'leri işlendi) · Kullanıcı: "İlk ikisi ile başla" (öneri 1: sık kullanılan sayfaların
+verisini önceden hazırlamak, kullanıcı soğuk hesabı beklemesin). Önceki: `2026-12-21-sayfa-hizi.md`.
+
+## Ölçüm (Sayfa açılış ölçümü, run 50711…, ABD koşucusu, PR #38 dökümü)
+
+CDN'de HIT olan API istekleri 25–60 ms. Yavaşlık yalnız CDN MISS'te (önbellek boş/süresi geçmiş):
+
+| Uç | MISS süresi | Ne yapıyor |
+|---|---|---|
+| `/api/sectors` | 4 362 ms | 61 Yahoo isteği (8'li havuz) + makro skoru |
+| `/api/macro` | 2 818 ms | `getMacroBundle`: Yahoo + FRED + TradingEconomics |
+| `/api/fonlar` | 2 290 ms | Singapur'daki DB'den 1,2 MB tek satır |
+| `/api/haber` / `/api/kap` | 1 268 / 895 ms | dış kaynak (zaten `fetch` revalidate'li) |
+
+Vercel CDN önbelleği bölgeseldir ve site az ziyaret edilir: Türkiye'deki kullanıcı çoğunlukla MISS'e düşer.
+Mevcut bellek önbellekleri (`lib/yahoo.ts`, `macro-service` 30 sn) fonksiyon örneği başınadır, soğuk örnekte boştur.
+
+## Çözüm (rev.2 — iki müdürün DÜZELT'i işlendi)
+
+Ağır **okuma** hesaplarının sonucu Next.js Data Cache'te (`unstable_cache`) tutulur. Vercel'de kalıcı ve fonksiyon
+örnekleri arasında paylaşılır; süresi geçince eski sonucu hemen döner, arkada yeniler. DB'ye yazma, migration,
+yeni bağımlılık, cron yok.
+
+- **Sarmalayıcı** `lib/sunucu-onbellek.ts`: `paylasimliOnbellek(fn, anahtar, { saniye: 60 })`. Next çalışma ortamı
+  yoksa (`process.env.NEXT_RUNTIME` boş → birim testler) `fn`'i doğrudan çağırır; "Invariant" hatası yakalanıp `fn`
+  ikinci kez çağrılmaz. Süre sabit 60 sn (swr sayesinde kullanıcı beklemez). Değerler JSON'dan geçer (Date → string; test).
+- **Yalnız okuma uçları sarmalanır; cron ve sicil yolları değişmez** (point-in-time): `getMacroFull` ve
+  `getFundStore` olduğu gibi kalır. Yeni `getMacroFullOkuma()` (macro-service) yalnız `/api/macro` güncel yanıtında
+  ve `/api/sectors` okuma yolunda kullanılır; viop-scan, apex, ai-portfolio, firsatlar, alerts, simulasyon eski
+  önbelleksiz yolu kullanmaya devam eder (test: bu dosyalar `getMacroFullOkuma` import etmez).
+- **`/api/sectors` tüm sektörler:** yanıt gövdesi (sectors + semboller + eksik + asOf) sarmalanır; `asOf` hesap anı.
+  Hiç veri yoksa ya da `eksik` sembol oranı > %10 ise sarmalanan fonksiyon hata fırlatır → önbelleğe yazılmaz,
+  route önbelleksiz hesaplar ve mevcut başlık kurallarını uygular. Makro kısmi/yedek değerli ise (bundle'da yedek
+  işareti varsa) `getMacroFullOkuma` aynı şekilde yazmaz.
+- **Yaş sınırı:** önbellekten gelen sonucun yaşı (şimdi − asOf/fetchedAt) seans içinde ve 18:45'e kadar 10 dk'yı,
+  dışında 2 saati aşarsa route önbelleği atlayıp taze hesaplar (kullanıcı o seferlik bekler; bayat veri sunulmaz).
+  CDN başlığı mevcut seans kuralı.
+- **Fonlar kapsam dışı:** yanıt ~1,2 MB; Data Cache 2 MB sınırına kaçışlı JSON ile yakın, sessiz yazılmama riski.
+  Fon yanıtını küçültmek ayrı iş.
+- **Zaman gösterimi (borsa müdürü ENGELLEYİCİ):** Piyasa ekranı (`components/new/PiyasaScreen.tsx`) makro
+  kartlarında `fetchedAt`'ten, sektör bölümünde `/api/sectors` `asOf`'tan "Veri X önce" gösterir. Fonlar ve Fon detay
+  (`FonlarScreen.tsx`, `FonDetayScreen.tsx`) `scannedAt`'i "Tarama: GG.AA.YYYY SS:DD" olarak gösterir. Metinler kısa,
+  hüküm yok; dürüstlük denetçisi görür.
+- `/api/haber`, `/api/kap`: dokunulmaz.
+
+## Bayatlık ve dürüstlük
+
+- Data Cache süresi geçince ilk istek eski sonucu alır, arkada yenilenir. En kötü durum: seans içinde fiyat
+  verisi ≈ Data Cache 60 sn + CDN 60+300 sn + Yahoo gecikmesi; seans dışında ≈ 300 sn + CDN 300+3600 sn.
+  Uzun süre ziyaret yoksa ilk ziyaretçi bir önceki hesabı görebilir (saatler önceki). **Bu yüzden `asOf` /
+  `fetchedAt` / `scannedAt` her zaman hesap anını taşır** ve ekranlarda gösterilir (Sektörler "Veri X önce",
+  Piyasa ve Fonlar mevcut zaman bilgisi). Ekranda zaman gösterilmeyen tüketici yok mu: geliştirici listeler.
+- changelog metni bayatlık üst sınırını rakamla yazmaz, "zaman bilgisi hesap anını gösterir" der.
+
+## Test / doğrulama
+
+Önce kırmızı: sarmalayıcı (Next yoksa doğrudan çağırır; anahtar/süre iletimi), sectors route boş sonucu
+önbelleğe yazmaz ve `asOf` önbellekteki değerdir, macro-service ve fund-runner sarmalayıcıyı kullanır.
+tsc, npm test, build. Canlı: merge sonrası "Sayfa açılış ölçümü" (soğuk ilk açılış önce/sonra).
+Risk: `unstable_cache` Next 14'te kararlı değil (ad); Next 15'e geçişte `use cache`a taşınabilir — tek sarmalayıcı bunu kolaylaştırır.
