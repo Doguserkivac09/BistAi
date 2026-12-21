@@ -17,6 +17,7 @@ import Link from 'next/link';
 import YasalFeragat from '@/components/new/YasalFeragat';
 import type { FundEntry } from '@/lib/fund-runner';
 import { MIN_OBS } from '@/lib/fund-metrics';
+import { taramaZamaniMetni } from '@/lib/zaman-metni';
 
 type Universe = 'TEFAS' | 'BES';
 type SortKey = 'risk' | 'getiri';
@@ -178,6 +179,8 @@ export function FonlarScreen() {
   }, [universe]);
 
   const resp = data[universe];
+  // Verinin üretildiği tarama anı (günde bir cron) — önbellekten gelse de bu an gösterilir.
+  const taramaMetni = resp?.available ? taramaZamaniMetni(resp.scannedAt) : null;
   const funds = resp?.funds ?? [];
 
   // ⚠️ FİLTRE ETİKETE GÖRE, İNT KODA GÖRE DEĞİL.
@@ -227,6 +230,7 @@ export function FonlarScreen() {
           {resp?.available
             ? `${resp.count} fon · risksiz getiri %${resp.policyRate ?? '—'} · enflasyon %${resp.inflation ?? '—'}`
             : 'Getiriyi tek başına değil; riskiyle, enflasyonla ve emsaliyle birlikte gösterir.'}
+          {taramaMetni && <> · Tarama: <span className="font-mono">{taramaMetni}</span></>}
         </p>
 
         {/* TEFAS ↔ BES — plan gereği AYRI bölümler */}

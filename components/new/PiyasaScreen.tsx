@@ -27,11 +27,14 @@ import { ENABLE_ECONOMIC_CALENDAR } from '@/lib/flags';
 import { EKONOMI_EVENTS } from '@/lib/ekonomi-takvimi';
 import type { HaberItem } from '@/app/api/haber/route';
 import type { KapDuyuru } from '@/lib/kap';
+import { veriYasiMetni } from '@/lib/zaman-metni';
 
 interface Quote { price: number; changePercent: number; name: string }
 interface MacroResp {
   indicators?: Partial<Record<'usdtry' | 'gold' | 'brent' | 'vix' | 'dxy' | 'us10y' | 'silver' | 'eem' | 'bist100', Quote | null>>;
   turkey?: { policyRate: { value: number } | null; cds5y: { value: number } | null; inflation: { value: number } | null; bond10y: { value: number } | null };
+  /** Hesap anı — sunucu önbelleğinden gelse de bu an gösterilir. */
+  fetchedAt?: string;
 }
 type MacroHistRow = Record<'gold' | 'silver' | 'brent' | 'usdtry' | 'bist100' | 'eem', number | null> & { snapshot_date: string };
 interface MacroHistResp { history?: MacroHistRow[] }
@@ -41,7 +44,7 @@ interface Sector {
   compositeScore: number; signal: string; reasoning: string;
   topPerformers?: SymbolPerf[]; bottomPerformers?: SymbolPerf[];
 }
-interface SectorsResp { sectors?: Sector[] }
+interface SectorsResp { sectors?: Sector[]; /** Hesap anı */ asOf?: string }
 interface Mover { sembol: string; changePercent: number; lastClose: number | null; sectorName: string | null }
 interface MoversResp { gainers?: Mover[]; losers?: Mover[] }
 
@@ -127,6 +130,7 @@ export function PiyasaScreen() {
 
   // Sektörler
   const [sectors, setSectors] = useState<Sector[]>([]);
+  const [asOfSektor, setAsOfSektor] = useState<string | null>(null);
   const [movers, setMovers] = useState<MoversResp | null>(null);
   const [sectorsLoading, setSectorsLoading] = useState(true);
 
@@ -146,7 +150,10 @@ export function PiyasaScreen() {
       fetch('/api/sectors').then((r) => r.json() as Promise<SectorsResp>),
       fetch('/api/movers').then((r) => (r.ok ? r.json() : null) as Promise<MoversResp | null>),
     ]).then(([s, m]) => {
-      if (s.status === 'fulfilled') setSectors(s.value.sectors ?? []);
+      if (s.status === 'fulfilled') {
+        setSectors(s.value.sectors ?? []);
+        setAsOfSektor(s.value.asOf ?? null);
+      }
       if (m.status === 'fulfilled' && m.value) setMovers(m.value);
       setSectorsLoading(false);
     });
@@ -224,6 +231,9 @@ export function PiyasaScreen() {
   }, [flow, bestSector, rotation]);
 
   const ind = macro?.indicators ?? {};
+  // Hesap anı (sunucu önbelleğinden gelse de) — "Veri X önce"; tarayıcı saatinden üretilmez.
+  const makroYasi = veriYasiMetni(macro?.fetchedAt, Date.now());
+  const sectorYasi = veriYasiMetni(asOfSektor, Date.now());
   const tr = macro?.turkey;
   const seriesOf = (key: keyof Omit<MacroHistRow, 'snapshot_date'>) =>
     macroHist.map((r) => r[key]).filter((v): v is number => v != null);
@@ -307,7 +317,10 @@ export function PiyasaScreen() {
                 </div>
 
                 <div className="ie-glass flex flex-col rounded-[18px] px-4 py-3.5 lg:px-5">
-                  <div className="mb-2 text-[14px] font-extrabold text-ink">Sektör gücü</div>
+                  <div className="mb-2 flex items-baseline justify-between gap-2">
+                    <span className="text-[14px] font-extrabold text-ink">Sektör gücü</span>
+                    {sectorYasi && <span className="text-[11px] font-medium text-t3">Veri <span className="font-mono">{sectorYasi}</span></span>}
+                  </div>
                   {sectorsLoading ? (
                     <div className="flex flex-col gap-2">{[...Array(7)].map((_, i) => <div key={i} className="h-[42px] animate-pulse rounded-[10px] bg-fill" />)}</div>
                   ) : sortedSectors.length === 0 ? (
@@ -410,6 +423,11 @@ export function PiyasaScreen() {
           {tab === 'emtia' && (
             <div className="flex flex-col gap-3.5 lg:flex-row lg:gap-6">
               <div className="min-w-0 lg:flex-[1.7]">
+                {makroYasi && (
+                  <p className="mb-2 text-[11px] font-medium text-t3">
+                    Fiyatlar · hesaplandı <span className="font-mono">{makroYasi}</span> · gecikmeli olabilir
+                  </p>
+                )}
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   {emtiaLoading ? (
                     [...Array(6)].map((_, i) => <div key={i} className="ie-glass h-[130px] animate-pulse rounded-[16px]" />)

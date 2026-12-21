@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { checkRateLimit, getClientIP } from '@/lib/rate-limit';
-import { getMacroFull, formatMacroResponse } from '@/lib/macro-service';
+import { getMacroFullOkuma, formatMacroResponse } from '@/lib/macro-service';
 import { MACRO_CACHE_CONTROL, MACRO_GECMIS_CACHE_CONTROL, ONBELLEK_YOK } from '@/lib/cache-headers';
 
-// Route response'u statik cache'lenmesin — her istek taze makro skoru döner
+// Route response'u statik cache'lenmesin. Güncel yanıt paylaşımlı sunucu önbelleğinden
+// (getMacroFullOkuma, 300 sn + yaş sınırı); `fetchedAt` hesap anını taşır.
 // (alt katman cache'leri: macro-service 30s, Yahoo 5dk, FRED 30dk, TCMB 15dk)
 export const dynamic = 'force-dynamic';
 
@@ -53,7 +54,7 @@ export async function GET(request: NextRequest) {
 
 async function handleCurrentRequest(): Promise<NextResponse> {
   try {
-    const full = await getMacroFull();
+    const full = await getMacroFullOkuma();
     return NextResponse.json(formatMacroResponse(full), {
       headers: { 'Cache-Control': MACRO_CACHE_CONTROL },
     });

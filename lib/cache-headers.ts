@@ -33,13 +33,36 @@ function trDakika(d: Date): number {
   return ((d.getUTCHours() + 3) % 24) * 60 + d.getUTCMinutes();
 }
 
+/** Fiyat değişebilir mi: seans açık, seans öncesi ya da kapanış oturana kadar (18:45 TR). */
+function fiyatDegisebilir(simdi: Date): boolean {
+  const durum = getBISTMarketStatus(simdi);
+  if (durum === 'open' || durum === 'pre_market') return true;
+  return durum === 'after_hours' && trDakika(simdi) < KAPANIS_OTURMA_DK;
+}
+
 /** Seansa duyarlı kural: açık/seans öncesi/kapanış oturana kadar veya gün içi tf → kısa; aksi halde uzun. */
 function seansKurali(tf: string | null, simdi: Date): string {
   if (tf && GUN_ICI_TF.has(tf.toLowerCase())) return KISA_ONBELLEK;
-  const durum = getBISTMarketStatus(simdi);
-  if (durum === 'open' || durum === 'pre_market') return KISA_ONBELLEK;
-  if (durum === 'after_hours' && trDakika(simdi) < KAPANIS_OTURMA_DK) return KISA_ONBELLEK;
-  return UZUN_ONBELLEK;
+  return fiyatDegisebilir(simdi) ? KISA_ONBELLEK : UZUN_ONBELLEK;
+}
+
+/**
+ * Sunucu önbelleğinden (lib/sunucu-onbellek.ts) gelen sonucun en çok kaç ms yaşında sunulabileceği
+ * (spec 2026-12-22-sunucu-onbellegi): fiyat değişebilirken 10 dk, aksi halde 2 saat. Seans kuralı CDN ile ortak.
+ */
+export function onbellekYasSiniriMs(simdi: Date): number {
+  return fiyatDegisebilir(simdi) ? 10 * 60_000 : 2 * 60 * 60_000;
+}
+
+/**
+ * Hesap anı (`asOf` / `fetchedAt`) yaş sınırını aşmış mı. Geçersiz/eksik zaman bayat sayılır.
+ * Fiyat oturmadan hesaplanmış kayıt, fiyat oturduktan sonra bayattır (kapanış öncesi sayı uzun yaşamasın).
+ */
+export function onbellekBayatMi(hesapAni: string | null | undefined, simdi: Date): boolean {
+  const t = hesapAni ? Date.parse(hesapAni) : NaN;
+  if (!Number.isFinite(t)) return true;
+  if (fiyatDegisebilir(new Date(t)) && !fiyatDegisebilir(simdi)) return true;
+  return simdi.getTime() - t > onbellekYasSiniriMs(simdi);
 }
 
 /** /api/ohlcv yanıt başlığı. `bos` → no-store (boş/hatalı yanıt CDN'de kalmasın). */
