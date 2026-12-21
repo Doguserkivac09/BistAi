@@ -6,7 +6,7 @@ import { fetchOHLCV } from '@/lib/yahoo';
 import { getMacroScore } from '@/lib/macro-service';
 import type { SectorId } from '@/lib/sectors';
 import type { OHLCVCandle } from '@/types';
-import { sektorlerCacheHeader } from '@/lib/cache-headers';
+import { sektorlerCacheHeader, ONBELLEK_YOK } from '@/lib/cache-headers';
 import { sektorSembolOzetleri } from '@/lib/sector-returns';
 import { sinirliParalel } from '@/lib/havuz';
 
@@ -16,7 +16,7 @@ import { sinirliParalel } from '@/lib/havuz';
  * GET /api/sectors
  *   → Tüm sektörlerin listesi + momentum skorları
  *     + `asOf` (yanıtın üretildiği an), `semboller` (temsilci hisse 5/20/60g getiri + son fiyat),
- *     `eksik` (verisi gelmeyen ya da son mumu 5 takvim gününden eski semboller).
+ *     `eksik` (verisi gelmeyen ya da son mumundan sonra 2'den fazla BIST işlem günü geçmiş semboller).
  *     Sektörler sayfası yalnız bu ucu çağırır (61 ayrı /api/ohlcv yerine).
  *
  * GET /api/sectors?id=banka
@@ -41,7 +41,7 @@ export async function GET(request: NextRequest) {
   if (!rl.allowed) {
     return NextResponse.json(
       { error: 'Çok fazla istek. Lütfen bekleyin.' },
-      { status: 429, headers: { 'Retry-After': String(Math.ceil(rl.resetMs / 1000)) } }
+      { status: 429, headers: { 'Cache-Control': ONBELLEK_YOK, 'Retry-After': String(Math.ceil(rl.resetMs / 1000)) } }
     );
   }
 
@@ -69,7 +69,7 @@ async function handleSingleSector(sectorId: SectorId): Promise<NextResponse> {
   try {
     const symbols = getSymbolsBySector(sectorId);
     if (symbols.length === 0) {
-      return NextResponse.json({ error: 'Sektörde hisse bulunamadı.' }, { status: 404 });
+      return NextResponse.json({ error: 'Sektörde hisse bulunamadı.' }, { status: 404, headers: { 'Cache-Control': ONBELLEK_YOK } });
     }
 
     const [sectorData, macroScore] = await Promise.all([
@@ -85,7 +85,7 @@ async function handleSingleSector(sectorId: SectorId): Promise<NextResponse> {
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Bilinmeyen hata';
     console.error(`[api/sectors] Hata (${sectorId}):`, message);
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: message }, { status: 500, headers: { 'Cache-Control': ONBELLEK_YOK } });
   }
 }
 
@@ -124,7 +124,7 @@ async function handleAllSectors(): Promise<NextResponse> {
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Bilinmeyen hata';
     console.error('[api/sectors] Hata:', message);
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: message }, { status: 500, headers: { 'Cache-Control': ONBELLEK_YOK } });
   }
 }
 

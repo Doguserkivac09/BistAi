@@ -21,11 +21,23 @@ export const FONLAR_CACHE_CONTROL = 'public, s-maxage=1800, stale-while-revalida
 
 const GUN_ICI_TF = new Set(['15m', '30m', '1h']);
 
-/** Seansa duyarlı kural: açık/seans öncesi veya gün içi tf → kısa; aksi halde uzun. */
+/**
+ * Seans 18:10'da biter ama kapanış fiyatı (kapanış seansı + Yahoo ~15 dk gecikmesi) ancak sonra oturur.
+ * Bu saate (TR) kadar seans sonrası da kısa önbellek kullanılır. Türkiye 2016'dan beri sabit UTC+3.
+ */
+const KAPANIS_OTURMA_DK = 18 * 60 + 45;
+
+function trDakika(d: Date): number {
+  return ((d.getUTCHours() + 3) % 24) * 60 + d.getUTCMinutes();
+}
+
+/** Seansa duyarlı kural: açık/seans öncesi/kapanış oturana kadar veya gün içi tf → kısa; aksi halde uzun. */
 function seansKurali(tf: string | null, simdi: Date): string {
   if (tf && GUN_ICI_TF.has(tf.toLowerCase())) return KISA_ONBELLEK;
   const durum = getBISTMarketStatus(simdi);
-  return durum === 'open' || durum === 'pre_market' ? KISA_ONBELLEK : UZUN_ONBELLEK;
+  if (durum === 'open' || durum === 'pre_market') return KISA_ONBELLEK;
+  if (durum === 'after_hours' && trDakika(simdi) < KAPANIS_OTURMA_DK) return KISA_ONBELLEK;
+  return UZUN_ONBELLEK;
 }
 
 /** /api/ohlcv yanıt başlığı. `bos` → no-store (boş/hatalı yanıt CDN'de kalmasın). */

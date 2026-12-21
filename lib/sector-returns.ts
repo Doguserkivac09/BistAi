@@ -79,3 +79,35 @@ export function sektorSembolOzetleri(
   }
   return { semboller, eksik };
 }
+
+/** Dönem eşiği (%): 1H ±1, 1A ±2.5, 3A ±5. */
+export function dirThreshold(period: 5 | 20 | 60): number {
+  return period === 5 ? 1 : period === 20 ? 2.5 : 5;
+}
+
+/** Sektör ortalamasının yönü; ortalama yoksa 'nötr' (yalnız tekil gösterim için — sayımda null ayrı tutulur). */
+export function classifyDirection(avg: number | null, period: 5 | 20 | 60): 'yukari' | 'asagi' | 'nötr' {
+  if (avg === null) return 'nötr';
+  const t = dirThreshold(period);
+  return avg >= t ? 'yukari' : avg <= -t ? 'asagi' : 'nötr';
+}
+
+/**
+ * Özet çubuğu sayımı. Ortalaması null (verisi gelmemiş) sektör hiçbir gruba girmez:
+ * veri yokken "N sektör yatay" gözlemi uydurulmaz.
+ */
+export function sektorYonDagilimi(
+  ortalamalar: readonly (number | null)[],
+  period: 5 | 20 | 60,
+): { yukari: number; asagi: number; yatay: number; veriVar: number } {
+  const r = { yukari: 0, asagi: 0, yatay: 0, veriVar: 0 };
+  for (const a of ortalamalar) {
+    if (a === null) continue;
+    r.veriVar++;
+    const y = classifyDirection(a, period);
+    if (y === 'yukari') r.yukari++;
+    else if (y === 'asagi') r.asagi++;
+    else r.yatay++;
+  }
+  return r;
+}

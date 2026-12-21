@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
   if (!symbol || !symbol.trim()) {
     return NextResponse.json(
       { error: 'Sembol gerekli (örn: symbol=THYAO).' },
-      { status: 400 }
+      { status: 400, headers: { 'Cache-Control': ONBELLEK_YOK } }
     );
   }
 
@@ -43,7 +43,7 @@ export async function GET(request: NextRequest) {
   if (!/^[\w^.\-=]{1,20}$/i.test(trimmed)) {
     return NextResponse.json(
       { error: 'Geçersiz sembol formatı.' },
-      { status: 400 }
+      { status: 400, headers: { 'Cache-Control': ONBELLEK_YOK } }
     );
   }
 
@@ -55,7 +55,7 @@ export async function GET(request: NextRequest) {
       if (!allowed.includes(tf)) {
         return NextResponse.json(
           { error: 'Geçersiz timeframe parametresi.' },
-          { status: 400 }
+          { status: 400, headers: { 'Cache-Control': ONBELLEK_YOK } }
         );
       }
 

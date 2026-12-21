@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
 import { SECTORS, SECTOR_REPRESENTATIVES, getSectorId } from '@/lib/sectors';
 import type { SectorId } from '@/lib/sectors';
 import type { CommodityQuote } from '@/lib/commodity';
-import { tradingDays, type SembolOzeti } from '@/lib/sector-returns';
+import { tradingDays, classifyDirection, sektorYonDagilimi, type SembolOzeti } from '@/lib/sector-returns';
 import { createClient as createSupabaseClient } from '@/lib/supabase';
 
 // ─── Türler ───────────────────────────────────────────────────────────────────
@@ -57,16 +57,6 @@ interface SectorsYaniti {
  * Periyoda göre yön eşiği (B4 fix).
  * 5 günde %2 ≠ 60 günde %2 — eşik dönem uzunluğuyla orantılı olmalı.
  */
-function dirThreshold(period: PeriodDays): number {
-  return period === 5 ? 1 : period === 20 ? 2.5 : 5;
-}
-
-function classifyDirection(avg: number | null, period: PeriodDays): 'yukari' | 'asagi' | 'nötr' {
-  if (avg === null) return 'nötr';
-  const t = dirThreshold(period);
-  return avg >= t ? 'yukari' : avg <= -t ? 'asagi' : 'nötr';
-}
-
 // ─── Yardım/Tooltip ──────────────────────────────────────────────────
 
 /**
@@ -1343,16 +1333,14 @@ export function SektorlerClient() {
     return m;
   }, [summaries]);
 
-  const bullCount = useMemo(
-    () => allSectors.filter((s) => classifyDirection(s.avgByPeriod[period], period) === 'yukari').length,
+  const yonDagilimi = useMemo(
+    () => sektorYonDagilimi(allSectors.map((s) => s.avgByPeriod[period]), period),
     [allSectors, period],
   );
-  const bearCount = useMemo(
-    () => allSectors.filter((s) => classifyDirection(s.avgByPeriod[period], period) === 'asagi').length,
-    [allSectors, period],
-  );
-  const neutCount = allSectors.length - bullCount - bearCount;
-  const total     = allSectors.length || 1;
+  const bullCount = yonDagilimi.yukari;
+  const bearCount = yonDagilimi.asagi;
+  const neutCount = yonDagilimi.yatay;
+  const total     = yonDagilimi.veriVar || 1;
 
   // "Veri X dk önce" — saniye/dakika/saat
   const lastUpdatedText = useMemo(() => {
@@ -1470,7 +1458,7 @@ export function SektorlerClient() {
         )}
 
         {/* Piyasa Özeti */}
-        {!loadingSectors && allSectors.length > 0 && (
+        {!loadingSectors && yonDagilimi.veriVar > 0 && (
           <div className="mb-6">
             <div className="flex flex-wrap gap-3 mb-4">
               <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/5 px-4 py-2.5 flex items-center gap-2">

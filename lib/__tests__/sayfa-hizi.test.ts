@@ -50,6 +50,13 @@ describe('ohlcvCacheHeader (A)', () => {
     assert.equal(ohlcvCacheHeader('1wk', false, TATIL), UZUN)
     assert.equal(ohlcvCacheHeader('1mo', false, SEANS_SONRASI), UZUN)
   })
+  it('kapanış oturana kadar (18:45 TR) seans sonrası da kısa; 18:45 ve sonrası uzun', () => {
+    // 2026-12-21 Pazartesi; TR = UTC+3
+    assert.equal(ohlcvCacheHeader(null, false, new Date('2026-12-21T15:15:00Z')), KISA) // 18:15
+    assert.equal(ohlcvCacheHeader(null, false, new Date('2026-12-21T15:44:00Z')), KISA) // 18:44
+    assert.equal(ohlcvCacheHeader(null, false, new Date('2026-12-21T15:45:00Z')), UZUN) // 18:45
+    assert.equal(sektorlerCacheHeader(true, false, new Date('2026-12-21T15:20:00Z')), KISA)
+  })
   it('gün içi tf her zaman kısa', () => {
     for (const tf of ['15m', '30m', '1h']) {
       for (const t of [ACIK, SEANS_ONCESI, SEANS_SONRASI, HAFTA_SONU, TATIL]) {
@@ -313,5 +320,50 @@ describe('GET /api/sectors tüm sektörler (B)', () => {
     assert.equal(b.semboller.AKBNK!.sonMum, '2026-12-18')
     assert.ok(!('GARAN' in b.semboller))
     assert.equal(r.headers.get('cache-control'), 'public, s-maxage=60')
+  })
+})
+
+describe('hata yanıtları önbelleğe girmez (güvenlik denetimi G7)', () => {
+  it('next.config.mjs ohlcv/macro/sectors için genel Cache-Control koymaz (tek kaynak: lib/cache-headers.ts)', () => {
+    const c = oku('next.config.mjs')
+    for (const yol of ['/api/ohlcv', '/api/macro', '/api/sectors']) {
+      assert.ok(!c.includes(`source: '${yol}'`), `${yol} next.config.mjs'te hâlâ var`)
+    }
+  })
+  it('400 / 429 / 500 yollarında no-store', async (t) => {
+    t.mock.method(console, 'error', () => {})
+    const ohlcv = await import('../../app/api/ohlcv/route')
+    const r400 = await ohlcv.GET(istek('/api/ohlcv'))
+    assert.equal(r400.status, 400)
+    assert.equal(r400.headers.get('cache-control'), 'no-store')
+    const sectors = await import('../../app/api/sectors/route')
+    let s: Response | null = null
+    for (let i = 0; i < 21; i++) {
+      s = await sectors.GET(new NextRequest('http://localhost/api/sectors?list=true', { headers: { 'x-real-ip': '10.8.8.8' } }))
+    }
+    assert.equal(s!.status, 429)
+    assert.equal(s!.headers.get('cache-control'), 'no-store')
+    const macro = await import('../../app/api/macro/route')
+    let m: Response | null = null
+    for (let i = 0; i < 31; i++) {
+      m = await macro.GET(new NextRequest('http://localhost/api/macro?history=true', { headers: { 'x-real-ip': '10.7.7.7' } }))
+    }
+    assert.equal(m!.status, 429)
+    assert.equal(m!.headers.get('cache-control'), 'no-store')
+  })
+})
+
+describe('sektör yön dağılımı — veri yokken "yatay" uydurulmaz (dürüstlük İ3)', () => {
+  it('ortalaması null sektör hiçbir gruba sayılmaz', async () => {
+    const { sektorYonDagilimi } = await import('../sector-returns')
+    assert.deepEqual(sektorYonDagilimi([null, null, null], 20), { yukari: 0, asagi: 0, yatay: 0, veriVar: 0 })
+    assert.deepEqual(sektorYonDagilimi([3, -3, 1, null], 20), { yukari: 1, asagi: 1, yatay: 1, veriVar: 3 })
+    assert.deepEqual(sektorYonDagilimi([1, -1, 0.5], 5), { yukari: 1, asagi: 1, yatay: 1, veriVar: 3 })
+  })
+  it('istemci özet çubuğunu yalnız verisi olan sektör varken gösterir ve eşiği lib\'den alır', () => {
+    const c = oku('app/sektorler/SektorlerClient.tsx')
+    assert.ok(c.includes('sektorYonDagilimi'))
+    assert.ok(!/function classifyDirection|function dirThreshold/.test(c))
+    assert.match(c, /yonDagilimi\.veriVar > 0/)
   })
 })

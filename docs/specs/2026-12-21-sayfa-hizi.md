@@ -36,11 +36,23 @@ Tarih: 2026-12-21 · Durum: rev.2 (müdür DÜZELT'leri işlendi; kullanıcı y�
   `available:false` 300 sn kalır.
 - **D. Ölçüm:** `scripts/hiz-olcum.sh` değişmez (`/api/sectors` zaten ölçülüyor).
 
-Envantere (yapılmayacak, not): `/api/sectors` 500'de `err.message` dışarı veriyor (önceden var).
+Denetim sonrası eklenenler (rev.3): `next.config.mjs` ohlcv/macro/sectors genel başlıkları kaldırıldı (tek kaynak
+`lib/cache-headers.ts`), 400/404/429/500 yanıtları `no-store`; kısa önbellek 18:45'e kadar; özet çubuğu verisi olmayan
+sektörü "yatay" saymaz, hiç veri yoksa gösterilmez (`sektorYonDagilimi`).
+
+Envantere (bu işte yapılmadı, önceden var): `/api/sectors` ve `/api/macro` 500'de `err.message` dışarı veriyor ·
+`/api/macro?history` `days=abc` → 500 · `/api/sectors?id=` boş veride de 300 sn önbellek · bilinmeyen `id` tümüne düşüyor ·
+`sector-engine.calculatePerformance` hacimsiz mumları elemiyor (iki farklı 20g getiri) ve bayat sembolleri skora katıyor ·
+`KarsilastirClient.tsx:70` `tradingDays` kopyası · `fetchSectorData` rejected'ları loglamıyor · `avgByPeriod` bileşende ·
+SektorlerClient 1600+ satır · uyarı metni bayat ile gelmeyeni ayırmıyor ("çekilemedi") · "Veri X önce" gecikmeyi söylemiyor;
+Portföy/Bugün/Hisse Detay fiyatlarının yanında zaman/gecikme etiketi yok · `countTradingDaysBetween` yerel saat dilimine bağlı ·
+veri gelmezse sektör kartları "Yükleniyor"da kalıyor.
 
 ## Dürüstlük / veri notları
 
-- Bayatlık üst sınırı: seans içinde fiyat en çok ~6 dk (60+300 sn), seans dışında ~1 saat bayat sunulabilir (seans dışında fiyat değişmez). Yahoo verisi zaten gecikmeli;
+- Bayatlık üst sınırı (CDN katmanı): seans içinde ve kapanış oturana kadar (18:45 TR) ~6 dk (60+300 sn), sonrasında ~1 saat.
+  Altta `lib/yahoo.ts` 5 dk bellek önbelleği ve Yahoo'nun ~15 dk gecikmesi var; toplamda seans içi en kötü ~11 dk + kaynak gecikmesi.
+  `asOf` yanıtın üretildiği an, fiyatın zamanı değil. Yahoo verisi zaten gecikmeli;
   Sektörler sayfası "son güncelleme" zamanını yanıttaki `asOf`'tan gösterir (tarayıcı saati değil), böylece
   bayat veri taze gibi sunulmaz.
 - Metin değişmiyor (uyarı metni aynı). Yeni hüküm/etiket yok.
