@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { checkRateLimit, getClientIP } from '@/lib/rate-limit';
 import { getMacroFull, formatMacroResponse } from '@/lib/macro-service';
+import { MACRO_CACHE_CONTROL, ONBELLEK_YOK } from '@/lib/cache-headers';
 
 // Route response'u statik cache'lenmesin — her istek taze makro skoru döner
 // (alt katman cache'leri: macro-service 30s, Yahoo 5dk, FRED 30dk, TCMB 15dk)
@@ -33,7 +34,7 @@ export async function GET(request: NextRequest) {
       { error: 'Çok fazla istek. Lütfen bekleyin.' },
       {
         status: 429,
-        headers: { 'Retry-After': String(Math.ceil(rl.resetMs / 1000)) },
+        headers: { 'Cache-Control': ONBELLEK_YOK, 'Retry-After': String(Math.ceil(rl.resetMs / 1000)) },
       }
     );
   }
@@ -54,12 +55,12 @@ async function handleCurrentRequest(): Promise<NextResponse> {
   try {
     const full = await getMacroFull();
     return NextResponse.json(formatMacroResponse(full), {
-      headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120' },
+      headers: { 'Cache-Control': MACRO_CACHE_CONTROL },
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Bilinmeyen hata';
     console.error('[api/macro] Hata:', message);
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: message }, { status: 500, headers: { 'Cache-Control': ONBELLEK_YOK } });
   }
 }
 
@@ -68,7 +69,7 @@ async function handleHistoryRequest(request: NextRequest): Promise<NextResponse>
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
   if (!supabaseUrl || !serviceRoleKey) {
-    return NextResponse.json({ error: 'Supabase config eksik.' }, { status: 500 });
+    return NextResponse.json({ error: 'Supabase config eksik.' }, { status: 500, headers: { 'Cache-Control': ONBELLEK_YOK } });
   }
 
   try {
@@ -93,7 +94,7 @@ async function handleHistoryRequest(request: NextRequest): Promise<NextResponse>
       .order('snapshot_date', { ascending: true });
 
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      return NextResponse.json({ error: error.message }, { status: 500, headers: { 'Cache-Control': ONBELLEK_YOK } });
     }
 
     return NextResponse.json({
@@ -104,6 +105,6 @@ async function handleHistoryRequest(request: NextRequest): Promise<NextResponse>
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Bilinmeyen hata';
     console.error('[api/macro/history] Hata:', message);
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: message }, { status: 500, headers: { 'Cache-Control': ONBELLEK_YOK } });
   }
 }

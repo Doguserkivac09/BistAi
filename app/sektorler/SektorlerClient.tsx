@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
 import { SECTORS, SECTOR_REPRESENTATIVES, getSectorId } from '@/lib/sectors';
 import type { SectorId } from '@/lib/sectors';
 import type { CommodityQuote } from '@/lib/commodity';
-import type { OHLCVCandle } from '@/types';
+import { tradingDays, classifyDirection, sektorYonDagilimi, type SembolOzeti } from '@/lib/sector-returns';
 import { createClient as createSupabaseClient } from '@/lib/supabase';
 
 // ─── Türler ───────────────────────────────────────────────────────────────────
@@ -42,38 +42,21 @@ interface SectorData {
 
 // ─── Yardımcılar ─────────────────────────────────────────────────────────────
 
-function tradingDays(candles: OHLCVCandle[]) {
-  return candles.filter((c) => (c.volume ?? 0) > 0);
-}
+// Getiri hesabı (getPeriodReturn/getLastPrice/tradingDays) sunucuda: lib/sector-returns.ts —
+// /api/sectors yanıtındaki `semboller` alanı bunlardan üretilir.
 
-/**
- * `days` işlem günü öncesinin getirisi (%).
- * Yeterli veri yoksa null döner — `Math.max(0, ...)` ile başa düşmek
- * yanıltıcı değer üretiyordu (B1 fix).
- */
-function getPeriodReturn(candles: OHLCVCandle[], days: number): number | null {
-  const td = tradingDays(candles);
-  if (td.length < days + 1) return null; // YETERLİ veri yoksa null
-  const last = td[td.length - 1]!.close;
-  const base = td[td.length - 1 - days]!.close;
-  if (base === 0) return null;
-  return Math.round(((last - base) / base) * 10000) / 100;
+/** /api/sectors tüm-sektörler yanıtının bu ekranın okuduğu kısmı. */
+interface SectorsYaniti {
+  sectors?: Array<{ sectorId?: string; macroAlignment?: number; compositeScore?: number }>;
+  asOf?: string;
+  semboller?: Record<string, SembolOzeti>;
+  eksik?: string[];
 }
 
 /**
  * Periyoda göre yön eşiği (B4 fix).
  * 5 günde %2 ≠ 60 günde %2 — eşik dönem uzunluğuyla orantılı olmalı.
  */
-function dirThreshold(period: PeriodDays): number {
-  return period === 5 ? 1 : period === 20 ? 2.5 : 5;
-}
-
-function classifyDirection(avg: number | null, period: PeriodDays): 'yukari' | 'asagi' | 'nötr' {
-  if (avg === null) return 'nötr';
-  const t = dirThreshold(period);
-  return avg >= t ? 'yukari' : avg <= -t ? 'asagi' : 'nötr';
-}
-
 // ─── Yardım/Tooltip ──────────────────────────────────────────────────
 
 /**
@@ -96,11 +79,6 @@ function InfoTooltip({ text }: { text: string }) {
       </span>
     </span>
   );
-}
-
-function getLastPrice(candles: OHLCVCandle[]): number | null {
-  const td = tradingDays(candles);
-  return td.length > 0 ? td[td.length - 1]!.close : null;
 }
 
 function formatPct(v: number | null, showSign = true): string {
@@ -1130,14 +1108,10 @@ const PERIODS: { label: string; value: PeriodDays }[] = [
 ];
 
 const PERIOD_STORAGE_KEY = 'bistai.sektorler.period';
-// 60 işlem günü için en az ~90 takvim günü gerek; 120 güvenli (B1 fix).
-const OHLCV_DAYS = 120;
 
 export function SektorlerClient() {
   const [commodities,   setCommodities]   = useState<CommodityQuote[]>([]);
   const [sectorDataMap, setSectorDataMap] = useState<Map<SectorId, SectorData>>(new Map());
-  // Candles cache — para akışı + dönüş sinyali için
-  const [candlesBySymbol, setCandlesBySymbol] = useState<Map<string, OHLCVCandle[]>>(new Map());
 
   // Sprint 3 — BIST hareket edenler + login + portföy
   const [movers, setMovers] = useState<{ gainers: Mover[]; losers: Mover[] }>({ gainers: [], losers: [] });
@@ -1193,33 +1167,6 @@ export function SektorlerClient() {
     setSectorDataMap(initial);
   }, []);
 
-  // /api/sectors → macroAlignment + compositeScore merge (bir kez çalışır)
-  useEffect(() => {
-    fetch('/api/sectors')
-      .then((r) => r.ok ? r.json() : null)
-      .then((res: { sectors?: Array<{ sectorId?: string; macroAlignment?: number; compositeScore?: number }> } | null) => {
-        const list = res?.sectors;
-        if (!Array.isArray(list)) return;
-        setSectorDataMap((prev) => {
-          const next = new Map(prev);
-          list.forEach((item) => {
-            const sid = item.sectorId as SectorId | undefined;
-            if (!sid) return;
-            const existing = next.get(sid);
-            if (existing) {
-              next.set(sid, {
-                ...existing,
-                macroAlignment: item.macroAlignment ?? null,
-                compositeScore: item.compositeScore ?? null,
-              });
-            }
-          });
-          return next;
-        });
-      })
-      .catch(() => {});
-  }, []); // mount'ta bir kez
-
   // Emtia verisi
   useEffect(() => {
     setLoadingCommodity(true);
@@ -1259,80 +1206,80 @@ export function SektorlerClient() {
       .catch(() => {});
   }, [refreshTick]);
 
-  // Sektör verisi — 120 takvim günü ≈ 80 işlem günü (60g getirisi için yeterli — B1 fix)
+  // Sektör verisi — tek /api/sectors isteği (spec 2026-12-21-sayfa-hizi B): skorlar + temsilci
+  // hisse getirileri birlikte gelir (önceden hisse başına ayrı birer OHLCV isteği, 61 adet). "Son güncelleme" yanıttaki
+  // `asOf`'tan — CDN önbelleğinden gelen veri taze gibi gösterilmez.
   useEffect(() => {
     if (sectorDataMap.size === 0) return;
 
+    let iptal = false;
     setLoadingSectors(true);
     setFetchError(null);
     const allSymbols = Array.from(sectorDataMap.values()).flatMap((d) => d.stocks.map((s) => s.sembol));
     const unique = [...new Set(allSymbols)];
 
-    let completed = 0;
-    let failedCount = 0;
-    const results = new Map<string, {
-      change5d: number | null; change20d: number | null; change60d: number | null; lastPrice: number | null;
-    }>();
-    const candlesAcc = new Map<string, OHLCVCandle[]>();
-
     void (async () => {
-      await Promise.allSettled(
-        unique.map(async (sembol) => {
-          try {
-            const res = await fetch(`/api/ohlcv?symbol=${sembol}&days=${OHLCV_DAYS}`);
-            if (!res.ok) {
-              failedCount++;
-              results.set(sembol, { change5d: null, change20d: null, change60d: null, lastPrice: null });
-              return;
-            }
-            const { candles = [] } = await res.json() as { candles: OHLCVCandle[] };
-            results.set(sembol, {
-              change5d:  getPeriodReturn(candles, 5),
-              change20d: getPeriodReturn(candles, 20),
-              change60d: getPeriodReturn(candles, 60),
-              lastPrice: getLastPrice(candles),
-            });
-            candlesAcc.set(sembol, candles);
-          } catch {
-            failedCount++;
-            results.set(sembol, { change5d: null, change20d: null, change60d: null, lastPrice: null });
-          } finally {
-            completed++;
-            if (completed % 5 === 0 || completed === unique.length) {
-              setSectorDataMap((prev) => {
-                const next = new Map(prev);
-                next.forEach((data, id) => {
-                  const updatedStocks = data.stocks.map((s) => {
-                    const r = results.get(s.sembol);
-                    return r ? { ...s, ...r } : s;
-                  });
-                  const loaded = updatedStocks.every((s) => results.has(s.sembol));
+      let yanit: SectorsYaniti | null = null;
+      try {
+        const res = await fetch('/api/sectors');
+        if (res.ok) yanit = (await res.json()) as SectorsYaniti;
+        else console.error(`[sektorler] /api/sectors HTTP ${res.status}`);
+      } catch (err) {
+        console.error('[sektorler] /api/sectors alınamadı:', err instanceof Error ? err.message : err);
+      }
+      if (iptal) return;
 
-                  const avgByPeriod = { 5: null as number | null, 20: null as number | null, 60: null as number | null };
-                  for (const p of [5, 20, 60] as PeriodDays[]) {
-                    const vals = updatedStocks
-                      .map((s) => (p === 5 ? s.change5d : p === 20 ? s.change20d : s.change60d))
-                      .filter((v): v is number => v !== null);
-                    avgByPeriod[p] = vals.length > 0
-                      ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length * 100) / 100
-                      : null;
-                  }
+      const semboller = yanit?.semboller ?? {};
+      const skorlar = new Map<string, { macroAlignment: number | null; compositeScore: number | null }>();
+      for (const item of yanit?.sectors ?? []) {
+        if (!item.sectorId) continue;
+        skorlar.set(item.sectorId, {
+          macroAlignment: item.macroAlignment ?? null,
+          compositeScore: item.compositeScore ?? null,
+        });
+      }
 
-                  next.set(id, { ...data, stocks: updatedStocks, avgByPeriod, loaded });
-                });
-                return next;
-              });
-            }
+      setSectorDataMap((prev) => {
+        const next = new Map(prev);
+        next.forEach((data, id) => {
+          const updatedStocks = data.stocks.map((s) => {
+            const r = semboller[s.sembol];
+            return r
+              ? { ...s, change5d: r.change5d, change20d: r.change20d, change60d: r.change60d, lastPrice: r.lastPrice }
+              : { ...s, change5d: null, change20d: null, change60d: null, lastPrice: null };
+          });
+
+          const avgByPeriod = { 5: null as number | null, 20: null as number | null, 60: null as number | null };
+          for (const p of [5, 20, 60] as PeriodDays[]) {
+            const vals = updatedStocks
+              .map((s) => (p === 5 ? s.change5d : p === 20 ? s.change20d : s.change60d))
+              .filter((v): v is number => v !== null);
+            avgByPeriod[p] = vals.length > 0
+              ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length * 100) / 100
+              : null;
           }
-        }),
-      );
-      setCandlesBySymbol(candlesAcc);
+
+          const skor = skorlar.get(id);
+          next.set(id, {
+            ...data,
+            stocks: updatedStocks,
+            avgByPeriod,
+            loaded: true,
+            macroAlignment: skor ? skor.macroAlignment : data.macroAlignment,
+            compositeScore: skor ? skor.compositeScore : data.compositeScore,
+          });
+        });
+        return next;
+      });
       setLoadingSectors(false);
-      setLastUpdated(new Date());
-      if (failedCount > 0) {
-        setFetchError({ failed: failedCount, total: unique.length });
+      setLastUpdated(yanit?.asOf ? new Date(yanit.asOf) : null);
+      // `eksik` (veri yok / son mum bayat) ve yanıtta hiç olmayan semboller — ekrandaki sembollere göre
+      const failed = unique.filter((s) => !(s in semboller)).length;
+      if (failed > 0) {
+        setFetchError({ failed, total: unique.length });
       }
     })();
+    return () => { iptal = true; };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sectorDataMap.size, refreshTick]);
 
@@ -1386,16 +1333,14 @@ export function SektorlerClient() {
     return m;
   }, [summaries]);
 
-  const bullCount = useMemo(
-    () => allSectors.filter((s) => classifyDirection(s.avgByPeriod[period], period) === 'yukari').length,
+  const yonDagilimi = useMemo(
+    () => sektorYonDagilimi(allSectors.map((s) => s.avgByPeriod[period]), period),
     [allSectors, period],
   );
-  const bearCount = useMemo(
-    () => allSectors.filter((s) => classifyDirection(s.avgByPeriod[period], period) === 'asagi').length,
-    [allSectors, period],
-  );
-  const neutCount = allSectors.length - bullCount - bearCount;
-  const total     = allSectors.length || 1;
+  const bullCount = yonDagilimi.yukari;
+  const bearCount = yonDagilimi.asagi;
+  const neutCount = yonDagilimi.yatay;
+  const total     = yonDagilimi.veriVar || 1;
 
   // "Veri X dk önce" — saniye/dakika/saat
   const lastUpdatedText = useMemo(() => {
@@ -1513,7 +1458,7 @@ export function SektorlerClient() {
         )}
 
         {/* Piyasa Özeti */}
-        {!loadingSectors && allSectors.length > 0 && (
+        {!loadingSectors && yonDagilimi.veriVar > 0 && (
           <div className="mb-6">
             <div className="flex flex-wrap gap-3 mb-4">
               <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/5 px-4 py-2.5 flex items-center gap-2">

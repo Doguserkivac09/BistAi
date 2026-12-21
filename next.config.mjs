@@ -37,19 +37,7 @@ const nextConfig = {
         headers: [{ key: 'Cache-Control', value: 'no-store' }],
       },
       {
-        source: '/api/ohlcv',
-        headers: [{ key: 'Cache-Control', value: 'public, max-age=60, stale-while-revalidate=300' }],
-      },
-      {
         source: '/api/haber',
-        headers: [{ key: 'Cache-Control', value: 'public, max-age=300, stale-while-revalidate=600' }],
-      },
-      {
-        source: '/api/macro',
-        headers: [{ key: 'Cache-Control', value: 'public, max-age=300, stale-while-revalidate=600' }],
-      },
-      {
-        source: '/api/sectors',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=300, stale-while-revalidate=600' }],
       },
       {
