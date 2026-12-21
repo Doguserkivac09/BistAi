@@ -61,5 +61,5 @@ veri gelmezse sektör kartları "Yükleniyor"da kalıyor.
 ## Doğrulama
 
 Birim testler (Cache-Control başlıkları, boş yanıt no-store, toplu uç biçimi ve eksik listesi, ortak getiri
-fonksiyonu) önce kırmızı; tsc, npm test, build; yerel tarayıcıda /sektorler tek `/api/sectors/performans` isteği
+fonksiyonu) önce kırmızı; tsc, npm test, build; yerel tarayıcıda /sektorler tek `/api/sectors` isteği
 (veri ağı erişilemezse "doğrulanamadı"); canlıda `hiz-olcum` iş akışı.
