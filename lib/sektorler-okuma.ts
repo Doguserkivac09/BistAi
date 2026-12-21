@@ -85,7 +85,7 @@ export function tumSektorlerOkumaKur(fetchSectorData: SektorVeriCekici): () => P
       return govde;
     },
     'api-sectors-tum',
-    { saniye: 60 },
+    { saniye: 300 },
   );
 
   return async () => {

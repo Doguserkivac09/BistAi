@@ -23,9 +23,9 @@ Ağır **okuma** hesaplarının sonucu Next.js Data Cache'te (`unstable_cache`) 
 örnekleri arasında paylaşılır; süresi geçince eski sonucu hemen döner, arkada yeniler. DB'ye yazma, migration,
 yeni bağımlılık, cron yok.
 
-- **Sarmalayıcı** `lib/sunucu-onbellek.ts`: `paylasimliOnbellek(fn, anahtar, { saniye: 60 })`. Next çalışma ortamı
-  yoksa (`process.env.NEXT_RUNTIME` boş → birim testler) `fn`'i doğrudan çağırır; "Invariant" hatası yakalanıp `fn`
-  ikinci kez çağrılmaz. Süre sabit 60 sn (swr sayesinde kullanıcı beklemez). Değerler JSON'dan geçer (Date → string; test).
+- **Sarmalayıcı** `lib/sunucu-onbellek.ts`: `paylasimliOnbellek(fn, anahtar, { saniye })`. Next çalışma ortamı
+  yoksa (`process.env.NEXT_RUNTIME` boş → birim testler) `fn`'i doğrudan çağırır; "incrementalCache missing" hatası yakalanıp `fn`
+  ikinci kez çağrılmaz. Süre sabit 300 sn (alt katman Yahoo fetch süresiyle uyumlu; Next geri çağrı içinde fetch önbelleğini atlar — mimari denetimi). Bayatlığı yaş sınırı (10 dk / 2 sa) sınırlar. Değerler JSON'dan geçer (Date → string; test).
 - **Yalnız okuma uçları sarmalanır; cron ve sicil yolları değişmez** (point-in-time): `getMacroFull` ve
   `getFundStore` olduğu gibi kalır. Yeni `getMacroFullOkuma()` (macro-service) yalnız `/api/macro` güncel yanıtında
   ve `/api/sectors` okuma yolunda kullanılır; viop-scan, apex, ai-portfolio, firsatlar, alerts, simulasyon eski
@@ -60,3 +60,16 @@ yeni bağımlılık, cron yok.
 önbelleğe yazmaz ve `asOf` önbellekteki değerdir, macro-service ve fund-runner sarmalayıcıyı kullanır.
 tsc, npm test, build. Canlı: merge sonrası "Sayfa açılış ölçümü" (soğuk ilk açılış önce/sonra).
 Risk: `unstable_cache` Next 14'te kararlı değil (ad); Next 15'e geçişte `use cache`a taşınabilir — tek sarmalayıcı bunu kolaylaştırır.
+
+## Envanter (denetim notları, bu işte yapılmadı)
+
+- Veri: yaş sınırı aşıldığında aynı istekte iki hesap (Next arka plan yenilemesi + doğrudan hesap); bayat makro
+  yolu JSON'dan geçmiyor; yaş sınırı aşılınca sektör hesabı makroyu önbellekten (≤ 10 dk eski) okur; Yahoo tek
+  gösterge boşsa bundle yazılır; testlerdeki sahte önbellek bayatlamıyor (SWR dalı birim testte yok).
+- Mimari: bayatlık/JSON deseni iki yerde kopya; FRED anahtar okuması `getFredApiKey` kopyası; `cache-headers`
+  artık yaş politikasını da taşıyor; SektorlerClient ~1600 satır; FonDetay `taramaZamaniMetni` iki kez.
+- Dürüstlük: "hesaplandı" ≠ fiyat zamanı (Yahoo gecikmesi); PiyasaScreen'de periyodik yaş tiki yok; Fonlar'da eski
+  tarama vurgulanmıyor; CDS proxy etiketi ve yedek değerler Piyasa'da işaretsiz (öncesinden).
+- Zaman göstermeyen tüketiciler: ViopScreen (bakımda), `app/simulasyon/page.tsx`, `app/ters-portfolyo/page.tsx`;
+  `lib/api-client.ts` `fetchMacroSnapshot`/`fetchSectorMomentums` kullanılmıyor.
+- Fon yanıtını küçültme (2 MB sınırı; ayrı iş).

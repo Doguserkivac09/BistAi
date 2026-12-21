@@ -1,4 +1,8 @@
 /**
+ * SINIR: Testlerde `staticGenerationAsyncStorage` deposu yok; `unstable_cache`'in depo-yok dalı çalışır
+ * (bayat kayıtta yeniden hesaplar). Canlıdaki stale-while-revalidate (bayatı hemen dön + arkada yenile) ve
+ * geri çağrı içindeki fetch'lerin no-store olması burada sınanmaz — canlı "Sayfa açılış ölçümü" ile izlenir.
+ *
  * Sayfa hızı Faz 4 — sunucu tarafı paylaşımlı önbellek (spec 2026-12-22-sunucu-onbellegi, rev.2).
  * Next Data Cache (`unstable_cache`) gerçek kodla sınanır: `NEXT_RUNTIME` + sahte `globalThis.__incrementalCache`.
  * Çalıştır: npm test
@@ -110,6 +114,18 @@ describe('paylasimliOnbellek', () => {
     assert.equal(n, 1)
   })
 
+  it('Next yapılandırma hatası (Invariant revalidate) yutulmaz — yalnız "incrementalCache missing" doğrudan yola düşer', async (t) => {
+    const eski = process.env.NEXT_RUNTIME
+    process.env.NEXT_RUNTIME = 'nodejs'
+    t.after(() => { if (eski === undefined) delete process.env.NEXT_RUNTIME; else process.env.NEXT_RUNTIME = eski })
+    // Next yapılandırma hatası kurulumda eşzamanlı fırlar; sessizce önbelleksiz yola düşmez.
+    assert.throws(() => paylasimliOnbellek(async () => 'deger', 'test-revalidate-0', { saniye: 0 }), /revalidate/)
+  })
+  it('sektör ve makro okuma önbelleği 300 sn (alt katman Yahoo fetch süresiyle uyumlu)', () => {
+    assert.match(oku('lib/sektorler-okuma.ts'), /\{ saniye: 300 \}/)
+    assert.match(oku('lib/macro-service.ts'), /\{ saniye: 300 \}/)
+  })
+
   it('fn\'in kendi "Invariant" hatası yutulmaz, fn ikinci kez çağrılmaz', async (t) => {
     sahteOnbellekKur(t)
     let n = 0
@@ -165,6 +181,17 @@ describe('onbellekYasSiniriMs / onbellekBayatMi (seans kuralı ortak)', () => {
     assert.equal(onbellekBayatMi('2026-12-19T09:59:00Z', hs), true)
     assert.equal(onbellekBayatMi('bozuk', simdi), true)
     assert.equal(onbellekBayatMi(undefined, simdi), true)
+  })
+
+  it('fiyat oturmadan hesaplanan kayıt (18:30 TR) kapanış sonrası (18:50 TR) bayattır — veri denetimi D8', () => {
+    // 2026-12-21 Pazartesi: 18:30 TR = 15:30Z, 18:50 TR = 15:50Z
+    assert.equal(onbellekBayatMi('2026-12-21T15:30:00Z', new Date('2026-12-21T15:50:00Z')), true)
+    // kapanış oturduktan sonra hesaplanan kayıt 2 saat geçerli
+    assert.equal(onbellekBayatMi('2026-12-21T15:46:00Z', new Date('2026-12-21T17:00:00Z')), false)
+  })
+
+  it('sektör CDN başlığı istek anına değil hesap anına (asOf) göre seçilir', () => {
+    assert.match(oku('app/api/sectors/route.ts'), /sektorlerCacheHeader\([^;]*new Date\(govde\.asOf\)/)
   })
 })
 
@@ -246,6 +273,9 @@ describe('zaman metinleri', () => {
     const p = oku('components/new/PiyasaScreen.tsx')
     assert.match(p, /veriYasiMetni\([^)]*fetchedAt/)
     assert.match(p, /veriYasiMetni\([^)]*asOf/)
+    // Zaman satırı yalnız fiyat kartlarını kapsar: aylık faiz/enflasyon ve proxy CDS "şimdi" damgası almaz
+    assert.ok(!p.includes('Fiyatlar ve makro göstergeler'))
+    assert.match(p, /Fiyatlar · hesaplandı/)
     for (const yol of ['components/new/FonlarScreen.tsx', 'components/new/FonDetayScreen.tsx']) {
       const c = oku(yol)
       assert.match(c, /taramaZamaniMetni\([^)]*scannedAt/, yol)

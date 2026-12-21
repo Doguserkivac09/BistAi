@@ -174,7 +174,7 @@ const makroOkumaOnbellekli = paylasimliOnbellek(
     return full;
   },
   'makro-full-okuma',
-  { saniye: 60 },
+  { saniye: 300 },
 );
 
 /**

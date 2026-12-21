@@ -81,6 +81,9 @@
   (veri tarihi, örneklem seçilim nedeni, 'sorgu koşulmadı', kaldırılan yüzeyler listesi) bir kod satırına ya da kayıtlı
   bir SELECT çıktısına bağlanır. Changelog'un kaldırılan yüzeyler listesi spec'teki yüzey envanterinden üretilir.
   (ABD kaldırma PR-B, 2026-12-14: "Haziran 2026'dan kalmaydı" SELECT'siz yazılmıştı)
+- **D33 — Bayatlık sınırı kaydın üretildiği anı da sorar.** "Seans kapalı, fiyat değişmez" kuralı yalnız fiyat
+  oturduktan sonra hesaplanmış veriye uygulanır; seans içinde hesaplanan kayıt kapanıştan sonra uzun süre
+  sunulmamalı (`onbellekBayatMi`, CDN başlığı `asOf`'a göre). (Sunucu önbelleği Faz 4, 2026-12-22 veri denetimi)
 
 ## İstatistik
 

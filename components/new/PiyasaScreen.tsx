@@ -425,7 +425,7 @@ export function PiyasaScreen() {
               <div className="min-w-0 lg:flex-[1.7]">
                 {makroYasi && (
                   <p className="mb-2 text-[11px] font-medium text-t3">
-                    Fiyatlar ve makro göstergeler · veri <span className="font-mono">{makroYasi}</span>
+                    Fiyatlar · hesaplandı <span className="font-mono">{makroYasi}</span> · gecikmeli olabilir
                   </p>
                 )}
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">

@@ -54,10 +54,14 @@ export function onbellekYasSiniriMs(simdi: Date): number {
   return fiyatDegisebilir(simdi) ? 10 * 60_000 : 2 * 60 * 60_000;
 }
 
-/** Hesap anı (`asOf` / `fetchedAt`) yaş sınırını aşmış mı. Geçersiz/eksik zaman bayat sayılır. */
+/**
+ * Hesap anı (`asOf` / `fetchedAt`) yaş sınırını aşmış mı. Geçersiz/eksik zaman bayat sayılır.
+ * Fiyat oturmadan hesaplanmış kayıt, fiyat oturduktan sonra bayattır (kapanış öncesi sayı uzun yaşamasın).
+ */
 export function onbellekBayatMi(hesapAni: string | null | undefined, simdi: Date): boolean {
   const t = hesapAni ? Date.parse(hesapAni) : NaN;
   if (!Number.isFinite(t)) return true;
+  if (fiyatDegisebilir(new Date(t)) && !fiyatDegisebilir(simdi)) return true;
   return simdi.getTime() - t > onbellekYasSiniriMs(simdi);
 }
 

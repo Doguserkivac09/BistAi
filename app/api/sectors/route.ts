@@ -98,7 +98,7 @@ async function handleAllSectors(): Promise<NextResponse> {
     const govde = await tumSektorlerOkuma();
     return NextResponse.json(govde, {
       headers: {
-        'Cache-Control': sektorlerCacheHeader(Object.keys(govde.semboller).length > 0, govde.eksik.length > 0, new Date()),
+        'Cache-Control': sektorlerCacheHeader(Object.keys(govde.semboller).length > 0, govde.eksik.length > 0, new Date(govde.asOf)),
       },
     });
   } catch (err) {

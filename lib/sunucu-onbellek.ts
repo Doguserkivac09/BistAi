@@ -75,7 +75,7 @@ export function paylasimliOnbellek<T>(
         if (err.asil instanceof OnbellegeYazilmaz) return jsondanGecir(err.asil.sonuc as T);
         throw err.asil;
       }
-      if (err instanceof Error && err.message.includes('Invariant')) {
+      if (err instanceof Error && err.message.includes('incrementalCache missing')) {
         // Next önbelleği bu bağlamda yok; fn henüz çalışmadı → önbelleksiz hesapla.
         console.warn(`[sunucu-onbellek] ${anahtar}: önbellek kullanılamadı, doğrudan hesaplanıyor`);
         return dogrudan();
