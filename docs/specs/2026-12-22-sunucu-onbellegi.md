@@ -57,7 +57,7 @@ yeni bağımlılık, cron yok.
 ## Test / doğrulama
 
 Önce kırmızı: sarmalayıcı (Next yoksa doğrudan çağırır; anahtar/süre iletimi), sectors route boş sonucu
-önbelleğe yazmaz ve `asOf` önbellekteki değerdir, macro-service ve fund-runner sarmalayıcıyı kullanır.
+önbelleğe yazmaz ve `asOf` önbellekteki değerdir, macro-service okuma yolu sarmalayıcıyı kullanır (fonlar kapsam dışı).
 tsc, npm test, build. Canlı: merge sonrası "Sayfa açılış ölçümü" (soğuk ilk açılış önce/sonra).
 Risk: `unstable_cache` Next 14'te kararlı değil (ad); Next 15'e geçişte `use cache`a taşınabilir — tek sarmalayıcı bunu kolaylaştırır.
 

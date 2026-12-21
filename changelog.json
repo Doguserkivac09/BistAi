@@ -2,6 +2,17 @@
   "stage": "Pre-Alpha",
   "versions": [
     {
+      "version": "0.4.2",
+      "date": "2026-12-21",
+      "type": "patch",
+      "items": [
+        {
+          "category": "iyilestirme",
+          "text": "Piyasa ve Sektörler sayfalarının verisi sunucuda bir süre saklanıp kullanıcılar arasında paylaşılıyor; bu yüzden gördüğünüz sayılar bir süre önce hesaplanmış olabilir. Piyasa'da \"Fiyatlar · hesaplandı … · gecikmeli olabilir\" ve \"Veri … önce\", Sektörler'de \"Veri … önce\" bu hesap anını gösterir; fiyatların kendisi Yahoo Finance gecikmesiyle daha eskidir. Kapanış fiyatı oturmadan hesaplanan veri seans sonrasında tekrar hesaplanır. Fonlar ve fon detay sayfalarında son tarama zamanı yazıyor."
+        }
+      ]
+    },
+    {
       "version": "0.4.1",
       "date": "2026-12-21",
       "type": "patch",

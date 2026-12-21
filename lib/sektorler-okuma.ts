@@ -2,7 +2,7 @@
  * /api/sectors tüm-sektörler okuma yolu — hesap + paylaşımlı sunucu önbelleği
  * (spec 2026-12-22-sunucu-onbellegi, rev.2).
  *
- * Yanıt gövdesi (sectors + semboller + eksik + asOf) Next Data Cache'te 60 sn tutulur; `asOf` hesap anıdır.
+ * Yanıt gövdesi (sectors + semboller + eksik + asOf) Next Data Cache'te 300 sn tutulur; `asOf` hesap anıdır.
  * Önbelleğe yazılmaz: hiç veri yoksa, eksik sembol oranı %10'u aşıyorsa ya da makro kısmi/yedek değerliyse.
  * Önbellekteki gövde yaş sınırını aşmışsa (seans içinde 10 dk, dışında 2 saat) önbelleksiz hesaplanır.
  * Test: lib/__tests__/sunucu-onbellek.test.ts, lib/__tests__/sayfa-hizi.test.ts
