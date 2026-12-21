@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['main']
-    paths: ['.github/workflows/sayfa-acilis-olcum.yml', 'scripts/sayfa-acilis-olcum.js']
+    paths: ['.github/workflows/sayfa-acilis-olcum.yml', 'scripts/sayfa-acilis-olcum.js', 'lib/cache-headers.ts']
 permissions:
   contents: read
 concurrency:
@@ -22,6 +22,9 @@ jobs:
         run: |
           mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm install --no-audit --no-fund playwright@1
           npx playwright install --with-deps chromium
+      - name: Yeni deploy'un canlıya geçmesini bekle (push ile tetiklendiyse 6 dk)
+        if: github.event_name == 'push'
+        run: sleep 360
       - name: Ölç
         run: NODE_PATH=/tmp/pw/node_modules node scripts/sayfa-acilis-olcum.js https://bistai.vercel.app
       - name: Ölçüm noktası
