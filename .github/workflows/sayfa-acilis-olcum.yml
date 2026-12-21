@@ -1,0 +1,28 @@
+name: Sayfa açılış ölçümü
+# Spec docs/specs/2026-12-21-sayfa-hizi.md: herkese açık sayfaların gerçek tarayıcıda açılış süresi
+# (/sektorler veri gelene kadar; /makro ve /fonlar ağ sessizliğine kadar). Sayfa başına 2 ısınma + 5 ölçüm.
+# Yük testi değil, sır kullanmaz. Koşucu ABD'de: Türkiye'den süreler farklıdır, önce/sonra karşılaştırması içindir.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['main']
+    paths: ['.github/workflows/sayfa-acilis-olcum.yml', 'scripts/sayfa-acilis-olcum.js']
+permissions:
+  contents: read
+concurrency:
+  group: sayfa-acilis-olcum
+  cancel-in-progress: true
+jobs:
+  olcum:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Playwright kur (depo bağımlılıkları kurulmaz)
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm install --no-audit --no-fund playwright@1
+          npx playwright install --with-deps chromium
+      - name: Ölç
+        run: NODE_PATH=/tmp/pw/node_modules node scripts/sayfa-acilis-olcum.js https://bistai.vercel.app
+      - name: Ölçüm noktası
+        run: curl -s -m 10 https://ipinfo.io/json | python3 -c 'import sys,json; d=json.load(sys.stdin); print("runner:", d.get("city"), d.get("country"))' || true
