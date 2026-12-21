@@ -48,10 +48,10 @@ yeni bağımlılık, cron yok.
 ## Bayatlık ve dürüstlük
 
 - Data Cache süresi geçince ilk istek eski sonucu alır, arkada yenilenir. En kötü durum: seans içinde fiyat
-  verisi ≈ Data Cache 60 sn + CDN 60+300 sn + Yahoo gecikmesi; seans dışında ≈ 300 sn + CDN 300+3600 sn.
-  Uzun süre ziyaret yoksa ilk ziyaretçi bir önceki hesabı görebilir (saatler önceki). **Bu yüzden `asOf` /
-  `fetchedAt` / `scannedAt` her zaman hesap anını taşır** ve ekranlarda gösterilir (Sektörler "Veri X önce",
-  Piyasa ve Fonlar mevcut zaman bilgisi). Ekranda zaman gösterilmeyen tüketici yok mu: geliştirici listeler.
+  verisi en çok ≈ 10 dk (yaş sınırı) + CDN 60+300 sn + Yahoo gecikmesi; seans dışında ≈ 2 saat + CDN.
+  **`asOf` / `fetchedAt` her zaman hesap anını taşır** ve ekranlarda gösterilir (Sektörler, Piyasa). `/api/macro` ve
+  `/api/sectors`'un diğer tüketicileri (ViopScreen, simulasyon, ters-portfolyo) geliştirici tarafından listelenir;
+  zaman göstermeyenler envantere yazılır (bu işte ekran değişikliği yalnız Piyasa/Fonlar/Fon detay).
 - changelog metni bayatlık üst sınırını rakamla yazmaz, "zaman bilgisi hesap anını gösterir" der.
 
 ## Test / doğrulama
