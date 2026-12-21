@@ -5,9 +5,14 @@
  */
 
 import type { OHLCVCandle } from '@/types';
+import { countTradingDaysBetween } from '@/lib/time-align';
 
-/** Son mumu bu kadar takvim gününden eski sembol "eksik" sayılır (işlem durması / veri gecikmesi). */
-export const ESKI_MUM_GUN = 5;
+/**
+ * Son mumdan sonra bu kadardan FAZLA BIST işlem günü geçmişse sembol "eksik" sayılır
+ * (işlem durması / veri gecikmesi). İşlem günüyle sayılır: hafta sonu ve bayram tatilleri
+ * (lib/time-align TR_TATILLERI) bayatlık sayılmaz.
+ */
+export const ESKI_MUM_ISLEM_GUNU = 2;
 
 export interface SembolOzeti {
   change5d: number | null;
@@ -54,22 +59,22 @@ export function sembolOzeti(candles: OHLCVCandle[]): SembolOzeti {
 }
 
 /**
- * İstenen sembollerin özetleri. Verisi olmayan ya da son mumu `ESKI_MUM_GUN` takvim
- * gününden eski sembol `semboller`e girmez, `eksik`e düşer (bayat fiyat taze gibi sunulmaz).
+ * İstenen sembollerin özetleri. Verisi olmayan ya da son mumundan sonra `ESKI_MUM_ISLEM_GUNU`'nden
+ * fazla işlem günü geçmiş sembol `semboller`e girmez, `eksik`e düşer (bayat fiyat taze gibi sunulmaz).
  */
 export function sektorSembolOzetleri(
   veri: Record<string, OHLCVCandle[]>,
   istenen: readonly string[],
   simdi: Date,
 ): { semboller: Record<string, SembolOzeti>; eksik: string[] } {
-  const bugun = Date.parse(simdi.toISOString().slice(0, 10) + 'T00:00:00Z');
   const semboller: Record<string, SembolOzeti> = {};
   const eksik: string[] = [];
   for (const s of new Set(istenen)) {
     const ozet = sembolOzeti(veri[s] ?? []);
-    const sonMumZaman = ozet.sonMum ? Date.parse(ozet.sonMum + 'T00:00:00Z') : NaN;
-    const gunFarki = (bugun - sonMumZaman) / 86_400_000;
-    if (Number.isNaN(gunFarki) || gunFarki > ESKI_MUM_GUN) eksik.push(s);
+    const sonMumZaman = ozet.sonMum ? new Date(ozet.sonMum + 'T00:00:00Z') : null;
+    const bayat = !sonMumZaman || Number.isNaN(sonMumZaman.getTime())
+      || countTradingDaysBetween(sonMumZaman, simdi) > ESKI_MUM_ISLEM_GUNU;
+    if (bayat) eksik.push(s);
     else semboller[s] = ozet;
   }
   return { semboller, eksik };

@@ -17,7 +17,7 @@ import {
   MACRO_CACHE_CONTROL,
   FONLAR_CACHE_CONTROL,
 } from '../cache-headers'
-import { getPeriodReturn, getLastPrice, sembolOzeti, sektorSembolOzetleri, ESKI_MUM_GUN } from '../sector-returns'
+import { getPeriodReturn, getLastPrice, sembolOzeti, sektorSembolOzetleri, ESKI_MUM_ISLEM_GUNU } from '../sector-returns'
 import { sinirliParalel } from '../havuz'
 import type { OHLCVCandle } from '@/types'
 
@@ -132,17 +132,22 @@ describe('sector-returns (B) — istemciden taşınan getiri hesabı', () => {
     assert.equal(o.sonMum, '2026-12-18')
     assert.deepEqual(sembolOzeti([]), { change5d: null, change20d: null, change60d: null, lastPrice: null, sonMum: null })
   })
-  it(`sektorSembolOzetleri: veri yok veya son mum ${ESKI_MUM_GUN} takvim gününden eski → eksik`, () => {
-    assert.equal(ESKI_MUM_GUN, 5)
-    const simdi = new Date('2026-12-21T09:00:00Z')
+  it(`sektorSembolOzetleri: veri yok veya son mumdan sonra ${ESKI_MUM_ISLEM_GUNU}'den fazla BIST işlem günü geçmiş → eksik`, () => {
+    assert.equal(ESKI_MUM_ISLEM_GUNU, 2)
+    const simdi = new Date('2026-12-21T09:00:00Z') // Pazartesi 12:00 TR
     const r = sektorSembolOzetleri(
-      { TAZE: mumlar(80, '2026-12-18'), SINIR: mumlar(80, '2026-12-16'), ESKI: mumlar(80, '2026-12-15'), BOS: [] },
+      { TAZE: mumlar(80, '2026-12-18'), SINIR: mumlar(80, '2026-12-17'), ESKI: mumlar(80, '2026-12-16'), BOS: [] },
       ['TAZE', 'SINIR', 'ESKI', 'BOS', 'HIC'],
       simdi,
     )
     assert.deepEqual(Object.keys(r.semboller).sort(), ['SINIR', 'TAZE'])
     assert.deepEqual(r.eksik.sort(), ['BOS', 'ESKI', 'HIC'])
     assert.equal(r.semboller.TAZE!.sonMum, '2026-12-18')
+  })
+  it('uzun bayram tatili sonrası ilk gün semboller eksik sayılmaz (Kurban 2026: son mum 26 Mayıs, açılış 1 Haziran)', () => {
+    const r = sektorSembolOzetleri({ THYAO: mumlar(80, '2026-05-26') }, ['THYAO'], new Date('2026-06-01T08:00:00Z'))
+    assert.deepEqual(r.eksik, [])
+    assert.ok(r.semboller.THYAO)
   })
   it('istemcide kopya kalmadı; 61 /api/ohlcv isteği ve ölü candlesBySymbol kalktı', () => {
     const c = oku('app/sektorler/SektorlerClient.tsx')

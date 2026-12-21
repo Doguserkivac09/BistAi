@@ -24,7 +24,7 @@ Tarih: 2026-12-21 · Durum: rev.2 (müdür DÜZELT'leri işlendi; kullanıcı y�
 - **B. Yeni uç YOK — `/api/sectors` yanıtı genişler:** `handleAllSectors` zaten aynı 61 temsilci hisseyi
   `fetchOHLCV(s,120)` ile çekiyor. Yanıta `asOf` (yanıtın üretildiği an, ISO), `semboller`
   (`{[sembol]: {change5d, change20d, change60d, lastPrice, sonMum}}`) ve `eksik: string[]` eklenir.
-  Son mumu 5 takvim gününden eski olan sembol `eksik`e düşer (işlem durması / veri gecikmesi).
+  Son mumundan sonra 2'den fazla BIST işlem günü geçmiş sembol `eksik`e düşer (işlem durması / veri gecikmesi; hafta sonu ve bayram sayılmaz).
   `getPeriodReturn`/`getLastPrice` istemciden `lib/sector-returns.ts`'e taşınır (tek kaynak), `fetchSectorData`
   eşzamanlılık sınırı 8 ile çalışır. Başlık: `eksik` boşsa A'daki seans kuralıyla aynı; `eksik` doluysa
   `public, s-maxage=60` (swr yok); hiç veri yoksa `no-store`. Sayfa 61+1 istek yerine yalnız `/api/sectors` çağırır;
