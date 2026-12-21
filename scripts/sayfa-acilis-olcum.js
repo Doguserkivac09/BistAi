@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
 
 const TABAN = process.argv[2] || 'https://bistai.vercel.app';
 const SAYFALAR = [
-  // isaret: sayfa "veri geldi" dediğinde görünen metin; yoksa ağ sessizliği beklenir
+  // isaret: sayfa "veri geldi" dediğinde görünen metin; yoksa süre = yükleme ve son API yanıtının bitişi
   { yol: '/sektorler', isaret: 'text=/sektör yükselişte/' },
   { yol: '/makro', isaret: null },
   { yol: '/fonlar', isaret: null },
@@ -39,16 +39,22 @@ async function apiDokumu(yanitlar) {
       const bag = await tarayici.newContext({ viewport: { width: 1440, height: 900 } });
       const sayfa = await bag.newPage();
       const apiYanitlari = [];
+      let sonApiBitis = 0;
+      let yuklendi = 0;
       sayfa.on('response', (r) => { if (r.url().includes('/api/')) apiYanitlari.push(r); });
+      sayfa.on('requestfinished', (r) => { if (r.url().includes('/api/')) sonApiBitis = Date.now(); });
       const t0 = Date.now();
       let durum = 'tamam';
       let htmlYanit = null;
       try {
         htmlYanit = await sayfa.goto(TABAN + s.yol, { waitUntil: 'load', timeout: 60000 });
+        yuklendi = Date.now();
         if (s.isaret) await sayfa.locator(s.isaret).first().waitFor({ timeout: 60000 });
         else await sayfa.waitForLoadState('networkidle', { timeout: 60000 });
       } catch (e) { durum = 'zaman_asimi'; }
-      const ms = Date.now() - t0;
+      // İşaretli sayfa: işaret görünene kadar. İşaretsiz: sayfa yüklendi + son API yanıtı bitti
+      // (ağ sessizliğinin 500 ms bekleme payı süreye katılmaz).
+      const ms = s.isaret ? Date.now() - t0 : Math.max(yuklendi, sonApiBitis) - t0;
       const nav = await sayfa.evaluate(() => {
         const n = performance.getEntriesByType('navigation')[0];
         const js = performance.getEntriesByType('resource').filter((r) => r.initiatorType === 'script' || r.name.endsWith('.js'));

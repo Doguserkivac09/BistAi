@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { checkRateLimit, getClientIP } from '@/lib/rate-limit';
 import { getMacroFull, formatMacroResponse } from '@/lib/macro-service';
-import { MACRO_CACHE_CONTROL, ONBELLEK_YOK } from '@/lib/cache-headers';
+import { MACRO_CACHE_CONTROL, MACRO_GECMIS_CACHE_CONTROL, ONBELLEK_YOK } from '@/lib/cache-headers';
 
 // Route response'u statik cache'lenmesin — her istek taze makro skoru döner
 // (alt katman cache'leri: macro-service 30s, Yahoo 5dk, FRED 30dk, TCMB 15dk)
@@ -101,7 +101,7 @@ async function handleHistoryRequest(request: NextRequest): Promise<NextResponse>
       history: data ?? [],
       period: `${limit} gün`,
       count: data?.length ?? 0,
-    });
+    }, { headers: { 'Cache-Control': MACRO_GECMIS_CACHE_CONTROL } });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Bilinmeyen hata';
     console.error('[api/macro/history] Hata:', message);
