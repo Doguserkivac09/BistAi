@@ -73,3 +73,5 @@ Risk: `unstable_cache` Next 14'te kararlı değil (ad); Next 15'e geçişte `use
 - Zaman göstermeyen tüketiciler: ViopScreen (bakımda), `app/simulasyon/page.tsx`, `app/ters-portfolyo/page.tsx`;
   `lib/api-client.ts` `fetchMacroSnapshot`/`fetchSectorMomentums` kullanılmıyor.
 - Fon yanıtını küçültme (2 MB sınırı; ayrı iş).
+- **Kullanıcı bildirimi (2026-12-21):** Portföyüm sayfası (canlıda, Faz 4 sonrası) yavaş açılıyor. Henüz ölçülmedi;
+  sonraki hız işinde önce "Sayfa açılış ölçümü" ile (oturumlu sayfa: E2E hesabı veya preview) nereye zaman gittiği bulunacak.
