@@ -36,7 +36,7 @@ jobs:
         run: |
           for t in 1 2 3; do
             echo "== tur $t"; bash scripts/hiz-olcum.sh https://bistai.vercel.app "${GITHUB_RUN_ID}t$t" | tee -a /tmp/olcum.txt
-            [ $t -lt 3 ] && sleep 240
+            if [ $t -lt 3 ]; then sleep 240; fi
           done
       - name: Özet (fonksiyonun çalıştığı istekler; ortanca ttfb ms)
         run: |
