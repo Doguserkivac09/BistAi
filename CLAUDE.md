@@ -113,7 +113,7 @@ Temel analiz yığını (Piotroski/Altman/Beneish/DuPont, peer, GARP) · Uzun va
 Haber etkisi (event-study) · Telegram yama notu (`/api/changelog/latest`) · TradingView→Telegram köprüsü.
 
 **Bilinen veri sınırları:** KAP bot korumalı (aşılmaz) · TCMB EVDS ölü (TR makro: TradingEconomics) ·
-CDS ücretsiz kaynak yok (proxy etiketli) · yabancı takas ücretsiz kaynak yok.
+CDS ücretsiz kaynak yok (proxy etiketli) · takas/AKD ücretsiz kaynak yok (1 Oca 2025'ten beri BIST lisanslı, kullanıcı başı; tahmini sabit maliyet yılda ~200 bin–1 milyon TL+; spec `docs/specs/2026-12-22-takas-verisi.md`, kullanıcı kararı: şimdilik yok). Hisse Detay kartı "Sahiplik yapısı (Yahoo)" (takas değildir).
 
 **Ajanlı geliştirme kuruluşu (2026-12-13):** ✅ ilkeler, 10 ajan, CI, ilke testi, pilot envanterler.
 **D-1 ön kapı (2026-12-13):** ✅ eski landing + `/api/ticker` silindi; giriş/kayıt/karşılama vaatleri tek kaynak (`lib/on-kapi-metinleri.ts`), getiri rakamları ve okunmayan seçim için "AI kişiselleştirme" vaadi kalktı; Profil risk profili kayıttan.

@@ -63,7 +63,7 @@ export function SahiplikKartiGorunum({ durum }: { durum: PanelDurumu<YahooFundam
   );
 }
 
-export function TakasKarti({ sembol }: Props) {
+export function SahiplikKarti({ sembol }: Props) {
   const [durum, setDurum] = useState<PanelDurumu<YahooFundamentals>>({ tur: 'yukleniyor' });
 
   useEffect(() => {

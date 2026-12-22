@@ -35,7 +35,7 @@ import { toast } from 'sonner';
 import type { HisseAnalizResponse } from '@/app/api/hisse-analiz/route';
 import { TemelAnalizKarti } from '@/components/TemelAnalizKarti';
 import { InvestableScoreCard } from '@/components/InvestableScoreCard';
-import { TakasKarti } from '@/components/TakasKarti';
+import { SahiplikKarti } from '@/components/SahiplikKarti';
 import FinansalSaglik from '@/components/FinansalSaglik';
 import PeerDegerleme from '@/components/PeerDegerleme';
 import GelecekGorunumu from '@/components/GelecekGorunumu';
@@ -1581,7 +1581,7 @@ export function HisseDetailClient({ sembol, isInWatchlist, savedSignalTypes, hid
                 <PeerDegerleme sembol={sembol} />
                 <GelecekGorunumu sembol={sembol} />
                 {/* Sahiplik yapısı (Yahoo) — takas verisi değil; başlık ve not kartın içinde */}
-                <TakasKarti sembol={sembol} />
+                <SahiplikKarti sembol={sembol} />
                 </>)}
               </div>
             )}

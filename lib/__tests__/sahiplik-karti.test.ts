@@ -22,7 +22,7 @@ import {
   SAHIPLIK_TARIH_YOK,
   sahiplikSatirlari,
 } from '../sahiplik-yapisi'
-import { SahiplikKartiGorunum } from '../../components/TakasKarti'
+import { SahiplikKartiGorunum } from '../../components/SahiplikKarti'
 
 ;(globalThis as { React?: typeof React }).React = React
 
@@ -62,7 +62,8 @@ describe('sahiplik yapısı — metinler (tek kaynak)', () => {
     assert.match(SAHIPLIK_NOTU, /Takas verisi değildir/)
     assert.match(SAHIPLIK_NOTU, /Borsa İstanbul lisanslı ve ücretlidir/)
     assert.match(SAHIPLIK_NOTU, /Kurumsal pay yabancı payı anlamına gelmez/)
-    assert.equal(SAHIPLIK_TARIH_YOK, 'tarih bilgisi yok')
+    assert.equal(SAHIPLIK_TARIH_YOK, 'tarih bilgisi yok — güncel olmayabilir')
+    assert.match(SAHIPLIK_NOTU, /bildirimlerden derlediği/)
   })
 })
 
@@ -95,7 +96,7 @@ describe('sahiplik yapısı — kart görünümü', () => {
     assert.match(t, /Takas verisi değildir/)
     assert.match(t, /%62,0/)
     assert.match(t, /%12,0/)
-    assert.match(t, /Kaynak: Yahoo Finance · tarih bilgisi yok/)
+    assert.match(t, /Kaynak: Yahoo Finance · tarih bilgisi yok — güncel olmayabilir/)
     assert.doesNotMatch(t, /9[.,]1/)
     for (const y of YASAK) assert.doesNotMatch(t, y, String(y))
   })
@@ -118,7 +119,7 @@ describe('sahiplik yapısı — kart görünümü', () => {
 
 describe('sahiplik yapısı — kaynak taraması', () => {
   it('kart dosyasında hüküm metni, eşik rengi ve shortRatio yok', () => {
-    const src = oku('components/TakasKarti.tsx')
+    const src = oku('components/SahiplikKarti.tsx')
     for (const y of YASAK) assert.doesNotMatch(src, y, String(y))
     assert.doesNotMatch(src, /shortRatio/)
     assert.doesNotMatch(src, /emerald|red-400|orange-|amber-/)

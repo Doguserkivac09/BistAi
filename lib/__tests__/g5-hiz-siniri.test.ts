@@ -273,12 +273,12 @@ describe('MTF bileşenleri: 400/429\'da çökme yok, metin var (kabul 9)', () =>
     })
   }
   it('tüketiciler yanıtı panelYanitiOku ile okuyor (r.ok kontrolsüz .json() yok)', () => {
-    for (const yol of ['components/MtfSinyalTablosu.tsx', 'components/new/HisseDetayScreen.tsx', 'components/TemelAnalizKarti.tsx', 'components/TakasKarti.tsx']) {
+    for (const yol of ['components/MtfSinyalTablosu.tsx', 'components/new/HisseDetayScreen.tsx', 'components/TemelAnalizKarti.tsx', 'components/SahiplikKarti.tsx']) {
       assert.match(oku(yol), /panelYanitiOku(<[^>]*>)?\(/, yol)
     }
   })
   it('fundamentals tüketicileri evren dışında ortak metni gösteriyor', () => {
-    for (const yol of ['components/new/HisseDetayScreen.tsx', 'components/TemelAnalizKarti.tsx', 'components/TakasKarti.tsx']) {
+    for (const yol of ['components/new/HisseDetayScreen.tsx', 'components/TemelAnalizKarti.tsx', 'components/SahiplikKarti.tsx']) {
       assert.match(oku(yol), /LISTE_DISI_METNI/, yol)
     }
   })

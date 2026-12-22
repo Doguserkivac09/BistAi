@@ -2,6 +2,17 @@
   "stage": "Pre-Alpha",
   "versions": [
     {
+      "version": "0.5.1",
+      "date": "2026-12-22",
+      "type": "patch",
+      "items": [
+        {
+          "category": "duzeltme",
+          "text": "Hisse detaydaki \"Yabancı Yatırımcı Analizi\" kartı \"Sahiplik yapısı (Yahoo)\" oldu. Bu kart takas verisi göstermiyordu: Yahoo'nun kurumsal ve içeriden pay sayılarıdır ve kurumsal pay yabancı payı anlamına gelmez. Ölçülmemiş \"Güçlü Kurumsal İlgi\" gibi yorumlar ve Borsa İstanbul'da anlamı olmayan açığa satış oranı kaldırıldı; veri yoksa ya da alınamadıysa kart artık bunu yazıyor."
+        }
+      ]
+    },
+    {
       "version": "0.5.0",
       "date": "2026-12-22",
       "type": "minor",

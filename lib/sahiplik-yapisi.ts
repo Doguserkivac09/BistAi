@@ -14,9 +14,10 @@ import type { YahooFundamentals } from '@/lib/yahoo-fundamentals';
 export const SAHIPLIK_BASLIK = 'Sahiplik yapısı (Yahoo)';
 export const SAHIPLIK_NOTU =
   'Takas verisi değildir; takas/AKD verisi Borsa İstanbul lisanslı ve ücretlidir. ' +
-  'Kurumsal pay yabancı payı anlamına gelmez.';
+  'Kurumsal pay yabancı payı anlamına gelmez. Sayılar Yahoo\'nun bildirimlerden derlediği kurum ve ' +
+  'yönetici/ana ortak paylarıdır; BIST kapsamı eksik olabilir.';
 export const SAHIPLIK_VERI_YOK = 'Sahiplik verisi yok.';
-export const SAHIPLIK_TARIH_YOK = 'tarih bilgisi yok';
+export const SAHIPLIK_TARIH_YOK = 'tarih bilgisi yok — güncel olmayabilir';
 export const SAHIPLIK_KAYNAK = `Kaynak: Yahoo Finance · ${SAHIPLIK_TARIH_YOK}`;
 
 export interface SahiplikSatiri {
