@@ -11,7 +11,7 @@ export interface HaberKaydi {
   gkg_damga: string | null
   baslik_hash: string
   /**
-   * Gizli AI girdisi; anon'a GRANT edilmez, 30 gün sonra NULL'lanır. Yalnız resmi akışta ve şartı okunup uygun bulunan
+   * Gizli AI girdisi; anon'a GRANT edilmez, saklama süresi dolunca NULL'lanır (GDELT 30, resmi 365 gün; saklama.ts). Yalnız resmi akışta ve şartı okunup uygun bulunan
    * (`okundu_uygun`) yayında dolu; şartı okunamayan yayında NULL (kullanıcı kararı 2026-12-20, BM-1).
    */
   baslik_ai_girdisi: string | null

@@ -69,7 +69,7 @@ const DIGER_GRUPLAR: Array<{ title: string; items: DigerItem[] }> = [
     items: [
       { href: '/bilanco-tarama', label: 'Bilanço Kalitesi', desc: 'Kâr kalitesi ve risk taraması' },
       { href: '/fonlar', label: 'Fon Analizi', desc: 'TEFAS ve BES karşılaştırma' },
-      { href: '/makro', label: 'Sektör Analizi', desc: 'Sektör karşılaştırma' },
+      { href: '/makro?tab=sektorler', label: 'Sektör Analizi', desc: 'Sektör karşılaştırma' },
       { href: '/tarama', label: 'Hisse Tarama', desc: 'Kendi kriterinle ara' },
     ],
   },

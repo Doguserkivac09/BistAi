@@ -272,6 +272,10 @@ yalnız SELECT verilir:
 **Saklama (temizliği `topla` yapar, testli):** hikâyeye bağlı olmayan haber **30 gün** sonra silinir · hikâyeye bağlı
 haberde `baslik_ai_girdisi` **30 gün** sonra NULL'lanır (URL, yayıncı, zaman, AI satırı kalır) · `dunya_gkg_dosyalari` 30
 gün · reddedilen bağlantı 90 gün · koşu satırı 180 gün.
+**Değişiklik — resmi kayıt 365 gün (kullanıcı, 2026-12-22; piyasa spec `2026-12-22-piyasa-buyuk-resim.md` B3a):**
+`kaynak_turu='resmi'` satırlarda silme ve `baslik_ai_girdisi` NULL'lama sınırı **365 gün** (`SAKLAMA_GUN_RESMI`); GDELT/yayıncı
+30 gün kalır. `topla` resmi akış süzgeci 365 günden eski öğeyi kaydetmez (akış durumu `eski` = tüm öğeler 365 günden eski).
+Temizlik iki ayrı sorgu (GDELT/yayıncı ve resmi), her biri kendi 2000'lik penceresiyle; migration yok.
 **DB boyutu (YM-not):** DB 378/500 MB. Saklanan yalnız tanınmış + resmi satırlardır; günlük adet ölçülmedi. Faz 1a'nın 7.
 gününde `pg_total_relation_size` ile tablo boyutları ölçülür ve spec'e yazılır; 30 gün projeksiyonu 30 MB'ı aşarsa
 kullanıcıya sorulur.
@@ -730,7 +734,8 @@ Bu sayfa nasıl çalışır ▸   [YasalFeragat]   Veri: GDELT Project ↗ · Fe
     → red; **çok girişli**, şifreli, ZIP64, bit-3 → red. 10 MB'ı aşan indirme akış sırasında kesilir. En son dosyada MD5
     uyuşmazsa dosya işlenmez, `deneme+1`.
 16. **Saklama:** 31 günlük hikâyesiz haber silinir; 31 günlük hikâyeli haberin `baslik_ai_girdisi` NULL olur, satır ve AI
-    satırı kalır; 29 günlük haber değişmez.
+    satırı kalır; 29 günlük haber değişmez. *(2026-12-22, piyasa spec B3a: bu kural GDELT/yayıncı içindir; resmi kayıtta
+    sınır 365 gün — 31 ve 364 günlük resmi kalır, 366 günlük resmi silinir, 31 günlük hikâyeli resmi satırın başlığı NULL'lanmaz.)*
 17. **Ekran:** `/makro/dunya` açık ve koyu temada çalışır. B11 notu, Türkçe kapsam notu, "✦ AI özeti", "Türkçe kaynak: k/N",
     "dayanak: N tanınmış kaynak", GDELT atfı + link, `YasalFeragat` görünür. Sayfa HTML'inde fixture'daki üçüncü taraf
     başlık metni **geçmez**; resmi başlık "resmi kurum yayını · EN" etiketiyle geçer. `javascript:` URL'li haber linksiz

@@ -438,7 +438,7 @@ export function BugunScreen() {
 
   const ivme = (
     <div>
-      <Baslik sag={<Baglanti href="/makro">Sektörler →</Baglanti>}>Bugün ivme kazananlar</Baslik>
+      <Baslik sag={<Baglanti href="/makro?tab=sektorler">Sektörler →</Baglanti>}>Bugün ivme kazananlar</Baslik>
       {!ozet ? <Iskelet h={230} /> : ozet.movers.length === 0 ? (
         <Kart className="px-4 py-5 text-[12px] font-medium text-t2">Bugün yükselen likit hisse yok.</Kart>
       ) : satirListesi(ozet.movers, (m) => (m.relVol5 != null ? `${fmt(m.relVol5, 1)}x hacim` : '—'))}
@@ -454,7 +454,7 @@ export function BugunScreen() {
 
   const sektorler = (
     <div>
-      <Baslik sag={<Baglanti href="/makro">Sektör analizi →</Baglanti>}>Sektör performansı</Baslik>
+      <Baslik sag={<Baglanti href="/makro?tab=sektorler">Sektör analizi →</Baglanti>}>Sektör performansı</Baslik>
       {!ozet ? <Iskelet h={240} /> : ozet.sectors.length === 0 ? null : (
         <Kart className="flex flex-col gap-[11px] px-4 py-3.5">
           {ozet.sectors.map((s) => (

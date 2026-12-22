@@ -19,7 +19,7 @@ export default function ViopPage() {
         aciklama="Vadeli işlem analizini gözden geçiriyoruz. Kaldıraçlı ürünlerde sunumun daha dikkatli olması gerektiğine karar verdik; bölüm hazır olduğunda geri açılacak."
         alternatifler={[
           { href: '/fonlar', label: 'Fonlar', not: 'risk-ayarlı karşılaştırma' },
-          { href: '/makro', label: 'Piyasa', not: 'sektör · emtia · gündem' },
+          { href: '/makro', label: 'Piyasa', not: 'büyük resim · emtia · sektör · gündem' },
           { href: '/bugun', label: 'Bugün', not: 'genel görünüm' },
         ]}
       />

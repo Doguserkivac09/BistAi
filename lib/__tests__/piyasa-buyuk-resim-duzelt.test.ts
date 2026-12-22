@@ -6,13 +6,13 @@
  */
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import React, { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
 import { okumaYaniti, kartHaberleri, type HaberSatiri, type ResmiAciklama } from '../dunya-gundemi/okuma'
-import { KART_HABER_GUN, KART_HABER_SATIR } from '../dunya-gundemi/sabitler'
+import { KART_HABER_GUN, KART_HABER_SATIR, KART_ILGILI_GUN } from '../dunya-gundemi/sabitler'
 import { konuBaglantisi } from '../dunya-gundemi/konu-kart'
 import { konular } from '../dunya-gundemi/olay-turu'
 import { fiyatDurumu } from '../piyasa/fiyat-durumu'
@@ -22,7 +22,12 @@ import { IlgiliResmiHaber } from '../../components/new/piyasa/IlgiliResmiHaber'
 ;(globalThis as { React?: typeof React }).React = React
 
 const KOK = join(__dirname, '..', '..')
-const metin = (html: string) => html.replace(/<[^>]+>/g, '')
+
+/** PiyasaScreen Faz 1b'de bölündü (spec B8, kabul 13): metinler sekme dosyalarına taşındı; kaynak testleri aileyi okur. */
+const piyasaAilesi = () =>
+  [join(KOK, 'components', 'new', 'PiyasaScreen.tsx'), ...readdirSync(join(KOK, 'components', 'new', 'piyasa')).filter((f) => f.endsWith('.tsx')).map((f) => join(KOK, 'components', 'new', 'piyasa', f))]
+    .map((f) => readFileSync(f, 'utf8')).join('\n')
+const metin = (html: string) => html.replace(/<[^>]+>/g, '').replace(/&#x27;/g, "'")
 const SIMDI = new Date('2026-12-20T14:00:00Z')
 const saatOnce = (s: number) => new Date(SIMDI.getTime() - s * 3600_000).toISOString()
 const satir = (id: string, kimlik: string, baslik: string, saat: number): HaberSatiri => ({
@@ -42,11 +47,13 @@ describe('1: kart haberleri kesmeden önce seçilir (D6/D12)', () => {
     assert.ok(!y.resmi.some((r) => r.id === 'eia-eski'))
     assert.ok(y.kartHaberleri)
     assert.deepEqual(y.kartHaberleri!.kartlar.brent.map((r) => r.id), ['eia-eski'])
-    assert.equal(y.kartHaberleri!.pencereGun, KART_HABER_GUN)
+    // Faz 1b (B3a): pencereGun yerine taranan en eski kayıt (kart penceresi 90 güne kırpılmış).
+    assert.equal(y.kartHaberleri!.enEski, eski.haber_zamani)
     assert.equal(y.kartHaberleri!.sinir, null)
   })
-  it('pencere açıkça sabit (90 gün); dışındaki kayıt alınmaz', () => {
-    assert.equal(KART_HABER_GUN, 90)
+  it('kart penceresi açıkça sabit (90 gün; sorgu geri bakışı 365); dışındaki kayıt alınmaz', () => {
+    assert.equal(KART_ILGILI_GUN, 90)
+    assert.equal(KART_HABER_GUN, 365)
     const k = kartHaberleri([satir('cok-eski', 'eia', 'Crude oil inventories', 24 * 91)], SIMDI)
     assert.deepEqual(k.kartlar.brent, [])
   })
@@ -68,10 +75,10 @@ describe('1: kart haberleri kesmeden önce seçilir (D6/D12)', () => {
   })
 
   const hazir = (haberler: ResmiAciklama[], sinir: { kayit: number; enEski: string } | null = null) =>
-    metin(renderToStaticMarkup(createElement(IlgiliResmiHaber, { haberler, durum: 'hazir', bayat: false, pencereGun: KART_HABER_GUN, sinir, simdi: SIMDI.getTime() })))
-  it('boş metin taranan pencereyi söyler', () => {
+    metin(renderToStaticMarkup(createElement(IlgiliResmiHaber, { haberler, durum: 'hazir', bayat: false, enEski: saatOnce(24 * 30), sinir, simdi: SIMDI.getTime() })))
+  it('boş metin taranan pencereyi söyler (Faz 1b: gerçek en eski kayıttan, B3a)', () => {
     const t = hazir([])
-    assert.match(t, /İlgili resmi haber yok \(son 90 gün tarandı\) · yalnız Fed, ECB, Avrupa Komisyonu ve EIA yayınlarına bakılır/)
+    assert.match(t, /İlgili resmi haber yok \(20 Kasım 2026'dan bu yana kaydedilen yayınlar tarandı\) · yalnız Fed, ECB, Avrupa Komisyonu ve EIA yayınlarına bakılır/)
   })
   it('satır sınırına takıldıysa "yok" demez, "son N kayıtta yok" der', () => {
     const t = hazir([], { kayit: 1000, enEski: saatOnce(24 * 30) })
@@ -119,7 +126,7 @@ describe('2: fiyat durumu nötr, gerçek pencere', () => {
     assert.equal(fiyatDurumu(seri.slice(0, 5)), null)
   })
   it('PiyasaScreen: yeşil/kırmızı ve extrabold rozet yok; fiyatDurumu kullanılır', () => {
-    const k = readFileSync(join(KOK, 'components/new/PiyasaScreen.tsx'), 'utf8')
+    const k = piyasaAilesi()
     assert.ok(!k.includes('Dönem ort.'))
     assert.ok(!k.includes('trendVerdict'))
     assert.ok(!k.includes('tv.color'))
@@ -147,7 +154,7 @@ describe('3–6', () => {
     assert.match(t, /konu eşleşmesi; fiyat etkisi ölçülmedi/)
   })
   it('6: PiyasaScreen ulaşılmaz bestSector.reasoning dalını içermez', () => {
-    const k = readFileSync(join(KOK, 'components/new/PiyasaScreen.tsx'), 'utf8')
+    const k = piyasaAilesi()
     assert.ok(!k.includes('bestSector.reasoning'))
   })
 })

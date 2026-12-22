@@ -3,14 +3,15 @@
 /**
  * Dünya Gündemi (spec docs/specs/2026-12-20-dunya-gundemi.md, Faz 1a) — Piyasa hub'ının "Dünya" sekmesi.
  * Faz 1a: yalnız resmi akış listesi + parça bazlı tazelik + iki sabit not + "Nasıl çalışır" sayaçları. AI yok,
- * hikâye yok. Veri: /api/dunya-gundemi (çerezsiz anon okuma; yayıncı başlıkları API'de de yok).
+ * hikâye yok. Piyasa Faz 1b (spec 2026-12-22-piyasa-buyuk-resim B2(b)): 7 günlük düz liste yerine iki liste (yayın türüne
+ * göre, konuya göre), pencere okunan en eski kayıttan. Veri: /api/dunya-gundemi (çerezsiz anon okuma; yayıncı başlıkları API'de de yok).
  */
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import YasalFeragat from './YasalFeragat';
 import { PiyasaSekmeleri } from './PiyasaSekmeleri';
-import { ResmiAciklamalar } from './dunya/ResmiAciklamalar';
+import { DunyaListeleri } from './dunya/DunyaListeleri';
 import { NasilCalisir } from './dunya/NasilCalisir';
 import { DurumSatiri } from './dunya/DurumSatiri';
 import { KAPSAM_NOTU, TURK_BASINI_NOTU } from './dunya/metinler';
@@ -69,7 +70,9 @@ export function DunyaGundemiScreen() {
         {TURK_BASINI_NOTU} <Link href="/makro?tab=gundem" className="font-semibold text-ink underline-offset-2 hover:underline">→ Gündem sekmesi</Link>
       </Not>
 
-      {!yukleniyor && !hata && veri && <ResmiAciklamalar liste={veri.resmi} veriVar={veri.tazelik.kaynaklar.zaman !== null} sonGuncelleme={veri.tazelik.kaynaklar.zaman} bayat={veri.tazelik.kaynaklar.bayat} />}
+      {!yukleniyor && !hata && veri && (
+        <DunyaListeleri durum="hazir" gundem={veri.gundem} gorunum="tam" veriVar={veri.tazelik.kaynaklar.zaman !== null} bayat={veri.tazelik.kaynaklar.bayat} />
+      )}
 
       <NasilCalisir sayaclar={veri?.sayaclar ?? null} olcum={veri?.olcum ?? null} />
 

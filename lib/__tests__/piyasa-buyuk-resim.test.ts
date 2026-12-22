@@ -20,6 +20,11 @@ import { IlgiliResmiHaber } from '../../components/new/piyasa/IlgiliResmiHaber'
 ;(globalThis as { React?: typeof React }).React = React
 
 const KOK = join(__dirname, '..', '..')
+
+/** PiyasaScreen Faz 1b'de bölündü (spec B8, kabul 13): metinler sekme dosyalarına taşındı; kaynak testleri aileyi okur. */
+const piyasaAilesi = () =>
+  [join(KOK, 'components', 'new', 'PiyasaScreen.tsx'), ...readdirSync(join(KOK, 'components', 'new', 'piyasa')).filter((f) => f.endsWith('.tsx')).map((f) => join(KOK, 'components', 'new', 'piyasa', f))]
+    .map((f) => readFileSync(f, 'utf8')).join('\n')
 const metin = (html: string) => html.replace(/<[^>]+>/g, '')
 
 const FIXTURE = join(__dirname, 'fixtures', 'dunya-rss')
@@ -211,7 +216,7 @@ describe('Dünya kartında nötr konu rozeti', () => {
 })
 
 describe('PiyasaScreen D-5 metinleri (kabul 6–7)', () => {
-  const kaynak = readFileSync(join(KOK, 'components', 'new', 'PiyasaScreen.tsx'), 'utf8')
+  const kaynak = piyasaAilesi()
   it('yasak etiketler yok', () => {
     for (const y of ['Güçlü Pozitif', "'Pozitif'", 'Zayıf', 'Risk-On', 'Risk-Off', 'Para girişi', 'Para çıkışı']) assert.ok(!kaynak.includes(y), y)
   })

@@ -6,7 +6,7 @@ import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 
 import { bayatKapat, KUYRUK_TAVANI } from '../dunya-gundemi/kuyruk'
-import { saklamaPlani, SAKLAMA_GUN } from '../dunya-gundemi/saklama'
+import { saklamaPlani, saklamaSiniri, SAKLAMA_GUN, SAKLAMA_GUN_RESMI } from '../dunya-gundemi/saklama'
 import { kaynakDurumuYaz, bosGkgSayaclari, devreKesikMi, kilitSonucu, RESMI_DURUM_KODLARI } from '../dunya-gundemi/durum'
 
 const simdi = new Date('2026-12-20T12:00:00Z')
@@ -44,6 +44,31 @@ describe('saklamaPlani (kabul 16)', () => {
     ], simdi)
     assert.equal(SAKLAMA_GUN, 30)
     assert.deepEqual(p, { sil: ['sil'], nullla: ['null'] })
+  })
+})
+
+describe('saklama — resmi kayıt 365 gün (piyasa spec B3a, kullanıcı kararı 2026-12-22)', () => {
+  const gun = (g: number) => saatOnce(g * 24)
+  it('sınırlar: resmi 365, diğer 30 gün', () => {
+    assert.equal(SAKLAMA_GUN_RESMI, 365)
+    assert.equal(saklamaSiniri(simdi, 'resmi'), new Date(simdi.getTime() - 365 * 86_400_000).toISOString())
+    assert.equal(saklamaSiniri(simdi, 'diger'), new Date(simdi.getTime() - 30 * 86_400_000).toISOString())
+  })
+  it('31 günlük hikâyesiz GDELT silinir; 31 ve 364 günlük resmi kalır; 366 günlük resmi silinir', () => {
+    const p = saklamaPlani([
+      { id: 'gdelt31', haber_zamani: gun(31), bagli: false, baslik_var: true },
+      { id: 'resmi31', haber_zamani: gun(31), bagli: false, baslik_var: true, resmi: true },
+      { id: 'resmi364', haber_zamani: gun(364), bagli: false, baslik_var: true, resmi: true },
+      { id: 'resmi366', haber_zamani: gun(366), bagli: false, baslik_var: true, resmi: true },
+    ], simdi)
+    assert.deepEqual(p.sil, ['gdelt31', 'resmi366'])
+  })
+  it('hikâyeye bağlı resmi satırın başlığı 31. günde NULL\'lanmaz, 366. günde NULL\'lanır', () => {
+    const p = saklamaPlani([
+      { id: 'b31', haber_zamani: gun(31), bagli: true, baslik_var: true, resmi: true },
+      { id: 'b366', haber_zamani: gun(366), bagli: true, baslik_var: true, resmi: true },
+    ], simdi)
+    assert.deepEqual(p, { sil: [], nullla: ['b366'] })
   })
 })
 

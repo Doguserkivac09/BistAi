@@ -13,7 +13,8 @@ import { tarihGun, tarihSaat } from './bicim';
  */
 const ROZET = 'rounded-[6px] bg-fill px-1.5 py-0.5 text-[11px] font-semibold text-t2';
 
-function KonuRozetleri({ r }: { r: ResmiAciklama }) {
+/** Dünya listelerinde de kullanılır (`DunyaListeleri`); orada not liste başında bir kez yazılır (`notlu={false}`). */
+export function KonuRozetleri({ r, notlu = true }: { r: ResmiAciklama; notlu?: boolean }) {
   if (r.olay_turu === 'denetim' || r.olay_turu === 'diger' || !r.konular.length) return null;
   return (
     <>
@@ -27,7 +28,7 @@ function KonuRozetleri({ r }: { r: ResmiAciklama }) {
           );
         })}
       </span>
-      <span className="mt-0.5 block text-[11px] font-medium text-t3">{KONU_NOTU}</span>
+      {notlu && <span className="mt-0.5 block text-[11px] font-medium text-t3">{KONU_NOTU}</span>}
     </>
   );
 }
