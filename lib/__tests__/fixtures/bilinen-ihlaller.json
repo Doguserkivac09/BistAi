@@ -19,7 +19,6 @@
     "components/new/FirsatDetay.tsx": 1,
     "components/new/FirsatlarScreen.tsx": 4,
     "components/new/HisseDetayScreen.tsx": 12,
-    "components/new/PiyasaScreen.tsx": 4,
     "components/new/SektorDetayScreen.tsx": 4,
     "components/ScoreBreakdown.tsx": 2,
     "lib/ai-portfolio-engine.ts": 7,

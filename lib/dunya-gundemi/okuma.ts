@@ -5,6 +5,7 @@
  * aday konu ölçümünün başlangıcı.
  */
 import type { KaynakDurumu } from './durum'
+import { konular, olayTuru, type OlayTuru } from './olay-turu'
 import { RESMI_AKISLAR } from './resmi-akislar'
 import { RESMI_GUN } from './sabitler'
 
@@ -46,6 +47,10 @@ export interface ResmiAciklama {
   url: string | null
   baslik: string
   zaman: string
+  /** Okuma anında `baslik_gosterilir` + kaynaktan türetilir (DB'de yok). */
+  olay_turu: OlayTuru
+  /** Başlıktaki ülke dışı varlık grupları; `denetim`/`diger` türünde boş. */
+  konular: string[]
 }
 
 export interface DunyaSayaclari {
@@ -102,6 +107,8 @@ export function okumaYaniti(haberler: HaberSatiri[], kosular: KosuSatiri[], simd
       url: guvenliUrl(h.url),
       baslik: h.baslik_gosterilir as string,
       zaman: h.haber_zamani,
+      olay_turu: olayTuru(h.yayinci_kimligi, h.baslik_gosterilir as string),
+      konular: konular(h.yayinci_kimligi, h.baslik_gosterilir as string),
     }))
 
   const topla = kosular.filter((k) => k.parca === 'topla' && k.durum !== 'calisiyor').sort(yeniOnce)
