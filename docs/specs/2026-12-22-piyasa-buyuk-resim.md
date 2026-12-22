@@ -1,5 +1,5 @@
 # Piyasa "Büyük Resim": dünya haberi ↔ varlık ↔ sektör bağlantıları
-> 2026-12-22 · Durum: TASLAK rev.2 (iki müdür DÜZELT işlendi) · İsteyen: kullanıcı (sözlü, 2026-12-22) · Okuma tabanı: `origin/main` `3a37985`
+> 2026-12-22 · Durum: ONAYLANDI Faz 1a (rev.3; yazılım müdürü ONAY; kullanıcı 2026-12-22: etki dili kabul) · Faz 1b açık soru bekliyor · İsteyen: kullanıcı (sözlü, 2026-12-22) · Okuma tabanı: `origin/main` `3a37985`
 > İlgili: `docs/specs/2026-12-20-dunya-gundemi.md` (rev. 5, onaylı; Faz 1a canlıda, Faz 1b kararı 7 günlük ölçüme bağlı)
 
 ## Amaç
@@ -125,7 +125,7 @@ hariç** (ayrı şerit ancak ayrı onayla). Para piyasası fonu girişi "risk i�
 3. EIA "Global seaborne diesel exports…" → `konular` içinde `petrol`, Brent kartına bağlanır. "Operators plan to increase
    nuclear capacity…" → `petrol`/`nukleer` **yok**; başlıkta yalnız "fuel" geçen metin grup almaz.
 4. `grup→kart` tablosu testle kilitli; eşlemesi olmayan grup bağlantısız metin rozeti üretir.
-5. Brent kartı: son 7 günde konulu resmi haber varsa en çok 3'ü tarih+kaynakla; yoksa "son 7 günde ilgili resmi haber yok".
+5. Brent kartı: konulu resmi haberlerin en yenisi en çok 3 tanesi tarih+kaynakla (karar 2); hiç yoksa "ilgili resmi haber yok".
 6. PiyasaScreen'de "Güçlü Pozitif", "Pozitif", "Zayıf", "Risk-On", "Risk-Off", "Para girişi" metni yok; ivme listesi
    "(para akışı ölçülmedi)" taşır; "Güç skoru" açıklaması makro uyumu ya göstermez ya "elle atanmış varsayım, ölçülmedi"
    der. `lib/sector-engine.ts` diff'i boş.
@@ -154,3 +154,8 @@ Faz 1a: yeni `lib/dunya-gundemi/{olay-turu,konu-kart}.ts`, `lib/dunya-gundemi/{v
 4. "Büyük resim" Piyasa'nın varsayılan sekmesi olsun mu? *Müdürler:* evet, şartıyla: Bugün'deki sektör bağlantıları
    `/makro?tab=sektorler` olur (kabul 10).
 5. Faz 2'de TEFAS kategori akışı gösterilsin mi? *Müdürler:* evet, yukarıdaki başlık ve dışlamalarla, b2'den önce.
+
+## Kararlar (kullanıcı, 2026-12-22)
+1. Etki dili kabul: konu rozeti + iktisadi yol + ölçülmüş eş hareket + karar günü oynaklığı; hisse/sektör fiyat yönü yazılmaz (dünya spec'indeki "baskı altında kalabilir" dili de bu kurala uyar).
+2. Varsayılan sekme sorusuna cevap: "Son 7 gün saçma olabilir" → sabit 7 günlük pencere Faz 1b tasarımında yeniden ele alınacak (kullanıcıyla netleştirilecek). Faz 1a'da Emtia kartındaki "ilgili resmi haber" penceresi sabit gün yerine **son N ilgili haber (en çok 3), her biri tarihli**; eski haberse tarihi açıkça görünür.
+3. Faz 1b (Büyük resim sekmesi, varsayılan sekme) kullanıcı netleştirmesinden sonra.
