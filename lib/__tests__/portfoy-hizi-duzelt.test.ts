@@ -194,4 +194,9 @@ describe('9 — pozisyon yükleme hatası', () => {
     assert.ok(/try \{/.test(yukle) && /catch \(e\)/.test(yukle), yukle)
     assert.ok(yukle.indexOf('no !== istekNo.current') < yukle.indexOf('r.status === 401'), yukle)
   })
+  it('yenileme hatasında eski pozisyon ve fiyatlar ekranda kalmaz', () => {
+    const c = oku('components/new/PortfoyumScreen.tsx')
+    const yakala = c.slice(c.indexOf('} catch (e) {', c.indexOf('const loadPositions')), c.indexOf('setYukHata(false);'))
+    assert.ok(yakala.includes('setPositions([])') && yakala.includes('setFiyat(null)'), yakala)
+  })
 })

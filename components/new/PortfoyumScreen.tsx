@@ -56,7 +56,7 @@ export function PortfoyumScreen() {
       liste = Array.isArray(data) ? (data as Pozisyon[]) : [];
     } catch (e) {
       console.warn('[portfoyum] pozisyonlar alınamadı', e instanceof Error ? e.message : e);
-      if (no === istekNo.current) { setYukHata(true); setLoading(false); }
+      if (no === istekNo.current) { setYukHata(true); setPositions([]); setFiyat(null); setLoading(false); }
       return;
     }
     setYukHata(false);
