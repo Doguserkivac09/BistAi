@@ -12,7 +12,7 @@
         },
         {
           "category": "duzeltme",
-          "text": "İstek sınırları gerçek bağlantı adresine göre sayılıyor; IPv6 kullanıcıları artık aynı sınırı paylaşmıyor. Giriş sonrası yönlendirme yalnız site içine yapılıyor. Kullanılmayan iki veri ucu kaldırıldı."
+          "text": "İstek sınırları artık her bağlantının kendi adresine göre sayılıyor; IPv6 kullanıcıları tek bir ortak sınırı paylaşmıyor. Giriş sonrası yönlendirme yalnız site içine yapılıyor. Kullanılmayan iki veri ucu kaldırıldı."
         }
       ]
     },
