@@ -276,6 +276,9 @@ gün · reddedilen bağlantı 90 gün · koşu satırı 180 gün.
 `kaynak_turu='resmi'` satırlarda silme ve `baslik_ai_girdisi` NULL'lama sınırı **365 gün** (`SAKLAMA_GUN_RESMI`); GDELT/yayıncı
 30 gün kalır. `topla` resmi akış süzgeci 365 günden eski öğeyi kaydetmez (akış durumu `eski` = tüm öğeler 365 günden eski).
 Temizlik iki ayrı sorgu (GDELT/yayıncı ve resmi), her biri kendi 2000'lik penceresiyle; migration yok.
+**Değişiklik — okuma yanıtı (piyasa spec rev.4, 2026-12-22, mimari M7):** `GET /api/dunya-gundemi` yanıtından tüketicisiz `resmi`
+(7 gün) alanı ve onu besleyen sorgu kaldırıldı; resmi yayınlar `gundem` ve `kartHaberleri` üzerinden gelir. Resmi kayıt okuması
+hata verirse uç 503 değil, bu iki alan `null` döner (tazelik/sayaçlar kalır; ekran "alınamadı"). Güvenlik denetimi TEMİZ.
 **DB boyutu (YM-not):** DB 378/500 MB. Saklanan yalnız tanınmış + resmi satırlardır; günlük adet ölçülmedi. Faz 1a'nın 7.
 gününde `pg_total_relation_size` ile tablo boyutları ölçülür ve spec'e yazılır; 30 gün projeksiyonu 30 MB'ı aşarsa
 kullanıcıya sorulur.

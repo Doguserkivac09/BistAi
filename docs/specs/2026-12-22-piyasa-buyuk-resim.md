@@ -1,5 +1,5 @@
 # Piyasa "Büyük Resim": dünya haberi ↔ varlık ↔ sektör bağlantıları
-> 2026-12-22 · Durum: **Faz 1b teknik tasarım rev.3 — iki müdür 2. tur (borsa ONAY, yazılım DÜZELT belge) işlendi; saklama: resmi 365 gün (kullanıcı, 2026-12-22) · geliştirmeye hazır** · Faz 1a ONAYLANDI (rev.3) ve ✅ canlıda (PR #42) · Faz 1b kullanıcı kararları alındı · İsteyen: kullanıcı (sözlü, 2026-12-22) · Okuma tabanı: `origin/main` `3a37985`
+> 2026-12-22 · Durum: **Faz 1b rev.4 (2026-12-22): uygulandı; route istisnası (mimari M7) ve okuma hatası davranışı kabul 12, B4, B6'ya işlendi** · rev.3: saklama resmi 365 gün (kullanıcı) · Faz 1a ONAYLANDI (rev.3) ve ✅ canlıda (PR #42) · Faz 1b kullanıcı kararları alındı · İsteyen: kullanıcı (sözlü, 2026-12-22) · Okuma tabanı: `origin/main` `3a37985`
 > İlgili: `docs/specs/2026-12-20-dunya-gundemi.md` (rev. 5, onaylı; Faz 1a canlıda, Faz 1b kararı 7 günlük ölçüme bağlı)
 
 ## Amaç
@@ -236,7 +236,7 @@ Rozet bağlantısı Faz 1a `konuBaglantisi`; alt satır `KONU_NOTU`.
 **Yanıt biçimi (eklemeli):** `gundem: { turSirasi: { kademe: 1..7; baslik: string; haberler: ResmiAciklama[] }[]; konular:
 { grup: string | null; adet: number; haberler: ResmiAciklama[] }[]; enEski: string | null; sinir: … | null } | null`, `okumaYaniti`
 içinde `kartSatirlari`'ndan (`gundemListeleri(satirlar, simdi)`, `okuma.ts`; kart okuması başarısızsa `gundem: null` → "alınamadı").
-**Yeni sorgu yok, `app/api/dunya-gundemi/route.ts` diff'i boş, `s-maxage=600` yeterli** (müdür teyidi). Alanlar yalnız `aciklama()`
+**Yeni sorgu yok, `s-maxage=600` yeterli** (müdür teyidi). ~~`route.ts` diff'i boş~~ → rev.4: aşağıdaki DÜZELT notu. Alanlar yalnız `aciklama()`
 (`okuma.ts:117-128`) çıktısından (BM2 açık kopya). `resmi` (7 gün) alanı kalır, tüketicisi kalmaz → envanter (B9).
 **DÜZELT (2026-12-22, mimari M7):** `resmi` alanı ve onu besleyen 7 günlük `haberler` sorgusu kaldırıldı (tüketici yok; sorgu hata
 verirse tüm uç 503 olup Dünya listeleri ve Emtia kartlarını düşürüyordu). Route diff'i boş kuralına mimari gereği istisna; yanıtın
@@ -259,8 +259,10 @@ konuyu her istekte `baslik_gosterilir`'den türetir (`olay-turu.ts:56-59`, `okum
 
 ### B6. Güvenlik yüzeyi
 Route eklenmez/silinmez, yetki sınıfı değişmez: `GET /api/dunya-gundemi` herkese açık (RL 60/dk, `dunya-gundemi/route.ts:27`), yanıt
-eklemeli (`gundem`; `kartHaberleri.pencereGun` → `enEski` değişimi), yeni alanlar zaten açık `baslik_gosterilir`'den; `route.ts` diff'i
-boş. `GET /api/macro?history` herkese açık (RL 30/dk), yalnız istemcinin `days` değeri değişir. `/api/sectors` değişmez. `/makro`,
+eklemeli (`gundem`; `kartHaberleri.pencereGun` → `enEski` değişimi), yeni alanlar zaten açık `baslik_gosterilir`'den. **rev.4:** `route.ts`
+mimari M7 üzerine değişti: tüketicisiz `resmi` alanı + 7 günlük sorgu kalktı (yanıt daraldı; RL/anon/`HABER_SUTUNLARI`/önbellek aynı;
+güvenlik 2. tur TEMİZ). Resmi kayıt okuması hata verirse uç artık 503 değil, 200 + `kartHaberleri: null`, `gundem: null`; tazelik
+ve sayaçlar kalır, ekran "alınamadı" yazar. `GET /api/macro?history` herkese açık (RL 30/dk), yalnız istemcinin `days` değeri değişir. `/api/sectors` değişmez. `/makro`,
 `/makro/dunya` herkese açık kalır. Migration/GRANT/env yok. Saklama (b, karar): cron yazma süzgeci + temizlik değişir (cron yetki
 sınıfı aynı, `requireCron`); migration yok.
 
@@ -298,7 +300,8 @@ sınıfı aynı, `requireCron`); migration yok.
 11. Metinlerde "önem", "Güçlü", "Risk-On/Off", "Para girişi", "olumlu/olumsuz", yön fiili ("yükselir/düşer/baskı") yok; `YASAK_KALIPLAR`
     temiz; `bilinen-ihlaller.json` büyümez. TEFAS/"yakında" metni yok.
 12. `okumaYaniti` yanıtında `gundem` eklenir; `kartHaberleri.pencereGun` → `enEski` dışındaki alanlar değişmez (istisnalar: saklama sabitleri/testleri ve dünya spec kabul 16, B3a rev.3); `lib/sector-engine.ts`,
-    `app/api/dunya-gundemi/route.ts`, `supabase/migrations/` diff'i boş.
+    `supabase/migrations/` diff'i boş. **rev.4:** `app/api/dunya-gundemi/route.ts` istisna — yalnız `resmi` alanı/7 günlük sorgu kaldırıldı
+    (mimari M7, güvenlik TEMİZ); okuma hatası 503 yerine `null` alanlar (B6).
 13. **Boyut (D5):** yeni dosyalar ≤ 400 satır; `PiyasaScreen.tsx` ≤ 400 satır ve yalnız veri durumu + sekme + kompozisyon (hesap yok).
 
 ### B8. Etkilenen dosyalar ve denetçiler (D5)
