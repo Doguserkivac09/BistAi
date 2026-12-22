@@ -28,6 +28,10 @@ import { EKONOMI_EVENTS } from '@/lib/ekonomi-takvimi';
 import type { HaberItem } from '@/app/api/haber/route';
 import type { KapDuyuru } from '@/lib/kap';
 import { veriYasiMetni } from '@/lib/zaman-metni';
+import type { DunyaOkumaYaniti } from '@/lib/dunya-gundemi/okuma';
+import { kartaBagliGruplar, type KartKimligi } from '@/lib/dunya-gundemi/konu-kart';
+import { IlgiliResmiHaber, type IlgiliHaberDurumu } from './piyasa/IlgiliResmiHaber';
+import { fiyatDurumu, type FiyatNoktasi } from '@/lib/piyasa/fiyat-durumu';
 
 interface Quote { price: number; changePercent: number; name: string }
 interface MacroResp {
@@ -41,7 +45,7 @@ interface MacroHistResp { history?: MacroHistRow[] }
 interface SymbolPerf { symbol: string; perf20d: number }
 interface Sector {
   sectorId: string; shortName: string; sectorName: string; perf20d: number; perf60d: number;
-  compositeScore: number; signal: string; reasoning: string;
+  compositeScore: number; signal: string;
   topPerformers?: SymbolPerf[]; bottomPerformers?: SymbolPerf[];
 }
 interface SectorsResp { sectors?: Sector[]; /** Hesap anı */ asOf?: string }
@@ -52,14 +56,6 @@ const fmtNum = (v: number | null | undefined, d = 2) =>
   v == null ? '—' : v.toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
 const fmtPct = (v: number | null | undefined) => (v == null ? '—' : `${v >= 0 ? '+' : ''}${v.toFixed(2)}%`);
 const col = (v: number | null | undefined) => (v == null ? '#9aa0ad' : v >= 0 ? '#16a35b' : '#e5484d');
-
-const SIGNAL_META: Record<string, { label: string; color: string }> = {
-  strong_buy: { label: 'Güçlü Pozitif', color: '#16a35b' },
-  buy: { label: 'Pozitif', color: '#4aa84a' },
-  neutral: { label: 'Nötr', color: '#c98a00' },
-  sell: { label: 'Zayıf', color: '#e5484d' },
-  strong_sell: { label: 'Riskli', color: '#e5484d' },
-};
 
 function DivergingBar({ v }: { v: number }) {
   const MAX = 60; // ±60 kompozit skor = yarı genişlik dolu
@@ -95,26 +91,6 @@ function AreaSpark({ values, color }: { values: number[]; color: string }) {
   );
 }
 
-/**
- * Emtia/döviz teknik durumu — kartın KENDİ geçmiş serisinden (macro history) türetilir.
- * Ölçüt: son fiyat dönem ortalamasının üstünde mi (trend) + son ~5 günlük momentum.
- * Bilinçli olarak "AL/SAT" demez: bu bir teknik durum tespiti, yatırım tavsiyesi değil
- * (sitenin geri kalanıyla aynı dil). Seri kısaysa (<6) hiç etiket gösterilmez.
- */
-function trendVerdict(series: number[]): { label: string; color: string; note: string } | null {
-  if (series.length < 6) return null;
-  const last = series[series.length - 1]!;
-  const ref = series[series.length - 6]!;
-  const mean = series.reduce((a, b) => a + b, 0) / series.length;
-  const mom5 = ref !== 0 ? ((last - ref) / ref) * 100 : 0;
-  const above = last > mean;
-  const note = `${above ? 'Ort. üstünde' : 'Ort. altında'} · 5g ${mom5 >= 0 ? '+' : ''}${mom5.toFixed(1)}%`;
-  if (above && mom5 > 2) return { label: 'Güçlü', color: '#16a35b', note };
-  if (above) return { label: 'Yükselişte', color: '#4aa84a', note };
-  if (mom5 < -2) return { label: 'Zayıf', color: '#e5484d', note };
-  return { label: 'Yatay', color: '#c98a00', note };
-}
-
 type PiyasaTab = PiyasaSekme;
 
 type GundemSrc = 'all' | 'haber' | 'kap' | 'takvim';
@@ -138,6 +114,10 @@ export function PiyasaScreen() {
   const [macro, setMacro] = useState<MacroResp | null>(null);
   const [macroHist, setMacroHist] = useState<MacroHistRow[]>([]);
   const [emtiaLoading, setEmtiaLoading] = useState(true);
+  // Emtia kartlarındaki "İlgili resmi haber" — Emtia sekmesi ilk açıldığında bir kez okunur.
+  const [dunya, setDunya] = useState<DunyaOkumaYaniti | null>(null);
+  const [dunyaDurumu, setDunyaDurumu] = useState<IlgiliHaberDurumu>('yukleniyor');
+  const [dunyaIstendi, setDunyaIstendi] = useState(false);
 
   // Gündem
   const [haberler, setHaberler] = useState<HaberItem[]>([]);
@@ -177,22 +157,32 @@ export function PiyasaScreen() {
     });
   }, []);
 
+  useEffect(() => {
+    if (tab !== 'emtia' || dunyaIstendi) return;
+    setDunyaIstendi(true);
+    fetch('/api/dunya-gundemi')
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json() as Promise<DunyaOkumaYaniti>;
+      })
+      .then((d) => {
+        setDunya(d);
+        setDunyaDurumu('hazir');
+      })
+      .catch((e: unknown) => {
+        console.error('[piyasa] resmi haber okuması başarısız', e instanceof Error ? e.message : 'bilinmeyen');
+        setDunyaDurumu('hata');
+      });
+  }, [tab, dunyaIstendi]);
+
   const sortedSectors = useMemo(() => [...sectors].sort((a, b) => b.compositeScore - a.compositeScore), [sectors]);
   const bestSector = sortedSectors[0] ?? null;
   const worstSector = sortedSectors.length > 1 ? sortedSectors[sortedSectors.length - 1]! : null;
-  const rotation = useMemo(() => {
-    if (sectors.length === 0) return { label: '—', color: '#9aa0ad' };
-    const bull = sectors.filter((s) => s.signal === 'strong_buy' || s.signal === 'buy').length;
-    const bear = sectors.filter((s) => s.signal === 'sell' || s.signal === 'strong_sell').length;
-    if (bull > bear * 1.5) return { label: 'Risk-On', color: '#16a35b' };
-    if (bear > bull * 1.5) return { label: 'Risk-Off', color: '#e5484d' };
-    return { label: 'Karışık', color: '#c98a00' };
-  }, [sectors]);
 
-  // ── Sektör para akışı ──────────────────────────────────────────────────────
-  // "Para girişi" proxy'si: 20g performansı POZİTİF ve 20 günlük hız, 60 günlük
-  // eşdeğer hızını (perf60d/3) AŞIYOR → son dönemde HIZLANAN sektör. Rotasyon
-  // "Karışık" olsa bile paranın nereye aktığı böyle görünür. Çıkış: 20g negatif.
+  // ── Sektör fiyat ivmesi (D-5) ─────────────────────────────────────────────
+  // 20g performansı pozitif ve 20 günlük hız, 60 günlük eşdeğer hızını (perf60d/3)
+  // aşıyor → fiyatı hızlanan sektör; 20g negatif → düşen sektör. Bu bir FİYAT
+  // ölçüsüdür; sektöre giren/çıkan para ölçülmedi, ekranda öyle yazılır.
   const flow = useMemo(() => {
     if (sectors.length === 0) return null;
     const withAccel = sectors.map((s) => ({ s, accel: s.perf20d - s.perf60d / 3 }));
@@ -202,8 +192,7 @@ export function PiyasaScreen() {
     };
   }, [sectors]);
 
-  // Sektör yorumu — engine'in sabit "Makro koşullar nötr" metni yerine gerçek analiz.
-  // Düz metin değil ETİKETLİ satırlar döner: başlıklar kalın, değerler ayrı okunur.
+  // Sektör özeti — fiyat hareketinin etiketli betimlemesi (hüküm/yön yok).
   const sectorComment = useMemo(() => {
     if (!flow || !bestSector) return null;
     const names = (arr: typeof flow.inflow, n: number) =>
@@ -212,23 +201,18 @@ export function PiyasaScreen() {
     return {
       rows: [
         flow.inflow.length > 0
-          ? { label: 'Para girişi hızlanan sektörler', text: names(flow.inflow, 3), tone: 'up' as const }
-          : { label: 'Para girişi', text: 'Hızlanan sektör yok — geniş tabanlı giriş görünmüyor.', tone: 'flat' as const },
+          ? { label: 'Fiyatı hızlanan sektörler (para akışı ölçülmedi)', text: names(flow.inflow, 3), tone: 'up' as const }
+          : { label: 'Fiyatı hızlanan sektör', text: 'Son 20 günde 60 günlük hızının üstüne çıkan sektör yok.', tone: 'flat' as const },
         flow.outflow.length > 0
-          ? { label: 'Para çıkışı olan sektörler', text: names(flow.outflow, 2), tone: 'down' as const }
+          ? { label: '20 günde düşen sektörler', text: names(flow.outflow, 2), tone: 'down' as const }
           : null,
         lider
           ? { label: 'Lider sektörü taşıyan hisse', text: `${bestSector.shortName}: ${lider.symbol} ${fmtPct(lider.perf20d)}`, tone: 'flat' as const }
           : null,
       ].filter((x): x is { label: string; text: string; tone: 'up' | 'down' | 'flat' } => x !== null),
-      sonuc:
-        rotation.label === 'Risk-On'
-          ? 'Genel eğilim risk alma yönünde — giriş olan sektörler geniş tabanlı.'
-          : rotation.label === 'Risk-Off'
-            ? 'Genel eğilim savunmacı — güçlü sektörler seçici kalıyor.'
-            : 'Rotasyon karışık: yön tek yönlü değil. Giriş olan sektörlerde seçici davranmak gerekiyor.',
+      sonuc: 'Bu özet yalnız fiyat hareketini betimler; sektörlere giren ya da çıkan para ölçülmedi.',
     };
-  }, [flow, bestSector, rotation]);
+  }, [flow, bestSector]);
 
   const ind = macro?.indicators ?? {};
   // Hesap anı (sunucu önbelleğinden gelse de) — "Veri X önce"; tarayıcı saatinden üretilmez.
@@ -237,14 +221,17 @@ export function PiyasaScreen() {
   const tr = macro?.turkey;
   const seriesOf = (key: keyof Omit<MacroHistRow, 'snapshot_date'>) =>
     macroHist.map((r) => r[key]).filter((v): v is number => v != null);
+  // Fiyat durumu için tarihli noktalar: boş kayıt atlansa da pencere gerçek tarihleriyle yazılır.
+  const pointsOf = (key: keyof Omit<MacroHistRow, 'snapshot_date'>): FiyatNoktasi[] =>
+    macroHist.flatMap((r) => (r[key] != null ? [{ tarih: r.snapshot_date, deger: r[key] as number }] : []));
 
-  const EMTIA_CARDS = [
-    { key: 'gold' as const, label: 'Altın (ons $)', q: ind.gold },
-    { key: 'brent' as const, label: 'Brent ($)', q: ind.brent },
-    { key: 'usdtry' as const, label: 'USD/TRY', q: ind.usdtry },
-    { key: 'bist100' as const, label: 'BIST 100', q: ind.bist100 },
-    { key: 'silver' as const, label: 'Gümüş (ons $)', q: ind.silver },
-    { key: 'eem' as const, label: 'Gelişen Piyasalar (EEM)', q: ind.eem },
+  const EMTIA_CARDS: { key: keyof Omit<MacroHistRow, 'snapshot_date'>; kart: KartKimligi | null; label: string; q: Quote | null | undefined }[] = [
+    { key: 'gold', kart: 'gold', label: 'Altın (ons $)', q: ind.gold },
+    { key: 'brent', kart: 'brent', label: 'Brent ($)', q: ind.brent },
+    { key: 'usdtry', kart: 'usdtry', label: 'USD/TRY', q: ind.usdtry },
+    { key: 'bist100', kart: 'bist100', label: 'BIST 100', q: ind.bist100 },
+    { key: 'silver', kart: 'silver', label: 'Gümüş (ons $)', q: ind.silver },
+    { key: 'eem', kart: null, label: 'Gelişen Piyasalar (EEM)', q: ind.eem },
   ];
 
   const gundemFeed = useMemo(() => {
@@ -287,7 +274,7 @@ export function PiyasaScreen() {
 
       <div className="relative px-6 py-5 lg:px-7 lg:py-[22px]">
         <h1 className="text-[25px] font-extrabold tracking-[-0.03em] text-ink lg:text-[27px]">Piyasa</h1>
-        <p className="mt-0.5 text-[13px] font-medium text-t3">Sektör rotasyonu · emtia/döviz · gündem — tek bakışta</p>
+        <p className="mt-0.5 text-[13px] font-medium text-t3">Sektörler · emtia/döviz · gündem — tek bakışta</p>
 
         {/* Dünya Gündemi ayrı sayfada (/makro/dunya); sekme satırında bağlantı olarak durur. */}
         <PiyasaSekmeleri aktif={tab} onSec={setTab} />
@@ -298,21 +285,21 @@ export function PiyasaScreen() {
               <div className="flex min-w-0 flex-col gap-3.5 lg:flex-[1.7]">
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                   <div className="ie-glass-flat rounded-[14px] px-4 py-3">
-                    <div className="text-[11px] font-medium text-t3">En güçlü sektör</div>
+                    <div className="text-[11px] font-medium text-t3">Güç skoru en yüksek</div>
                     <div className="mt-0.5 text-[15px] font-bold text-ink">{bestSector?.shortName ?? '—'}</div>
                     {bestSector && <div className="font-mono text-[12px] font-semibold" style={{ color: col(bestSector.perf20d) }}>{fmtPct(bestSector.perf20d)} · 20G</div>}
                   </div>
                   <div className="ie-glass-flat rounded-[14px] px-4 py-3">
-                    <div className="text-[11px] font-medium text-t3">En zayıf sektör</div>
+                    <div className="text-[11px] font-medium text-t3">Güç skoru en düşük</div>
                     <div className="mt-0.5 text-[15px] font-bold text-ink">{worstSector?.shortName ?? '—'}</div>
                     {worstSector && <div className="font-mono text-[12px] font-semibold" style={{ color: col(worstSector.perf20d) }}>{fmtPct(worstSector.perf20d)} · 20G</div>}
                   </div>
                   <div className="ie-glass-flat rounded-[14px] px-4 py-3">
-                    <div className="text-[11px] font-medium text-t3">Rotasyon yönü</div>
-                    <div className="mt-0.5 text-[15px] font-bold" style={{ color: rotation.color }}>{rotation.label}</div>
-                    <div className="text-[11px] font-medium text-t3">
-                      {flow ? <><span className="font-semibold text-up">{flow.inflow.length} giriş</span> · <span className="font-semibold text-down">{flow.outflow.length} çıkış</span> · {sectors.length} sektör</> : `${sectors.length} sektör`}
+                    <div className="text-[11px] font-medium text-t3">20 gün fiyat ivmesi</div>
+                    <div className="mt-0.5 text-[15px] font-bold text-ink">
+                      {flow ? <><span className="font-mono text-up">{flow.inflow.length}</span> hızlanan · <span className="font-mono text-down">{flow.outflow.length}</span> düşen</> : '—'}
                     </div>
+                    <div className="text-[11px] font-medium text-t3"><span className="font-mono">{sectors.length}</span> sektör · para akışı ölçülmedi</div>
                   </div>
                 </div>
 
@@ -352,17 +339,18 @@ export function PiyasaScreen() {
                   )}
                   <p className="mt-3 text-[11px] font-medium leading-[1.45] text-t4">
                     <strong className="font-bold text-t3">20 / 60 gün</strong>: sektörün o dönemdeki ortalama getirisi.
-                    <strong className="font-bold text-t3"> Güç skoru</strong>: fiyat momentumu + makro uyumundan üretilen
-                    −100…+100 arası bileşik puan; liste bu skora göre sıralı. Satıra tıkla → sektör detayı.
+                    <strong className="font-bold text-t3"> Güç skoru</strong>: 20/60 günlük fiyat momentumu ile sektörün makro
+                    duyarlılığından üretilen −100…+100 arası bileşik puan; liste bu skora göre sıralı. Makro duyarlılık bileşeni
+                    elle atanmış varsayım, ölçülmedi. Satıra tıkla → sektör detayı.
                   </p>
                 </div>
               </div>
 
               <div className="mt-1 flex flex-col gap-3.5 lg:mt-0 lg:w-[300px] lg:shrink-0">
                 {bestSector && (
-                  <div className="ie-glass-ai rounded-[16px] px-[17px] py-[15px]">
-                    <div className="flex items-center gap-2"><span className="font-mono text-[11px] font-bold text-ai">✦</span><span className="text-[13px] font-bold text-ink">Sektör yorumu</span></div>
-                    {sectorComment ? (
+                  <div className="ie-glass rounded-[16px] px-[17px] py-[15px]">
+                    <div className="text-[13px] font-bold text-ink">Sektör özeti</div>
+                    {sectorComment && (
                       <div className="mt-2.5 flex flex-col gap-2">
                         {sectorComment.rows.map((r) => (
                           <div key={r.label}>
@@ -377,12 +365,10 @@ export function PiyasaScreen() {
                         ))}
                         <p className="border-t border-hairline pt-2 text-[13px] font-semibold leading-[1.5] text-ink">{sectorComment.sonuc}</p>
                       </div>
-                    ) : (
-                      <p className="mt-2 text-[13px] font-medium leading-[1.5] text-t2">{bestSector.reasoning}</p>
                     )}
                     {flow && flow.inflow.length > 0 && (
                       <div className="mt-3 border-t border-hairline pt-2.5">
-                        <div className="mb-1.5 text-[11px] font-extrabold uppercase tracking-[0.05em] text-t3">Para girişi olan sektörler</div>
+                        <div className="mb-1.5 text-[11px] font-extrabold uppercase tracking-[0.05em] text-t3">Fiyatı hızlanan sektörler <span className="normal-case tracking-normal">(para akışı ölçülmedi)</span></div>
                         <div className="flex flex-col gap-1">
                           {flow.inflow.slice(0, 4).map(({ s, accel }) => (
                             <Link key={s.sectorId} href={`/sektorler/${s.sectorId}`} className="flex items-center justify-between rounded-[8px] px-1.5 py-1 hover:bg-fill">
@@ -395,7 +381,7 @@ export function PiyasaScreen() {
                         </div>
                         <p className="mt-2 text-[11px] font-medium leading-[1.45] text-t4">
                           <strong className="font-bold text-t3">Hızlanma</strong> = son 20 günün getirisi, aynı sektörün 60 günlük
-                          ortalama hızının kaç puan üstünde. Yüksek olması paranın son dönemde o sektöre yöneldiğini gösterir.
+                          ortalama hızının kaç puan üstünde. Bu bir fiyat ölçüsüdür; sektöre giren para ölçülmedi.
                         </p>
                       </div>
                     )}
@@ -432,9 +418,9 @@ export function PiyasaScreen() {
                   {emtiaLoading ? (
                     [...Array(6)].map((_, i) => <div key={i} className="ie-glass h-[130px] animate-pulse rounded-[16px]" />)
                   ) : (
-                    EMTIA_CARDS.map(({ key, label, q }) => {
+                    EMTIA_CARDS.map(({ key, kart, label, q }) => {
                       const series = seriesOf(key);
-                      const tv = trendVerdict(series);
+                      const fd = fiyatDurumu(pointsOf(key));
                       return (
                         <div key={key} className="ie-glass rounded-[16px] px-4 py-3.5">
                           <div className="flex items-center justify-between">
@@ -442,13 +428,22 @@ export function PiyasaScreen() {
                             {q && <span className="rounded-[7px] px-2 py-0.5 font-mono text-[11px] font-bold" style={{ background: `${col(q.changePercent)}1f`, color: col(q.changePercent) }}>{fmtPct(q.changePercent)}</span>}
                           </div>
                           <div className="mt-1 font-mono text-[21px] font-bold tracking-[-0.02em] text-ink">{fmtNum(q?.price)}</div>
-                          {tv && (
-                            <div className="mt-1.5 flex items-center gap-2">
-                              <span className="rounded-[7px] px-2 py-0.5 text-[11px] font-extrabold" style={{ background: `${tv.color}1f`, color: tv.color }}>{tv.label}</span>
-                              <span className="truncate font-mono text-[10px] font-medium text-t3">{tv.note}</span>
+                          {fd && (
+                            <div className="mt-1.5">
+                              <span className="rounded-[7px] bg-fill px-2 py-0.5 text-[11px] font-semibold text-t2">{fd.etiket}</span>
+                              <div className="mt-1 font-mono text-[10px] font-medium leading-[1.4] text-t3">{fd.not}</div>
                             </div>
                           )}
                           <AreaSpark values={series} color={q && q.changePercent < 0 ? '#e5484d' : '#16a35b'} />
+                          {kart && kartaBagliGruplar(kart).length > 0 && (
+                            <IlgiliResmiHaber
+                              haberler={dunya?.kartHaberleri?.kartlar[kart] ?? []}
+                              durum={dunyaDurumu === 'hazir' && !dunya?.kartHaberleri ? 'hata' : dunyaDurumu}
+                              bayat={dunya?.tazelik.kaynaklar.bayat ?? false}
+                              pencereGun={dunya?.kartHaberleri?.pencereGun}
+                              sinir={dunya?.kartHaberleri?.sinir ?? null}
+                            />
+                          )}
                         </div>
                       );
                     })

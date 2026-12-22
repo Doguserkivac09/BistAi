@@ -2,6 +2,21 @@
   "stage": "Pre-Alpha",
   "versions": [
     {
+      "version": "0.5.0",
+      "date": "2026-12-22",
+      "type": "minor",
+      "items": [
+        {
+          "category": "yeni",
+          "text": "Dünya Gündemi'ndeki resmi açıklamalar artık ilgili oldukları konuyla etiketleniyor (ör. \"Konu: Petrol\", \"Konu: Fed\"). Piyasa'daki Altın ve Brent kartları kendileriyle ilgili en yeni üç resmi haberi tarihiyle gösteriyor. Etiket yalnız konu eşleşmesidir; haberin fiyata etkisi ölçülmedi."
+        },
+        {
+          "category": "duzeltme",
+          "text": "Piyasa ekranında ölçülmemiş yargı içeren \"Güçlü/Zayıf\", \"Risk-On/Off\" ve \"Para girişi\" etiketleri kaldırıldı; \"Sektör yorumu\" kutusu \"Sektör özeti\" oldu (yapay zekâ metni değildi); yerine fiyatın kendi kayıt ortalamasına göre nerede olduğu, tarih aralığıyla ve nötr renkte yazılıyor. Sektör güç skorundaki makro uyum bileşeninin elle atanmış bir varsayım olduğu belirtiliyor."
+        }
+      ]
+    },
+    {
       "version": "0.4.3",
       "date": "2026-12-22",
       "type": "patch",

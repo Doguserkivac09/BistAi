@@ -5,8 +5,10 @@
  * aday konu ölçümünün başlangıcı.
  */
 import type { KaynakDurumu } from './durum'
+import { KARTLAR, kartIcinHaberler, type KartKimligi } from './konu-kart'
+import { konular, olayTuru, type OlayTuru } from './olay-turu'
 import { RESMI_AKISLAR } from './resmi-akislar'
-import { RESMI_GUN } from './sabitler'
+import { KART_HABER_GUN, KART_HABER_SATIR, RESMI_GUN } from './sabitler'
 
 export const HABER_SUTUNLARI = 'id,kaynak_turu,url,alan_adi,yayinci_kimligi,dil,haber_zamani,baslik_gosterilir'
 export const KOSU_SUTUNLARI = 'parca,baslangic,bitis,durum,kaynak_durumu'
@@ -38,6 +40,11 @@ export interface OkumaEk {
   sonVeriliKosu: KosuSatiri | null
   /** İlk `topla` koşusunun başlangıcı (Faz 1b geçiş ölçümünün başlangıcı). */
   ilkKosuBaslangic: string | null
+  /**
+   * Emtia kartı haberleri için ayrı okuma (son `KART_HABER_GUN` gün, en çok `KART_HABER_SATIR` satır). Ana liste
+   * kesilmeden önce seçilsin diye ayrıdır (D6/D12). null ya da verilmemiş = okunamadı → `kartHaberleri: null`.
+   */
+  kartSatirlari?: HaberSatiri[] | null
 }
 
 export interface ResmiAciklama {
@@ -46,6 +53,10 @@ export interface ResmiAciklama {
   url: string | null
   baslik: string
   zaman: string
+  /** Okuma anında `baslik_gosterilir` + kaynaktan türetilir (DB'de yok). */
+  olay_turu: OlayTuru
+  /** Başlıktaki ülke dışı varlık grupları; `denetim`/`diger` türünde boş. */
+  konular: string[]
 }
 
 export interface DunyaSayaclari {
@@ -61,8 +72,20 @@ export interface DunyaSayaclari {
   adayKume7gResmi: number | null
 }
 
+/** Emtia kartlarına bağlanan resmi haberler; taranan pencere ekranda söylenir. */
+export interface KartHaberleri {
+  /** Kart başına en yeni en çok 3 konulu resmi haber. */
+  kartlar: Record<KartKimligi, ResmiAciklama[]>
+  /** Taranan geri bakış penceresi (gün). */
+  pencereGun: number
+  /** Satır sınırı dolduysa pencerenin tamamı taranmadı: taranan kayıt sayısı ve en eski taranan kaydın zamanı. */
+  sinir: { kayit: number; enEski: string } | null
+}
+
 export interface DunyaOkumaYaniti {
   resmi: ResmiAciklama[]
+  /** Kart okuması başarısızsa null (ekran "yok" demez). */
+  kartHaberleri: KartHaberleri | null
   tazelik: { kaynaklar: { zaman: string | null; bayat: boolean; sonKosuBasarisiz: boolean } }
   /** Son 24 saatte tamamlanmış koşu yoksa null (0 gösterilmez, D2). */
   sayaclar: DunyaSayaclari | null
@@ -90,19 +113,44 @@ function olcum(kd: KaynakDurumu, anahtar: 'kuyruk' | 'aday_kume_7g' | 'aday_kume
   return typeof v === 'number' && Number.isFinite(v) ? v : null
 }
 
+/** Yanıta yalnız açıkça kopyalanan alanlar geçer; olay türü ve konular okuma anında türetilir. */
+function aciklama(h: HaberSatiri): ResmiAciklama {
+  const baslik = h.baslik_gosterilir as string
+  return {
+    id: h.id,
+    kaynak: RESMI_AKISLAR.find((a) => a.kimlik === h.yayinci_kimligi)?.ad ?? h.yayinci_kimligi,
+    url: guvenliUrl(h.url),
+    baslik,
+    zaman: h.haber_zamani,
+    olay_turu: olayTuru(h.yayinci_kimligi, baslik),
+    konular: konular(h.yayinci_kimligi, baslik),
+  }
+}
+
+/** Pencere içindeki resmi, başlıklı satırlar; en yeni önce. */
+function resmiPencere(satirlar: HaberSatiri[], t: number, gun: number): HaberSatiri[] {
+  return satirlar
+    .filter((h) => h.kaynak_turu === 'resmi' && h.baslik_gosterilir && Date.parse(h.haber_zamani) >= t - gun * 24 * SAAT)
+    .sort((a, b) => Date.parse(b.haber_zamani) - Date.parse(a.haber_zamani))
+}
+
+/**
+ * Emtia kartı haberleri: önce süz, sonra kes (D6/D12). Taranan satırların tamamından kart başına en yeni 3 konulu haber.
+ * `satirSiniri` dolduysa (okuma sınıra takıldı) `sinir` dolar; ekran pencerenin tamamını taradığını iddia etmez.
+ */
+export function kartHaberleri(satirlar: HaberSatiri[], simdi: Date, satirSiniri = KART_HABER_SATIR): KartHaberleri {
+  const taranan = resmiPencere(satirlar, simdi.getTime(), KART_HABER_GUN).map(aciklama)
+  const kartlar = Object.fromEntries(KARTLAR.map((k) => [k, kartIcinHaberler(taranan, k)])) as Record<KartKimligi, ResmiAciklama[]>
+  const sinir = satirlar.length >= satirSiniri && satirlar.length > 0
+    ? { kayit: satirlar.length, enEski: satirlar.reduce((m, h) => (Date.parse(h.haber_zamani) < Date.parse(m) ? h.haber_zamani : m), satirlar[0].haber_zamani) }
+    : null
+  return { kartlar, pencereGun: KART_HABER_GUN, sinir }
+}
+
 export function okumaYaniti(haberler: HaberSatiri[], kosular: KosuSatiri[], simdi: Date, ek: OkumaEk): DunyaOkumaYaniti {
   const t = simdi.getTime()
-  const resmi = haberler
-    .filter((h) => h.kaynak_turu === 'resmi' && h.baslik_gosterilir && Date.parse(h.haber_zamani) >= t - RESMI_GUN * 24 * SAAT)
-    .sort((a, b) => Date.parse(b.haber_zamani) - Date.parse(a.haber_zamani))
-    .slice(0, 60)
-    .map((h) => ({
-      id: h.id,
-      kaynak: RESMI_AKISLAR.find((a) => a.kimlik === h.yayinci_kimligi)?.ad ?? h.yayinci_kimligi,
-      url: guvenliUrl(h.url),
-      baslik: h.baslik_gosterilir as string,
-      zaman: h.haber_zamani,
-    }))
+  const resmi = resmiPencere(haberler, t, RESMI_GUN).slice(0, 60).map(aciklama)
+  const kartHaberleriYanit = ek.kartSatirlari ? kartHaberleri(ek.kartSatirlari, simdi) : null
 
   const topla = kosular.filter((k) => k.parca === 'topla' && k.durum !== 'calisiyor').sort(yeniOnce)
   const verili = [...kosular, ...(ek.sonVeriliKosu ? [ek.sonVeriliKosu] : [])].filter(veriAlinan).sort(yeniOnce)
@@ -146,5 +194,5 @@ export function okumaYaniti(haberler: HaberSatiri[], kosular: KosuSatiri[], simd
     if (sonDurum.hata_kodlari.includes('gkg_dosya')) uyarilar.push({ kaynak: 'GDELT dosyaları', kod: 'dosya_hata' })
     if (sonDurum.hata_kodlari.includes('gkg_yazim')) uyarilar.push({ kaynak: 'GDELT kayıtları', kod: 'yazim' })
   }
-  return { resmi, tazelik: { kaynaklar }, sayaclar, olcum: olcumDurumu, uyarilar }
+  return { resmi, kartHaberleri: kartHaberleriYanit, tazelik: { kaynaklar }, sayaclar, olcum: olcumDurumu, uyarilar }
 }

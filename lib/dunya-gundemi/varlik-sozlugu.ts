@@ -8,7 +8,11 @@
  */
 import { normalizeMetin } from './metin'
 
-export const KATALOG_SURUMU = 1
+/**
+ * 2 (2026-12-22): EIA/AB terimleri (diesel, refinery, gasoline, commercial vessels…), "Federal Open Market Committee";
+ * "fuel"/"energy" tek başına terim değil. (FOMC uzun adı aynı yayınlanmamış sürüme eklendi; sürüm 2 henüz canlıda değil.)
+ */
+export const KATALOG_SURUMU = 2
 
 export interface VarlikGrubu {
   id: string
@@ -25,9 +29,9 @@ export const VARLIK_SOZLUGU: VarlikGrubu[] = [
   { id: 'suveys', tur: 'varlik', terimler: ['Süveyş', 'Suez', 'Suez Canal'] },
   { id: 'karadeniz_tahil', tur: 'varlik', terimler: ['tahıl koridoru', 'grain corridor', 'Black Sea grain', 'grain deal'] },
   { id: 'tayvan_bogazi', tur: 'varlik', terimler: ['Taiwan Strait', 'Tayvan Boğazı'] },
-  { id: 'deniz_tasimaciligi', tur: 'varlik', terimler: ['tanker', 'tankers', 'tankerler', 'shipping lane', 'shipping lanes', 'freight rates', 'navlun'] },
+  { id: 'deniz_tasimaciligi', tur: 'varlik', terimler: ['tanker', 'tankers', 'tankerler', 'shipping lane', 'shipping lanes', 'freight rates', 'navlun', 'commercial vessels', 'merchant vessels', 'merchant ships'] },
   // Merkez bankaları ve kurumlar
-  { id: 'fed', tur: 'varlik', terimler: ['Fed', 'Federal Reserve', 'FOMC', 'Powell', 'ABD Merkez Bankası'] },
+  { id: 'fed', tur: 'varlik', terimler: ['Fed', 'Federal Reserve', 'FOMC', 'Federal Open Market Committee', 'Powell', 'ABD Merkez Bankası'] },
   { id: 'ecb', tur: 'varlik', terimler: ['ECB', 'European Central Bank', 'Avrupa Merkez Bankası', 'Lagarde', 'AMB'] },
   { id: 'boj', tur: 'varlik', terimler: ['Bank of Japan', 'BOJ', 'Japonya Merkez Bankası'] },
   { id: 'boe', tur: 'varlik', terimler: ['Bank of England', 'BoE', 'İngiltere Merkez Bankası'] },
@@ -39,7 +43,7 @@ export const VARLIK_SOZLUGU: VarlikGrubu[] = [
   { id: 'g7_g20', tur: 'varlik', terimler: ['G7', 'G20', 'G-7', 'G-20'] },
   { id: 'brics', tur: 'varlik', terimler: ['BRICS'] },
   // Emtia ve enerji
-  { id: 'petrol', tur: 'varlik', terimler: ['petrol', 'ham petrol', 'Brent', 'WTI', 'crude', 'oil', 'oil price', 'oil prices'] },
+  { id: 'petrol', tur: 'varlik', terimler: ['petrol', 'ham petrol', 'Brent', 'WTI', 'crude', 'oil', 'oil price', 'oil prices', 'crude oil', 'diesel', 'refinery', 'refineries', 'gasoline', 'distillate', 'distillates', 'jet fuel'] },
   { id: 'dogalgaz', tur: 'varlik', terimler: ['doğalgaz', 'doğal gaz', 'natural gas', 'LNG', 'gas pipeline', 'TurkStream', 'TürkAkım', 'Gazprom'] },
   { id: 'altin', tur: 'varlik', terimler: ['altın', 'gold', 'bullion'] },
   { id: 'metal', tur: 'varlik', terimler: ['copper', 'bakır', 'steel', 'çelik', 'aluminium', 'aluminum', 'alüminyum', 'iron ore', 'demir cevheri'] },
