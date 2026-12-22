@@ -84,6 +84,9 @@
 - **D33 — Bayatlık sınırı kaydın üretildiği anı da sorar.** "Seans kapalı, fiyat değişmez" kuralı yalnız fiyat
   oturduktan sonra hesaplanmış veriye uygulanır; seans içinde hesaplanan kayıt kapanıştan sonra uzun süre
   sunulmamalı (`onbellekBayatMi`, CDN başlığı `asOf`'a göre). (Sunucu önbelleği Faz 4, 2026-12-22 veri denetimi)
+- **D34 — Saat payına dayanan "bayat" uyarısı önbellek süresiyle birlikte tasarlanır.** Ekran "beklenen kayıt
+  gelmedi" derken veri CDN'den geliyorsa pay ≥ cron kayması + `s-maxage` + `stale-while-revalidate` olmalı; yoksa
+  DB'de duran kayıt için yanlış uyarı çıkar. (Piyasa Faz 1b `kayitYasi`, 2026-12-22 veri denetimi)
 
 ## İstatistik
 

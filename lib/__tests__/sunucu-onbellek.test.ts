@@ -270,7 +270,8 @@ describe('zaman metinleri', () => {
     const sk = oku('app/sektorler/SektorlerClient.tsx')
     assert.match(sk, /veriYasiMetni/)
     assert.ok(!/diffSec/.test(sk))
-    const p = oku('components/new/PiyasaScreen.tsx')
+    // PiyasaScreen Faz 1b'de bölündü (piyasa spec B8): Emtia/Sektörler gövdeleri components/new/piyasa/ altında.
+    const p = ['components/new/PiyasaScreen.tsx', 'components/new/piyasa/EmtiaSekmesi.tsx', 'components/new/piyasa/SektorlerSekmesi.tsx'].map(oku).join('\n')
     assert.match(p, /veriYasiMetni\([^)]*fetchedAt/)
     assert.match(p, /veriYasiMetni\([^)]*asOf/)
     // Zaman satırı yalnız fiyat kartlarını kapsar: aylık faiz/enflasyon ve proxy CDS "şimdi" damgası almaz

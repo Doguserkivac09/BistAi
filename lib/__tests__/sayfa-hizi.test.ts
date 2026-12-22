@@ -371,7 +371,7 @@ describe('sektör yön dağılımı — veri yokken "yatay" uydurulmaz (dürüst
 describe('makro geçmişi CDN önbelleği', () => {
   it('günlük anlık görüntü uzun önbellekle sunulur', async () => {
     const { MACRO_GECMIS_CACHE_CONTROL } = await import('../cache-headers')
-    assert.equal(MACRO_GECMIS_CACHE_CONTROL, 'public, s-maxage=3600, stale-while-revalidate=86400')
+    assert.equal(MACRO_GECMIS_CACHE_CONTROL, 'public, s-maxage=1800, stale-while-revalidate=1800')
     assert.match(oku('app/api/macro/route.ts'), /'Cache-Control': MACRO_GECMIS_CACHE_CONTROL/)
   })
 })

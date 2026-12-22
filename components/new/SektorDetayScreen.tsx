@@ -215,7 +215,7 @@ export function SektorDetayScreen({ sectorId }: { sectorId: SectorId }) {
     <div className="px-6 py-5 lg:px-7 lg:py-6">
       {/* Başlık */}
       <div className="flex items-center gap-3.5">
-        <Link href="/makro" aria-label="Geri" className="text-ink">
+        <Link href="/makro?tab=sektorler" aria-label="Geri" className="text-ink">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
             <path d="M15 18l-6-6 6-6" />
           </svg>

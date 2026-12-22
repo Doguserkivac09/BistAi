@@ -21,7 +21,7 @@ export default function AiPortfoylerPage() {
         aciklama={AI_PORTFOY_BAKIM_BODY.message}
         alternatifler={[
           { href: '/fonlar', label: 'Fonlar', not: 'risk-ayarlı karşılaştırma' },
-          { href: '/makro', label: 'Piyasa', not: 'sektör · emtia · gündem' },
+          { href: '/makro', label: 'Piyasa', not: 'büyük resim · emtia · sektör · gündem' },
           { href: '/bugun', label: 'Bugün', not: 'genel görünüm' },
         ]}
       />

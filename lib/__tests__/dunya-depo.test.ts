@@ -10,13 +10,13 @@ import { DepoHatasi, supabaseToplaDepo } from '../dunya-gundemi/depo'
 type Yanit = { data: unknown; error: { code?: string; message?: string } | null }
 
 /** Her `from(tablo)` çağrısı için sıradaki yanıtı döndüren zincirlenebilir sahte istemci. */
-function sahteIstemci(yanitlar: Record<string, Yanit[]>, kayit: { tablo: string; islem: string; arg?: unknown }[] = []) {
+function sahteIstemci(yanitlar: Record<string, Yanit[]>, kayit: { tablo: string; islem: string; arg?: unknown; args?: unknown[] }[] = []) {
   const kurucu = (tablo: string) => {
     const zincir: Record<string, unknown> = {}
     const yontemler = ['select', 'insert', 'update', 'upsert', 'delete', 'eq', 'neq', 'in', 'lt', 'lte', 'gte', 'gt', 'is', 'not', 'or', 'order', 'limit', 'range', 'single', 'maybeSingle']
     for (const y of yontemler) {
-      zincir[y] = (arg?: unknown) => {
-        kayit.push({ tablo, islem: y, arg })
+      zincir[y] = (...args: unknown[]) => {
+        kayit.push({ tablo, islem: y, arg: args[0], args })
         return zincir
       }
     }
@@ -71,15 +71,34 @@ describe('{error} dalları fırlatır (sessiz hata yok)', () => {
 })
 
 describe('sorgu biçimi (V6, V2, V-not)', () => {
-  type Kayit = { tablo: string; islem: string; arg?: unknown }
+  type Kayit = { tablo: string; islem: string; arg?: unknown; args?: unknown[] }
   const zincirde = (kayit: Kayit[], islem: string) => kayit.filter((k) => k.islem === islem)
 
   it('saklama adayları: başlığı duran ya da hikâyeye atanmamış satırlar (metinsiz satırlar da silinir; bağlı + NULL\'lanmış satırlarda takılmaz)', async () => {
     const kayit: Kayit[] = []
     const d = supabaseToplaDepo(sahteIstemci({}, kayit), 120)
-    await d.saklamaAdaylari(SIMDI.toISOString())
-    const or = kayit.find((k) => k.tablo === 'dunya_haberleri' && k.islem === 'or')
-    assert.equal(or?.arg, 'baslik_ai_girdisi.not.is.null,islem_sonucu.is.null,islem_sonucu.neq.atandi')
+    await d.saklamaAdaylari({ diger: SIMDI.toISOString(), resmi: SIMDI.toISOString() })
+    const or = kayit.filter((k) => k.tablo === 'dunya_haberleri' && k.islem === 'or')
+    assert.equal(or.length, 2)
+    for (const x of or) assert.equal(x.arg, 'baslik_ai_girdisi.not.is.null,islem_sonucu.is.null,islem_sonucu.neq.atandi')
+  })
+  it('saklama adayları: GDELT/yayıncı ve resmi iki ayrı sorgu, her biri kendi sınırı ve 2000\'lik penceresiyle (rev.3 D-S1)', async () => {
+    const kayit: Kayit[] = []
+    const diger = '2026-11-20T14:20:00.000Z'
+    const resmi = '2025-12-20T14:20:00.000Z'
+    const gdelt = Array.from({ length: 2000 }, (_, i) => ({ id: `g${i}`, haber_zamani: '2026-10-01T00:00:00.000Z', baslik_ai_girdisi: 'x' }))
+    const res = Array.from({ length: 600 }, (_, i) => ({ id: `r${i}`, haber_zamani: '2025-06-01T00:00:00.000Z', baslik_ai_girdisi: 'y' }))
+    const d = supabaseToplaDepo(sahteIstemci({ dunya_haberleri: [{ data: gdelt, error: null }, { data: res, error: null }] }, kayit), 120)
+    const a = await d.saklamaAdaylari({ diger, resmi })
+    assert.equal(a.filter((x) => !x.resmi).length, 2000, 'GDELT temizliği resmi satırlar yüzünden kısalmaz')
+    assert.equal(a.filter((x) => x.resmi).length, 600)
+    const h = kayit.filter((k) => k.tablo === 'dunya_haberleri')
+    assert.ok(h.some((k) => k.islem === 'neq' && k.arg === 'kaynak_turu'))
+    assert.ok(h.some((k) => k.islem === 'eq' && k.arg === 'kaynak_turu'))
+    assert.deepEqual(h.filter((k) => k.islem === 'neq').map((k) => k.args), [['kaynak_turu', 'resmi']])
+    assert.deepEqual(h.filter((k) => k.islem === 'eq').map((k) => k.args), [['kaynak_turu', 'resmi']])
+    assert.deepEqual(h.filter((k) => k.islem === 'lt').map((k) => k.args), [['haber_zamani', diger], ['haber_zamani', resmi]])
+    assert.deepEqual(h.filter((k) => k.islem === 'limit').map((k) => k.arg), [2000, 2000])
   })
   it('BM-1: aday haberleri varlık gruplarını okur, başlık metnini okumaz; GDELT ve resmi birlikte', async () => {
     const kayit: Kayit[] = []

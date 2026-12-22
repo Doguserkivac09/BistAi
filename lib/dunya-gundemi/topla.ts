@@ -23,7 +23,7 @@ import { ulkeDisiGruplar } from './varlik-sozlugu'
 import { bayatKapat, type BekleyenHaber } from './kuyruk'
 import { baslikHash, hostAl } from './metin'
 import { RESMI_AKISLAR, resmiAkisAyristir, xmlCoz, type ResmiAkis } from './resmi-akislar'
-import { saklamaPlani, saklamaSiniri, type SaklamaAdayi } from './saklama'
+import { saklamaPlani, saklamaSiniri, saklamaSinirlari, type SaklamaAdayi, type SaklamaSinirlari } from './saklama'
 import { satirSuz } from './suzgec'
 import type { HaberKaydi } from './tipler'
 import { akisOku, zipAc, ZipRed, INDIRME_TAVANI } from './zip'
@@ -58,7 +58,8 @@ export interface ToplaDepo {
   sonResmiDurumu(): Promise<KaynakDurumu['resmi'] | null>
   /** En eski `topla` koşusunun başlangıcı (bu koşu dahil); 30 günü aşan kesintide boşluğun alt sınırı. */
   ilkKosuBaslangic(): Promise<string | null>
-  saklamaAdaylari(sinirIso: string): Promise<SaklamaAdayi[]>
+  /** GDELT/yayıncı (30 gün) ve resmi (365 gün) adayları; iki ayrı sorgu, her biri kendi sınırıyla. */
+  saklamaAdaylari(sinirlar: SaklamaSinirlari): Promise<SaklamaAdayi[]>
   haberleriSil(ids: string[]): Promise<void>
   basliklariNullla(ids: string[]): Promise<void>
   eskiKayitlariSil(simdi: Date): Promise<void>
@@ -113,7 +114,7 @@ async function resmiAkisCek(akis: ResmiAkis, b: ToplaBagimliliklari, onceki: Res
     const ogeler = ayrisan.ogeler.filter((o) => Date.parse(o.zaman) <= ust)
     const hatali = ayrisan.hatali + (ayrisan.ogeler.length - ogeler.length)
     if (ogeler.length === 0) return { durum: sonuc('bos', 200, 0, hatali), kayitlar: [] }
-    const sinir = Date.parse(saklamaSiniri(b.simdi()))
+    const sinir = Date.parse(saklamaSiniri(b.simdi(), 'resmi'))
     const taze = ogeler.filter((o) => Date.parse(o.zaman) >= sinir)
     if (taze.length === 0) return { durum: sonuc('eski', 200, ogeler.length, hatali), kayitlar: [] }
     const kayitlar: HaberKaydi[] = taze.map((o) => ({
@@ -273,7 +274,7 @@ export async function toplaCalistir(b: ToplaBagimliliklari): Promise<ToplaSonucu
   try {
     // 1) Saklama temizliği
     await asama('saklama', async () => {
-      const plan = saklamaPlani(await b.depo.saklamaAdaylari(saklamaSiniri(b.simdi())), b.simdi())
+      const plan = saklamaPlani(await b.depo.saklamaAdaylari(saklamaSinirlari(b.simdi())), b.simdi())
       if (plan.sil.length) await b.depo.haberleriSil(plan.sil)
       if (plan.nullla.length) await b.depo.basliklariNullla(plan.nullla)
       await b.depo.eskiKayitlariSil(b.simdi())

@@ -9,7 +9,7 @@ export const tarihGun = (iso: string) => GUN.format(new Date(iso))
 export const DURUM_METNI: Record<string, string> = {
   http: 'HTTP hatası',
   bos: 'boş yanıt',
-  eski: 'son 30 günde yeni öğe yok',
+  eski: 'son 365 günde yeni öğe yok',
   zaman_asimi: 'zaman aşımı',
   ag: 'bağlantı hatası',
   boyut: 'boyut sınırı aşıldı',

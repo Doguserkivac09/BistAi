@@ -8,7 +8,7 @@
  * Test: lib/__tests__/sunucu-onbellek.test.ts, lib/__tests__/sayfa-hizi.test.ts
  */
 
-import { getAllSectors, SECTOR_REPRESENTATIVES } from '@/lib/sectors';
+import { getAllSectors, sektorTemsilcileri } from '@/lib/sectors';
 import type { SectorId } from '@/lib/sectors';
 import { analyzeAllSectors } from '@/lib/sector-engine';
 import { getMacroFullOkuma, makroBundleKismiMi } from '@/lib/macro-service';
@@ -46,12 +46,8 @@ async function tumSektorleriHesapla(fetchSectorData: SektorVeriCekici): Promise<
     return null;
   });
 
-  // Tek SoT: frontend'in kullandığı SECTOR_REPRESENTATIVES (B3 fix)
-  // → API ve UI aynı hisse seti üzerinden hesaplar, makro alignment + composite tutarlı.
-  const symbolsBySector = allSectors.map((sector) => {
-    const reps = SECTOR_REPRESENTATIVES[sector.id];
-    return { id: sector.id, symbols: reps && reps.length > 0 ? reps : sector.symbols.slice(0, 5) };
-  });
+  // Tek SoT: `sektorTemsilcileri` (B3 fix) → API ve UI aynı hisse seti üzerinden hesaplar, makro alignment + composite tutarlı.
+  const symbolsBySector = allSectors.map((sector) => ({ id: sector.id, symbols: sektorTemsilcileri(sector.id) }));
   const istenen = [...new Set(symbolsBySector.flatMap((s) => s.symbols))];
   const dataBySymbol = await fetchSectorData(istenen);
 

@@ -1,16 +1,10 @@
 /**
- * Piyasa hub'ının sekme satırı (Sektörler · Emtia · Gündem · Dünya). Hub'da (`onSec` verilince) ilk üçü aynı sayfada
- * sekme değiştiren düğmedir; Dünya Gündemi ayrı sayfada (/makro/dunya) olduğundan orada hepsi bağlantıdır.
+ * Piyasa hub'ının sekme satırı (Büyük resim · Emtia & Döviz · Sektörler · Gündem · Dünya). Sekmeler ve sıraları
+ * `lib/piyasa-sekmeleri.ts`'ten (tek kaynak). Hub'da (`onSec` verilince) ilk dördü aynı sayfada sekme değiştiren
+ * düğmedir; Dünya Gündemi ayrı sayfada (/makro/dunya) olduğundan orada hepsi bağlantıdır.
  */
 import Link from 'next/link';
-
-export type PiyasaSekme = 'sektorler' | 'emtia' | 'gundem';
-
-export const PIYASA_SEKMELERI: { key: PiyasaSekme; label: string }[] = [
-  { key: 'sektorler', label: 'Sektörler' },
-  { key: 'emtia', label: 'Emtia' },
-  { key: 'gundem', label: 'Gündem' },
-];
+import { PIYASA_SEKMELERI, type PiyasaSekme } from '@/lib/piyasa-sekmeleri';
 
 const TEMEL = 'shrink-0 border-b-2 px-4 py-3 text-[14px] font-bold transition-colors';
 const ETKIN = `${TEMEL} border-up text-ink`;

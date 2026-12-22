@@ -20,6 +20,11 @@ import { IlgiliResmiHaber } from '../../components/new/piyasa/IlgiliResmiHaber'
 ;(globalThis as { React?: typeof React }).React = React
 
 const KOK = join(__dirname, '..', '..')
+
+/** PiyasaScreen Faz 1b'de bölündü (spec B8, kabul 13): metinler sekme dosyalarına taşındı; kaynak testleri aileyi okur. */
+const piyasaAilesi = () =>
+  [join(KOK, 'components', 'new', 'PiyasaScreen.tsx'), ...readdirSync(join(KOK, 'components', 'new', 'piyasa')).filter((f) => f.endsWith('.tsx')).map((f) => join(KOK, 'components', 'new', 'piyasa', f))]
+    .map((f) => readFileSync(f, 'utf8')).join('\n')
 const metin = (html: string) => html.replace(/<[^>]+>/g, '')
 
 const FIXTURE = join(__dirname, 'fixtures', 'dunya-rss')
@@ -137,12 +142,14 @@ const haber = (id: string, kimlik: string, baslik: string, saat: number) => ({
 
 describe('okuma yanıtı: olay_turu + konular okuma anında', () => {
   it('her resmi öğe olay_turu ve konular taşır', () => {
-    const y = okumaYaniti([
+    // 7 günlük `resmi` alanı kalktı (Faz 1b DÜZELT 4); öğeler `gundem` (kartSatirlari) üzerinden.
+    const y = okumaYaniti([], SIMDI, { sonVeriliKosu: null, ilkKosuBaslangic: null, kartSatirlari: [
       haber('a', 'eia', 'Global seaborne diesel exports recovered in October', 3),
       haber('b', 'fed', 'Federal Reserve Board issues enforcement action with former employee of Heritage State Bank', 2),
-    ], [], SIMDI, { sonVeriliKosu: null, ilkKosuBaslangic: null })
-    const a = y.resmi.find((r) => r.id === 'a')!
-    const b = y.resmi.find((r) => r.id === 'b')!
+    ] })
+    const liste = y.gundem!.turSirasi.flatMap((k) => k.haberler)
+    const a = liste.find((r) => r.id === 'a')!
+    const b = liste.find((r) => r.id === 'b')!
     assert.equal(a.olay_turu, 'veri')
     assert.ok(a.konular.includes('petrol'))
     assert.equal(b.olay_turu, 'denetim')
@@ -211,7 +218,7 @@ describe('Dünya kartında nötr konu rozeti', () => {
 })
 
 describe('PiyasaScreen D-5 metinleri (kabul 6–7)', () => {
-  const kaynak = readFileSync(join(KOK, 'components', 'new', 'PiyasaScreen.tsx'), 'utf8')
+  const kaynak = piyasaAilesi()
   it('yasak etiketler yok', () => {
     for (const y of ['Güçlü Pozitif', "'Pozitif'", 'Zayıf', 'Risk-On', 'Risk-Off', 'Para girişi', 'Para çıkışı']) assert.ok(!kaynak.includes(y), y)
   })

@@ -11,6 +11,7 @@ import { gkgUrl, type DosyaKaydi } from '../../dunya-gundemi/damga'
 import { RESMI_AKISLAR } from '../../dunya-gundemi/resmi-akislar'
 import type { HaberKaydi } from '../../dunya-gundemi/tipler'
 import type { KaynakDurumu } from '../../dunya-gundemi/durum'
+import type { SaklamaSinirlari } from '../../dunya-gundemi/saklama'
 import { zipYap } from './zip-yap'
 
 const KOK = process.cwd()
@@ -66,8 +67,10 @@ export class SahteDepo implements ToplaDepo {
   async sonResmiDurumu() {
     return [...this.kosular].reverse().find((k) => k.kaynakDurumu)?.kaynakDurumu?.resmi ?? null
   }
-  async saklamaAdaylari(sinir: string) {
-    return [...this.haberler.values()].filter((h) => h.haber_zamani < sinir).map((h) => ({ id: h.id, haber_zamani: h.haber_zamani, bagli: h.bagli, baslik_var: h.baslik_ai_girdisi !== null }))
+  async saklamaAdaylari(sinirlar: SaklamaSinirlari) {
+    return [...this.haberler.values()]
+      .filter((h) => h.haber_zamani < (h.kaynak_turu === 'resmi' ? sinirlar.resmi : sinirlar.diger))
+      .map((h) => ({ id: h.id, haber_zamani: h.haber_zamani, bagli: h.bagli, baslik_var: h.baslik_ai_girdisi !== null, resmi: h.kaynak_turu === 'resmi' }))
   }
   async haberleriSil(ids: string[]) {
     for (const [u, h] of this.haberler) if (ids.includes(h.id)) this.haberler.delete(u)

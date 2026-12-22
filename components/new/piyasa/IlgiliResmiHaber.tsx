@@ -1,6 +1,6 @@
 import type { KartHaberleri, ResmiAciklama } from '@/lib/dunya-gundemi/okuma';
 import { KONU_NOTU } from '@/lib/dunya-gundemi/konu-kart';
-import { KART_HABER_GUN } from '@/lib/dunya-gundemi/sabitler';
+import { gunOnce, uzunTarihten } from '@/lib/dunya-gundemi/pencere-metni';
 import { tarihGun } from '../dunya/bicim';
 
 /**
@@ -8,26 +8,28 @@ import { tarihGun } from '../dunya/bicim';
  * kullanıcı kararı 2: sabit gün penceresi gösterilmez). Karta konu eşlemesiyle bağlanan en yeni en çok 3 resmi kurum
  * yayını, her biri tarihli ve kaç gün önce olduğu yazılı (eski haber okunaklı biçimde eski görünür). Yalnız konu
  * eşleşmesidir: yayının fiyata etkisi ölçülmedi, yön yazılmaz. Okuma başarısızsa "yok" denmez; boşsa yalnız gerçekten
- * taranan pencere söylenir (satır sınırına takıldıysa "son N kayıtta yok").
+ * taranan pencere söylenir — sabit gün sayısı değil, taranan en eski kayıt (Faz 1b B3a); satır sınırına takıldıysa
+ * "son N kayıtta yok".
  */
 export type IlgiliHaberDurumu = 'yukleniyor' | 'hazir' | 'hata';
 
-const GUN_MS = 24 * 3600_000;
 const KAYNAKLAR = 'yalnız Fed, ECB, Avrupa Komisyonu ve EIA yayınlarına bakılır';
 
-function bosMetin(pencereGun: number, sinir: KartHaberleri['sinir']): string {
-  return sinir
-    ? `Son ${sinir.kayit} resmi kayıtta ilgili haber yok (en eskisi ${tarihGun(sinir.enEski)}) · ${KAYNAKLAR}.`
-    : `İlgili resmi haber yok (son ${pencereGun} gün tarandı) · ${KAYNAKLAR}.`;
+function bosMetin(enEski: string | null, sinir: KartHaberleri['sinir']): string {
+  if (sinir) return `Son ${sinir.kayit} resmi kayıtta ilgili haber yok (en eskisi ${tarihGun(sinir.enEski)}) · ${KAYNAKLAR}.`;
+  return enEski
+    ? `İlgili resmi haber yok (${uzunTarihten(enEski)} bu yana kaydedilen yayınlar tarandı) · ${KAYNAKLAR}.`
+    : `İlgili resmi haber yok (kayıtlı resmi yayın yok) · ${KAYNAKLAR}.`;
 }
 
 export function IlgiliResmiHaber({
-  haberler, durum, bayat, pencereGun = KART_HABER_GUN, sinir = null, simdi = Date.now(),
+  haberler, durum, bayat, enEski = null, sinir = null, simdi = Date.now(),
 }: {
   haberler: ResmiAciklama[];
   durum: IlgiliHaberDurumu;
   bayat: boolean;
-  pencereGun?: number;
+  /** Taranan pencerenin başı (`kartHaberleri.enEski`). */
+  enEski?: string | null;
   sinir?: KartHaberleri['sinir'];
   simdi?: number;
 }) {
@@ -42,11 +44,11 @@ export function IlgiliResmiHaber({
       ) : durum === 'hata' ? (
         <p className="mt-0.5 text-[11px] font-medium text-t3">Resmi kurum yayınları şu an alınamadı.</p>
       ) : haberler.length === 0 ? (
-        <p className="mt-0.5 text-[11px] font-medium text-t3">{bosMetin(pencereGun, sinir)}</p>
+        <p className="mt-0.5 text-[11px] font-medium text-t3">{bosMetin(enEski, sinir)}</p>
       ) : (
         <ul className="mt-1 flex flex-col gap-1">
           {haberler.map((r) => {
-            const gun = Math.floor((simdi - Date.parse(r.zaman)) / GUN_MS);
+            const gun = gunOnce(r.zaman, simdi);
             return (
               <li key={r.id} className="flex gap-2 text-[11px] leading-[1.4]">
                 <span className="w-[44px] shrink-0 font-mono text-t3">{tarihGun(r.zaman)}</span>
@@ -60,7 +62,7 @@ export function IlgiliResmiHaber({
                   ) : (
                     <span>“{r.baslik}”</span>
                   )}
-                  {gun >= 1 && <span className="font-mono text-t3"> · {gun} gün önce</span>}
+                  {gun !== null && <span className="font-mono text-t3"> · {gun} gün önce</span>}
                 </span>
               </li>
             );

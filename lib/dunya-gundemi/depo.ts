@@ -8,7 +8,7 @@ import { msDamga, type DosyaKaydi } from './damga'
 import { kilitSonucu, type KaynakDurumu } from './durum'
 import type { AdayHaber } from './kimlik'
 import type { BekleyenHaber } from './kuyruk'
-import type { SaklamaAdayi } from './saklama'
+import type { SaklamaAdayi, SaklamaSinirlari } from './saklama'
 import type { HaberKaydi } from './tipler'
 import type { DosyaSatiri, KosuDurumu, ToplaDepo } from './topla'
 
@@ -113,28 +113,34 @@ export function supabaseToplaDepo(sb: SupabaseClient, maxDurationSn: number): To
       return ((data ?? []) as { baslangic: string }[])[0]?.baslangic ?? null
     },
 
-    async saklamaAdaylari(sinirIso: string): Promise<SaklamaAdayi[]> {
+    async saklamaAdaylari(sinirlar: SaklamaSinirlari): Promise<SaklamaAdayi[]> {
+      // İki ayrı sorgu (piyasa spec B3a rev.3, D-S1): GDELT/yayıncı 30 gün, resmi 365 gün; her biri kendi 2000'lik
+      // penceresiyle — biri diğerinin temizliğini kısaltmasın. Sınırlar tek `.or()` içinde birleştirilmez (aşağıdaki
+      // `.or()` ile çakışır). Mevcut (kaynak_turu, haber_zamani) dizini yeterli; migration yok.
       // Yalnız başlığı duran satırlar (V6): bağlı olup başlığı zaten NULL'lanmış satırlar 2000'lik pencereyi
       // doldurup temizliği kilitlemesin. Bağsız + başlığı NULL satır oluşmaz (başlık yalnız bağlıyken NULL'lanır;
       // Faz 1b'de bağ silinirse ayrıca ele alınmalı).
-      const { data, error } = await sb
-        .from('dunya_haberleri')
-        .select('id, haber_zamani, baslik_ai_girdisi')
-        .lt('haber_zamani', sinirIso)
-        // Başlığı duran satırlar + hikâyeye atanmamış (islem_sonucu ≠ atandi) satırlar. Şartı okunamayan yayının
-        // metinsiz satırları da (BM-1) böylece 30 günde silinir; bağlı + NULL'lanmış satırlar pencereyi doldurmaz (V6).
-        .or('baslik_ai_girdisi.not.is.null,islem_sonucu.is.null,islem_sonucu.neq.atandi')
-        .order('haber_zamani', { ascending: true })
-        .limit(2000)
-      denetle('dunya_haberleri', error)
-      const satirlar = (data ?? []) as { id: string; haber_zamani: string; baslik_ai_girdisi: string | null }[]
+      type Aday = { id: string; haber_zamani: string; baslik_ai_girdisi: string | null }
+      const oku = async (resmi: boolean): Promise<Aday[]> => {
+        const q = sb.from('dunya_haberleri').select('id, haber_zamani, baslik_ai_girdisi')
+        const { data, error } = await (resmi ? q.eq('kaynak_turu', 'resmi') : q.neq('kaynak_turu', 'resmi'))
+          .lt('haber_zamani', resmi ? sinirlar.resmi : sinirlar.diger)
+          // Başlığı duran satırlar + hikâyeye atanmamış (islem_sonucu ≠ atandi) satırlar. Şartı okunamayan yayının
+          // metinsiz satırları da (BM-1) böylece silinir; bağlı + NULL'lanmış satırlar pencereyi doldurmaz (V6).
+          .or('baslik_ai_girdisi.not.is.null,islem_sonucu.is.null,islem_sonucu.neq.atandi')
+          .order('haber_zamani', { ascending: true })
+          .limit(2000)
+        denetle('dunya_haberleri', error)
+        return (data ?? []) as Aday[]
+      }
+      const satirlar = [...(await oku(false)).map((s) => ({ ...s, resmi: false })), ...(await oku(true)).map((s) => ({ ...s, resmi: true }))]
       const bagli = new Set<string>()
       for (const p of parcala(satirlar.map((s) => s.id))) {
         const r = await sb.from('dunya_hikaye_haberleri').select('haber_id').in('haber_id', p)
         denetle('dunya_hikaye_haberleri', r.error)
         for (const x of (r.data ?? []) as { haber_id: string }[]) bagli.add(x.haber_id)
       }
-      return satirlar.map((s) => ({ id: s.id, haber_zamani: s.haber_zamani, bagli: bagli.has(s.id), baslik_var: s.baslik_ai_girdisi !== null }))
+      return satirlar.map((s) => ({ id: s.id, haber_zamani: s.haber_zamani, bagli: bagli.has(s.id), baslik_var: s.baslik_ai_girdisi !== null, resmi: s.resmi }))
     },
 
     async haberleriSil(ids) {

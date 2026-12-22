@@ -2,6 +2,29 @@
   "stage": "Pre-Alpha",
   "versions": [
     {
+      "version": "0.6.0",
+      "date": "2026-12-22",
+      "type": "minor",
+      "items": [
+        {
+          "category": "yeni",
+          "text": "Piyasa sayfası artık \"Büyük resim\" sekmesiyle açılıyor: varlıklar (BIST 100, dolar, altın, Brent, ABD 10 yıllık faiz) son kayda ve 20 kayıt öncesine göre, sektörlerin fiyat ivmesi ve resmi kurum yayınları tek ekranda. Hiçbir kartta hisse ya da sektör için yön veya al/sat yorumu yok."
+        },
+        {
+          "category": "yeni",
+          "text": "Dünya gündemi iki ayrı listede: yayın türüne göre (Fed ve ECB kararları en üstte) ve konuya göre (petrol, altın, dolar, ABD faizi). Sabit \"son 7 gün\" yerine kaydın gerçekte kapsadığı dönem yazılıyor; resmi kurum yayınları 1 yıl saklanıyor."
+        },
+        {
+          "category": "iyilestirme",
+          "text": "Emtia, Sektörler ve Gündem Piyasa'nın sekmeleri oldu; sekme adres çubuğuna yazılıyor, bağlantıyla doğrudan açılabiliyor. Bir veri kaynağı hata verirse yalnız o bölüm \"şu an alınamadı\" diyor, diğerleri görünmeye devam ediyor."
+        },
+        {
+          "category": "duzeltme",
+          "text": "60 günlük verisi olmayan sektörler \"fiyatı hızlanan\" sayılmıyor ve sayıları yazılıyor; tabloda bu sektörlerin 60 gün sütunu \"+0.00%\" yerine \"—\". Günlük kayıt gecikirse varlıklar şeridinde \"bayat\" uyarısı çıkıyor."
+        }
+      ]
+    },
+    {
       "version": "0.5.2",
       "date": "2026-12-22",
       "type": "patch",
