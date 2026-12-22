@@ -1,140 +1,156 @@
 # Piyasa "Büyük Resim": dünya haberi ↔ varlık ↔ sektör bağlantıları
-> 2026-12-22 · Durum: TASLAK · İsteyen: kullanıcı (sözlü, 2026-12-22) · Okuma tabanı: `origin/main` `3a37985`
+> 2026-12-22 · Durum: TASLAK rev.2 (iki müdür DÜZELT işlendi) · İsteyen: kullanıcı (sözlü, 2026-12-22) · Okuma tabanı: `origin/main` `3a37985`
 > İlgili: `docs/specs/2026-12-20-dunya-gundemi.md` (rev. 5, onaylı; Faz 1a canlıda, Faz 1b kararı 7 günlük ölçüme bağlı)
 
 ## Amaç
 Kullanıcı: Dünya sekmesindeki haberler "o sayfada kalıyor"; Emtia, döviz, Sektörler, Gündem ve Dünya birbiriyle bağlantılı
-ama ayrı ayrı gösteriliyor. **Kim için:** BIST yatırımcısı; teknik analize gömülüp büyük resmi kaçıran kullanıcı.
-**Ne:** (1) her dünya haberinin **ne ile ilgili** olduğunu (petrol, altın, dolar, ABD faizi, sektör sepeti) göstermek;
-(2) Piyasa'yı ayrı sekmeler yerine **"Büyük resim" özet katmanı → varlık sınıfları → ayrıntı** hiyerarşisine çevirmek;
-(3) bağlantıyı iki yönlü kurmak (haber kartında varlık rozeti, varlık kartında ilgili haber). **Neden:** bilgi var ama
-ilişkisi kullanıcıya bırakılmış. **Ne değil:** "bu haber → X yükselir" ekranı (DENEY-DEFTERI: 16 hipotez, 0 doğrulandı).
+ama ayrı ayrı gösteriliyor. **Kim için:** BIST yatırımcısı; büyük resmi kaçıran kullanıcı. **Ne:** (1) her resmi dünya
+haberinin **konusunu** (petrol, altın, dolar, ABD faizi) göstermek; (2) Piyasa'yı "Büyük resim → varlık sınıfları → ayrıntı"
+hiyerarşisine çevirmek; (3) bağlantıyı iki yönlü kurmak (haber kartında konu rozeti, varlık kartında ilgili haber).
+**Ne değil:** "bu haber → X yükselir" ekranı (DENEY-DEFTERI: 16 hipotez, 0 doğrulandı).
+**Beklenti (açıkça):** Faz 1'in haber kaynağı **yalnız 4 resmi akış** (Fed, ECB, AB Komisyonu, EIA). Petrol/altın/jeopolitik
+haberlerin çoğu (OPEC, savaş, ambargo) bu akışlarda yok; onlar dünya spec'inin **Faz 1b (GDELT)** kararına bağlı. Kullanıcı
+Faz 1'de rozetli haber sayısını az görecek; ekran bunu "kaynak: yalnız resmi açıklamalar" diye yazar.
 
 ## Bugün nasıl çalışıyor (dosya:satır)
-- **Piyasa hub** `components/new/PiyasaScreen.tsx` (546 satır): 3 düz sekme (`PiyasaSekmeleri.tsx:9-13`) + ayrı sayfa
-  Dünya (`:35-39`, `/makro/dunya`). Sekmeler birbirine hiç atıf yapmaz. Sektörler `/api/sectors`+`/api/movers`
-  (`:150-151`); Emtia 6 kart (`:241-248`) + Makro rayı (TCMB, enflasyon, CDS, DXY); Gündem = NTV/Sabah/Hürriyet/
-  Habertürk/Haber7 RSS + KAP (`app/api/haber/route.ts:100-105`, `PiyasaScreen.tsx:250-256`).
-- **"Para akışı"** (`PiyasaScreen.tsx:196-205`) gerçek akış değil: `perf20d − perf60d/3` fiyat ivmesi. Dürüstlük
-  envanteri bunu İ3, "Güçlü Pozitif" (`:56-60`) etiketini İ1 diye işaretledi (`docs/denetim/2026-12-durustluk-envanteri.md:47`, özet D-5).
-- **Gizli ikinci "bağlantı kataloğu":** sektör skoru `fiyat ivmesi×0,6 + makro uyum×0,4` (`lib/sector-engine.ts:258`);
-  makro uyum `lib/sectors.ts:38-46` elle yazılmış duyarlılıklar (`benefitsFromWeakTRY` vb.), ölçülmemiş.
-- **Dünya Faz 1a:** yalnız 4 resmi akış (Fed, ECB, AB Komisyonu, EIA; `lib/dunya-gundemi/resmi-akislar.ts:23-26`).
-  Her öğeye başlıktan `varlik_gruplari` yazılıyor (`topla.ts:122`, `varlik-sozlugu.ts:91`) ama anon'a GRANT yok
-  (migration `20261220_dunya_gundemi.sql:204`), okuma ucu kullanmıyor (`okuma.ts:11`). Onaylı spec'in **kanal kataloğu**
-  (K01–K21, "baskı/destek/belirsiz", "Bu yolun BIST'teki gücü ölçülmedi") Faz 1b'ye bağlı, henüz kodda yok.
-- **Haber etkisi motoru** `lib/news-impact.ts`: tek hisse, tek haber için "fiyatlandı mı" betimlemesi; geçmiş olay
-  sınıfı için yön/ortanca **ölçmez**; `SICIL_DEFTERI`'nde kaydı yok (`lib/sicil.ts:77-86`, yalnız fon F3).
+- **Piyasa hub** `components/new/PiyasaScreen.tsx`: 3 sekme (`PiyasaSekmeleri.tsx:9-13`, varsayılan `sektorler` `:123`,
+  `?tab=` derin bağlantısı `:125-127`) + ayrı sayfa Dünya (`/makro/dunya`). Sekmeler birbirine atıf yapmaz.
+- **D-5 metinleri:** `:57` "Güçlü Pozitif"; `:187-188` "Risk-On/Off"; `:215-216` "Para girişi hızlanan sektörler";
+  `:385` "Para girişi olan sektörler" — hepsi `perf20d − perf60d/3` fiyat ivmesi (`:193`), gerçek akış değil (envanter D-5).
+  `:355` "Güç skoru: fiyat momentumu + makro uyumu"; makro uyum `lib/sectors.ts:38-48` elle yazılmış duyarlılıklar, ölçülmemiş.
+- **Dünya Faz 1a:** her öğeye eklemede `varlik_gruplari` yazılır (`topla.ts:122`) ama upsert `ignoreDuplicates`
+  (`depo.ts:167`) → sözlük genişleyince eski satırlar güncellenmez; sütun anon'a kapalı (migration `:204`, BM-1 testi
+  `dunya-migration.test.ts:103-107`). Okuma ucu yalnız `baslik_gosterilir` taşır (`okuma.ts:11,96-103`); tazelik eşiği
+  `TAZELIK_BAYAT_SAAT=12` (`okuma.ts:13`). Sözlükte `faiz_karari` bir **varlık grubu** kimliği (`varlik-sozlugu.ts:51`),
+  `KATALOG_SURUMU=1` (`:11`).
+- **Fixture kanıtı** (`lib/__tests__/fixtures/dunya-rss/`): Fed 3/3 başlık denetim/ceza/yorum çağrısı; ECB "Decisions taken
+  by the Governing Council (in addition to decisions setting interest rates)" faiz kararı **değil**; EIA "diesel exports",
+  "refineries" sözlükte yok; AB "attacks by Russia on commercial vessels" yalnız ülke eşleşir.
+- **Haber etkisi** `lib/news-impact.ts`: tek hisse betimlemesi; `SICIL_DEFTERI`'nde kaydı yok (`lib/sicil.ts:77-86`, yalnız F3).
 
-## Sınama: koordinatörün iki katmanlı çerçevesi
-**(a) "ne ile ilgili" etiketi — doğru, Faz 1.** Ama düz terim eşlemesi yetmez. Fixture kanıtı (`ulkeDisiGruplar`,
-`lib/__tests__/fixtures/dunya-rss/`): Fed 3/3 "fed" eşleşti ama üçü de **banka denetim/ceza duyurusu** (piyasayla ilgisiz);
-EIA 0/3 ("diesel exports", "refineries" sözlükte yok); AB 0/3 ("Russia attacks on commercial vessels" kaçtı).
-→ Önerim: **kaynak başına olay türü kuralı** (Fed: FOMC açıklaması/tutanak/konuşma/denetim; ECB: para politikası
-kararı/konuşma/diğer; EIA: petrol/doğalgaz/elektrik/diğer) + genişletilmiş sözlük. "Denetim/diğer" türü varlık rozeti almaz.
-**(b) "iyi/kötü yönü" yalnız ölçümle — ilke olarak doğru, ama karar haberleri için ölçülemez.** Fed/ECB kararının
-yönü **sürprize** bağlıdır (beklenti vs gerçekleşen); konsensüs verisi **YOK** → "Fed kararından sonra BIST ortanca %x"
-iki ters yönlü sonucun ortalamasıdır, yanıltır. Önerim, yön yerine iki dürüst ölçü:
-- **b1 — Olay günü oynaklığı (karar haberleri):** "Son N FOMC günü: XU100 ortanca |günlük hareket| %a; diğer günler %b
-  (n=…, tarih aralığı)". Yön iddiası yok, "bu günlerde fiyatlar daha çok oynuyor mu" bilgisi var.
-- **b2 — Varlık→sepet eş hareketi (fiyat haberleri):** "Son 60 işlem gününde havayolu sepeti, Brent'in günlük
-  hareketiyle korelasyon −0,31 (%95 aralık −0,52…−0,06, n=59)". Aralık 0'ı kesiyorsa "belirgin ilişki yok". Betimleyici,
-  geçmiş; tahmin ya da nedensellik değil. Kanal kataloğundaki iktisadi yol (K01: "yakıt maliyeti") **mekanizma** olarak
-  yanında yazılır; "iyi/kötü" kelimesi kullanılmaz.
-- Gerçek "iyi/kötü" iddiası (ör. "Brent %5+ yükseldiğinde havayolu sonraki 5 günde endeksi geride bırakır") **ileriye
-  dönük** ölçülür: önce DENEY-DEFTERI'ne yeni alan, yayın ancak `SICIL_DEFTERI` kaydı + eşik geçince (İ1, İ9).
+## Yön sorusu: neden "iyi/kötü" yok
+Fed/ECB kararının piyasa yönü **sürprize** bağlı; konsensüs verisi **YOK** → "karardan sonra BIST ortanca %x" ters yönlü
+sonuçların ortalaması olur. Yerine iki betimleyici ölçü (Faz 2–3, istatistik denetçisi zorunlu):
+- **b1 — Olay günü oynaklığı:** "Son N karar günü XU100 ortanca |hareket| %a; diğer günler %b (n, aralık)". **Olay günü =
+  kararın ardından ilk BIST kapanışı:** FOMC (TR 21:00 yaz / 22:00 kış) → sonraki işlem günü; ECB (TR 15:15/16:15, seans içi)
+  → aynı gün. Tatil/yarım gün `lib/time-align.ts` `trTatilMi`/`trYarimGunMu` (`:96,102`). TCMB PPK (14:00) Faz 3 adayı.
+- **b2 — Varlık→sabit sepet eş hareketi:** **Zaman hizalama:** Brent/vadeliler/ABD göstergeleri NY kapanışıyla, BIST 18:10'da
+  kapanır → BIST günü t, dış gösterge t−1 NY kapanışıyla eşlenir (aynı gün eşleme önden bakma sayılır). Sepet getirisi
+  **XU100'e göre göreli**. Sepetler **kanal kataloğuna bağlı sabit liste** (ör. Brent↔havayolu/rafineri); "en çok birlikte
+  hareket eden 3 sepet" taraması **YOK** (çoklu karşılaştırma). Çıktı: korelasyon + %95 aralık + n + tarih; aralık 0'ı
+  kesiyorsa "belirgin ilişki yok".
+- Gerçek yön iddiası yalnız ileriye dönük: DENEY-DEFTERI'ne önce kayıt, yayın `SICIL_DEFTERI` + eşik sonrası (İ1, İ9).
 
 ## Kapsam / Kapsam dışı
-**Kapsam:** Piyasa bilgi mimarisi; resmi dünya haberlerine olay türü + varlık rozeti; varlık kartında ilgili haber;
-b1/b2 betimleyici ölçüleri; TEFAS fon kategorisi akışı (gerçek para akışı); D-5'in Piyasa kısmı (İ1/İ3 etiketleri).
-**Kapsam dışı:** GDELT hikâyeleri ve yayıncı başlıkları (Faz 1b kararı ayrı) · Gündem'in Türk RSS'leri ve Google News
-etiketlenmez/AI'a verilmez (lisans; dünya spec'i "Kapsam dışı") · KAP (D19) · yabancı takas, CDS, doğalgaz, navlun (YOK) ·
-yön/AL/SAT, "fırsat", hisse sıralaması · eski `/emtia-endeks`, `/sektorler` sayfalarının kaldırılması (mimari envanter K1).
+**Kapsam:** Piyasa bilgi mimarisi; resmi haberlere olay türü + konu rozeti (okuma anında türetilir); varlık kartında ilgili
+haber; D-5'in **yalnız PiyasaScreen gösterimi**; Faz 2 TEFAS kategori akışı + b2; Faz 3 b1.
+**Kapsam dışı:** GDELT/yayıncı başlıkları (dünya Faz 1b) · Türk RSS ve Google News etiketlenmez/AI'a verilmez · KAP (D19) ·
+yabancı takas, CDS, doğalgaz/EUR-TRY göstergesi, navlun (YOK) · yön/AL/SAT, hisse sıralaması · **`lib/sector-engine.ts` skor
+davranışı ve diğer tüketicileri** (`SektorDetayScreen`, `SektorlerClient`, `lib/claude.ts`, `app/api/sectors`) — ayrı iş ·
+`lib/sectors.ts` ↔ kanal kataloğu birleştirmesi (ayrı iş) · eski `/emtia-endeks`, `/sektorler` kaldırma (mimari envanter K1).
 
 ## Veri kaynakları
 | Alan | Kaynak | Var mı? | Kanıt |
 |---|---|---|---|
-| Resmi haber başlık/tarih/URL | `dunya_haberleri` (`kaynak_turu='resmi'`), `/api/dunya-gundemi` | VAR | migration :30-48, `okuma.ts:96` |
-| Haber varlık grubu | `dunya_haberleri.varlik_gruplari` | VAR, anon'a kapalı | `topla.ts:122`, migration :204 |
-| Olay türü (FOMC/karar/denetim) | — | **YOK** → yeni saf fonksiyon (başlık kuralları) | — |
-| Brent, altın, gümüş, bakır, USDTRY, DXY, US10Y, VIX, EEM, XU100 | Yahoo `MACRO_SYMBOLS` | VAR | `lib/macro-data.ts:50-61` |
-| Gösterge geçmişi | `macro_snapshots` (2026-03'ten) / Yahoo `fetchOHLCV` (yıllar) | VAR | `20260313_macro_snapshots.sql`, `app/api/macro/route.ts:88` |
-| EUR/TRY, doğalgaz, Bitcoin | — | **YOK** | `PiyasaScreen.tsx:14-17` notu |
-| Sektör/grup sepet mumları | `scan_cache.candles_json` (60 mum) | VAR (b2 için 60 gün sınırı) | dünya spec "Bugün nasıl" |
-| Kanal kataloğu, etki grupları | dünya spec K01–K21 | Spec'te VAR, **kodda YOK** | spec :205-233 |
-| FOMC/ECB geçmiş karar tarihleri (b1) | federalreserve.gov / ecb takvim sayfaları | **YOK** (kodda) → yeni kaynak, sabit liste + kaynak yorumu | — |
-| Beklenti/konsensüs (sürpriz) | — | **YOK**, ücretsiz kaynak bilinmiyor | yön ölçümü bu yüzden kapsam dışı |
-| Fon kategorisi para akışı | `fund_prices.shares` × fiyat, `fund_meta.category_name` | Fon başına VAR (`lib/fund-flows.ts:65`), **kategori toplamı YOK** → yeni hesap | `20260909_fund_prices.sql:22`, `20260910_fund_real_category.sql` |
+| Resmi haber başlık/tarih/URL | `dunya_haberleri` (`resmi`), `/api/dunya-gundemi` | VAR | `okuma.ts:11,96` |
+| Olay türü | — | **YOK** → yeni saf fn `lib/dunya-gundemi/olay-turu.ts` (kaynak + başlık) | — |
+| Konu grupları | `varlik-sozlugu.ts` başlık eşlemesi, **okuma anında** `baslik_gosterilir`'den | Fonksiyon VAR, okuma ucunda YOK | `varlik-sozlugu.ts:91`, `okuma.ts:103` |
+| Brent, altın, gümüş, bakır, USDTRY, DXY, US10Y, VIX, XU100 | Yahoo `MACRO_SYMBOLS`, `/api/macro` | VAR | `lib/macro-data.ts:50-61` |
+| 20g değişim | `calculateTrend` | VAR | `lib/macro-data.ts:296-302` |
+| XU100 USD bazlı değişim | XU100 / USDTRY (aynı kaynak, bölme) | Ham VAR, hesap YOK → yeni | `macro-data.ts:50-61` |
+| Sektör sepet mumları (b2) | `scan_cache.candles_json` (60 mum) | VAR (60 gün sınırı) | dünya spec |
+| Kanal kataloğu K01–K21 | dünya spec | Spec'te VAR, **kodda YOK** | dünya spec :205-233 |
+| FOMC/ECB karar tarihleri (b1) | federalreserve.gov / ecb.europa.eu takvimleri | **YOK** → sabit liste + kaynak yorumu | — |
+| Konsensüs/sürpriz | — | **YOK** | yön ölçümü kapsam dışı |
+| Fon kategori akışı | `fund_prices.shares`×fiyat, `fund_meta.category_name` | Fon başına VAR (`lib/fund-flows.ts:65`), kategori toplamı **YOK** → yeni | `20260909_fund_prices.sql:22` |
 
 ## Bilgi mimarisi (öneri)
-1. **Büyük resim (yeni varsayılan sekme)** — tek ekranda dört şerit, her satır kaynak+tarih (İ2):
-   *Varlıklar* (Brent, altın, USDTRY, DXY, US10Y, VIX, XU100: 1g/20g) · *Dünyada son 7 gün* (olay türlü resmi haberler,
-   rozetli) · *Para nereye gidiyor* (TEFAS kategori akışı: hisse/altın-kıymetli maden/döviz-eurobond/para piyasası; "yalnız
-   TEFAS fon yatırımcısı") · *Sektörlerde ne oluyor* (fiyat ivmesi, "para akışı ölçülmedi" etiketiyle).
-2. **Varlık sınıfları:** Emtia & Döviz (bugünkü Emtia), Sektörler, Gündem (TR), Dünya — aynı sekme satırında; Dünya
-   hub içine alınır (ayrı sayfa kalabilir ama sekme davranışı tek olur).
-3. **Bağlantılar:** haber kartında varlık rozetleri (tıklayınca ilgili varlık kartı) · varlık kartında "ilgili son
-   haberler (7 gün)" · varlık kartında b2 satırı ("en çok birlikte hareket eden 3 sepet", aralıklı). **İlişki haritası/
-   akış diyagramı Faz 3'e**: ölçülmüş kenar olmadan çizilen ok, ilişki iddiasıdır.
+1. **Büyük resim** sekmesi — sayfa başı: *"Şeritler aynı dönemi gösterir; aralarında ölçülmüş bir ilişki iddia edilmez."*
+   Dört şerit, her satır kendi kaynak + veri tarihi (İ2): *Varlıklar* (Brent, altın, USDTRY, DXY, US10Y, VIX, XU100 TL ve USD
+   bazlı; 1g/20g) · *Dünyada son 7 gün* (olay türlü resmi haberler, konu rozetli) · *Fon yatırımcısının parası nereye gitti*
+   (Faz 2) · *Sektörlerde ne oluyor* (fiyat ivmesi, "para akışı ölçülmedi").
+2. **Varlık sınıfları:** Emtia & Döviz, Sektörler, Gündem (TR), Dünya — tek sekme satırı.
+3. **Bağlantılar:** haber kartında "Konu: Petrol" rozeti (nötr renk; tıklanınca kart) · varlık kartında "ilgili resmi haber
+   (7 gün)" · ilişki haritası/ok diyagramı Faz 3'e ve yalnız ölçülmüş kenarlarla.
+
+## Teknik tasarım (Faz 1a)
+- **Olay türü — ayrı ad alanı, kapalı union:** `type OlayTuru = 'karar' | 'tutanak' | 'konusma' | 'denetim' | 'veri' | 'diger'`.
+  Varlık grubu kimlikleriyle (`faiz_karari` dahil) karışmaz. Kaynak başına kural (Fed/ECB/AB/EIA); bilinmeyen → `diger`.
+  `denetim`/`diger` konu rozeti almaz.
+- **Okuma anında türetme:** `okumaYaniti` (`okuma.ts:93`) her resmi öğe için `olay_turu` + `konular` alanını
+  `baslik_gosterilir`'den saf fonksiyonla üretir. Migration, GRANT, kullanıcı SQL adımı **yok**; BM-1 testi aynen geçer;
+  sözlük değişince eski satırlar da yeni kuralla görünür.
+- **Sözlük:** EIA/AB terimleri eklenir (ör. "diesel", "refinery/refineries", "crude oil", "gasoline"); **genel terim
+  yasak**: "fuel", "nuclear capacity", "energy" tek başına grup tetiklemez. `KATALOG_SURUMU` 1 → 2.
+- **`grup → kart[]` sabit eşleme** (`lib/dunya-gundemi/konu-kart.ts`): `petrol→[Brent]`, `altin→[Altın]`, `metal→[Bakır]`,
+  `fed→[US10Y, DXY]`, `tahvil_dolar→[US10Y, DXY]`, `ecb→[]`, … Gümüş/USDTRY/VIX/XU100 yalnız eşlemede açıkça adı geçen
+  gruptan bağlanır. Karşılığı olmayan grup (ör. `gazze`, `nato`) **yalnız metin rozeti, bağlantı yok**. Tablo testle kilitli.
 
 ## Fazlar (her biri tek başına yayınlanabilir)
-- **Faz 1 (en küçük değerli parça, AI yok):** olay türü kuralları + sözlük genişletme (EIA/AB terimleri) ·
-  `varlik_gruplari` + olay türü okuma ucuna (GRANT değişikliği migration'la) · Dünya kartında rozet, Emtia kartında
-  "ilgili resmi haber" · "Büyük resim" sekmesi (varlık + dünya + sektör şeritleri) · D-5 Piyasa kısmı: "Güçlü Pozitif"
-  → bileşen gösterimi, "Para girişi" → "Fiyat ivmesi hızlanan sektörler (para akışı ölçülmedi)".
-- **Faz 2:** TEFAS kategori akışı (cron precompute → `ai_cache`, M-deseni) · b2 eş hareket (60 gün, aralıklı).
-- **Faz 3:** b1 olay günü oynaklığı (FOMC/ECB tarih listesi kaynakla girilir; istatistik denetçisi) · ilişki görünümü
-  yalnız ölçülmüş kenarlarla · dünya Faz 1b gelirse hikâyeler aynı rozet sistemine bağlanır.
-- **Ölçüm hattı (paralel, yayın değil):** "fiyat şoku → sepet göreli getirisi" hipotezleri DENEY-DEFTERI'ne yeni alan
-  olarak önceden kaydedilir, ileriye dönük kayıt başlar; **ayrılmış dönem tükendi** (2021-09→2025-12), geriye dönük
-  doğrulama sayılmaz. n ≥ 30 olay birikene kadar yön ekranı yok.
+- **Faz 1a (AI yok, migration yok):** olay türü + sözlük genişletme + okuma yanıtına `olay_turu`/`konular` · Dünya kartında
+  konu rozeti · Emtia kartında "ilgili resmi haber" · D-5 etiketleri (yalnız PiyasaScreen) · güç skoru makro uyumu gizlenir
+  ya da "elle atanmış varsayım, ölçülmedi" etiketlenir.
+- **Faz 1b (açık soru 4'e bağlı):** "Büyük resim" sekmesi + hiyerarşi; şeritler istemcide paralel yüklenir, her şerit
+  bağımsız iskelet gösterir; `BugunScreen.tsx:441,457` bağlantıları `/makro?tab=sektorler` olur.
+- **Faz 2:** TEFAS kategori akışı (önce) → b2 eş hareket. Cron precompute → `ai_cache`; istatistik denetçisi zorunlu.
+- **Faz 3:** b1 olay günü oynaklığı (tarih listesi kaynakla) · TCMB PPK adayı · ölçülmüş kenarlarla ilişki görünümü ·
+  dünya Faz 1b gelirse GDELT hikâyeleri aynı rozet sistemine.
+- **Ölçüm hattı (yayın değil):** "fiyat şoku → sepet göreli getirisi" hipotezleri DENEY-DEFTERI'ne önceden kaydedilir;
+  ayrılmış dönem tükendi, geriye dönük doğrulama sayılmaz; n ≥ 30 olay olmadan yön ekranı yok.
+
+## TEFAS kategori akışı kuralları (Faz 2)
+Başlık: **"Fon yatırımcısının parası nereye gitti (TEFAS, son N gün)"** — geçmiş zaman. Akım = pay adedi farkı × fiyat
+(fiyat değişimi akım sayılmaz). Pencerede **yeni açılan, kapanan, birleşen, kategori değiştiren fonlar dışlanır**; **BES
+hariç** (ayrı şerit ancak ayrı onayla). Para piyasası fonu girişi "risk iştahı/kaçış" diye yorumlanmaz, yalnız tutar yazılır.
 
 ## İlke riskleri
-- **İ1:** rozet + mekanizma metni hüküm gibi okunabilir (yeşil/kırmızı renk, "iyi/kötü") → rozet nötr renk, yön kelimesi
-  yok; "Güçlü Pozitif"/`getSignal` Piyasa'dan kalkar; `SICIL_DEFTERI` kaydı olmayan yön gösterilmez.
-- **İ2:** her şerit kaynak + "son güncelleme"; b2 "son 60 işlem günü, <tarih>" taşır.
-- **İ3:** "para akışı" yalnız TEFAS pay adedinden; fiyat ivmesi "ölçülmedi" etiketli; EUR/TRY, doğalgaz "gösterge yok".
-- **İ5/İ7:** "petrol fırladı → havayolu çöker" yok; "neye bakmalı" dili. Korelasyonda "birlikte hareket etti, neden-sonuç
-  değil" alt notu. **D29/D13:** n<30 olayda oran yok; 2 hisseli sepet "küçük sepet" etiketli.
-- **İ6:** Faz 1–2'de AI yok. AI sınıflandırma ileride gerekirse: yalnız resmi akış (kamu malı/CC BY), Haiku, `ai-budget`
-  (150/gün, `lib/ai-budget.ts:20`; fail-open açığı envanterde) — 4 akış ≈ 10–60 öğe/gün, bütçe yeterli; talimat İ6 listesine.
-- **İ9:** b1/b2 edge iddiası değil; ama "olay günü daha oynak" cümlesi istatistik denetçisinden geçer.
-- **Gizli katalog çatışması:** `lib/sectors.ts` duyarlılıkları ile dünya spec'inin K01–K21'i farklı iki ölçülmemiş katalog
-  → tek katalog olmalı (açık soru 3).
+- **İ1:** rozet hüküm gibi okunabilir → dil "Konu: Petrol", nötr renk, yön kelimesi yok; "Güçlü Pozitif", "Risk-On/Off"
+  Piyasa'dan kalkar; makro uyum ölçülmemiş varsayım olarak işaretlenir ya da gizlenir.
+- **İ2:** her şerit ve varlık satırı kendi veri tarihini taşır; b2 "son 60 işlem günü, <tarih>".
+- **İ3:** "para" yalnız TEFAS pay adedinden; fiyat ivmesi "para akışı ölçülmedi"; EUR/TRY, doğalgaz "gösterge yok".
+- **İ5/İ7:** "petrol fırladı → havayolu çöker" yok; korelasyonda "birlikte hareket etti, neden-sonuç değil".
+  **D29/D13:** n<30 olayda oran yok; 2 hisseli sepet "küçük sepet" etiketli.
+- **İ6:** Faz 1–2'de AI yok.
+- **İ9:** b1/b2 edge iddiası değil; cümleleri istatistik denetçisinden geçer.
 
 ## Güvenlik yüzeyi (route → yetki sınıfı, G1)
-- `GET /api/dunya-gundemi` → **herkese açık** (değişmez; yeni alanlar `olay_turu`, `varlik_gruplari` sütun GRANT'iyle,
-  RL 60/dk kalır). `baslik_ai_girdisi` ve GDELT satırları açılmaz.
-- Faz 2 cron (`piyasa-buyuk-resim` precompute) → **cron** (`requireCron` ilk deyim, D31). Yeni okuma ucu yoksa `/api/macro`
-  ve `/api/sectors` aynen; varsa herkese açık + RL + istek anında dış fan-out yok.
+- `GET /api/dunya-gundemi` → **herkese açık**, değişmez (RL 60/dk). Yeni alanlar zaten açık `baslik_gosterilir`'den türetilir;
+  GRANT değişmez, `varlik_gruplari`/`baslik_ai_girdisi` açılmaz.
+- Faz 2 cron → **cron** (`requireCron` ilk deyim, D31). Yeni okuma ucu varsa herkese açık + RL + istek anında dış fan-out yok.
 
 ## Kabul ölçütleri
-1. Fixture "Federal Reserve Board issues enforcement action…" → olay türü `denetim`, varlık rozeti **yok**.
-2. Başlıkta "FOMC statement" / "Monetary policy decisions" → `faiz_karari` türü, rozetler: US10Y+DXY (Fed) / ECB.
-3. EIA "Global seaborne diesel exports…" → rozet `petrol` (Brent kartına bağlanır).
-4. Brent kartı son 7 günde rozetli resmi haber varsa en çok 3'ünü tarih+kaynakla listeler; yoksa "son 7 günde ilgili resmi
-   haber yok".
-5. Piyasa'da "Güçlü Pozitif", "Pozitif", "Zayıf", "Risk-On/Off" metni yok; "Para girişi" yerine "(para akışı ölçülmedi)".
-6. İlke testi: yeni metinlerde `YASAK_KALIPLAR` ve "iyi etki/kötü etki/olumlu/olumsuz etkiler" yok; `bilinen-ihlaller.json`'da
-   `lib/sector-engine.ts` sayısı artmaz.
-7. b2: n<40 ortak gün → "ölçülemedi"; aralık 0'ı kesiyor → "belirgin ilişki yok" (sayı yok).
-8. TEFAS akışı: kategori toplamı pay adedi farkından; "pay sabit + fiyat değişti → akım 0" testi kategori düzeyinde de geçer.
-9. Kaynağı bayat şerit (beklenen tazelikten eski) "bayat" etiketi taşır; veri yoksa "veri yok", 0 değil.
+1. "Federal Reserve Board issues enforcement action…" → `olay_turu='denetim'`, `konular=[]`.
+2. ECB "Monetary policy statement (with Q&A)" → `karar`; ECB "Decisions taken by the Governing Council (in addition to decisions
+   setting interest rates)" → `diger` (negatif test). Hiçbir `olay_turu` değeri varlık grubu kimliği değildir (tip + test).
+3. EIA "Global seaborne diesel exports…" → `konular` içinde `petrol`, Brent kartına bağlanır. "Operators plan to increase
+   nuclear capacity…" → `petrol`/`nukleer` **yok**; başlıkta yalnız "fuel" geçen metin grup almaz.
+4. `grup→kart` tablosu testle kilitli; eşlemesi olmayan grup bağlantısız metin rozeti üretir.
+5. Brent kartı: son 7 günde konulu resmi haber varsa en çok 3'ü tarih+kaynakla; yoksa "son 7 günde ilgili resmi haber yok".
+6. PiyasaScreen'de "Güçlü Pozitif", "Pozitif", "Zayıf", "Risk-On", "Risk-Off", "Para girişi" metni yok; ivme listesi
+   "(para akışı ölçülmedi)" taşır; "Güç skoru" açıklaması makro uyumu ya göstermez ya "elle atanmış varsayım, ölçülmedi"
+   der. `lib/sector-engine.ts` diff'i boş.
+7. İlke testi: yeni metinlerde `YASAK_KALIPLAR` ve "iyi etki/kötü etki/olumlu/olumsuz etkiler" yok; `bilinen-ihlaller.json` büyümez.
+8. Okuma yanıtı: migration dosyası eklenmez; BM-1 testi değişmeden geçer; `KATALOG_SURUMU === 2`.
+9. Bayatlık: dünya şeridi son veri alınan koşu > 12 saat (`TAZELIK_BAYAT_SAAT`) → "(bayat)"; diğer şeritler mevcut
+   `veriYasiMetni` mantığı; veri yoksa "veri yok", 0 değil.
+10. Faz 1b: şeritlerden biri hata verince diğerleri görünür; yüklenirken her şeritte iskelet; Bugün bağlantıları `?tab=sektorler`.
+11. Faz 2 TEFAS: "pay sabit + fiyat değişti → akım 0" ve "pencerede yeni açılan fon → akıma girmez" testleri geçer; BES yok.
+12. Faz 2 b2: dış gösterge t−1 NY kapanışıyla eşlenir (test); n<40 ortak gün → "ölçülemedi"; aralık 0'ı kesiyor → "belirgin
+    ilişki yok" (sayı yok); sepet listesi sabit, sıralama yok.
 
 ## Etkilenen dosyalar
-`components/new/PiyasaScreen.tsx` (bölünür: `components/new/piyasa/*`), `PiyasaSekmeleri.tsx`, `DunyaGundemiScreen.tsx`,
-`components/new/dunya/ResmiAciklamalar.tsx`, `lib/dunya-gundemi/{varlik-sozlugu,okuma}.ts` + yeni `olay-turu.ts`,
-`app/api/dunya-gundemi/route.ts`, yeni migration (GRANT + `olay_turu` sütunu), `lib/sector-engine.ts` (yalnız gösterim
-etiketi; skor davranışı ayrı iş), Faz 2: `lib/fund-flows.ts` (kategori toplamı), yeni cron + `vercel.json`, `changelog.json`,
-`CLAUDE.md`, `DENEY-DEFTERI.md` (ölçüm hattı satırları).
+Faz 1a: yeni `lib/dunya-gundemi/{olay-turu,konu-kart}.ts`, `lib/dunya-gundemi/{varlik-sozlugu,okuma}.ts`,
+`components/new/dunya/ResmiAciklamalar.tsx`, `components/new/PiyasaScreen.tsx` (Emtia kartı + D-5 metinleri), testler,
+`changelog.json`. Faz 1b: `PiyasaSekmeleri.tsx`, `components/new/piyasa/*` (bölme), `DunyaGundemiScreen.tsx`,
+`BugunScreen.tsx`. Faz 2: `lib/fund-flows.ts`, yeni cron + `vercel.json`, `DENEY-DEFTERI.md`. Her faz sonunda `CLAUDE.md`.
 
-## Açık sorular (yalnız kullanıcının cevaplayabileceği)
-1. **"İyi/kötü" yerine** mekanizma ("petrol → yakıt maliyeti → havayolu") + geçmiş eş hareket (b2) + olay günü oynaklığı
-   (b1) kabul mü? Önerim: evet; yön ancak ileriye dönük ölçüm eşiği geçince.
-2. Onaylı dünya spec'i katalog yönlerini "baskı altında kalabilir · ölçülmedi" diye göstermeyi kabul etmişti. Bu spec onu
-   daraltıyor (yön kelimesi yok). Hangisi geçerli? Önerim: daraltılmış hâl, iki ekranda tek kural.
-3. `lib/sectors.ts` elle duyarlılıkları ile kanal kataloğu tek katalogda birleşsin mi (sektör skorundaki makro uyum
-   kalkar/değişir)? Önerim: evet, ayrı iş olarak; bu spec yalnız etiketleri düzeltir.
-4. "Büyük resim" Piyasa'nın varsayılan sekmesi olsun mu, yoksa Sektörler varsayılan kalsın mı? (Bugün'deki 3 bağlantı
-   `/makro`'ya gidiyor, `BugunScreen.tsx:441,457,512`.)
-5. Faz 2'de TEFAS kategori akışı "para nereye gidiyor" başlığıyla gösterilsin mi? Kapsamı yalnız fon yatırımcısıdır.
+## Açık sorular (müdür görüşleriyle)
+1. **"İyi/kötü" yerine** konu rozeti + mekanizma + b2 eş hareket + b1 oynaklık kabul mü? Önerim: evet. *Müdürler:* kabul,
+   ama kullanıcıya **açıkça** söylenerek: istediği "iyi/kötü etki" etiketi bu spec'te yok, yalnız ileriye dönük ölçüm eşiği geçince gelir.
+2. Onaylı dünya spec'i katalog yönlerini "baskı altında kalabilir · ölçülmedi" diye göstermeyi kabul etmişti. *Müdürler:*
+   tek kural — **girdi değişkeninin yönü yazılabilir** (petrol ↑ → yakıt maliyeti ↑), **hisse/sektör fiyat yönü yazılmaz**.
+   Bu onaylı dünya spec metnini değiştirir → kullanıcı onayı gerekir.
+3. `lib/sectors.ts` duyarlılıkları ile kanal kataloğu tek katalogda birleşsin mi? *Müdürler:* evet, ayrı iş.
+4. "Büyük resim" Piyasa'nın varsayılan sekmesi olsun mu? *Müdürler:* evet, şartıyla: Bugün'deki sektör bağlantıları
+   `/makro?tab=sektorler` olur (kabul 10).
+5. Faz 2'de TEFAS kategori akışı gösterilsin mi? *Müdürler:* evet, yukarıdaki başlık ve dışlamalarla, b2'den önce.
