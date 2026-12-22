@@ -9,9 +9,8 @@
 
 import type { ReactNode } from 'react';
 import type { MtfResponse } from '@/app/api/mtf-analiz/route';
-import type { PanelDurumu } from '@/lib/panel-yaniti';
 import { LISTE_DISI_METNI } from '@/lib/sembol-evreni';
-import { MTF_ALINAMADI } from '@/components/MtfSinyalTablosu';
+import { MTF_ALINAMADI, type PanelDurumu } from '@/lib/panel-yaniti';
 
 export function ZamanDilimleriPaneli({
   durum,

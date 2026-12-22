@@ -114,7 +114,7 @@ describe('GET /api/portfolyo/sinyaller', () => {
   })
   it('parametre yok → boş biçim', async () => {
     const { GET } = await import('../../app/api/portfolyo/sinyaller/route')
-    assert.deepEqual(await (await GET(istek('/api/portfolyo/sinyaller'))).json(), { sinyaller: {}, kapsamDisi: [], alinamadi: [] })
+    assert.deepEqual(await (await GET(istek('/api/portfolyo/sinyaller'))).json(), { sinyaller: {}, kapsamDisi: [], alinamadi: [], sinirDisi: [] })
   })
   it('11. istekte 429', async (t) => {
     fetchSay(t)
@@ -209,7 +209,7 @@ describe('panelYanitiOku', () => {
 })
 
 describe('watchlist sinyal hücresi (kabul 9)', () => {
-  const yanit = { sinyaller: { THYAO: [{ type: 'RSI Uyumsuzluğu', direction: 'yukari', severity: 'orta' }], GARAN: [] }, kapsamDisi: ['YENIHA'], alinamadi: ['ASELS'] }
+  const yanit = { sinyaller: { THYAO: [{ type: 'RSI Uyumsuzluğu', direction: 'yukari', severity: 'orta' }], GARAN: [] }, kapsamDisi: ['YENIHA'], alinamadi: ['ASELS'], sinirDisi: [] }
   it('durumlar ayrışır', () => {
     assert.equal(sinyalHucreDurumu(null, 'THYAO').tur, 'yukleniyor')
     assert.equal(sinyalHucreDurumu('hata', 'THYAO').tur, 'alinamadi')
@@ -242,7 +242,7 @@ describe('Kâr Kalitesi kartı (kabul 9)', () => {
   const r = (data: Parameters<typeof KarKalitesiGorunum>[0]['data']) => metin(renderToStaticMarkup(createElement(KarKalitesiGorunum, { data, loading: false })))
   it('reason error → "şu an alınamadı"; "Çeyreklik mali tablo bulunamadı" görünmez', () => {
     const t = r({ applicable: false, reason: 'error', notes: ['İş Yatırım verisi alınamadı.'] })
-    assert.match(t, /Kâr kalitesi verisi şu an alınamadı/)
+    assert.match(t, /kâr kalitesi verisi şu an alınamadı/)
     assert.doesNotMatch(t, /Çeyreklik mali tablo bulunamadı/)
   })
   it('evren dışı → ortak liste dışı metni', () => {

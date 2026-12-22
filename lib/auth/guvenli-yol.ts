@@ -6,6 +6,10 @@
  *
  * Eski kontrol (`startsWith('/') && !startsWith('//')`) `/\evil.com`'u geçiriyordu: tarayıcı
  * `\`'i `/` sayar → `//evil.com`.
+ *
+ * Sözleşme: dönen değer kodlanmış (URL'den kurulan) haliyle yönlendirmede kullanılır. Çağıran
+ * onu `decodeURIComponent` ile çözüp çözülmüş halini yönlendirmeye vermemelidir — çözme
+ * `%2F%2F` / `%5C` gibi kodlanmış ayraçları yeniden açar ve buradaki kontrolleri boşa çıkarır.
  */
 
 const SAHTE_KOK = 'https://x.invalid';

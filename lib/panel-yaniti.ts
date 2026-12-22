@@ -41,3 +41,14 @@ export async function panelYanitiOku<T>(
 export function mtfYanitiGecerli<T extends { rows: unknown[] }>(d: unknown): d is T {
   return !!d && typeof d === 'object' && Array.isArray((d as { rows?: unknown }).rows);
 }
+
+// ── "Alınamadı" metinleri (tek kaynak; İ3) ───────────────────────────────
+// Veri alınamadığında (429, ağ, kaynak hatası, bozuk yanıt) gösterilir; "veri yok /
+// bulunamadı" ile karışmaz.
+
+/** Zaman dilimleri (MTF) paneli. */
+export const MTF_ALINAMADI = 'Zaman dilimi verisi şu an alınamadı.';
+/** Kâr Kalitesi kartı. */
+export const KAR_KALITESI_ALINAMADI = "İş Yatırım'dan kâr kalitesi verisi şu an alınamadı.";
+/** Temel veri (Yahoo) panelleri. */
+export const TEMEL_VERI_ALINAMADI = 'Temel veri şu an alınamadı.';

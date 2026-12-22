@@ -2,15 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import type { MtfResponse, MtfRow } from '@/app/api/mtf-analiz/route';
-import { panelYanitiOku, mtfYanitiGecerli, type PanelDurumu } from '@/lib/panel-yaniti';
+import { panelYanitiOku, mtfYanitiGecerli, MTF_ALINAMADI, type PanelDurumu } from '@/lib/panel-yaniti';
 import { LISTE_DISI_METNI } from '@/lib/sembol-evreni';
 
 interface Props {
   sembol: string;
 }
-
-/** Zaman dilimi verisi alınamadığında (429, ağ, bozuk yanıt). */
-export const MTF_ALINAMADI = 'Zaman dilimi verisi şu an alınamadı.';
 
 export function MtfSinyalTablosu({ sembol }: Props) {
   const [durum, setDurum] = useState<PanelDurumu<MtfResponse>>({ tur: 'yukleniyor' });

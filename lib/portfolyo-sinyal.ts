@@ -16,12 +16,15 @@ export interface PortfolyoSinyalYaniti {
   kapsamDisi: string[];
   /** Dış veri alınamayanlar (hata ya da boş mum) */
   alinamadi: string[];
+  /** Tekrar ayıklandıktan sonra 20 sınırını aşanlar — hiç istenmedi (taranmadı) */
+  sinirDisi: string[];
 }
 
 export type SinyalHucreDurumu =
   | { tur: 'yukleniyor' }
   | { tur: 'alinamadi' }
   | { tur: 'kapsam_disi' }
+  | { tur: 'sinir_disi' }
   | { tur: 'yok' }
   | { tur: 'var'; sinyaller: SinyalOzeti[] };
 
@@ -44,7 +47,9 @@ export async function portfolyoSinyalYanitiOku(r: Response): Promise<PortfolyoSi
   if (!y.sinyaller || typeof y.sinyaller !== 'object' || !dizgeDizisi(y.kapsamDisi) || !dizgeDizisi(y.alinamadi)) {
     return 'hata';
   }
-  return { sinyaller: y.sinyaller, kapsamDisi: y.kapsamDisi, alinamadi: y.alinamadi };
+  // `sinirDisi` sonradan eklendi: yoksa boş (eski önbellekli yanıt), varsa biçimi doğru olmalı.
+  if (y.sinirDisi !== undefined && !dizgeDizisi(y.sinirDisi)) return 'hata';
+  return { sinyaller: y.sinyaller, kapsamDisi: y.kapsamDisi, alinamadi: y.alinamadi, sinirDisi: y.sinirDisi ?? [] };
 }
 
 /** `null` = istek sürüyor; `'hata'` = istek başarısız. Yanıtta hiç geçmeyen sembol "yok" sayılmaz. */
@@ -52,6 +57,7 @@ export function sinyalHucreDurumu(yanit: PortfolyoSinyalYaniti | 'hata' | null, 
   if (yanit === null) return { tur: 'yukleniyor' };
   if (yanit === 'hata') return { tur: 'alinamadi' };
   if (yanit.kapsamDisi.includes(sembol)) return { tur: 'kapsam_disi' };
+  if (yanit.sinirDisi.includes(sembol)) return { tur: 'sinir_disi' };
   if (yanit.alinamadi.includes(sembol)) return { tur: 'alinamadi' };
   const liste = yanit.sinyaller[sembol];
   if (!Array.isArray(liste)) return { tur: 'alinamadi' };

@@ -84,8 +84,8 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json(payload, { headers: { 'Cache-Control': 'public, s-maxage=43200, stale-while-revalidate=3600' } });
   } catch (err) {
-    const msg = err instanceof Error ? err.message : 'Veri alınamadı';
-    console.error(`[earnings-quality] ${sembol}:`, msg);
-    return NextResponse.json({ applicable: false, reason: 'error', error: msg, notes: ['İş Yatırım verisi alınamadı.'] }, { status: 200 });
+    // G4: iç ayrıntı yalnız sunucu loguna; gövdede sabit metin.
+    console.error(`[earnings-quality] ${sembol}:`, err instanceof Error ? err.message : err);
+    return NextResponse.json({ applicable: false, reason: 'error', notes: ['İş Yatırım verisi alınamadı.'] }, { status: 200 });
   }
 }

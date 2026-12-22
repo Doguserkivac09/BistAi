@@ -9,14 +9,11 @@
 import { useEffect, useState } from 'react';
 import type { EarningsQualityResult } from '@/lib/earnings-quality-engine';
 import { LISTE_DISI_METNI } from '@/lib/sembol-evreni';
-import { panelYanitiOku } from '@/lib/panel-yaniti';
+import { panelYanitiOku, KAR_KALITESI_ALINAMADI } from '@/lib/panel-yaniti';
 
 type Resp = Partial<EarningsQualityResult> & {
   applicable: boolean; reason?: string; sembol?: string; lastQuarter?: string; error?: string;
 };
-
-/** Veri alınamadığında (429, ağ, İş Yatırım hatası) — "tablo yok" ile karışmaz (İ3). */
-export const KAR_KALITESI_ALINAMADI = 'Kâr kalitesi verisi şu an alınamadı.';
 
 /** `!r.ok` → `reason:'error'`; 400 `evren_disi` → `reason:'evren_disi'`. */
 export async function karKalitesiYanitiOku(r: Response): Promise<Resp> {

@@ -132,7 +132,8 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(response);
   } catch (err) {
-    const msg = err instanceof Error ? err.message : 'Bilinmeyen hata';
-    return NextResponse.json({ error: msg }, { status: 500 });
+    // G4: iç ayrıntı yalnız sunucu loguna; gövde sabit genel metin.
+    console.error(`[mtf-analiz] ${symbol}:`, err instanceof Error ? err.message : err);
+    return NextResponse.json({ error: 'Veri alınamadı.' }, { status: 500 });
   }
 }

@@ -3,7 +3,7 @@
 /**
  * İzleme listesi "Aktif Sinyaller" hücresi (app/watchlist/page.tsx'ten ayrıldı).
  * Spec docs/specs/2026-12-22-hiz-siniri-g5.md kapsam 5 (İ3): yükleniyor / alınamadı /
- * kapsam dışı / sinyal yok ayrı görünür; eskiden 429 ve ağ hatası "Sinyal yok" diye görünüyordu.
+ * kapsam dışı / 20 sınırı dışı / sinyal yok ayrı görünür; eskiden 429 ve ağ hatası "Sinyal yok" diye görünüyordu.
  * Renkli ▲/▼ + şiddet rozeti olduğu gibi taşındı (sicilsiz yön algısı — dürüstlük envanteri, ayrı iş).
  */
 
@@ -33,6 +33,12 @@ export function SinyalHucresi({ durum }: { durum: SinyalHucreDurumu }) {
       );
     case 'kapsam_disi':
       return <span className="text-xs text-text-muted" title="Bu sembol uygulamanın hisse listesinde değil">kapsam dışı</span>;
+    case 'sinir_disi':
+      return (
+        <span className="text-xs text-text-muted" title="Sinyal taraması izleme listesindeki ilk 20 hisse için yapılır; bu hisse taranmadı">
+          — <span className="text-[10px]">ilk 20 hisse taranır</span>
+        </span>
+      );
     case 'yok':
       return <span className="text-xs text-text-muted">Sinyal yok</span>;
     case 'var': {

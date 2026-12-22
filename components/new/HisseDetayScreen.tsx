@@ -36,7 +36,7 @@ import BankaPaneli from '@/components/new/BankaPaneli';
 import { isBankSector } from '@/lib/bank-health';
 import { bistDisiVeriYok, hisseBaslikEylemleri, KAPSAM_DISI_METNI } from '@/lib/hisse-kapsam';
 import { LISTE_DISI_METNI } from '@/lib/sembol-evreni';
-import { panelYanitiOku, mtfYanitiGecerli, type PanelDurumu } from '@/lib/panel-yaniti';
+import { panelYanitiOku, mtfYanitiGecerli, TEMEL_VERI_ALINAMADI, type PanelDurumu } from '@/lib/panel-yaniti';
 import { ZamanDilimleriPaneli } from '@/components/new/hisse/ZamanDilimleriPaneli';
 import { toast } from 'sonner';
 
@@ -233,7 +233,8 @@ export function HisseDetayScreen({ sembol, isInWatchlist, savedSignalTypes }: Hi
   const [mtf, setMtf] = useState<PanelDurumu<MtfResponse>>({ tur: 'yukleniyor' });
   const [invScore, setInvScore] = useState<InvestScoreLite | null>(null);
   const [fund, setFund] = useState<YahooFundamentals | null>(null);
-  const [fundListeDisi, setFundListeDisi] = useState(false);
+  /** Temel veri metrik alanının yerine tek satır: liste dışı ya da alınamadı (İ3). */
+  const [fundSorun, setFundSorun] = useState<'evren_disi' | 'hata' | null>(null);
   const [peerVal, setPeerVal] = useState<PeerValLite | null>(null);
   const [sectorPeers, setSectorPeers] = useState<SectorPeer[]>([]);
 
@@ -314,9 +315,12 @@ export function HisseDetayScreen({ sembol, isInWatchlist, savedSignalTypes }: Hi
       .then((d) => {
         if (cancelled) return;
         setFund(d.tur === 'tamam' ? d.veri : null);
-        setFundListeDisi(d.tur === 'evren_disi');
+        setFundSorun(d.tur === 'evren_disi' || d.tur === 'hata' ? d.tur : null);
       })
-      .catch(() => {});
+      .catch((err) => {
+        console.warn('[HisseDetay] temel veri isteği başarısız:', err instanceof Error ? err.message : err);
+        if (!cancelled) { setFund(null); setFundSorun('hata'); }
+      });
     return () => { cancelled = true; };
   }, [sembol]);
 
@@ -930,7 +934,7 @@ export function HisseDetayScreen({ sembol, isInWatchlist, savedSignalTypes }: Hi
           )}
         </div>
 
-        {fundListeDisi && <p className="text-[12px] font-medium text-t3">{LISTE_DISI_METNI}</p>}
+        {fundSorun && <p className="text-[12px] font-medium text-t3">{fundSorun === 'evren_disi' ? LISTE_DISI_METNI : TEMEL_VERI_ALINAMADI}</p>}
         <div className="flex gap-2.5">
           {([
             ['Piyasa değeri', fund?.marketCap != null ? `₺${fmtBigNumber(fund.marketCap)}` : '—'],

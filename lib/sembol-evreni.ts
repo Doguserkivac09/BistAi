@@ -20,10 +20,10 @@ export const EVREN_DISI_KODU = 'evren_disi' as const;
 export const LISTE_DISI_METNI =
   'Bu sembol henüz uygulamanın hisse listesinde değil; analiz panelleri liste güncellenince açılır.';
 
-/** Trim + büyük harf; evrendeyse sembol, değilse `null`. */
+/** Trim + büyük harf + sondaki `.IS` silinir (`lib/yahoo.ts` normalizeSymbol kuralı); evrendeyse sembol, değilse `null`. */
 export function bistSembolu(x: unknown): string | null {
   if (typeof x !== 'string') return null;
-  const s = x.trim().toUpperCase();
+  const s = x.trim().toUpperCase().replace(/\.IS$/, '');
   return s && BIST_KUMESI.has(s) ? s : null;
 }
 

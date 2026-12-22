@@ -33,8 +33,8 @@ export async function GET(
       },
     });
   } catch (err) {
-    const msg = err instanceof Error ? err.message : 'Veri alınamadı';
-    console.error(`[fundamentals] ${sembol}:`, msg);
-    return Response.json({ error: msg }, { status: 404 });
+    // G4: iç ayrıntı yalnız sunucu loguna; gövde sabit genel metin.
+    console.error(`[fundamentals] ${sembol}:`, err instanceof Error ? err.message : err);
+    return Response.json({ error: 'Temel veri alınamadı.' }, { status: 404 });
   }
 }
