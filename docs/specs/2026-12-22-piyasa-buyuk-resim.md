@@ -1,5 +1,5 @@
 # Piyasa "Büyük Resim": dünya haberi ↔ varlık ↔ sektör bağlantıları
-> 2026-12-22 · Durum: **Faz 1b teknik tasarım rev.2 — müdür DÜZELT işlendi; saklama kararı kullanıcıda** · Faz 1a ONAYLANDI (rev.3) ve ✅ canlıda (PR #42) · Faz 1b kullanıcı kararları alındı · İsteyen: kullanıcı (sözlü, 2026-12-22) · Okuma tabanı: `origin/main` `3a37985`
+> 2026-12-22 · Durum: **Faz 1b teknik tasarım rev.2 — müdür DÜZELT işlendi; saklama kararı: (b) resmi 365 gün (kullanıcı, 2026-12-22)** · Faz 1a ONAYLANDI (rev.3) ve ✅ canlıda (PR #42) · Faz 1b kullanıcı kararları alındı · İsteyen: kullanıcı (sözlü, 2026-12-22) · Okuma tabanı: `origin/main` `3a37985`
 > İlgili: `docs/specs/2026-12-20-dunya-gundemi.md` (rev. 5, onaylı; Faz 1a canlıda, Faz 1b kararı 7 günlük ölçüme bağlı)
 
 ## Amaç
@@ -90,7 +90,7 @@ davranışı ve diğer tüketicileri** (`SektorDetayScreen`, `SektorlerClient`, 
 > Kullanıcı kararları (2026-12-22, "Kararlar" 3) bağlayıcıdır. Bu bölüm "Bilgi mimarisi" 1'deki "Dünyada son 7 gün" şeridinin,
 > "Fazlar"daki Faz 1b satırının ve aşağıdaki Faz 1b etkilenen dosyalar satırının yerine geçer. Kod: `origin/main` `5149773`.
 > **rev.2 (2026-12-22):** yazılım müdürü DÜZELT D1–D8 + borsa müdürü DÜZELT (engelleyici: saklama 30 gün) işlendi.
-> Değişiklik özeti bölüm sonunda "rev.2 değişiklik listesi"nde. **Resmi kayıt saklama süresi kararı kullanıcıda (B3a).**
+> Değişiklik özeti bölüm sonunda "rev.2 değişiklik listesi"nde. **Resmi kayıt saklama: kullanıcı (b) seçti — yalnız resmi 365 gün (B3a).**
 
 **Bugün (dosya:satır):** sekme anahtarları `sektorler|emtia|gundem` (`PiyasaSekmeleri.tsx:7-13`), Dünya ayrı sayfa bağlantısı
 (`:33-37`); varsayılan `sektorler` (`PiyasaScreen.tsx:99`); `?tab=` yalnız mount anında bir kez okunur (`PiyasaScreen.tsx:101-105`,
@@ -181,7 +181,7 @@ Canlı SELECT (borsa müdürü, 2026-12-22): resmi 50 satır, en eski 2026-11-24
   *"İlgili resmi haber yok (<tarih>'ten bu yana kaydedilen yayınlar tarandı)"*. `KART_HABER_GUN` sorgu sınırı olarak kalabilir, ekranda
   yazılmaz. (`okumaYaniti` çıktısında `kartHaberleri.pencereGun` → `enEski`; Faz 1a testi buna göre güncellenir — kabul 12 istisnası.)
 
-**Saklama kararı — kullanıcıda (açık soru 6):**
+**Saklama kararı — kullanıcı (2026-12-22): (b) "1 yıl sakla" (açık soru 6):**
 - **(a)** 30 gün kalır; yalnız dürüst pencere metni (yukarıdaki). Ek kod yok. Sonuç: Fed (yılda 8) / ECB (yılda 8) kararı çoğu zaman
   pencerede bulunmaz; kademe 1 sık sık "… kararı yok" der.
 - **(b)** Yalnız `kaynak_turu='resmi'` için saklama 365 gün: `topla.ts` süzgeci ve saklama temizliği resmi için ayrı sınır
@@ -189,7 +189,10 @@ Canlı SELECT (borsa müdürü, 2026-12-22): resmi 50 satır, en eski 2026-11-24
   kuralını değiştirir.** Geçmiş 30 günden eski resmi kayıt geri gelmez (akışlar yalnız son öğeleri verir); pencere zamanla dolar.
   Tablo büyümesi küçük (bugün 50 resmi satır / 30 gün). Güvenlik/veri denetçisi + saklama testleri (`dunya-saklama`) güncellenir.
 - Önerim: (b) — kullanıcının "merkez bankası kararları en üstte" isteği 30 günlük pencerede çoğu gün boş kalır. **Her iki seçenekte de
-  pencere metni gerçek en eski tarihten yazılır.** Cevap gelene kadar uygulama (a)'ya göre yapılabilir; (b) ek iş olarak eklenir.
+  pencere metni gerçek en eski tarihten yazılır.** **Karar (b): Faz 1b işine dahil.** Okuma geri bakışı da buna uyar:
+  `KART_HABER_GUN` (ve `gundem` okuması) 365 gün; satır sınırı `KART_HABER_SATIR = 1000` kalır (resmi ≈ 600 satır/yıl). Dünya spec'inin
+  "Saklama" bölümüne "resmi kayıt 365 gün (kullanıcı, 2026-12-22; piyasa spec B3a)" notu düşülür. Testler: 31 günlük hikâyesiz
+  GDELT silinir; 31 ve 364 günlük resmi kalır; 366 günlük resmi silinir; `topla` 31 günlük resmi öğeyi kaydeder, 366 günlüğü kaydetmez.
 
 **Satır görünümü:** her satır tarihli; 1 günden eskiyse "N gün önce" — **istemcide `zaman`'dan hesaplanır** (D8; sunucu metni
 `s-maxage=600` ile bayatlamasın; `IlgiliResmiHaber.tsx:63` emsali). Üst sınırlar sabit (D6, `sabitler.ts`): `GUNDEM_KADEME_SATIR = 5`,
@@ -382,7 +385,7 @@ Faz 1a: yeni `lib/dunya-gundemi/{olay-turu,konu-kart}.ts`, `lib/dunya-gundemi/{v
    `/makro?tab=sektorler` olur (kabul 10).
 5. Faz 2'de TEFAS kategori akışı gösterilsin mi? *Müdürler:* evet, yukarıdaki başlık ve dışlamalarla, b2'den önce.
 6. **Resmi kayıt saklama süresi (Faz 1b rev.2, borsa müdürü):** (a) 30 gün kalır + dürüst pencere metni, ya da (b) yalnız
-   `kaynak_turu='resmi'` için 365 gün (onaylı dünya spec'inin saklama kuralını değiştirir). Ayrıntı B3a. Önerim: (b). **Kullanıcı cevabı bekleniyor.**
+   `kaynak_turu='resmi'` için 365 gün (onaylı dünya spec'inin saklama kuralını değiştirir). Ayrıntı B3a. **Karar (kullanıcı, 2026-12-22): (b) 1 yıl sakla.**
 
 ## Kararlar (kullanıcı, 2026-12-22)
 1. Etki dili kabul: konu rozeti + iktisadi yol + ölçülmüş eş hareket + karar günü oynaklığı; hisse/sektör fiyat yönü yazılmaz (dünya spec'indeki "baskı altında kalabilir" dili de bu kurala uyar).
