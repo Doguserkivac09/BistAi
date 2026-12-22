@@ -1,5 +1,5 @@
 # Piyasa "Büyük Resim": dünya haberi ↔ varlık ↔ sektör bağlantıları
-> 2026-12-22 · Durum: ONAYLANDI Faz 1a (rev.3; yazılım müdürü ONAY; kullanıcı 2026-12-22: etki dili kabul) · Faz 1a ✅ canlıda (PR #42) · Faz 1b kararları alındı · İsteyen: kullanıcı (sözlü, 2026-12-22) · Okuma tabanı: `origin/main` `3a37985`
+> 2026-12-22 · Durum: **Faz 1b teknik tasarım — müdür görüşü bekliyor** · Faz 1a ONAYLANDI (rev.3) ve ✅ canlıda (PR #42) · Faz 1b kullanıcı kararları alındı · İsteyen: kullanıcı (sözlü, 2026-12-22) · Okuma tabanı: `origin/main` `3a37985`
 > İlgili: `docs/specs/2026-12-20-dunya-gundemi.md` (rev. 5, onaylı; Faz 1a canlıda, Faz 1b kararı 7 günlük ölçüme bağlı)
 
 ## Amaç
@@ -67,7 +67,7 @@ davranışı ve diğer tüketicileri** (`SektorDetayScreen`, `SektorlerClient`, 
 ## Bilgi mimarisi (öneri)
 1. **Büyük resim** sekmesi — sayfa başı: *"Şeritler aynı dönemi gösterir; aralarında ölçülmüş bir ilişki iddia edilmez."*
    Dört şerit, her satır kendi kaynak + veri tarihi (İ2): *Varlıklar* (Brent, altın, USDTRY, DXY, US10Y, VIX, XU100 TL ve USD
-   bazlı; 1g/20g) · *Dünyada son 7 gün* (olay türlü resmi haberler, konu rozetli) · *Fon yatırımcısının parası nereye gitti*
+   bazlı; 1g/20g) · *Dünyada son 7 gün* (olay türlü resmi haberler, konu rozetli) *(Faz 1b'de iki liste, sabit pencere yok — "Teknik tasarım (Faz 1b)" B2–B3; TEFAS şeridi Faz 2)* · *Fon yatırımcısının parası nereye gitti*
    (Faz 2) · *Sektörlerde ne oluyor* (fiyat ivmesi, "para akışı ölçülmedi").
 2. **Varlık sınıfları:** Emtia & Döviz, Sektörler, Gündem (TR), Dünya — tek sekme satırı.
 3. **Bağlantılar:** haber kartında "Konu: Petrol" rozeti (nötr renk; tıklanınca kart) · varlık kartında "ilgili resmi haber
@@ -85,6 +85,147 @@ davranışı ve diğer tüketicileri** (`SektorDetayScreen`, `SektorlerClient`, 
 - **`grup → kart[]` sabit eşleme** (`lib/dunya-gundemi/konu-kart.ts`): `petrol→[Brent]`, `altin→[Altın]`, `metal→[Bakır]`,
   `fed→[US10Y, DXY]`, `tahvil_dolar→[US10Y, DXY]`, `ecb→[]`, … Gümüş/USDTRY/VIX/XU100 yalnız eşlemede açıkça adı geçen
   gruptan bağlanır. Karşılığı olmayan grup (ör. `gazze`, `nato`) **yalnız metin rozeti, bağlantı yok**. Tablo testle kilitli.
+
+## Teknik tasarım (Faz 1b)
+> Kullanıcı kararları (2026-12-22, "Kararlar" 3) bağlayıcıdır. Bu bölüm "Bilgi mimarisi" 1'deki "Dünyada son 7 gün" şeridinin,
+> "Fazlar"daki Faz 1b satırının ve aşağıdaki Faz 1b etkilenen dosyalar satırının yerine geçer. Kod: `origin/main` `5149773`.
+
+**Bugün (dosya:satır):** sekme anahtarları `sektorler|emtia|gundem` (`PiyasaSekmeleri.tsx:7-13`), Dünya ayrı sayfa bağlantısı
+(`:33-37`); varsayılan `sektorler` (`PiyasaScreen.tsx:99`), `?tab=` beyaz listesi `PIYASA_SEKMELERI` (`:102-105`); açılışta
+tüm sekmelerin verisi çekilir (`:128-158`), `/api/sectors` yanıtında `r.ok` bakılmaz (`:130`, 500 → "veri yok" gibi görünür);
+`/api/dunya-gundemi` yalnız Emtia açılınca bir kez (`:160-176`). Dünya sayfası 7 günlük düz liste (`DunyaGundemiScreen.tsx:72`,
+`ResmiAciklamalar.tsx:40-44`, `RESMI_GUN=7` `sabitler.ts:4`). Kart okuması 90 gün/1000 satır zaten her istekte yapılıyor
+(`dunya-gundemi/route.ts:51-53`, `okuma.ts:141-148`).
+
+### B1. Sekme satırı ve bağlantılar
+- Sekmeler: **Büyük resim · Emtia & Döviz · Sektörler · Gündem · Dünya**. `PiyasaSekme = 'buyuk' | 'emtia' | 'sektorler' | 'gundem'`
+  (kimlikler değişmez, `emtia` etiketi "Emtia & Döviz" olur). Varsayılan `buyuk`.
+- `?tab=` beyaz listesi `PIYASA_SEKMELERI`'nden; listede olmayan değer (ör. `?tab=dunya`, `?tab=xyz`) → `buyuk`. Parametre
+  okunana kadar `tab` `null` → içerik yerine iskelet (yanlış sekmenin bir kare görünüp istek atması önlenir). Sekme değişince
+  `history.replaceState` ile `?tab=` güncellenir (Sektör detayından "Geri" doğru sekmeye döner).
+- **`/makro/dunya` ayrı sayfa olarak kalır** (yönlendirme yok; metadata/canonical ve "Nasıl çalışır" sayaçları orada). Önerim
+  bu, çünkü durum satırı + iki not + sayaçlar hub'a taşınırsa Büyük resim ağırlaşır. Alternatif: `?tab=dunya` + 308 → müdürler seçer.
+- `?tab` olmayan eski bağlantılar artık Büyük resim'e açılır. Sektör niyetli olanlar `/makro?tab=sektorler` olur:
+  `BugunScreen.tsx:441,457`, `AppShell.tsx:72` ("Sektör Analizi"), `SektorDetayScreen.tsx:218` (Geri). Genel "Piyasa"
+  bağlantıları (`AppShell.tsx:43`, `firsatlar/viop/ai-portfoyler/page.tsx` "sektör · emtia · gündem" notu → "büyük resim · emtia ·
+  sektör · gündem") ve eski tasarım (`Footer`, `NavbarClient`, `DashboardClient`) `/makro` kalır.
+
+### B2. Büyük resim sekmesi — üç şerit (TEFAS şeridi yok)
+Sayfa başı not (tek cümle, sabit): *"Bu sekme varlık fiyatlarını, resmi kurum yayınlarını ve sektör fiyat hareketini yan yana
+gösterir; her bölümün kaynağı ve tarihi kendi başlığında. Aralarında ölçülmüş bir ilişki iddia edilmez."* ("Aynı dönemi gösterir"
+cümlesi kalkar: şeritlerin dönemleri farklı.) **TEFAS şeridi Faz 1b'de hiç görünmez** — yer tutucu "yakında" bir vaattir
+(dünya spec BM-2 emsali); Faz 2 onayında eklenir. Her şerit kendi `durum: 'yukleniyor'|'hata'|'hazir'` durumunu taşır, kendi
+iskeletini gösterir; biri hata verince yalnız o şerit "alınamadı" der (kabul 10).
+
+**(a) Varlıklar — kaynak: `macro_snapshots` günlük kaydı** (`/api/macro?history=true`, `app/api/macro/route.ts:68-105`; yazan cron
+`cron/macro/route.ts:43-71`, hafta içi 06:00 UTC = 09:00 TSİ `vercel.json:4-5`). Satırlar: Brent, Altın, USD/TRY, DXY, ABD 10Y,
+VIX, BIST 100 (TL), BIST 100 (USD bazlı). Sütunlar: son kayıt değeri + tarihi · **önceki kayda göre** · **20 kayıt önceye göre**
+(başlıkta iki kaydın tarihleri). Neden canlı `/api/macro` değil: (i) yedi göstergenin hepsi aynı kayıt anında → tarih hizası
+kendiliğinden (D8); (ii) XU100/USDTRY bölmesi aynı satırdan yapılır. Kurallar:
+- "1g/20g" yazılmaz; `fiyat-durumu.ts:3-5` emsali: kayıt sayısı ve tarihler yazılır (eksik gün atlanır, "20 gün" denmez).
+- **XU100 USD** = `bist100 / usdtry` aynı satırdan (yeni saf fn `lib/piyasa/buyuk-resim.ts`); iki alandan biri null olan satır
+  seriden düşer. Değer sütununda sayı yerine "XU100 ÷ USD/TRY"; yalnız değişimler. Dipnot: *"09:00 kaydında endeks önceki
+  kapanış, kur kayıt anıdır; BIST tatilinde endeks değişmez, kur değişir."*
+- **ABD 10Y değişimi baz puan** (`(son − önceki) × 100`, "+15 bp"), yüzde değil (D9 birim). Diğerleri %.
+- Değişim rakamları **nötr renk** (+/− işaretiyle; yeşil/kırmızı yok — USD/TRY'de "yukarı = iyi" okunmaz; Faz 1a DÜZELT 2 emsali).
+- 21'den az kayıt → "20 kayıt önceye göre" sütunu "yetersiz kayıt (n)"; hiç kayıt → "veri yok", 0 değil. Şerit başlığı:
+  "Günlük kayıt · son kayıt <tarih> 09:00 TSİ · Yahoo Finance".
+- Veri yükü: Emtia'nın `days=20` çağrısı (`PiyasaScreen.tsx:143`) **tek `days=40` çağrısına** birleşir; Emtia yalnız son 20 takvim
+  gününü kullanmaya devam eder (Emtia görünümü değişmez). 40 takvim günü ≈ 28 iş günü → 21 kayıt için yeterli.
+
+**(b) Dünya — iki liste, kaynak: `/api/dunya-gundemi` yeni `gundem` alanı** (aşağıda B3). Şerit başında `KAPSAM_NOTU` kısaltması:
+"Yalnız Fed, ECB, Avrupa Komisyonu ve ABD EIA yayın başlıkları". Büyük resim'de kısa görünüm (tür listesinde kademe başına 2,
+konu listesinde ilk 5 konu × 2 haber) + "Tümü → Dünya" (`/makro/dunya`); Dünya sayfasında tam görünüm (kademe/konu başına 5).
+Dünya sayfasındaki 7 günlük `ResmiAciklamalar` listesi **iki listeyle değişir**; tazelik/bayat satırı aynen kalır.
+
+**(c) Sektörler — kaynak `/api/sectors`** (`asOf` hesap anı, `eksik` sembol listesi; `sektorler-okuma.ts:27-29`). Yalnız fiyat ivmesi:
+"Fiyatı hızlanan sektörler (para akışı ölçülmedi)" ilk 3 + "20 işlem gününde en çok düşen" ilk 3, `perf20d` ile. İvme hesabı
+`PiyasaScreen.tsx:188-191`'den saf fn'e çıkar (`lib/piyasa/sektor-ivme.ts`), Sektörler sekmesi ve şerit aynı fn'i kullanır.
+`compositeScore`/`signal`/güç skoru **kullanılmaz** (makro uyumu ölçülmemiş varsayım). `eksik.length > 0` → "n hissenin verisi
+alınamadı". "Sektörler →" `?tab=sektorler`.
+
+### B3. Dünya listeleri — pencere, tür sırası, konu gruplaması
+**Pencere (7 gün yerine):** mevcut kart okuması (90 gün, ≤1000 satır, `dunya-gundemi/route.ts:51-53`) — **yeni sorgu yok**. Yeni saf fn
+`gundemListeleri(satirlar, simdi)` `okuma.ts`'te; `okumaYaniti` `kartSatirlari`'ndan `gundem` üretir (kart okuması başarısızsa
+`gundem: null` → şerit "alınamadı", "yok" demez). Başlık taranan dönemi söyler: "Taranan: son 90 gün" ya da satır sınırı dolduysa
+"son 1000 resmi kayıt (en eski <tarih>)" (`kartHaberleri.sinir` mantığı). Her satır tarihli; 1 günden eskiyse "N gün önce"
+(`IlgiliResmiHaber.tsx:63` emsali). Sabitler `sabitler.ts`: `GUNDEM_KADEME_SATIR = 5`, `GUNDEM_KONU_SATIR = 5`.
+Liste uzunluğu kademe/konu başına sınırlı olduğundan sık yayın yapan kaynak (AB, EIA) seyrek merkez bankası kararını itemez.
+
+**Tür sırası (kullanıcının "önem sırası"):** `yayinci_kimligi` + `olay_turu` ile sabit kademe (sunucuda; istemcide kimlik yok):
+1. Merkez bankası kararları (Fed/ECB · `karar`) — **her zaman gösterilir**, boşsa "taranan dönemde Fed/ECB para politikası kararı yok"
+2. Merkez bankası tutanakları (Fed/ECB · `tutanak`)
+3. Diğer kurum kararları (AB Komisyonu · `karar` — "adopts/agrees" de buraya düşer, `olay-turu.ts:38`; bu yüzden 1'den ayrı)
+4. Konuşmalar (`konusma`) · 5. Veri yayınları (`veri`) · 6. Sınıflanamayan (`diger`) · 7. Denetim/ceza (`denetim`)
+
+Kademe içinde en yeni önce; eşit zamanda kaynak sırası fed > ecb > ab_komisyonu > eia, sonra `id` (kararlı sıra; test). Boş kademe
+(1 hariç) gizlenir. **UI'da "önem" kelimesi geçmez** (ölçülmemiş büyüklük iddiası, İ1/İ5): başlık *"Yayın türüne göre"*, alt satır
+*"Sıra yayının türüne göredir (merkez bankası kararları önce); piyasa etkisinin büyüklüğü ölçülmedi."*
+
+**Konuya göre:** grup = `konular` öğesi (Faz 1a, okuma anında). **Bir haber birden çok konudaysa her grupta tekrar görünür**
+(satırında diğer konular rozet olarak durur). Grup başlığı `konuAdi(grup)` + "(n kayıt)" — n taranan dönemdeki sayı, betimleyici.
+Grup sırası: en yeni haberi en yeni olan önce; eşitlikte `VARLIK_SOZLUGU` sırası. Konusuz haberler (her tür; `denetim`/`diger`
+dahil) en sonda **"Konu eşleşmesi yok"** grubunda, alt satır "denetim ve sınıflanamayan yayınlar konu almaz". Rozet bağlantısı
+Faz 1a `konuBaglantisi` ile aynı; alt satır `KONU_NOTU`.
+
+**Yanıt biçimi (eklemeli):** `gundem: { turSirasi: { kademe: 1..7; baslik: string; haberler: ResmiAciklama[] }[]; konular:
+{ grup: string | null; adet: number; haberler: ResmiAciklama[] }[]; pencereGun: number; sinir: … | null } | null`. Alanlar yalnız
+`aciklama()` (`okuma.ts:117-128`) çıktısından kurulur (BM2 açık kopya). `resmi` (7 gün) alanı ve sorgusu Faz 1b'de **kalır**
+(mevcut testler `dunya-okuma.test.ts:42-49`), UI tüketicisi kalmaz; kaldırma ayrı küçük iş (mimari denetçi takip).
+
+### B4. Veri yükü ve performans
+Yeni uç **yok**. Büyük resim açılışında istemcide paralel: `/api/macro?history=true&days=40` (Cache `s-maxage=3600`,
+`cache-headers.ts:21`), `/api/dunya-gundemi` (`s-maxage=600`, `dunya-gundemi/route.ts:67`), `/api/sectors` (`sektorler-okuma.ts` paylaşımlı
+önbellek 300 sn). Her biri `Promise.allSettled` değil **ayrı** zincir (biri yavaşken diğer şerit çizilir); hepsinde `r.ok` kontrolü →
+`hata`. `/api/dunya-gundemi` tek kez çekilir, Büyük resim ve Emtia aynı durumu paylaşır (`buyuk` ya da `emtia` ilk açılışında).
+Mevcut eager yüklemeler (`/api/macro`, `/api/movers`, `/api/haber`, `/api/kap`) değişmez — Gündem'i tembel yüklemek ayrı iş.
+
+### B5. "Katalog sürümü satırda yok" notu — neyi engeller
+**Dünya spec'inin GDELT Faz 1b geçiş ölçüsünü** engeller, bu UI'ı değil: ölçü DB'deki `varlik_gruplari`'nı okur
+(`depo.ts:239-253`; yazım `topla.ts:122`, `ignoreDuplicates` `depo.ts:167`), v1/v2 satırları karışır. Büyük resim listeleri
+konuyu her istekte `baslik_gosterilir`'den türetir (`olay-turu.ts:56-59`, `okuma.ts:117-128`) → sürüm karışması UI'a yansımaz.
+Not "Faz 1b öncesi çözülecek" → "dünya spec Faz 1b (GDELT) kararı öncesi çözülecek" diye okunur.
+
+### B6. Güvenlik yüzeyi
+Route eklenmez/silinmez, yetki sınıfı değişmez: `GET /api/dunya-gundemi` herkese açık (RL 60/dk, `dunya-gundemi/route.ts:27`), yanıt eklemeli,
+yeni alanlar zaten açık `baslik_gosterilir`'den; `route.ts` diff'i beklenmez. `GET /api/macro?history` herkese açık (RL 30/dk),
+yalnız `days` değeri değişir. `/api/sectors` değişmez. `/makro`, `/makro/dunya` sayfaları herkese açık kalır. Migration/GRANT/env yok.
+
+### B7. Kabul ölçütleri (Faz 1b)
+1. `/makro` parametresiz → Büyük resim etkin; `?tab=sektorler|emtia|gundem` → o sekme; `?tab=dunya`, `?tab=xyz` → Büyük resim.
+   Sekme satırı sırası: Büyük resim · Emtia & Döviz · Sektörler · Gündem · Dünya (render testi, `dunya-ekran.test.ts:198` genişler).
+2. `BugunScreen.tsx` iki sektör bağlantısı, `AppShell` "Sektör Analizi", `SektorDetayScreen` Geri → `/makro?tab=sektorler` (kaynak testi).
+3. Varlıklar: kayıtlar `bist100=[10000, 11000]`, `usdtry=[40, 44]` → BIST 100 TL "+10,0%", USD bazlı "0,0%"; bir satırda
+   `usdtry=null` → o satır USD serisinden düşer. `us10y` 4,20 → 4,35 → "+15 bp" (% yok).
+4. 21'den az kayıt → "yetersiz kayıt (n)"; boş seri → "veri yok"; başlıklarda iki kaydın tarihleri yazılı; yeşil/kırmızı renk yok.
+5. Tür sırası: Fed `karar` (60 gün önce) + EIA `veri` (dün) + AB `karar` (dün) → sıra: Fed kararı, AB kararı, EIA verisi. Aynı
+   zamanlı Fed ve ECB kararı → Fed önce; aynı kaynak+zaman → `id` sırası. Hiç Fed/ECB kararı yok → kademe 1 "…kararı yok" metniyle görünür.
+6. Kademe başına en çok 5; 40 AB kararı + 1 ECB kararı → ECB kararı listede (kademe 1).
+7. Konu: `konular=['petrol','opec']` haber hem Petrol hem OPEC grubunda; `konular=[]` ve `denetim` haberi "Konu eşleşmesi yok"
+   grubunda; grup "(n kayıt)" sayısı doğru.
+8. Pencere metni "son 90 gün"; satır sınırı dolu → "son 1000 resmi kayıt (en eski …)"; 10 gün önceki satırda "10 gün önce".
+   `kartSatirlari` null → `gundem: null`, şerit "alınamadı" (yok demez), Varlıklar ve Sektörler görünür.
+9. Herhangi bir uç 500/ağ hatası → yalnız o şerit "alınamadı"; diğer iki şerit veriyle; yüklenirken üç ayrı iskelet (kabul 10).
+10. Sektör şeridi `compositeScore`/"Güç skoru" içermez; "para akışı ölçülmedi" ve `asOf` yazılı; ivme fn'i Sektörler sekmesiyle aynı.
+11. Metinlerde "önem", "Güçlü", "Risk-On/Off", "Para girişi", "olumlu/olumsuz", yön fiili ("yükselir/düşer/baskı") yok;
+    `YASAK_KALIPLAR` temiz; `bilinen-ihlaller.json` büyümez. TEFAS/"yakında" metni yok.
+12. `okumaYaniti` yanıtında `gundem` dışındaki alanlar değişmez (Faz 1a testleri aynen geçer); `lib/sector-engine.ts`,
+    `app/api/dunya-gundemi/route.ts`, `supabase/migrations/` diff'i boş. Emtia kartları ve "son 20 gün" satırı aynı görünür.
+
+### B8. Etkilenen dosyalar ve denetçiler
+`components/new/PiyasaSekmeleri.tsx`, `components/new/PiyasaScreen.tsx` (sekme durumu, yükleme, Emtia `days=40` süzmesi), yeni
+`components/new/piyasa/{BuyukResim,VarliklarSeridi,SektorSeridi}.tsx`, yeni `components/new/dunya/DunyaListeleri.tsx` (iki sayfa
+ortak), `components/new/DunyaGundemiScreen.tsx`, `lib/dunya-gundemi/{okuma,sabitler}.ts`, yeni `lib/piyasa/{buyuk-resim,sektor-ivme}.ts`,
+`components/new/{BugunScreen,AppShell,SektorDetayScreen}.tsx`, `app/(uygulama)/{firsatlar,viop,ai-portfoyler}/page.tsx` (not metni),
+testler (`piyasa-buyuk-resim-faz1b.test.ts`, `dunya-ekran.test.ts`), `changelog.json` (minor), `CLAUDE.md`.
+**Denetçiler:** dürüstlük (sayfa notu, "Yayın türüne göre", dipnotlar) · veri (XU100 USD hizası, bp birimi, kayıt sayımı) · mimari
+(ortak `DunyaListeleri`, ölü `resmi` alanı takibi) · güvenlik (kısa: yanıt genişlemesi BM2 açık kopya) · doğrulayıcı (herkese açık
+sayfa → yerel dev; `/makro`, `?tab=sektorler`, `/makro/dunya`, bir ucu bloklayarak kabul 9). İstatistik: gerekmez (performans iddiası yok).
+
+**Yan bulgu (doğrulanmadı, kapsam dışı):** `fetchMacroQuote` `range=5d` ile `meta.chartPreviousClose`'u önceki kapanış sayıyor
+(`macro-data.ts:109,140`); Yahoo'da bu alan grafik aralığının başından önceki kapanış olabilir → Emtia kartı "günlük %" değeri
+birkaç günlük değişim olabilir (`yahoo.ts:327` aynı alanı `range=1d` ile kullanıyor). Bu oturumdan Yahoo'ya erişilemedi; veri
+denetçisine ayrı madde. Büyük resim snapshot kullandığı için etkilenmez.
 
 ## Fazlar (her biri tek başına yayınlanabilir)
 - **Faz 1a (AI yok, migration yok):** olay türü + sözlük genişletme + okuma yanıtına `olay_turu`/`konular` · Dünya kartında
@@ -141,8 +282,7 @@ hariç** (ayrı şerit ancak ayrı onayla). Para piyasası fonu girişi "risk i�
 ## Etkilenen dosyalar
 Faz 1a: yeni `lib/dunya-gundemi/{olay-turu,konu-kart}.ts`, `lib/dunya-gundemi/{varlik-sozlugu,okuma}.ts`,
 `components/new/dunya/ResmiAciklamalar.tsx`, `components/new/PiyasaScreen.tsx` (Emtia kartı + D-5 metinleri), testler,
-`changelog.json`. Faz 1b: `PiyasaSekmeleri.tsx`, `components/new/piyasa/*` (bölme), `DunyaGundemiScreen.tsx`,
-`BugunScreen.tsx`. Faz 2: `lib/fund-flows.ts`, yeni cron + `vercel.json`, `DENEY-DEFTERI.md`. Her faz sonunda `CLAUDE.md`.
+`changelog.json`. Faz 1b: "Teknik tasarım (Faz 1b)" B8. Faz 2: `lib/fund-flows.ts`, yeni cron + `vercel.json`, `DENEY-DEFTERI.md`. Her faz sonunda `CLAUDE.md`.
 
 ## Açık sorular (müdür görüşleriyle)
 1. **"İyi/kötü" yerine** konu rozeti + mekanizma + b2 eş hareket + b1 oynaklık kabul mü? Önerim: evet. *Müdürler:* kabul,
@@ -169,7 +309,7 @@ Faz 1a: yeni `lib/dunya-gundemi/{olay-turu,konu-kart}.ts`, `lib/dunya-gundemi/{v
   Market Committee"…) `topla` başlık süzgecindeki `tetikleyiciVar` (`suzgec.ts`) için de geçerlidir; GDELT'ten kuyruğa
   alınan haber sayısı artabilir.
 - **Katalog sürümü satırda yok:** `dunya_haberleri.varlik_gruplari` yazıldığı andaki sözlükle hesaplanır, satırda
-  `KATALOG_SURUMU` tutulmaz → Faz 1b geçiş ölçüsü v1 ve v2 satırlarını karıştırabilir. **Faz 1b öncesi çözülecek**
+  `KATALOG_SURUMU` tutulmaz → Faz 1b geçiş ölçüsü v1 ve v2 satırlarını karıştırabilir. **dünya spec Faz 1b (GDELT) kararı öncesi çözülecek** (Piyasa UI Faz 1b'yi engellemez, B5)
   (sürüm sütunu ya da ölçüde okuma anında yeniden türetme).
 - **metal → copper:** `GRUP_KART.metal = ['copper']` bakır kartı Emtia sekmesinde yokken etkisizdir; bakır kartı eklenirse
   eşleme (çelik/alüminyum/demir cevheri de `metal` grubunda) gözden geçirilecek.
