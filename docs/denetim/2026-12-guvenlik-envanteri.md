@@ -19,12 +19,12 @@ D-1 ile `/api/ticker` silindi (2026-12-13) → **132**. PR-B ile 11 route silind
 | 2 | KRİTİK | G8 | `next` 14.2.35: 26 bildirim (3 kritik: Image Optimization kimliksiz RCE ×2; 9 yüksek). `images.remotePatterns` tanımlı → `/_next/image` açık. `postcss` yüksek. | Next 15.5+/16 yükseltme spec'i. Arada `images.unoptimized: true` (repoda `next/image` kullanımı 0). | yok (major: async `params`, önbellek varsayılanları) |
 | 3 | YÜKSEK | G3 | `profiles` UPDATE politikasında sütun kısıtı yok: kullanıcı anon anahtar + kendi oturumuyla `tier`, `tier_expires_at`, `stripe_*`, `subscription_status` yazabilir. SELECT `using (true)` → Stripe kimlikleri herkese açık. *(canlıda doğrulanamadı)* | Hassas sütunlarda REVOKE UPDATE ya da reddeden BEFORE UPDATE trigger'ı; herkese açık okumayı view'a daralt. | yok (webhook service-role) |
 | 4 | YÜKSEK | G4 | `/api/explain`: istemcinin sinyal nesnesi temizlenmeden prompt'a ve 24 sa paylaşılan `ai_cache` anahtarına giriyor → önbellek zehirlenmesi + prompt enjeksiyonu. Aynı desen `sectors/ai-summary`, `tarama/ai-summary`. | Sinyali sunucuda yeniden oku; istemciden yalnız `sembol` + `signal_type` (izin listesi). | yok |
-| 5 | YÜKSEK | G5 | Rate limit bellek içi (örnek başına) ve `cf-connecting-ip`'e güveniyor (önde Cloudflare yok, istemci belirler) → 33 route'taki limit atlanabilir; IPv6 tek `127.0.0.1` kovasına düşüyor. | Vercel başlıkları (`x-real-ip`/`x-vercel-forwarded-for`), paylaşılan depo, oturumlu uçta `user.id` anahtarı. | yok |
+| 5 | YÜKSEK | G5 | Rate limit bellek içi (örnek başına) ve `cf-connecting-ip`'e güveniyor (önde Cloudflare yok, istemci belirler) → 33 route'taki limit atlanabilir; IPv6 tek `127.0.0.1` kovasına düşüyor. | Vercel başlıkları (`x-real-ip`/`x-vercel-forwarded-for`), paylaşılan depo, oturumlu uçta `user.id` anahtarı. | yok <br>**🔵 KISMİ (2026-12-22, spec `docs/specs/2026-12-22-hiz-siniri-g5.md`):** IP kaynağı ✅ (`x-vercel-forwarded-for` → `x-real-ip` → `x-forwarded-for`; `cf-connecting-ip` okunmuyor) + IPv6 /64 kovası ✅; tüm RL uçlarının kova anahtarı değişti. Açık: paylaşılan depo (limitler örnek başına, Edge'de isolate başına) ve oturumlu uçta `user.id` anahtarı. `x-real-ip`'in Vercel'de yeniden yazıldığı preview'da doğrulanacak (kabul 8). |
 | 6 | YÜKSEK | G5 | 16 Anthropic çağrı noktasının yalnız 6'sı `lib/ai-budget`'ta. `/api/hisse-analiz` herkese açık, bütçesiz Claude, rastgele sembol. `ai-budget` hata durumunda izin veriyor (fail-open). | Tüm çağrılar tek sarmalayıcıdan; hata durumunda kapalı; `hisse-analiz` sembol evreni doğrulaması. | yok |
 | 7 | YÜKSEK | G3/G2 | `increment_ai_budget`: `SECURITY DEFINER`, `search_path` sabit değil, EXECUTE PUBLIC'ten alınmamış → bütçe dışarıdan tüketilebilir, `ai_cache` anahtarları önceden işgal edilebilir. *(canlıda doğrulanamadı)* | `REVOKE EXECUTE ... FROM public, anon, authenticated; GRANT ... TO service_role; SET search_path = public`. | yok |
 | 8 | YÜKSEK | G3 | `supabase/schema.sql:85-91` `signal_performance` INSERT/UPDATE `with check (true)` `TO service_role` yok; migration'la çelişen iki set. `reports` SELECT `using (true)` → tüm şikâyetler açık. *(canlıda doğrulanamadı)* | `pg_policies` ile doğrula; permissive politikaları DROP. | yok |
 | 9 | ORTA | G1/G6 | Sır yoksa açık kalan uçlar: `evaluate-signals` (`INTERNAL_EVAL_TOKEN`), `changelog/latest`, `signals/latest`, `scanner-stats` (`SOCIAL_API_KEY`). `changelog/latest` yetkisiz çağrıda yama notlarını "tüketir". | Sır yoksa kapalı (401/503), sabit zamanlı karşılaştırma; `signals/latest` kapat. | Make.com — `SOCIAL_API_KEY` Vercel'de tanımlı ve gönderiliyor mu doğrula. |
-| 10 | ORTA | G7/G10 | Güvenlik başlıkları yok (CSP, frame-ancestors/XFO, HSTS, Referrer-Policy, Permissions-Policy, nosniff). Open-redirect kontrolü (`app/auth/callback/route.ts:19-22`, `GirisScreen.tsx:42`) ters eğik çizgiyi reddetmiyor. | Global başlıklar (CSP önce report-only); `new URL(raw, origin).origin === origin`. | yok (CSP Supabase/Stripe/Google'a izin vermeli) |
+| 10 | ORTA | G7/G10 | Güvenlik başlıkları yok (CSP, frame-ancestors/XFO, HSTS, Referrer-Policy, Permissions-Policy, nosniff). Open-redirect kontrolü (`app/auth/callback/route.ts:19-22`, `GirisScreen.tsx:42`) ters eğik çizgiyi reddetmiyor. | Global başlıklar (CSP önce report-only); `new URL(raw, origin).origin === origin`. | yok (CSP Supabase/Stripe/Google'a izin vermeli) <br>**🔵 KISMİ (2026-12-22, spec `docs/specs/2026-12-22-hiz-siniri-g5.md`):** open-redirect ✅ — `lib/auth/guvenli-yol.ts` `guvenliIcYol` (`\`, kontrol karakteri, `%5c`/`%2f%2f` reddi + `new URL` köken kontrolü; dönen değer URL'den yeniden kurulur), `GirisScreen` ve `auth/callback` kullanıyor. Güvenlik başlıkları açık. |
 
 ## Diğer bulgular
 
@@ -32,12 +32,15 @@ D-1 ile `/api/ticker` silindi (2026-12-13) → **132**. PR-B ile 11 route silind
 - **[ÖNEMLİ] G6** `?apiKey` sorgu parametresi (`changelog/latest:32`, `signals/latest:30`, `scanner-stats:39`) loglara düşer; Make.com header kullanıyorsa kaldır. (`tradingview-alert ?key` belgeli istisna, sır yoksa kapalı ✓)
 - **[ÖNEMLİ] G2** `SUPABASE_SERVICE_ROLE_KEY` 94 route + 8 lib'de ayrı ayrı istemci; paylaşılan `server-only` modül yok. Kullanıcı verisi service-role ile (user.id filtreli) okunuyor: `chat`, `chat/sessions`, `signal-tracker`, `push/subscribe`, `sinyal-gecmisi`, `signal-performance`, `profile/avatar`. → `lib/supabase-admin.ts` + kullanıcı verisinde oturum istemcisi + RLS.
 - **[ÖNEMLİ] G5** Kimliksiz/limitsiz dış fan-out: `mtf-analiz`, `portfolyo/sinyaller`, `fundamentals` (AlphaVantage 25/gün), `fundamentals/[sembol]`, `weekly-picks`, `earnings-quality` (*`tema-haberleri`, `aegis-us-portfolio`, `apex-us-portfolio` 2026-12-14 PR-B ile silindi*); `backtesting` her istekte `signal_performance`'ı tümden sayfalıyor.
+  **🔵 KISMİ (2026-12-22, spec `docs/specs/2026-12-22-hiz-siniri-g5.md`):** kalan 5 uçta bellek içi RL (`mtf-analiz` 30, `portfolyo/sinyaller` 10, `fundamentals/[sembol]` 60, `earnings-quality` 20, `weekly-picks` 20 /dk/IP) + 429'da `no-store`/`Retry-After` (`hizSiniriYaniti`) + sembol evreni doğrulaması (`lib/sembol-evreni.ts`; evren dışı 400 `evren_disi`, dış çağrı ve `ai_cache` okuma/yazma yok). `fundamentals?symbol=` (AlphaVantage) ve `chart-image/[symbol]` **silindi** (kullanıcı teyidi: dış tüketici yok). Açık: paylaşılan depo (örnekler arası tavan yok), `backtesting` sayfalaması.
 - **[ÖNEMLİ] G7** `next.config.mjs:64` oturumlu `/api/backtesting`'e `public, max-age=300`.
 - **[ÖNEMLİ] G4** 56 route ham `err.message`/Supabase hata metni döndürüyor; `lib/claude.ts:228` hata metnini kullanıcıya iletiyor.
 - **[NOT] G4** `chat/route.ts:259,316-318` istemcinin `assistant` mesajları sınırsız ve rol doğrulamasız modele gidiyor.
 - **[NOT] G6** İzlenen dosyalarda ve erişilebilen git geçmişinde (sığ klon, 62 commit) sır yok; `NEXT_PUBLIC_` sır yok. Sır karşılaştırmaları `===` (sabit zamanlı değil).
 - **[NOT] G10** `stripe/checkout:51`, `stripe/portal:36` dönüş URL'si `Origin` başlığından → yalnız `NEXT_PUBLIC_SITE_URL` (Stripe şu an pasif).
-- **[NOT] G10 (D-1 denetimi, 2026-12-13)** `components/new/GirisScreen.tsx:43` `redirect` ve `app/auth/callback/route.ts:19` `safeNext` yalnız `/` ile başlayıp `//` ile başlamamayı kontrol ediyor; `/\evil.com` gibi ters eğik çizgili önek geçer (tarayıcılar `\`'yi `/` sayar). Bulgu 10'daki düzeltme: `new URL(raw, origin).origin === origin`.
+- **[NOT] G10 (D-1 denetimi, 2026-12-13)** ✅ TAMAMLANDI (2026-12-22, spec `docs/specs/2026-12-22-hiz-siniri-g5.md`; `guvenliIcYol`). `components/new/GirisScreen.tsx:43` `redirect` ve `app/auth/callback/route.ts:19` `safeNext` yalnız `/` ile başlayıp `//` ile başlamamayı kontrol ediyor; `/\evil.com` gibi ters eğik çizgili önek geçer (tarayıcılar `\`'yi `/` sayar). Bulgu 10'daki düzeltme: `new URL(raw, origin).origin === origin`.
+- **[NOT] G5 (2026-12-22, spec `docs/specs/2026-12-22-hiz-siniri-g5.md`)** `weekly-picks` RL'si bakım kontrolünden sonra geldiği için bayrak açıkken çalışmıyor; bakımdan çıkarmadan önce paylaşılan RL (#132 ön koşulu) ile birlikte ele alınır.
+- **[NOT] G5 (2026-12-22)** 429 yanıtında `no-store` + `Retry-After` yalnız G5 uçlarında (`hizSiniriYaniti`); RL kullanan eski 37 dosya hâlâ başlıksız 429 dönüyor ve tüketicilerinin bir kısmı `r.ok` bakmıyor (429 "veri yok" gibi görünebilir) → ayrı küçük iş: başlıklar + tüketicilerde `r.ok` taraması (kullanıcı kararı 3).
 - **[NOT] G9 temiz** `dev/*` prod'da 403 ya da yalnız Bearer ✓. *(Düzeltme, G-1 2026-12-13: `repair-evaluations` ve `swing-sicil` prod dışında kimliksiz açıktı, `eval-status` sır sormuyordu → swing-sicil PR-B ile silindi; kalan üç `requireCron`; `eval-status` prod 403'ü korur. 🔵 merge bekliyor.)*
 - **[NOT] G1** ~~`cron/aegis-us`, `cron/apex-us`, `cron/future-scores`, `cron/scan-us` `vercel.json`'da yok (yalnız elle).~~ ✅ Dördü de silindi (2026-12-14, ABD kaldırma PR-B). `middleware.ts:41-55` `/hisse/*` sayfasını oturuma bağlıyor ama `/api/hisse-analiz` açık — niyet kararı gerekli.
 - **[NOT] G1/G-2** *(G-1 incelemesi, 2026-12-13)* Yapısal cron kapısı testi (`lib/__tests__/cron-guard.test.ts`) yalnız
@@ -130,7 +133,7 @@ Tüm CR satırlarında "olması gereken" = **yalnız Bearer CRON_SECRET** (bulgu
 | 61 | dev/repair-evaluations | DH | Bearer :41-44, prod dışında açık | 🔵 G-1: `requireCron` | elle |
 | 62 | dev/scoring-ab | DH | yalnız Bearer :33-34 (`!==`) | 🔵 G-1: `requireCron` | elle |
 | 63 | ~~dev/swing-sicil~~ silindi (2026-12-14, ABD kaldırma PR-B) | ~~DH~~ | ~~Bearer :16-18, prod dışında açık~~ | — | — |
-| 64 | earnings-quality | HA | yok (service-role ile `ai_cache` yazar; İş Yatırım) | HA + RL | — |
+| 64 | earnings-quality | HA | RL 20/dk + evren doğrulaması (2026-12-22; evren dışında `ai_cache` okunmaz/yazılmaz); service-role ile `ai_cache` yazar; İş Yatırım | HA + RL | — |
 | 65 | earnings-scan | HA | yok | HA | — |
 | 66 | ekonomi-takvimi | OG | getUser :139, RL :131 (AI bütçesiz) | OG + ai-budget | — |
 | 67 | emtia-analiz | HA | yok (bellek önbelleği :268) | HA | — |
@@ -144,8 +147,8 @@ Tüm CR satırlarında "olması gereken" = **yalnız Bearer CRON_SECRET** (bulgu
 | 75 | fonlar/karsilastir | HA | RL :33 | HA | — |
 | 76 | forward-outlook | HA | RL :35, sanitizeTicker :38 | HA | — |
 | 77 | fundamental-health | HA | RL :18 | HA | — |
-| 78 | fundamentals | HA | yok (AlphaVantage, doğrulama yok) | HA + RL + doğrulama | — |
-| 79 | fundamentals/[sembol] | HA | yok (Yahoo) | HA + RL | — |
+| 78 | ~~fundamentals~~ (`?symbol=`, AlphaVantage) silindi (2026-12-22, G5; tüketici yok — kullanıcı teyidi) | ~~HA~~ | — | — | — |
+| 79 | fundamentals/[sembol] | HA | RL 60/dk + evren doğrulaması (2026-12-22); Yahoo | HA + RL | — |
 | 80 | future-scores | HA | yok | HA | — |
 | 81 | gecmis-firsatlar | HA | bakım :67 | HA | — |
 | 82 | growth-momentum | HA | yok | HA | — |
@@ -160,12 +163,12 @@ Tüm CR satırlarında "olması gereken" = **yalnız Bearer CRON_SECRET** (bulgu
 | 91 | macro | HA | RL :30 | HA | — |
 | 92 | ml/predict | OG (GET HA) | getUser :136, RL :126 | ✓ | — |
 | 93 | movers | HA | yok | HA | — |
-| 94 | mtf-analiz | HA | yok (rastgele sembol × N zaman dilimi) | HA + RL + doğrulama | — |
+| 94 | mtf-analiz | HA | RL 30/dk + evren doğrulaması (2026-12-22; bellek önbelleği en çok evren boyu) | HA + RL + doğrulama | — |
 | 95 | news-impact | HA | RL :27, sanitizeTicker :30, ai-budget ✓ | HA | — |
 | 96 | ohlcv | HA | RL :13, sembol regex :38 | HA | — |
 | 97 | peer-valuation | HA | RL :31 | HA | — |
 | 98 | portfolyo | SÖ | getUser (oturum istemcisi + RLS) ✓ | ✓ | — |
-| 99 | portfolyo/sinyaller | HA | yok (20 sembol Yahoo) | HA + RL | — |
+| 99 | portfolyo/sinyaller | HA | RL 10/dk + her sembol evren, en çok 20 (2026-12-22); yanıt `{ sinyaller, kapsamDisi, alinamadi }` | HA + RL | — |
 | 100 | price-alerts | SÖ | getUser :13/:28/:75 ✓ | ✓ | — |
 | 101 | profile | SÖ | getUser :28/:76, alan izin listesi ✓ | ✓ (+RLS sütun kısıtı) | — |
 | 102 | profile/avatar | SÖ | getUser :24 (service-role storage, tür/boyut ✓) | ✓ | — |
@@ -198,9 +201,9 @@ Tüm CR satırlarında "olması gereken" = **yalnız Bearer CRON_SECRET** (bulgu
 | 129 | uzun-vade-firsatlar | HA | yok | HA | — |
 | 130 | viop | OG | bakım :23 + getUser :30 | ✓ | — |
 | 131 | watchlist | SÖ | getUser :13/:28/:49 | ✓ | — |
-| 132 | weekly-picks | HA | bakım :34 (503, ilk deyim) | HA + RL | — |
+| 132 | weekly-picks | HA | bakım :34 (503, ilk deyim); ardından RL 20/dk (2026-12-22 — bakım açıkken devreye girmez; paylaşılan RL ön koşulu açık) | HA + RL | — |
 | 133 | yukselis-adaylari | HA | yok | HA | — |
-| 134 | chart-image/[symbol] (`route.tsx`; tabloya G-1'de eklendi — route eski, pilot sayımı `route.tsx`'i kaçırmıştı) | HA | yok; sembol regex :14; `runtime = 'edge'`; istek başına Yahoo `fetchOHLCV` :19; RL yok | HA + RL (G5) | kodda tüketici yok (grep `chart-image` app/components/lib = 0) |
+| 134 | ~~chart-image/[symbol]~~ (`route.tsx`) silindi (2026-12-22, G5; tüketici yok — kullanıcı teyidi) | ~~HA~~ | — | — | — |
 
 **Sınıf özeti (ana oturum sayımı; D-1 + G-1 sonrası):** HA 51 · OG 17 · SÖ 15 · CR 40 · WH 5 (yalnız `tradingview-alert` ve
 `stripe/webhook` sır yoksa kapalı/imzalı) · DH 5 = **133** (`route.ts` 132 + `chart-image` `route.tsx` 1; pilotta `route.ts` 133 sayılmıştı — D-1'de `ticker` silindi, G-1'de pilotun kaçırdığı `route.tsx` tabloya eklendi). Yetki kontrolü olmadan yazan: `earnings-quality`,

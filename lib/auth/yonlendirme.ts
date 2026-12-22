@@ -10,6 +10,8 @@
 
 import { NextResponse } from 'next/server';
 
+export { guvenliIcYol } from '@/lib/auth/guvenli-yol';
+
 /** Oturum yoksa `/giris?redirect=`'e yönlenen yol önekleri (matcher: `middleware.ts`). */
 export const KORUMALI_ONEKLER = [
   '/bugun',

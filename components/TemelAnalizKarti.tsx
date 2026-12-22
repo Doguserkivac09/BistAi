@@ -3,15 +3,31 @@
 /**
  * Hisse detay sayfasında temel analiz verilerini gösterir.
  * Veri kaynağı: Yahoo Finance (yahoo-finance2 — API key gerektirmez).
- * Veri gelmezse sessizce gizlenir.
+ * Liste dışı / alınamadı (429, ağ, Yahoo hatası) / gerçekten boş yanıt ayrı metin gösterir (İ3).
  */
 
 import { useEffect, useState } from 'react';
 import type { YahooFundamentals } from '@/lib/yahoo-fundamentals';
+import { panelYanitiOku, TEMEL_VERI_ALINAMADI, type PanelDurumu } from '@/lib/panel-yaniti';
+import { LISTE_DISI_METNI } from '@/lib/sembol-evreni';
 
 interface Props {
   sembol: string;
   currentPrice?: number;
+}
+
+/** Ana metriklerin hiçbiri yoksa yanıt gerçekten boştur ("bulunamadı"). */
+const ANA_ALANLAR = ['marketCap', 'peRatio', 'eps', 'priceToBook', 'week52High', 'week52Low'] as const;
+
+/**
+ * Kartın yerine gösterilecek tek satır (saf): liste dışı, alınamadı ya da gerçekten boş yanıt.
+ * `null` → veri çizilir (ya da yükleniyor).
+ */
+export function temelAnalizMesaji(durum: PanelDurumu<YahooFundamentals>): string | null {
+  if (durum.tur === 'yukleniyor') return null;
+  if (durum.tur === 'evren_disi') return LISTE_DISI_METNI;
+  if (durum.tur === 'hata') return TEMEL_VERI_ALINAMADI;
+  return ANA_ALANLAR.every((k) => durum.veri[k] == null) ? 'Temel veri bulunamadı.' : null;
 }
 
 function formatVal(val: number): string {
@@ -100,21 +116,22 @@ function MaRow({
 }
 
 export function TemelAnalizKarti({ sembol, currentPrice }: Props) {
-  const [data, setData] = useState<YahooFundamentals | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [durum, setDurum] = useState<PanelDurumu<YahooFundamentals>>({ tur: 'yukleniyor' });
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    setData(null);
+    setDurum({ tur: 'yukleniyor' });
     fetch(`/api/fundamentals/${encodeURIComponent(sembol)}`)
-      .then(r => r.ok ? r.json() as Promise<YahooFundamentals> : null)
-      .then(d => { if (!cancelled) { setData(d); setLoading(false); } })
-      .catch(() => { if (!cancelled) setLoading(false); });
+      .then(r => panelYanitiOku<YahooFundamentals>(r))
+      .then(d => { if (!cancelled) setDurum(d); })
+      .catch((err) => {
+        console.warn('[TemelAnalizKarti] istek başarısız:', err instanceof Error ? err.message : err);
+        if (!cancelled) setDurum({ tur: 'hata' });
+      });
     return () => { cancelled = true; };
   }, [sembol]);
 
-  if (loading) {
+  if (durum.tur === 'yukleniyor') {
     return (
       <div className="space-y-3 animate-pulse">
         <div className="flex gap-2">
@@ -133,11 +150,13 @@ export function TemelAnalizKarti({ sembol, currentPrice }: Props) {
     );
   }
 
-  if (!data) return (
+  const mesaj = temelAnalizMesaji(durum);
+  if (mesaj !== null || durum.tur !== 'tamam') return (
     <div className="rounded-xl border border-border bg-surface p-6 text-center">
-      <p className="text-sm text-text-secondary">Temel veri bulunamadı.</p>
+      <p className="text-sm text-text-secondary">{mesaj}</p>
     </div>
   );
+  const data = durum.veri;
 
   const week52High = data.week52High;
   const week52Low  = data.week52Low;

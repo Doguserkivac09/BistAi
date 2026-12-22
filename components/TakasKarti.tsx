@@ -12,6 +12,8 @@
 
 import { useEffect, useState } from 'react';
 import type { YahooFundamentals } from '@/lib/yahoo-fundamentals';
+import { panelYanitiOku } from '@/lib/panel-yaniti';
+import { LISTE_DISI_METNI } from '@/lib/sembol-evreni';
 
 interface Props {
   sembol: string;
@@ -49,22 +51,38 @@ function Gauge({
 
 export function TakasKarti({ sembol }: Props) {
   const [data, setData]       = useState<YahooFundamentals | null>(null);
+  const [listeDisi, setListeDisi] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
     setData(null);
+    setListeDisi(false);
 
     fetch(`/api/fundamentals/${encodeURIComponent(sembol)}`)
-      .then((r) => (r.ok ? (r.json() as Promise<YahooFundamentals>) : null))
-      .then((d) => { if (!cancelled) { setData(d); setLoading(false); } })
+      .then((r) => panelYanitiOku<YahooFundamentals>(r))
+      .then((d) => {
+        if (cancelled) return;
+        setData(d.tur === 'tamam' ? d.veri : null);
+        setListeDisi(d.tur === 'evren_disi');
+        setLoading(false);
+      })
       .catch(() => { if (!cancelled) setLoading(false); });
 
     return () => { cancelled = true; };
   }, [sembol]);
 
   if (loading) return <TakasSkeleton />;
+
+  // Evren dışı sembol (yeni halka arz): kart gizlenmez, ortak liste dışı metni (spec 2026-12-22-hiz-siniri-g5)
+  if (listeDisi) {
+    return (
+      <div className="rounded-xl border border-border bg-surface p-4">
+        <p className="text-sm text-text-secondary">{LISTE_DISI_METNI}</p>
+      </div>
+    );
+  }
 
   // Gerekli alanların ikisi de null ise kartı gizle
   if (

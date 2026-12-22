@@ -2,10 +2,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import { fetchOHLCVByTimeframe } from '@/lib/yahoo';
 import { detectAllSignals } from '@/lib/signals';
 import type { YahooTimeframe } from '@/lib/yahoo';
+import { checkRateLimit, getClientIP, hizSiniriYaniti } from '@/lib/rate-limit';
+import { bistSembolu, evrenDisiYaniti } from '@/lib/sembol-evreni';
 
 export const runtime = 'nodejs';
 
-// 15 dk cache — timeframe verileri sık değişmez
+// 15 dk cache — timeframe verileri sık değişmez. Anahtar yalnız evren sembolü (≤ ~620 kayıt).
 const cache = new Map<string, { data: MtfResponse; expiry: number }>();
 const CACHE_TTL = 15 * 60 * 1000;
 
@@ -39,10 +41,16 @@ const TIMEFRAMES: Array<{ key: YahooTimeframe; label: string; shortLabel: string
 ];
 
 export async function GET(request: NextRequest) {
-  const symbol = request.nextUrl.searchParams.get('symbol')?.trim().toUpperCase();
-  if (!symbol) {
+  // Sıra: hız sınırı → evren → önbellek → dış çağrı (spec 2026-12-22-hiz-siniri-g5 kapsam 4)
+  const rl = checkRateLimit(`${getClientIP(request.headers)}:mtf-analiz`, 30, 60_000);
+  if (!rl.allowed) return hizSiniriYaniti(rl);
+
+  const ham = request.nextUrl.searchParams.get('symbol');
+  if (!ham?.trim()) {
     return NextResponse.json({ error: 'symbol gerekli' }, { status: 400 });
   }
+  const symbol = bistSembolu(ham);
+  if (!symbol) return evrenDisiYaniti();
 
   const cached = cache.get(symbol);
   if (cached && Date.now() < cached.expiry) {
@@ -124,7 +132,8 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(response);
   } catch (err) {
-    const msg = err instanceof Error ? err.message : 'Bilinmeyen hata';
-    return NextResponse.json({ error: msg }, { status: 500 });
+    // G4: iç ayrıntı yalnız sunucu loguna; gövde sabit genel metin.
+    console.error(`[mtf-analiz] ${symbol}:`, err instanceof Error ? err.message : err);
+    return NextResponse.json({ error: 'Veri alınamadı.' }, { status: 500 });
   }
 }

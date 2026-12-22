@@ -10,6 +10,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { isUnderMaintenance, AI_PORTFOY_BAKIM_BODY } from '@/lib/maintenance';
 import { fetchOHLCV } from '@/lib/yahoo';
+import { checkRateLimit, getClientIP, hizSiniriYaniti } from '@/lib/rate-limit';
 
 function createAdmin() {
   return createClient(
@@ -34,6 +35,11 @@ export async function GET(req: NextRequest) {
   if (isUnderMaintenance('aiPortfoyler')) {
     return NextResponse.json(AI_PORTFOY_BAKIM_BODY, { status: 503 });
   }
+
+  // Hız sınırı bakım kontrolünden SONRA (bakım açıkken çalışmaz; paylaşılan RL #132 ayrı iş).
+  // 20/dk/IP, örnek başına — Yahoo yedek fan-out'u bu uçtan tetiklenebiliyor.
+  const rl = checkRateLimit(`${getClientIP(req.headers)}:weekly-picks`, 20, 60_000);
+  if (!rl.allowed) return hizSiniriYaniti(rl);
 
   const admin = createAdmin();
   const { searchParams } = req.nextUrl;

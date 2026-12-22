@@ -8,10 +8,20 @@
 
 import { useEffect, useState } from 'react';
 import type { EarningsQualityResult } from '@/lib/earnings-quality-engine';
+import { LISTE_DISI_METNI } from '@/lib/sembol-evreni';
+import { panelYanitiOku, KAR_KALITESI_ALINAMADI } from '@/lib/panel-yaniti';
 
 type Resp = Partial<EarningsQualityResult> & {
   applicable: boolean; reason?: string; sembol?: string; lastQuarter?: string; error?: string;
 };
+
+/** `!r.ok` → `reason:'error'`; 400 `evren_disi` → `reason:'evren_disi'`. */
+export async function karKalitesiYanitiOku(r: Response): Promise<Resp> {
+  const d = await panelYanitiOku<Resp>(r, (x): x is Resp => !!x && typeof x === 'object' && 'applicable' in x);
+  if (d.tur === 'tamam') return d.veri;
+  if (d.tur === 'evren_disi') return { applicable: false, reason: 'evren_disi' };
+  return { applicable: false, reason: 'error' };
+}
 
 const VERDICT: Record<string, { label: string; color: string; bg: string }> = {
   'gerçek':          { label: 'Gerçek faaliyet kârı', color: '#16a35b', bg: 'rgba(22,163,91,0.10)' },
@@ -43,18 +53,25 @@ export default function KarKalitesi({ sembol }: { sembol: string }) {
     let cancel = false;
     setLoading(true);
     fetch(`/api/earnings-quality?symbol=${encodeURIComponent(sembol)}`)
-      .then((r) => r.json())
+      .then(karKalitesiYanitiOku)
       .then((d) => { if (!cancel) setData(d); })
       .catch(() => { if (!cancel) setData({ applicable: false, reason: 'error' }); })
       .finally(() => { if (!cancel) setLoading(false); });
     return () => { cancel = true; };
   }, [sembol]);
 
+  return <KarKalitesiGorunum data={data} loading={loading} />;
+}
+
+/** Sunum (saf): yükleniyor / uygulanmaz / veri. Bileşen testi bunu render eder. */
+export function KarKalitesiGorunum({ data, loading }: { data: Resp | null; loading: boolean }) {
   if (loading) return <div className="ie-glass h-[180px] animate-pulse rounded-[18px]" />;
   if (!data) return null;
 
   if (!data.applicable) {
     const msg = data.reason === 'bank' ? 'Banka/finans şirketleri için kâr kalitesi motoru henüz uygulanmıyor.'
+      : data.reason === 'evren_disi' ? LISTE_DISI_METNI
+      : data.reason === 'error' ? KAR_KALITESI_ALINAMADI
       : (data.notes?.[0] ?? 'Çeyreklik mali tablo bulunamadı.');
     return (
       <div className="ie-glass-flat rounded-[18px] px-5 py-4">

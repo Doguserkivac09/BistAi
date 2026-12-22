@@ -14,19 +14,16 @@
 import { NextResponse } from 'next/server';
 import type { EmailOtpType } from '@supabase/supabase-js';
 import { createServerClient } from '@/lib/supabase-server';
+import { guvenliIcYol } from '@/lib/auth/yonlendirme';
 
-/** Open-redirect koruması — yalnız site-içi göreli yollar. */
-function safeNext(raw: string | null): string | null {
-  if (!raw) return null;
-  return raw.startsWith('/') && !raw.startsWith('//') ? raw : null;
-}
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const code = searchParams.get('code');
   const tokenHash = searchParams.get('token_hash');
   const type = searchParams.get('type') as EmailOtpType | null;
-  const next = safeNext(searchParams.get('next'));
+  // Open-redirect koruması (G10) — yalnız site içi yol
+  const next = guvenliIcYol(searchParams.get('next'), null);
 
   // Supabase hata ile geri döndürdüyse (ör. bağlantı süresi doldu) sebebi taşı
   const providerError = searchParams.get('error_description') ?? searchParams.get('error');

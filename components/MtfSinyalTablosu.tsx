@@ -2,25 +2,33 @@
 
 import { useEffect, useState } from 'react';
 import type { MtfResponse, MtfRow } from '@/app/api/mtf-analiz/route';
+import { panelYanitiOku, mtfYanitiGecerli, MTF_ALINAMADI, type PanelDurumu } from '@/lib/panel-yaniti';
+import { LISTE_DISI_METNI } from '@/lib/sembol-evreni';
 
 interface Props {
   sembol: string;
 }
 
 export function MtfSinyalTablosu({ sembol }: Props) {
-  const [data, setData] = useState<MtfResponse | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [durum, setDurum] = useState<PanelDurumu<MtfResponse>>({ tur: 'yukleniyor' });
 
   useEffect(() => {
     if (!sembol) return;
-    setLoading(true);
-    fetch(`/api/mtf-analiz?symbol=${sembol}`)
-      .then(r => r.json())
-      .then((d: MtfResponse) => { setData(d); setLoading(false); })
-      .catch(() => setLoading(false));
+    let iptal = false;
+    setDurum({ tur: 'yukleniyor' });
+    fetch(`/api/mtf-analiz?symbol=${encodeURIComponent(sembol)}`)
+      .then((r) => panelYanitiOku<MtfResponse>(r, mtfYanitiGecerli))
+      .then((d) => { if (!iptal) setDurum(d); })
+      .catch(() => { if (!iptal) setDurum({ tur: 'hata' }); });
+    return () => { iptal = true; };
   }, [sembol]);
 
-  if (loading) {
+  return <MtfSinyalGorunum durum={durum} />;
+}
+
+/** Sunum (saf): 400/429'da çökmez, metin gösterir (spec 2026-12-22-hiz-siniri-g5 kapsam 5). */
+export function MtfSinyalGorunum({ durum }: { durum: PanelDurumu<MtfResponse> }) {
+  if (durum.tur === 'yukleniyor') {
     return (
       <div className="space-y-2">
         {[1, 2, 3, 4].map(i => (
@@ -30,7 +38,14 @@ export function MtfSinyalTablosu({ sembol }: Props) {
     );
   }
 
-  if (!data) return null;
+  if (durum.tur !== 'tamam') {
+    return (
+      <p className="rounded-xl border border-border bg-surface px-4 py-3 text-sm text-text-secondary">
+        {durum.tur === 'evren_disi' ? LISTE_DISI_METNI : MTF_ALINAMADI}
+      </p>
+    );
+  }
+  const data = durum.veri;
 
   return (
     <div className="space-y-3">
