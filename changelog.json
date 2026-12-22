@@ -2,6 +2,21 @@
   "stage": "Pre-Alpha",
   "versions": [
     {
+      "version": "0.4.3",
+      "date": "2026-12-22",
+      "type": "patch",
+      "items": [
+        {
+          "category": "duzeltme",
+          "text": "Hisse detay, Kâr Kalitesi ve izleme listesi artık \"veri yok\", \"şu an alınamadı\" ve \"listede yok\" durumlarını ayrı gösteriyor; geçici bir bağlantı sorunu ya da istek sınırı \"veri bulunamadı\" veya \"Sinyal yok\" gibi görünmüyor. Uygulamanın hisse listesinde henüz olmayan semboller için analiz panelleri \"Bu sembol henüz uygulamanın hisse listesinde değil\" yazıyor. İzleme listesinde 20'den fazla hisse varsa sinyal taraması ilk 20 hisseyle sınırlı ve diğerlerinde bu belirtiliyor."
+        },
+        {
+          "category": "duzeltme",
+          "text": "İstek sınırları gerçek bağlantı adresine göre sayılıyor; IPv6 kullanıcıları artık aynı sınırı paylaşmıyor. Giriş sonrası yönlendirme yalnız site içine yapılıyor. Kullanılmayan iki veri ucu kaldırıldı."
+        }
+      ]
+    },
+    {
       "version": "0.4.2",
       "date": "2026-12-21",
       "type": "patch",
