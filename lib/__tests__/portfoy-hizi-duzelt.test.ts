@@ -164,7 +164,25 @@ describe('7 — mumlardanKapanis: son mum hacimsiz olabilir', () => {
       { date: '2026-12-18', open: 1, high: 1, low: 1, close: 9, volume: null },
       { date: '2026-12-21', open: 1, high: 1, low: 1, close: 11, volume: 0 },
     ] as unknown as OHLCVCandle[]
-    assert.deepEqual(mumlardanKapanis(m), [n('2026-12-16', 9), n('2026-12-21', 11)])
+    // 21 Ara 2026 Pazartesi, 11:00 TR → bugünkü seans mumu hacimsiz olabilir, kalır
+    assert.deepEqual(mumlardanKapanis(m, new Date('2026-12-21T08:00:00Z')), [n('2026-12-16', 9), n('2026-12-21', 11)])
+  })
+  it('hacimsiz son mum bugün değilse ya da işlem günü değilse atılır (tatil tekrarı)', () => {
+    const m = [
+      { date: '2026-12-18', open: 1, high: 1, low: 1, close: 9, volume: 5 },
+      { date: '2026-12-19', open: 1, high: 1, low: 1, close: 9, volume: 0 }, // Cumartesi tekrar mumu
+    ] as unknown as OHLCVCandle[]
+    assert.deepEqual(mumlardanKapanis(m, new Date('2026-12-19T09:00:00Z')), [n('2026-12-18', 9)])
+    const t = [
+      { date: '2026-12-31', open: 1, high: 1, low: 1, close: 9, volume: 5 },
+      { date: '2027-01-01', open: 1, high: 1, low: 1, close: 9, volume: 0 }, // yılbaşı tatili
+    ] as unknown as OHLCVCandle[]
+    assert.deepEqual(mumlardanKapanis(t, new Date('2027-01-01T09:00:00Z')), [n('2026-12-31', 9)])
+    const d = [
+      { date: '2026-12-17', open: 1, high: 1, low: 1, close: 9, volume: 5 },
+      { date: '2026-12-18', open: 1, high: 1, low: 1, close: 9, volume: 0 }, // dünün hacimsiz mumu
+    ] as unknown as OHLCVCandle[]
+    assert.deepEqual(mumlardanKapanis(d, new Date('2026-12-21T08:00:00Z')), [n('2026-12-17', 9)])
   })
 })
 

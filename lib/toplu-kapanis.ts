@@ -9,6 +9,7 @@
  */
 
 import type { OHLCVCandle } from '@/types';
+import { trTatilMi } from '@/lib/time-align';
 
 /** Toplu uçta tek istekte en çok sembol. */
 export const TOPLU_EN_COK = 25;
@@ -48,16 +49,24 @@ export function parcalara<T>(xs: readonly T[], boyut: number): T[][] {
   return out;
 }
 
+/** Son mum hacimsizse yalnız bugünün (TR, UTC+3) işlem günü mumuysa korunur — seans içi mum. */
+function bugununSeansMumuMu(tarih: string, an: Date): boolean {
+  const bugun = new Date(an.getTime() + 3 * 3600_000).toISOString().slice(0, 10);
+  if (tarih !== bugun) return false;
+  const g = new Date(tarih + 'T12:00:00Z').getUTCDay();
+  return g !== 0 && g !== 6 && !trTatilMi(tarih);
+}
+
 /**
  * Günlük mumlardan kapanış serisi: tarihi metin olmayan mumlar atılır; hacmi 0/null (tatil tekrarı)
- * mumlar atılır — SON mum hariç (seans içindeki bugünkü mum hacimsiz gelebilir).
+ * mumlar atılır — yalnız bugünün işlem günü olan SON mum hariç (seans içi mum hacimsiz gelebilir).
  */
-export function mumlardanKapanis(mumlar: readonly OHLCVCandle[]): KapanisNoktasi[] {
+export function mumlardanKapanis(mumlar: readonly OHLCVCandle[], an: Date = new Date()): KapanisNoktasi[] {
   const out: KapanisNoktasi[] = [];
   mumlar.forEach((m, i) => {
     if (typeof m.date !== 'string' || !Number.isFinite(m.close)) return;
     const hacimsiz = !(typeof m.volume === 'number' && m.volume > 0);
-    if (hacimsiz && i < mumlar.length - 1) return;
+    if (hacimsiz && !(i === mumlar.length - 1 && bugununSeansMumuMu(m.date, an))) return;
     out.push({ tarih: m.date, kapanis: m.close });
   });
   return out;
