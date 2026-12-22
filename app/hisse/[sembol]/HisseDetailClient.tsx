@@ -1580,14 +1580,8 @@ export function HisseDetailClient({ sembol, isInWatchlist, savedSignalTypes, hid
                 <FinansalSaglik sembol={sembol} />
                 <PeerDegerleme sembol={sembol} />
                 <GelecekGorunumu sembol={sembol} />
-                {/* Yabancı Takas Verisi */}
-                <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-widest text-text-muted mb-3 flex items-center gap-2">
-                    Yabancı Yatırımcı Analizi
-                    <span className="flex-1 h-px bg-border/50" />
-                  </p>
-                  <TakasKarti sembol={sembol} />
-                </div>
+                {/* Sahiplik yapısı (Yahoo) — takas verisi değil; başlık ve not kartın içinde */}
+                <TakasKarti sembol={sembol} />
                 </>)}
               </div>
             )}
