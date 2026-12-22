@@ -35,8 +35,18 @@ Oturumlu sayfa; canlı ölçüm E2E kimlik bilgisi olmadığından yapılamadı.
 6. Fiyat yaşı satırı seans içi/dışı doğru; bayat sembol işaretli; günlük değişim etiketi "bugün" değil (seans dışı).
 7. tsc, npm test, build yeşil; oturumlu UI **doğrulanamadı** (E2E yok).
 
+## Uygulama notları (DÜZELT turu, 2026-12-22)
+- `alindi` sunucu saatidir (yanıtın üretildiği an); Yahoo verisi Data Cache (`revalidate:300`) ve sunucu belleği nedeniyle bundan 5–10 dk daha eski olabilir. Fiyat yaşı satırındaki "gecikmeli" etiketi bunu kapsar.
+- Kapanış, seans bitişinde değil oturma eşiğinde kesinleşir: `lib/cache-headers.ts` `KAPANIS_OTURMA_DK` (18:45) / `YARIM_GUN_KAPANIS_OTURMA_DK` (12:55). Arada satır "Yahoo · seans sonu, kapanış henüz kesinleşmedi · HH:MM itibarıyla".
+- "AI Portföy notu" → "Portföy özeti" (kural tabanlı olgu metni, `portfoyOzetMetni`; AI etiketi ve yargı yok).
+
 ## Envanter (kapsam dışı)
-`getUser`→`getClaims` (4 uç, ayrı güvenlik işi) · `/api/smart-signal` 700 satır filtresi · sekmeler arası tekrar istek · bedelsiz/bölünme sonrası K/Z (Yahoo düzeltilmiş kapanış vs düzeltilmemiş alış) · "AI Portföy notu" aslında şablon (İ6 etiket) · örnek başına bellek RL.
+`getUser`→`getClaims` (4 uç, ayrı güvenlik işi) · `/api/smart-signal` 700 satır filtresi · sekmeler arası tekrar istek · bedelsiz/bölünme sonrası K/Z (Yahoo düzeltilmiş kapanış vs düzeltilmemiş alış) · ~~"AI Portföy notu" aslında şablon (İ6 etiket)~~ (DÜZELT turunda yapıldı) · örnek başına bellek RL.
+- `fmtTL`/`fmtPct` tekrarı (PortfoyKartlari, PortfolyoHubScreen ve diğer ekranlar) → ortak biçim modülü.
+- TR saat yardımcıları (`trAn`/`trGun`/`trDakika`, `lib/portfoy-ozet.ts` ve `lib/cache-headers.ts`) → `lib/time-align.ts`.
+- `PortfoyumScreen` içindeki gruplama (`groups`) → `lib/` saf fonksiyonu (`gruplariHesapla`) + test.
+- `PortfolyoHubScreen` bölünmesi (sekme başına bileşen; dosya büyük).
+- Export temizliği: yalnız test için dışa açılan yardımcılar (`SECTOR_COLORS`, `pnlColor`, `kapsamMetni` vb.) gözden geçirilecek.
 
 ## Denetçiler
 Mimari, güvenlik (yeni route), veri, dürüstlük, doğrulayıcı.

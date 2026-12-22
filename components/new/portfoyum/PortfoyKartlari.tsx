@@ -78,10 +78,12 @@ function eksikMetni(eksik: string[]): string {
   return ` · ${ilk}${eksik.length > 3 ? ` +${eksik.length - 3}` : ''} fiyatı alınamadı`;
 }
 
-export function DegerKarti({ ozet, fiyatYasi, gunlukEtiket }: {
+export function DegerKarti({ ozet, fiyatYasi, gunlukEtiket, bayatSayisi = 0 }: {
   ozet: PortfoyOzeti | null;
   fiyatYasi: string | null;
   gunlukEtiket: string | null;
+  /** Son fiyatı beklenen son işlem gününden eski sembol sayısı; > 0 ise fiyat yaşı satırına eklenir. */
+  bayatSayisi?: number;
 }) {
   const kutu = 'ie-glass-feature rounded-[22px] px-5 py-[18px] lg:rounded-[20px] lg:p-[18px]';
   if (!ozet) {
@@ -148,7 +150,7 @@ export function DegerKarti({ ozet, fiyatYasi, gunlukEtiket }: {
           </div>
         </div>
         <div>
-          <div className="text-[10px] font-medium text-t3">Getiri</div>
+          <div className="text-[10px] font-medium text-t3">Getiri{kapsam}</div>
           <div className="mt-0.5 font-mono text-[14px] font-semibold" style={{ color: pnlColor(ozet.karPct) }}>{fmtPct(ozet.karPct)}</div>
         </div>
         <div>
@@ -156,7 +158,11 @@ export function DegerKarti({ ozet, fiyatYasi, gunlukEtiket }: {
           <div className="mt-0.5 font-mono text-[14px] font-semibold text-ink">{fmtTL(ozet.toplamMaliyet, 0)} ₺</div>
         </div>
       </div>
-      {fiyatYasi && <p className="mt-2.5 text-[10px] font-medium text-t3">{fiyatYasi}</p>}
+      {fiyatYasi && (
+        <p className="mt-2.5 text-[10px] font-medium text-t3">
+          {fiyatYasi}{bayatSayisi > 0 && ` · ${bayatSayisi} fiyat bayat`}
+        </p>
+      )}
       <p className="mt-0.5 text-[10px] font-medium text-t4">brüt; komisyon ve temettü hariç</p>
     </div>
   );
@@ -175,7 +181,7 @@ export function OzetKutulari({ ozet, toplamMaliyet }: { ozet: PortfoyOzeti | nul
         ) : <Iskelet className="mt-1 h-[24px] w-[90px]" />}
       </div>
       <div className={kutu}>
-        <div className="text-[11px] font-medium text-t3">Getiri</div>
+        <div className="text-[11px] font-medium text-t3">Getiri{kapsam}</div>
         {ozet ? (
           <div className="mt-0.5 font-mono text-[18px] font-bold" style={{ color: pnlColor(ozet.karPct) }}>{fmtPct(ozet.karPct)}</div>
         ) : <Iskelet className="mt-1 h-[24px] w-[70px]" />}

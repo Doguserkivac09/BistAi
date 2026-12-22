@@ -6,12 +6,14 @@
  * - Değer eğrisi tarihe göre hizalanır (sıra numarasına göre değil); eğri ve toplam aynı sembol
  *   kümesi, eğrinin son noktası toplam değere eşittir.
  * - Fiyat yaşı (İ2): seans içi/dışı, bayat sembol ve günlük değişim etiketleri (`lib/time-align.ts`).
+ * Seriler kanonik sembolle (`kanonikSembol`: büyük harf, `.IS` yok) aranır; pozisyon "THYAO.IS" olabilir.
  * Tarihler Türkiye saatiyle (sabit UTC+3, `lib/cache-headers.ts` ile aynı varsayım).
  * Test: lib/__tests__/portfoy-hizi.test.ts
  */
 
 import { getBISTMarketStatus, trTatilMi, trYarimGunMu } from '@/lib/time-align';
-import type { KapanisNoktasi } from '@/lib/toplu-kapanis';
+import { KAPANIS_OTURMA_DK, YARIM_GUN_KAPANIS_OTURMA_DK } from '@/lib/cache-headers';
+import { kanonikSembol, type KapanisNoktasi } from '@/lib/toplu-kapanis';
 
 export type { KapanisNoktasi };
 
@@ -34,7 +36,10 @@ export interface PortfoyOzeti {
   toplamDeger: number | null;
   kar: number | null;
   karPct: number | null;
-  /** Son işlem günü değişimi: yalnız son kapanışı en yeni tarihte olan semboller. */
+  /**
+   * Son işlem günü değişimi: yalnız son kapanışı en yeni tarihte olan ve bir önceki kapanışı
+   * önceki işlem gününe ait semboller (arada atılmış gün varsa sembol kapsam dışı).
+   */
   gunluk: { kar: number; pct: number; kapsam: number; tarih: string } | null;
   egri: { tarih: string; deger: number }[];
 }
@@ -71,11 +76,12 @@ export function portfoyOzeti(
   pozisyonlar: readonly PozisyonGirdi[],
   seriler: Record<string, readonly KapanisNoktasi[]>,
 ): PortfoyOzeti {
-  const fiyatli = pozisyonlar.filter((p) => (seriler[p.sembol]?.length ?? 0) > 0);
-  const eksik = pozisyonlar.filter((p) => !fiyatli.includes(p)).map((p) => p.sembol).sort();
+  const seri = (s: string) => seriler[kanonikSembol(s)];
+  const fiyatli = pozisyonlar.filter((p) => (seri(p.sembol)?.length ?? 0) > 0);
+  const eksik = pozisyonlar.filter((p) => !fiyatli.includes(p)).map((p) => kanonikSembol(p.sembol)).sort();
   const toplamMaliyet = pozisyonlar.reduce((a, p) => a + p.maliyet, 0);
   const fiyatliMaliyet = fiyatli.reduce((a, p) => a + p.maliyet, 0);
-  const sonKapanis = (s: string) => seriler[s]![seriler[s]!.length - 1]!;
+  const sonKapanis = (s: string) => seri(s)!.at(-1)!;
 
   const toplamDeger = fiyatli.length > 0 ? fiyatli.reduce((a, p) => a + p.lot * sonKapanis(p.sembol).kapanis, 0) : null;
   const kar = toplamDeger != null ? toplamDeger - fiyatliMaliyet : null;
@@ -84,10 +90,11 @@ export function portfoyOzeti(
   let gunluk: PortfoyOzeti['gunluk'] = null;
   if (fiyatli.length > 0) {
     const ref = fiyatli.map((p) => sonKapanis(p.sembol).tarih).sort().at(-1)!;
+    const oncekiGun = oncekiIslemGunu(ref);
     let cur = 0, prev = 0, kapsam = 0;
     for (const p of fiyatli) {
-      const s = seriler[p.sembol]!;
-      if (s.length < 2 || s[s.length - 1]!.tarih !== ref) continue;
+      const s = seri(p.sembol)!;
+      if (s.length < 2 || s[s.length - 1]!.tarih !== ref || s[s.length - 2]!.tarih !== oncekiGun) continue;
       cur += p.lot * s[s.length - 1]!.kapanis;
       prev += p.lot * s[s.length - 2]!.kapanis;
       kapsam++;
@@ -96,7 +103,10 @@ export function portfoyOzeti(
   }
 
   const lotlar: Record<string, number> = {};
-  for (const p of fiyatli) lotlar[p.sembol] = p.lot;
+  for (const p of fiyatli) {
+    const k = kanonikSembol(p.sembol);
+    lotlar[k] = (lotlar[k] ?? 0) + p.lot;
+  }
 
   return {
     toplamPozisyon: pozisyonlar.length,
@@ -138,6 +148,20 @@ export function karPctSirala(a: { sembol: string; karPct: number | null }, b: { 
   return b.karPct - a.karPct || a.sembol.localeCompare(b.sembol);
 }
 
+/**
+ * Portföy özeti kartı metni — olgu (İ6/İ7): getiri, sektör sayısı ve en büyük pay. Yargı
+ * ("çeşitlendirme iyi", "risk yüksek") yok; kural tabanlı, AI değil. Eksik fiyat varken null.
+ */
+export function portfoyOzetMetni(ozet: PortfoyOzeti | null, dagilim: Dagilim | null): string | null {
+  if (!ozet || !dagilim || ozet.eksik.length > 0 || ozet.karPct == null || dagilim.dilimler.length === 0) return null;
+  const isaret = ozet.karPct >= 0 ? '+' : '−';
+  const getiri = `Toplam getiri ${isaret}%${Math.abs(ozet.karPct).toFixed(1).replace('.', ',')} (brüt).`;
+  const top = dagilim.dilimler[0]!;
+  const n = dagilim.dilimler.length;
+  if (n === 1) return `${getiri} Tek sektör: ${top.ad}.`;
+  return `${getiri} ${n} sektör; en büyük pay ${top.ad} %${top.pct.toFixed(0)}.`;
+}
+
 // ── Tarih / seans etiketleri ────────────────────────────────────────
 
 const AYLAR = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
@@ -161,6 +185,12 @@ function islemGunuMu(gun: string): boolean {
   const g = new Date(gun + 'T12:00:00Z').getUTCDay();
   return g !== 0 && g !== 6 && !trTatilMi(gun);
 }
+/** `gun`'den önceki ilk işlem günü (hafta sonu ve tatil atlanır). */
+function oncekiIslemGunu(gun: string): string {
+  let g = gunEkle(gun, -1);
+  for (let i = 0; i < 20 && !islemGunuMu(g); i++) g = gunEkle(g, -1);
+  return g;
+}
 
 /** "19 Ara" */
 export function gunAy(gun: string): string {
@@ -172,10 +202,27 @@ export function gunAyHafta(gun: string): string {
   return `${gunAy(gun)} ${GUNLER[new Date(gun + 'T12:00:00Z').getUTCDay()]}`;
 }
 
+const YARIM_GUN_SEANS_SONU_DK = 12 * 60 + 40;
+
+/**
+ * Fiyatın kapanış durumu: seans içi; seans bitti ama kapanış henüz oturmadı (normal gün 18:10–18:45,
+ * yarım gün 12:40–12:55; eşikler `lib/cache-headers.ts`); kapalı (kapanış kesin ya da işlem günü değil).
+ */
+export function kapanisDurumu(an: Date): 'seans' | 'seans_sonu' | 'kapali' {
+  const durum = getBISTMarketStatus(an);
+  const dk = trDakika(an);
+  if (trYarimGunMu(an) && (durum === 'open' || durum === 'after_hours')) {
+    if (dk <= YARIM_GUN_SEANS_SONU_DK) return 'seans';
+    return dk < YARIM_GUN_KAPANIS_OTURMA_DK ? 'seans_sonu' : 'kapali';
+  }
+  if (durum === 'open') return 'seans';
+  if (durum === 'after_hours' && dk < KAPANIS_OTURMA_DK) return 'seans_sonu';
+  return 'kapali';
+}
+
 /** Fiyat seans içinde mi (yarım günde 12:40 sonrası kapalı sayılır). */
 export function seansIci(an: Date): boolean {
-  if (getBISTMarketStatus(an) !== 'open') return false;
-  return !(trYarimGunMu(an) && trDakika(an) > 12 * 60 + 40);
+  return kapanisDurumu(an) === 'seans';
 }
 
 /**
@@ -195,14 +242,22 @@ function anCoz(iso: string): Date | null {
   return Number.isFinite(t) ? new Date(t) : null;
 }
 
-/** Değer kartındaki tek satır: kaynak + seans + zaman. */
+function saatDakika(an: Date): string {
+  const dk = trDakika(an);
+  return `${String(Math.floor(dk / 60)).padStart(2, '0')}:${String(dk % 60).padStart(2, '0')}`;
+}
+
+/**
+ * Değer kartındaki tek satır: kaynak + seans + zaman. Referans tarih bugün değilse (ör. 10:00–10:30,
+ * bugünün mumu henüz yok) seans dışı biçim; seans bitip kapanış oturana kadar "henüz kesinleşmedi".
+ */
 export function fiyatYasiSatiri(alindi: string, referansTarih: string | null): string | null {
   const an = anCoz(alindi);
   if (!an || !referansTarih) return null;
-  if (seansIci(an)) {
-    const dk = trDakika(an);
-    const hhmm = `${String(Math.floor(dk / 60)).padStart(2, '0')}:${String(dk % 60).padStart(2, '0')}`;
-    return `Yahoo · seans içi, gecikmeli · ${hhmm} itibarıyla`;
+  const durum = kapanisDurumu(an);
+  if (referansTarih === trGun(an) && durum === 'seans') return `Yahoo · seans içi, gecikmeli · ${saatDakika(an)} itibarıyla`;
+  if (referansTarih === trGun(an) && durum === 'seans_sonu') {
+    return `Yahoo · seans sonu, kapanış henüz kesinleşmedi · ${saatDakika(an)} itibarıyla`;
   }
   return `Yahoo · kapanış · ${gunAyHafta(referansTarih)}`;
 }
@@ -212,6 +267,11 @@ export function bayatEtiketi(sonTarih: string | undefined, alindi: string): stri
   const an = anCoz(alindi);
   if (!an || !sonTarih) return null;
   return sonTarih < sonIslemGunu(an) ? `bayat · son fiyat ${gunAy(sonTarih)}` : null;
+}
+
+/** Son fiyatı beklenen son işlem gününden eski sembol sayısı (değer kartı eki). */
+export function bayatSayisi(sonTarih: Record<string, string>, semboller: readonly string[], alindi: string): number {
+  return semboller.filter((s) => bayatEtiketi(sonTarih[kanonikSembol(s)], alindi) != null).length;
 }
 
 /** Günlük değişim etiketi: seans içinde ve bugünün verisiyse "bugün, gecikmeli", aksi halde son işlem günü. */

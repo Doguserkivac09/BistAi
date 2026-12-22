@@ -27,11 +27,16 @@ export interface TopluKapanisSonucu {
   alinamadi: string[];
 }
 
+/** Tek sembol: trim + büyük harf + sondaki `.IS` silinir. Seri/gruplama anahtarı (istekle aynı biçim). */
+export function kanonikSembol(x: string): string {
+  return String(x).trim().toUpperCase().replace(/\.IS$/, '');
+}
+
 /** Trim + büyük harf + sondaki `.IS` silinir; boşlar atılır; tekrarsız ve sıralı. */
 export function kanonikSemboller(xs: readonly string[]): string[] {
   const s = new Set<string>();
   for (const x of xs) {
-    const k = String(x).trim().toUpperCase().replace(/\.IS$/, '');
+    const k = kanonikSembol(x);
     if (k) s.add(k);
   }
   return [...s].sort();
@@ -43,14 +48,18 @@ export function parcalara<T>(xs: readonly T[], boyut: number): T[][] {
   return out;
 }
 
-/** Günlük mumlardan kapanış serisi: hacimsiz (tatil tekrarı) ve tarihi metin olmayan mumlar atılır. */
+/**
+ * Günlük mumlardan kapanış serisi: tarihi metin olmayan mumlar atılır; hacmi 0/null (tatil tekrarı)
+ * mumlar atılır — SON mum hariç (seans içindeki bugünkü mum hacimsiz gelebilir).
+ */
 export function mumlardanKapanis(mumlar: readonly OHLCVCandle[]): KapanisNoktasi[] {
   const out: KapanisNoktasi[] = [];
-  for (const m of mumlar) {
-    if (typeof m.date !== 'string' || !Number.isFinite(m.close)) continue;
-    if (m.volume === 0) continue;
+  mumlar.forEach((m, i) => {
+    if (typeof m.date !== 'string' || !Number.isFinite(m.close)) return;
+    const hacimsiz = !(typeof m.volume === 'number' && m.volume > 0);
+    if (hacimsiz && i < mumlar.length - 1) return;
     out.push({ tarih: m.date, kapanis: m.close });
-  }
+  });
   return out;
 }
 

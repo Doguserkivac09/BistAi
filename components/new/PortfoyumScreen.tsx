@@ -3,7 +3,8 @@
 /**
  * "Portföyüm v2" ekranı (design_handoff_portfoyum, liquid glass) — hi-fi.
  * Bloklar: değer kartı (toplam değer + son işlem günü değişimi + değer eğrisi + K/Z/Getiri/Maliyet
- * şeridi) + sektör dağılımı + portföy notu + Varlıklarım (mobil kart / masaüstü tablo).
+ * şeridi) + sektör dağılımı + portföy özeti (kural tabanlı olgu metni, AI değil) + Varlıklarım
+ * (mobil kart / masaüstü tablo). Pozisyonlar kanonik sembolle (`kanonikSembol`) gruplanır.
  *
  * Fiyatlar tek toplu istekle gelir (`/api/ohlcv/toplu`, 25'lik parçalar; spec 2026-12-22-portfoy-hizi).
  * Değer eğrisi, bugünkü pozisyonların lot × kapanış toplamıdır (tarihe göre hizalı; geçmiş alım/satım
@@ -16,9 +17,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { getSector } from '@/lib/sectors';
-import { topluKapanisGetir, type TopluKapanisSonucu } from '@/lib/toplu-kapanis';
+import { kanonikSembol, topluKapanisGetir, type TopluKapanisSonucu } from '@/lib/toplu-kapanis';
 import {
-  portfoyOzeti, dagilimHesapla, karPctSirala, fiyatYasiSatiri, gunlukDegisimEtiketi, bayatEtiketi,
+  portfoyOzeti, portfoyOzetMetni, dagilimHesapla, karPctSirala, fiyatYasiSatiri, gunlukDegisimEtiketi,
+  bayatEtiketi, bayatSayisi,
 } from '@/lib/portfoy-ozet';
 import {
   DegerKarti, DagilimKarti, OzetKutulari, HoldingCard, type Grup, type Pozisyon,
@@ -32,6 +34,8 @@ export function PortfoyumScreen() {
   const [fiyat, setFiyat] = useState<TopluKapanisSonucu | null>(null);
   const [loading, setLoading] = useState(true);
   const [authNeeded, setAuthNeeded] = useState(false);
+  /** Pozisyon listesi alınamadı (ağ/JSON hatası) → iskelet yerine hata metni. */
+  const [yukHata, setYukHata] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
 
   const [modal, setModal] = useState<'add' | { edit: Pozisyon } | null>(null);
@@ -41,11 +45,21 @@ export function PortfoyumScreen() {
 
   const loadPositions = useCallback(async () => {
     const no = ++istekNo.current;
-    const r = await fetch('/api/portfolyo');
-    if (r.status === 401) { setAuthNeeded(true); setLoading(false); return; }
-    const data = (await r.json()) as Pozisyon[];
-    if (no !== istekNo.current) return;
-    const liste = Array.isArray(data) ? data : [];
+    let liste: Pozisyon[];
+    try {
+      const r = await fetch('/api/portfolyo');
+      if (no !== istekNo.current) return;
+      if (r.status === 401) { setAuthNeeded(true); setLoading(false); return; }
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const data = (await r.json()) as unknown;
+      if (no !== istekNo.current) return;
+      liste = Array.isArray(data) ? (data as Pozisyon[]) : [];
+    } catch (e) {
+      console.warn('[portfoyum] pozisyonlar alınamadı', e instanceof Error ? e.message : e);
+      if (no === istekNo.current) { setYukHata(true); setLoading(false); }
+      return;
+    }
+    setYukHata(false);
     setFiyat(null);
     setPositions(liste);
     setLoading(false);
@@ -60,8 +74,9 @@ export function PortfoyumScreen() {
   const groups = useMemo<Grup[]>(() => {
     const bySym = new Map<string, Pozisyon[]>();
     for (const p of positions) {
-      const a = bySym.get(p.sembol) ?? [];
-      a.push(p); bySym.set(p.sembol, a);
+      const k = kanonikSembol(p.sembol);
+      const a = bySym.get(k) ?? [];
+      a.push(p); bySym.set(k, a);
     }
     return [...bySym.entries()].map(([sembol, pos]) => {
       const totalLot = pos.reduce((s, p) => s + p.miktar, 0);
@@ -89,15 +104,9 @@ export function PortfoyumScreen() {
   const fiyatYasi = fiyat ? fiyatYasiSatiri(fiyat.alindi, referansTarih) : null;
   const gunlukEtiket = fiyat && ozet?.gunluk ? gunlukDegisimEtiketi(fiyat.alindi, ozet.gunluk.tarih) : null;
 
-  // Şablon not: yalnız tüm fiyatlar alındığında (eksik kapsamla yüzde yazılmaz).
-  const aiNote = useMemo(() => {
-    if (!ozet || !dagilim || ozet.eksik.length > 0 || ozet.karPct == null || dagilim.dilimler.length === 0) return null;
-    const dur = ozet.karPct >= 0 ? 'kârda' : 'zararda';
-    const top = dagilim.dilimler[0]!;
-    const n = dagilim.dilimler.length;
-    const cesit = n >= 4 ? 'çeşitlendirme iyi' : n >= 2 ? 'orta düzey çeşitlendirme' : 'tek sektöre yoğun — risk yüksek';
-    return `Portföyün toplam %${Math.abs(ozet.karPct).toFixed(1)} ${dur}. En ağır sektör ${top.ad} (%${top.pct.toFixed(0)}); ${n} sektöre yayılmış — ${cesit}.`;
-  }, [ozet, dagilim]);
+  // Olgu metni (kural tabanlı): yalnız tüm fiyatlar alındığında (eksik kapsamla yüzde yazılmaz).
+  const ozetMetni = useMemo(() => portfoyOzetMetni(ozet, dagilim), [ozet, dagilim]);
+  const bayatSay = fiyat ? bayatSayisi(fiyat.sonTarih, groups.map((g) => g.sembol), fiyat.alindi) : 0;
 
   // ── yönetim ──
   async function submitAdd(form: HTMLFormElement) {
@@ -159,16 +168,15 @@ export function PortfoyumScreen() {
 
   const fiyatYukleniyor = fiyat == null;
   // Boş portföyde değer kartı yok ("fiyatlar alınamadı" yanıltıcı olur).
-  const valueCard = groups.length > 0 && <DegerKarti ozet={ozet} fiyatYasi={fiyatYasi} gunlukEtiket={gunlukEtiket} />;
+  const valueCard = groups.length > 0 && (
+    <DegerKarti ozet={ozet} fiyatYasi={fiyatYasi} gunlukEtiket={gunlukEtiket} bayatSayisi={bayatSay} />
+  );
   const allocCard = groups.length > 0 && <DagilimKarti dagilim={dagilim} />;
 
-  const aiCard = aiNote && (
-    <div className="ie-glass-ai flex flex-col rounded-[18px] px-[18px] py-4">
-      <div className="flex items-center gap-2">
-        <span className="font-mono text-[11px] font-bold tracking-[0.06em] text-ai">✦ AI</span>
-        <span className="text-[13px] font-bold text-ink">Portföy notu</span>
-      </div>
-      <p className="mt-2.5 text-[13px] font-medium leading-[1.6] text-t2">{aiNote}</p>
+  const ozetCard = ozetMetni && (
+    <div className="ie-glass flex flex-col rounded-[18px] px-[18px] py-4">
+      <span className="text-[13px] font-bold text-ink">Portföy özeti</span>
+      <p className="mt-2.5 text-[13px] font-medium leading-[1.6] text-t2">{ozetMetni}</p>
       <Link href="/sohbet?q=Portf%C3%B6y%C3%Bcm%C3%BC%20detayl%C4%B1%20analiz%20et" className="mt-3 flex h-10 items-center justify-center rounded-[12px] border border-[#e0e4ec] text-[13px] font-bold text-ink transition-colors hover:bg-white/60">
         AI ile analiz et
       </Link>
@@ -201,12 +209,12 @@ export function PortfoyumScreen() {
         <div className="mt-4 flex flex-col gap-3.5 lg:mt-5 lg:flex-row lg:gap-6">
           {/* Sol: özet + varlıklar */}
           <div className="flex min-w-0 flex-col gap-3.5 lg:flex-[1.7] lg:gap-4">
-            {/* Mobil: değer kartı → donut → AI (masaüstünde sağ rayda) */}
+            {/* Mobil: değer kartı → donut → özet (masaüstünde sağ rayda) */}
             <div className="lg:hidden">
               {loading ? <div className="ie-glass h-[200px] animate-pulse rounded-[22px]" /> : valueCard}
             </div>
             <div className="lg:hidden">{allocCard}</div>
-            <div className="lg:hidden">{aiCard}</div>
+            <div className="lg:hidden">{ozetCard}</div>
 
             {/* Masaüstü: 3 özet kutu */}
             {groups.length > 0 && <OzetKutulari ozet={ozet} toplamMaliyet={totalMaliyet} />}
@@ -232,6 +240,11 @@ export function PortfoyumScreen() {
             <div className="flex flex-col gap-2.5 lg:gap-1.5">
               {loading ? (
                 [...Array(4)].map((_, i) => <div key={i} className="ie-glass h-[64px] animate-pulse rounded-[16px]" />)
+              ) : yukHata ? (
+                <div className="ie-glass rounded-[16px] px-4 py-10 text-center text-[13px] font-medium text-t2">
+                  Pozisyonlar şu an alınamadı.{' '}
+                  <button onClick={() => { setLoading(true); void loadPositions(); }} className="font-bold text-ink underline">Tekrar dene</button>
+                </div>
               ) : groups.length === 0 ? (
                 <div className="ie-glass rounded-[16px] px-4 py-10 text-center text-[13px] font-medium text-t2">
                   Henüz pozisyon yok. &quot;+ Ekle&quot; ile ilk hisseni ekle.
@@ -253,11 +266,11 @@ export function PortfoyumScreen() {
             </div>
           </div>
 
-          {/* Sağ ray (masaüstü): değer kartı + donut + AI */}
+          {/* Sağ ray (masaüstü): değer kartı + donut + özet */}
           <div className="hidden w-[320px] shrink-0 flex-col gap-3.5 lg:flex">
             {loading ? <div className="ie-glass h-[220px] animate-pulse rounded-[20px]" /> : valueCard}
             {allocCard}
-            {aiCard}
+            {ozetCard}
           </div>
         </div>
       </div>

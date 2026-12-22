@@ -23,7 +23,7 @@ import Link from 'next/link';
 import { getSector } from '@/lib/sectors';
 import type { SmartSignalResult } from '@/lib/smart-signal/types';
 import { PortfoyumScreen } from '@/components/new/PortfoyumScreen';
-import { topluKapanisGetir } from '@/lib/toplu-kapanis';
+import { kanonikSembol, topluKapanisGetir } from '@/lib/toplu-kapanis';
 import { HUB_TABS, type HubTab } from '@/lib/portfolyo-sekmeleri';
 import { toast } from 'sonner';
 
@@ -109,7 +109,7 @@ function TakipListemTab() {
     () =>
       rows.map((w) => {
         const r = sigMap.get(w.sembol) ?? null;
-        const c = sparks.get(w.sembol) ?? [];
+        const c = sparks.get(kanonikSembol(w.sembol)) ?? []; // seriler kanonik anahtarla döner
         const last = c.length > 0 ? c[c.length - 1]! : null;
         const prev = c.length > 1 ? c[c.length - 2]! : null;
         const price = r?.price ?? last;
@@ -151,7 +151,7 @@ function TakipListemTab() {
                     <div className="truncate text-[11px] font-medium text-t3">{getSector(sembol).name}</div>
                   </div>
                   <div className="hidden lg:flex lg:justify-end">
-                    <Sparkline values={sparks.get(sembol) ?? []} color={change != null && change < 0 ? '#e5484d' : '#16a35b'} />
+                    <Sparkline values={sparks.get(kanonikSembol(sembol)) ?? []} color={change != null && change < 0 ? '#e5484d' : '#16a35b'} />
                   </div>
                   <span className="hidden text-right font-mono text-[13px] font-semibold text-ink lg:block">{price != null ? `${fmtPrice(price)} ₺` : '—'}</span>
                   <span className="shrink-0 text-right font-mono text-[13px] font-semibold lg:block" style={{ color: change != null ? pctColor(change) : '#9aa0ad' }}>{change != null ? fmtPct(change) : '—'}</span>
