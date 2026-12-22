@@ -1,0 +1,39 @@
+name: Hız sınırı kontrolü
+# Spec docs/specs/2026-12-22-hiz-siniri-g5.md kabul 8: uydurma IP başlıkları hız sınırı kovasını belirlememeli.
+# /api/portfolyo/sinyaller (limit 10/dk) — her istekte farklı uydurma x-vercel-forwarded-for / x-forwarded-for /
+# x-real-ip; 11. istekte 429 beklenir. Yük testi değil (en çok 2 × 11 istek), sır kullanmaz.
+# Sayaç sunucu örneği başına olduğundan olumsuz sonuç bir kez daha denenir.
+on:
+  push:
+    branches: ['main']
+    paths: ['.github/workflows/hiz-siniri-kontrol.yml', 'lib/rate-limit.ts']
+permissions:
+  contents: read
+concurrency:
+  group: hiz-siniri-kontrol
+  cancel-in-progress: true
+jobs:
+  kontrol:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Yeni deploy'un canlıya geçmesini bekle (6 dk)
+        run: sleep 360
+      - name: Uydurma başlıklarla 11 istek
+        run: |
+          URL='https://bistai.vercel.app/api/portfolyo/sinyaller?semboller=THYAO'
+          for deneme in 1 2; do
+            kodlar=""
+            for i in $(seq 1 11); do
+              ip="203.0.113.$((RANDOM % 250 + 1))"
+              k=$(curl -s -o /dev/null -w '%{http_code}' -m 20 \
+                -H "x-vercel-forwarded-for: $ip" -H "x-forwarded-for: $ip" -H "x-real-ip: $ip" "$URL")
+              kodlar="$kodlar $k"
+            done
+            echo "deneme $deneme:$kodlar"
+            son=$(echo $kodlar | awk '{print $NF}')
+            if [ "$son" = "429" ]; then echo "SONUÇ: GEÇTİ — 11. istek 429 (uydurma başlık kovayı belirlemedi)"; exit 0; fi
+            [ "$deneme" = 1 ] && sleep 70
+          done
+          echo "SONUÇ: KALDI — iki denemede de 11. istek 429 değil (örnek başına sayaç olabilir; incelenmeli)"
+          exit 1
