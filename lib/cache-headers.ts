@@ -26,8 +26,14 @@ const GUN_ICI_TF = new Set(['15m', '30m', '1h']);
 /**
  * Seans 18:10'da biter ama kapanış fiyatı (kapanış seansı + Yahoo ~15 dk gecikmesi) ancak sonra oturur.
  * Bu saate (TR) kadar seans sonrası da kısa önbellek kullanılır. Türkiye 2016'dan beri sabit UTC+3.
+ * Fiyat yaşı etiketi de bu eşiği kullanır (`lib/portfoy-ozet.ts`).
  */
-const KAPANIS_OTURMA_DK = 18 * 60 + 45;
+export const KAPANIS_OTURMA_DK = 18 * 60 + 45;
+/**
+ * Yarım gün (arife) eşdeğeri: seans 12:40'ta biter (`lib/portfoy-ozet.ts` `seansIci`), aynı ~15 dk payla 12:55.
+ * Önbellek kuralı yarım günde değişmez (`getBISTMarketStatus` 18:10'a kadar 'open' der → zaten kısa önbellek).
+ */
+export const YARIM_GUN_KAPANIS_OTURMA_DK = 12 * 60 + 55;
 
 function trDakika(d: Date): number {
   return ((d.getUTCHours() + 3) % 24) * 60 + d.getUTCMinutes();

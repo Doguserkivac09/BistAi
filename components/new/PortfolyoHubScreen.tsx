@@ -7,7 +7,7 @@
  * Sinyal Takip) buraya eklendi. Handoff'un kendi notu: bu hub "takip/alarm/
  * sinyal odaklı", pozisyon/allokasyon ayrı `PortfoyumScreen`'de kalıyor.
  *
- * Veri: /api/watchlist + /api/smart-signal + /api/ohlcv (Takip Listem) ·
+ * Veri: /api/watchlist + /api/smart-signal + /api/ohlcv/toplu (Takip Listem) ·
  * /api/price-alerts (Alarmlar — CRUD) · /api/smart-signal (Sinyal Takip,
  * Bugün ekranındaki sinyal akışıyla AYNI türetim mantığı — tüm BIST'te
  * bugün öne çıkan akıllı para/teknik/verdict/akış sinyalleri).
@@ -23,6 +23,8 @@ import Link from 'next/link';
 import { getSector } from '@/lib/sectors';
 import type { SmartSignalResult } from '@/lib/smart-signal/types';
 import { PortfoyumScreen } from '@/components/new/PortfoyumScreen';
+import { kanonikSembol, topluKapanisGetir } from '@/lib/toplu-kapanis';
+import { HUB_TABS, type HubTab } from '@/lib/portfolyo-sekmeleri';
 import { toast } from 'sonner';
 
 const fmtPrice = (v: number | null) => (v == null ? '—' : v.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
@@ -90,16 +92,11 @@ function TakipListemTab() {
       setSignals(sig);
       setLoading(false);
 
-      const entries = await Promise.allSettled(
-        watch.slice(0, 15).map(async (w2) => {
-          const j = await fetch(`/api/ohlcv?symbol=${w2.sembol}&days=20`).then((r) => r.json());
-          const c: Array<{ close: number }> = j?.candles ?? [];
-          return [w2.sembol, c.map((x) => x.close)] as const;
-        })
-      );
+      // Tek toplu istek (25'lik parçalar): 30 gün çekilir, son 20 kapanış kullanılır.
+      const toplu = await topluKapanisGetir(watch.slice(0, 15).map((w2) => w2.sembol));
       if (cancelled) return;
       const map = new Map<string, number[]>();
-      for (const e of entries) if (e.status === 'fulfilled') map.set(e.value[0], e.value[1]);
+      for (const [s, seri] of Object.entries(toplu.seriler)) map.set(s, seri.slice(-20).map((p) => p.kapanis));
       setSparks(map);
     });
     return () => { cancelled = true; };
@@ -112,7 +109,7 @@ function TakipListemTab() {
     () =>
       rows.map((w) => {
         const r = sigMap.get(w.sembol) ?? null;
-        const c = sparks.get(w.sembol) ?? [];
+        const c = sparks.get(kanonikSembol(w.sembol)) ?? []; // seriler kanonik anahtarla döner
         const last = c.length > 0 ? c[c.length - 1]! : null;
         const prev = c.length > 1 ? c[c.length - 2]! : null;
         const price = r?.price ?? last;
@@ -154,7 +151,7 @@ function TakipListemTab() {
                     <div className="truncate text-[11px] font-medium text-t3">{getSector(sembol).name}</div>
                   </div>
                   <div className="hidden lg:flex lg:justify-end">
-                    <Sparkline values={sparks.get(sembol) ?? []} color={change != null && change < 0 ? '#e5484d' : '#16a35b'} />
+                    <Sparkline values={sparks.get(kanonikSembol(sembol)) ?? []} color={change != null && change < 0 ? '#e5484d' : '#16a35b'} />
                   </div>
                   <span className="hidden text-right font-mono text-[13px] font-semibold text-ink lg:block">{price != null ? `${fmtPrice(price)} ₺` : '—'}</span>
                   <span className="shrink-0 text-right font-mono text-[13px] font-semibold lg:block" style={{ color: change != null ? pctColor(change) : '#9aa0ad' }}>{change != null ? fmtPct(change) : '—'}</span>
@@ -446,24 +443,10 @@ function SinyalTakipTab() {
 }
 
 // ── Hub kabuğu ──────────────────────────────────────────────────────────────
-type HubTab = 'ozet' | 'takip' | 'alarmlar' | 'sinyal';
-const HUB_TABS: { key: HubTab; label: string }[] = [
-  { key: 'ozet', label: 'Özet' },
-  { key: 'takip', label: 'Takip Listem' },
-  { key: 'alarmlar', label: 'Alarmlar' },
-  { key: 'sinyal', label: 'Sinyal Takip' },
-];
-
-export function PortfolyoHubScreen() {
-  const [tab, setTab] = useState<HubTab>('ozet');
-
-  // `?tab=alarmlar` derin bağlantısı (mobil "Diğer" penceresindeki Alarmlar düğmesi).
-  // Sunucu tarafında okunmuyor: sayfa istemci bileşeni, ilk boyamada varsayılan sekme
-  // görünür ve hemen doğru sekmeye geçer.
-  useEffect(() => {
-    const t = new URLSearchParams(window.location.search).get('tab');
-    if (t && HUB_TABS.some((x) => x.key === t)) setTab(t as HubTab);
-  }, []);
+// Sekmeler: lib/portfolyo-sekmeleri.ts. `?tab=` derin bağlantısı sunucu sayfasında beyaz listeyle
+// çözülüp `initialTab` olarak gelir; ilk boyamada doğru sekme açılır (Özet boşuna istek başlatmaz).
+export function PortfolyoHubScreen({ initialTab = 'ozet' }: { initialTab?: HubTab }) {
+  const [tab, setTab] = useState<HubTab>(initialTab);
 
   return (
     <div className="min-h-full">
