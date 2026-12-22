@@ -1,5 +1,5 @@
 # Piyasa "Büyük Resim": dünya haberi ↔ varlık ↔ sektör bağlantıları
-> 2026-12-22 · Durum: **Faz 1b rev.4 (2026-12-22): uygulandı; route istisnası (mimari M7) ve okuma hatası davranışı kabul 12, B4, B6'ya işlendi** · rev.3: saklama resmi 365 gün (kullanıcı) · Faz 1a ONAYLANDI (rev.3) ve ✅ canlıda (PR #42) · Faz 1b kullanıcı kararları alındı · İsteyen: kullanıcı (sözlü, 2026-12-22) · Okuma tabanı: `origin/main` `3a37985`
+> 2026-12-22 · Durum: **✅ TAMAMLANDI (2026-12-22) — Faz 1b rev.4: uygulandı, iki müdür ONAY; route istisnası (mimari M7) ve okuma hatası davranışı kabul 12, B4, B6'ya işlendi** · rev.3: saklama resmi 365 gün (kullanıcı) · Faz 1a ONAYLANDI (rev.3) ve ✅ canlıda (PR #42) · Faz 1b kullanıcı kararları alındı · İsteyen: kullanıcı (sözlü, 2026-12-22) · Okuma tabanı: `origin/main` `3a37985`
 > İlgili: `docs/specs/2026-12-20-dunya-gundemi.md` (rev. 5, onaylı; Faz 1a canlıda, Faz 1b kararı 7 günlük ölçüme bağlı)
 
 ## Amaç
@@ -237,7 +237,7 @@ Rozet bağlantısı Faz 1a `konuBaglantisi`; alt satır `KONU_NOTU`.
 { grup: string | null; adet: number; haberler: ResmiAciklama[] }[]; enEski: string | null; sinir: … | null } | null`, `okumaYaniti`
 içinde `kartSatirlari`'ndan (`gundemListeleri(satirlar, simdi)`, `okuma.ts`; kart okuması başarısızsa `gundem: null` → "alınamadı").
 **Yeni sorgu yok, `s-maxage=600` yeterli** (müdür teyidi). ~~`route.ts` diff'i boş~~ → rev.4: aşağıdaki DÜZELT notu. Alanlar yalnız `aciklama()`
-(`okuma.ts:117-128`) çıktısından (BM2 açık kopya). `resmi` (7 gün) alanı kalır, tüketicisi kalmaz → envanter (B9).
+(`okuma.ts:117-128`) çıktısından (BM2 açık kopya). ~~`resmi` (7 gün) alanı kalır, tüketicisi kalmaz → envanter (B9).~~ (rev.4: kaldırıldı, aşağıda)
 **DÜZELT (2026-12-22, mimari M7):** `resmi` alanı ve onu besleyen 7 günlük `haberler` sorgusu kaldırıldı (tüketici yok; sorgu hata
 verirse tüm uç 503 olup Dünya listeleri ve Emtia kartlarını düşürüyordu). Route diff'i boş kuralına mimari gereği istisna; yanıtın
 geri kalanı ve yetki sınıfı değişmedi.
