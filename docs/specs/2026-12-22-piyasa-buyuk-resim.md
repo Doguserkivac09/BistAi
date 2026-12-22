@@ -1,5 +1,5 @@
 # Piyasa "Büyük Resim": dünya haberi ↔ varlık ↔ sektör bağlantıları
-> 2026-12-22 · Durum: **Faz 1b teknik tasarım rev.2 — müdür DÜZELT işlendi; saklama kararı: (b) resmi 365 gün (kullanıcı, 2026-12-22)** · Faz 1a ONAYLANDI (rev.3) ve ✅ canlıda (PR #42) · Faz 1b kullanıcı kararları alındı · İsteyen: kullanıcı (sözlü, 2026-12-22) · Okuma tabanı: `origin/main` `3a37985`
+> 2026-12-22 · Durum: **Faz 1b teknik tasarım rev.3 — iki müdür 2. tur (borsa ONAY, yazılım DÜZELT belge) işlendi; saklama: resmi 365 gün (kullanıcı, 2026-12-22) · geliştirmeye hazır** · Faz 1a ONAYLANDI (rev.3) ve ✅ canlıda (PR #42) · Faz 1b kullanıcı kararları alındı · İsteyen: kullanıcı (sözlü, 2026-12-22) · Okuma tabanı: `origin/main` `3a37985`
 > İlgili: `docs/specs/2026-12-20-dunya-gundemi.md` (rev. 5, onaylı; Faz 1a canlıda, Faz 1b kararı 7 günlük ölçüme bağlı)
 
 ## Amaç
@@ -186,13 +186,29 @@ Canlı SELECT (borsa müdürü, 2026-12-22): resmi 50 satır, en eski 2026-11-24
   pencerede bulunmaz; kademe 1 sık sık "… kararı yok" der.
 - **(b)** Yalnız `kaynak_turu='resmi'` için saklama 365 gün: `topla.ts` süzgeci ve saklama temizliği resmi için ayrı sınır
   (`SAKLAMA_GUN_RESMI = 365`), GDELT/yayıncı 30 gün kalır. **Onaylı dünya spec'inin (`2026-12-20-dunya-gundemi.md` "Saklama")
-  kuralını değiştirir.** Geçmiş 30 günden eski resmi kayıt geri gelmez (akışlar yalnız son öğeleri verir); pencere zamanla dolar.
+  kuralını değiştirir.** Akışta bulunan 365 güne kadarki öğeler ilk koşuda geri gelebilir (`url` çakışması `ignoreDuplicates`, çift kayıt yok); bunlar AI kuyruğunda 36 saatten eski olduğu için `bayat` kapanır → bayat sayacında tek seferlik artış beklenir (AI maliyeti yok). Akış durumu `eski` artık "tüm öğeler 365 günden eski" demektir. Doğrulayıcı deploy sonrası ilk koşuda yazılan resmi satır sayısını SELECT ile not eder.
   Tablo büyümesi küçük (bugün 50 resmi satır / 30 gün). Güvenlik/veri denetçisi + saklama testleri (`dunya-saklama`) güncellenir.
 - Önerim: (b) — kullanıcının "merkez bankası kararları en üstte" isteği 30 günlük pencerede çoğu gün boş kalır. **Her iki seçenekte de
   pencere metni gerçek en eski tarihten yazılır.** **Karar (b): Faz 1b işine dahil.** Okuma geri bakışı da buna uyar:
   `KART_HABER_GUN` (ve `gundem` okuması) 365 gün; satır sınırı `KART_HABER_SATIR = 1000` kalır (resmi ≈ 600 satır/yıl). Dünya spec'inin
   "Saklama" bölümüne "resmi kayıt 365 gün (kullanıcı, 2026-12-22; piyasa spec B3a)" notu düşülür. Testler: 31 günlük hikâyesiz
   GDELT silinir; 31 ve 364 günlük resmi kalır; 366 günlük resmi silinir; `topla` 31 günlük resmi öğeyi kaydeder, 366 günlüğü kaydetmez.
+
+**Saklama uygulaması (rev.3, yazılım müdürü D-S1; borsa müdürü NOT 2):**
+- Saf `saklamaSiniri(simdi, tur: 'resmi' | 'diger')` (`saklama.ts`): resmi 365, diğer 30 gün (`SAKLAMA_GUN_RESMI = 365`, `SAKLAMA_GUN = 30`).
+  `topla.ts:116` resmi süzgeci `saklamaSiniri(simdi, 'resmi')` kullanır; `topla-ortam.ts` sahte deposu aynı imzaya uyar.
+- `depo.saklamaAdaylari` **iki ayrı sorgu** yapar, her biri kendi 2000'lik penceresiyle: GDELT/yayıncı `.neq('kaynak_turu','resmi')`
+  + 30 gün sınırı; resmi `.eq('kaynak_turu','resmi')` + 365 gün sınırı. İki sınır tek `.or()` içinde birleştirilmez (mevcut `.or()`
+  ile çakışır). Mevcut `(kaynak_turu, haber_zamani)` dizini (`20261220_dunya_gundemi.sql:57`) yeterli; **migration yok**.
+- Hikâyeye bağlı resmi satırda `baslik_ai_girdisi` NULL'laması da **365. günde** (resmi başlıkta `baslik_ai_girdisi` =
+  `baslik_gosterilir`, erken NULL'lamanın gizlilik getirisi yok; tek sınır).
+- Testler: 2000+ eski GDELT satırı ile 600 resmi satır birlikteyken GDELT temizliği resmi satırlar yüzünden kısalmaz; 31 günlük
+  hikâyeye bağlı resmi satırın başlığı NULL'lanmaz.
+- Dünya spec'i `2026-12-20-dunya-gundemi.md` "Saklama" (:272) ve kabul 16 (:732) güncellenir; `dunya-kuyruk.test.ts:45`
+  (`SAKLAMA_GUN === 30`) korunur, yanına resmi 365 testi eklenir. Bu değişiklikler kabul 12'nin istisna listesindedir.
+- **Emtia kartı (Faz 1a) penceresi 90 gün kalır** (borsa müdürü NOT 1, seçenek i): sorgu geri bakışı `KART_HABER_GUN = 365`
+  (`gundem` için), kart süzgeci ayrı sabit `KART_ILGILI_GUN = 90`; kart boş metnindeki tarih max(`enEski`, şimdi−90 gün).
+  Böylece aylar önceki bir yayın Altın/USD-TRY kartında "ilgili" diye durmaz; kart içeriği Faz 1a ile aynı kalır.
 
 **Satır görünümü:** her satır tarihli; 1 günden eskiyse "N gün önce" — **istemcide `zaman`'dan hesaplanır** (D8; sunucu metni
 `s-maxage=600` ile bayatlamasın; `IlgiliResmiHaber.tsx:63` emsali). Üst sınırlar sabit (D6, `sabitler.ts`): `GUNDEM_KADEME_SATIR = 5`,
@@ -242,7 +258,7 @@ konuyu her istekte `baslik_gosterilir`'den türetir (`olay-turu.ts:56-59`, `okum
 Route eklenmez/silinmez, yetki sınıfı değişmez: `GET /api/dunya-gundemi` herkese açık (RL 60/dk, `dunya-gundemi/route.ts:27`), yanıt
 eklemeli (`gundem`; `kartHaberleri.pencereGun` → `enEski` değişimi), yeni alanlar zaten açık `baslik_gosterilir`'den; `route.ts` diff'i
 boş. `GET /api/macro?history` herkese açık (RL 30/dk), yalnız istemcinin `days` değeri değişir. `/api/sectors` değişmez. `/makro`,
-`/makro/dunya` herkese açık kalır. Migration/GRANT/env yok. Saklama (b) seçilirse: cron yazma süzgeci + temizlik değişir (cron yetki
+`/makro/dunya` herkese açık kalır. Migration/GRANT/env yok. Saklama (b, karar): cron yazma süzgeci + temizlik değişir (cron yetki
 sınıfı aynı, `requireCron`); migration yok.
 
 ### B7. Kabul ölçütleri (Faz 1b)
@@ -278,7 +294,7 @@ sınıfı aynı, `requireCron`); migration yok.
     tanım satırı ve `asOf` yazılı; ivme fn'i Sektörler sekmesiyle aynı (`sektor-ivme.ts` birim testi).
 11. Metinlerde "önem", "Güçlü", "Risk-On/Off", "Para girişi", "olumlu/olumsuz", yön fiili ("yükselir/düşer/baskı") yok; `YASAK_KALIPLAR`
     temiz; `bilinen-ihlaller.json` büyümez. TEFAS/"yakında" metni yok.
-12. `okumaYaniti` yanıtında `gundem` eklenir; `kartHaberleri.pencereGun` → `enEski` dışındaki alanlar değişmez; `lib/sector-engine.ts`,
+12. `okumaYaniti` yanıtında `gundem` eklenir; `kartHaberleri.pencereGun` → `enEski` dışındaki alanlar değişmez (istisnalar: saklama sabitleri/testleri ve dünya spec kabul 16, B3a rev.3); `lib/sector-engine.ts`,
     `app/api/dunya-gundemi/route.ts`, `supabase/migrations/` diff'i boş.
 13. **Boyut (D5):** yeni dosyalar ≤ 400 satır; `PiyasaScreen.tsx` ≤ 400 satır ve yalnız veri durumu + sekme + kompozisyon (hesap yok).
 
@@ -290,13 +306,13 @@ sınıfı aynı, `requireCron`); migration yok.
   dosyalara taşınır), `components/new/PiyasaSekmeleri.tsx`, `app/(uygulama)/makro/page.tsx` (Suspense ya da dinamik),
   `components/new/DunyaGundemiScreen.tsx`, `components/new/piyasa/IlgiliResmiHaber.tsx` (boş metin `enEski`),
   `lib/dunya-gundemi/{okuma,sabitler}.ts`, `components/new/{BugunScreen,AppShell,SektorDetayScreen}.tsx`,
-  `app/(uygulama)/{firsatlar,viop,ai-portfoyler}/page.tsx` (not metni). Saklama (b) seçilirse ek: `lib/dunya-gundemi/{saklama,topla}.ts`,
+  `app/(uygulama)/{firsatlar,viop,ai-portfoyler}/page.tsx` (not metni). Saklama (b, karar) ek: `lib/dunya-gundemi/{saklama,topla}.ts`,
   `depo.ts` temizlik, ilgili testler, dünya spec'ine not.
 - Testler: `piyasa-buyuk-resim-faz1b.test.ts`, `piyasa-sekmeleri.test.ts`, `dunya-ekran.test.ts`, `dunya-okuma.test.ts`
   (`enEski`). `changelog.json` (minor), `CLAUDE.md`.
 - **Denetçiler:** dürüstlük (sayfa notu, "Yayın türüne göre", Varlıklar dipnotları, pencere metni) · veri (kayıt anı/önceki kapanış
   ayrımı, XU100 USD hizası, bp birimi, gösterge başına referans, `sonGunler` çapası, `enEski`) · mimari (ortak `DunyaListeleri`,
-  `PiyasaScreen` bölünmesi, satır sınırları) · güvenlik (kısa: yanıt genişlemesi BM2 açık kopya; (b) seçilirse saklama) · doğrulayıcı
+  `PiyasaScreen` bölünmesi, satır sınırları) · güvenlik (kısa: yanıt genişlemesi BM2 açık kopya; saklama (b): iki sorgulu temizlik, yazma süzgeci) · doğrulayıcı
   (yerel dev: kabul 1 UI adımı, kabul 9 uç bloklama, `/makro/dunya`). İstatistik: gerekmez.
 
 ### B9. Notlar ve envanter (ayrı işler, bu işte yapılmaz)
