@@ -1,6 +1,6 @@
 # Portföyüm sayfası hızı
 
-> 2026-12-22 · Durum: ONAYA HAZIR rev.2 (iki müdür DÜZELT işlendi) · İsteyen: kullanıcı ("portföyüm sayfası yavaş kalıyor", "portföyüm sayfasıyla devam et")
+> 2026-12-22 · Durum: ✅ TAMAMLANDI (2026-12-22; denetçiler 2 tur, iki müdür ONAY; oturumlu UI doğrulanamadı) · İsteyen: kullanıcı ("portföyüm sayfası yavaş kalıyor", "portföyüm sayfasıyla devam et")
 > İlgili: `docs/specs/2026-12-22-sunucu-onbellegi.md` (Faz 4 deseni: `lib/sunucu-onbellek.ts`)
 
 ## Sorun (kod incelemesi, ölçüm değil)
@@ -47,6 +47,11 @@ Oturumlu sayfa; canlı ölçüm E2E kimlik bilgisi olmadığından yapılamadı.
 - `PortfoyumScreen` içindeki gruplama (`groups`) → `lib/` saf fonksiyonu (`gruplariHesapla`) + test.
 - `PortfolyoHubScreen` bölünmesi (sekme başına bileşen; dosya büyük).
 - Export temizliği: yalnız test için dışa açılan yardımcılar (`SECTOR_COLORS`, `pnlColor`, `kapsamMetni` vb.) gözden geçirilecek.
+- Bedelsiz/bölünme sonrası kayıtlı lot düzeltilmiyor → sahte K/Z; "kurumsal işlem sonrası lot uyarısı" ayrı iş (borsa müdürü).
+- "AI ile analiz et" → `/sohbet`: sohbet talimatının İ1 (hüküm) denetimi ayrı kalem.
+- `PortfolyoHubScreen` sinyal haritası (`sigMap`) ham sembolle aranıyor → kanonik anahtar.
+- Oturumlu UI Vercel preview/canlıda gözle kontrol: değer kartı, eksik fiyat, bayat etiketi, hata + Tekrar dene.
+- Ekleme/düzenleme sonrası kartlar kısa süre iskelete dönüyor (İ3 açısından doğru; istenirse eski fiyat "yenileniyor" etiketiyle tutulur) · toplu uçta kanonik olmayan sorgu → 308.
 
 ## Denetçiler
 Mimari, güvenlik (yeni route), veri, dürüstlük, doğrulayıcı.

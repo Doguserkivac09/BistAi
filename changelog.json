@@ -2,6 +2,25 @@
   "stage": "Pre-Alpha",
   "versions": [
     {
+      "version": "0.5.2",
+      "date": "2026-12-22",
+      "type": "patch",
+      "items": [
+        {
+          "category": "iyilestirme",
+          "text": "Portföyüm sayfası daha hızlı açılıyor; tüm pozisyonların fiyatları tek seferde yükleniyor. Fiyatlar gelene kadar kartlarda rakam yerine yer tutucu görünüyor."
+        },
+        {
+          "category": "duzeltme",
+          "text": "Fiyatı alınamayan pozisyonlar artık toplama maliyetle eklenmiyor. Toplam değer, K/Z ve getiri kaç pozisyondan hesaplandığıyla (\"n/N pozisyon\") gösteriliyor; eski fiyatlar \"bayat\" diye işaretleniyor; seans sonu fiyatı kesinleşene kadar \"kapanış\" denmiyor."
+        },
+        {
+          "category": "duzeltme",
+          "text": "\"AI · Portföy notu\" kartı yapay zekâ üretimi değildi; adı \"Portföy özeti\" oldu ve \"çeşitlendirme iyi\", \"risk yüksek\" gibi ölçülmemiş yargılar yerine yalnız olgu (getiri, sektör sayısı, en büyük pay) yazıyor."
+        }
+      ]
+    },
+    {
       "version": "0.5.1",
       "date": "2026-12-22",
       "type": "patch",
