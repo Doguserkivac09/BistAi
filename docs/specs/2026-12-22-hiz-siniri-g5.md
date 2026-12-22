@@ -1,5 +1,5 @@
 # Hız sınırı IP kaynağı, kimliksiz fan-out uçlarında RL, açık yönlendirme (G5/G10)
-> 2026-12-22 · Durum: TASLAK rev.2 (iki müdür DÜZELT → işlendi) · İsteyen: güvenlik envanteri #5, #10 (open-redirect kısmı), [ÖNEMLİ] G5 listesi, [NOT] G10, route satırları 64/78/79/94/99/132/134
+> 2026-12-22 · Durum: ONAYLANDI rev.3 (müdür DÜZELT işlendi, yazılım müdürü ONAY; kullanıcı 2026-12-22: soru 1 evet, soru 2 sil, soru 3 ayrı iş) · İsteyen: güvenlik envanteri #5, #10 (open-redirect kısmı), [ÖNEMLİ] G5 listesi, [NOT] G10, route satırları 64/78/79/94/99/132/134
 > Satır numaraları `origin/main` 3a37985'e göre.
 
 ## Amaç
@@ -32,6 +32,7 @@ Maliyetli dış çağrı (Yahoo, İş Yatırım, AlphaVantage) yapan kimliksiz u
    - `app/watchlist/page.tsx:495` (`r.ok` yok; harita `{}` başladığı için 429'da "Sinyal yok"): üç durum — yükleniyor/alınamadı → "—" + "alınamadı" ipucu; `kapsamDisi` → "kapsam dışı"; boş dizi → "Sinyal yok".
    - `components/new/KarKalitesi.tsx:45-57`: `!r.ok` → `reason:'error'` için ayrı metin "Kâr kalitesi verisi şu an alınamadı"; 400 `evren_disi` → ortak liste dışı metni. Bu durumlarda "Çeyreklik mali tablo bulunamadı" görünmez (test).
    - MTF: `components/new/HisseDetayScreen.tsx:287-289,838-862` (`!r.ok` → `null` → sonsuz iskelet) ve `components/MtfSinyalTablosu.tsx:17-19,48` (`r.ok` yok, `data.rows.map` TypeError ile çöker; hâlâ `HisseDetailClient.tsx:26` yolundan canlı): ikisi de hata ve liste dışı metni gösterir, çökmez (kırmızı test).
+   - `fundamentals/[sembol]` tüketicileri `TemelAnalizKarti.tsx:110`, `TakasKarti.tsx:59`, `HisseDetayScreen.tsx:307` de 400 `evren_disi`'de aynı ortak metni gösterir (kabul 9'a dahil).
    - Hisse detayda evren dışı için tek ortak metin: "Bu sembol henüz uygulamanın hisse listesinde değil; analiz panelleri liste güncellenince açılır." 
 6. Açık yönlendirme: `lib/auth/yonlendirme.ts` dosyasına saf `guvenliIcYol(raw, varsayilan)` eklenir. Kural: `\`, kontrol karakteri ya da `%5c`/`%2f%2f` içeren değer reddedilir; `new URL(raw, 'https://x.invalid').origin === 'https://x.invalid'` olmalı ve sonuç `/` ile başlamalı. Dönen değer ham girdi değil, URL'den yeniden kurulan `pathname + search + hash`'tir. İki çağrı noktası bunu kullanır.
 
@@ -64,7 +65,7 @@ Yedi uç da **HA (herkese açık okuma) + RL** olarak kalır, sınıf değişmez
 9. Bileşen testleri: watchlist üç durumu, KarKalitesi 'error'/evren dışı metinleri, iki MTF bileşeninde 400/429'da çökme yok ve metin var. UI'da evren dışı bir sembolle hisse detay paneli metni (E2E/preview yoksa "doğrulanamadı").
 
 ## Etkilenen dosyalar
-`lib/rate-limit.ts`, `lib/sembol-evreni.ts` (yeni), `lib/hisse-kapsam.ts`, `lib/auth/yonlendirme.ts`, 7 route dosyası, `components/new/GirisScreen.tsx`, `app/auth/callback/route.ts`, `app/watchlist/page.tsx`, `components/new/KarKalitesi.tsx`, `components/new/HisseDetayScreen.tsx`, `components/MtfSinyalTablosu.tsx`, `lib/__tests__/{rate-limit,g5-hiz-siniri,guvenli-yonlendirme}.test.ts` (yeni), `docs/denetim/2026-12-guvenlik-envanteri.md`.
+`lib/rate-limit.ts`, `lib/sembol-evreni.ts` (yeni), `lib/hisse-kapsam.ts`, `lib/auth/yonlendirme.ts`, 7 route dosyası, `components/new/GirisScreen.tsx`, `app/auth/callback/route.ts`, `app/watchlist/page.tsx`, `components/new/KarKalitesi.tsx`, `components/new/HisseDetayScreen.tsx`, `components/MtfSinyalTablosu.tsx`, `TemelAnalizKarti.tsx`, `TakasKarti.tsx`, `lib/__tests__/{rate-limit,g5-hiz-siniri,guvenli-yonlendirme}.test.ts` (yeni), `docs/denetim/2026-12-guvenlik-envanteri.md`.
 Envanter kapanışı: #5 🔵 KISMİ (IP kaynağı + IPv6 ✅; paylaşılan depo ve `user.id` açık) · #10 🔵 KISMİ (open-redirect ✅, başlıklar açık) · [NOT] G10 ✅ · [ÖNEMLİ] G5 listesi 🔵 KISMİ (7 uç bellek içi RL; `backtesting` ve paylaşılan depo açık) · route satırları 64/78/79/94/99/132/134 "mevcut kontrol" sütunu güncellenir.
 
 Envantere yazılacak yeni kalemler: dürüstlük envanterine watchlist renkli ▲/▼ + şiddet rozeti (sicilsiz yön algısı, İ1) ve mobilde `direction:'nötr'`'ün kırmızı ↓ çizilmesi (`app/watchlist/page.tsx:176-178`, küçük iş); `BIST_SYMBOLS` yeni halka arz güncellemesi (tarihli, aylık); `weekly-picks` RL'si bakım bayrağı açıkken çalışmıyor (#132 ile birlikte); 429 başlıkları + `r.ok` taraması eski 37 uca (ayrı küçük iş).
@@ -73,3 +74,6 @@ Envantere yazılacak yeni kalemler: dürüstlük envanterine watchlist renkli �
 1. Evren listesinde olmayan yeni halka arzlarda MTF / temel / kâr kalitesi panelleri kapansın mı? İki müdür: evet, ama boş değil, kapsam 5'teki "liste dışı" metniyle; liste aylık güncellenir (envanter).
 2. Tüketicisi olmayan `GET /api/fundamentals?symbol=` (AlphaVantage) ve `chart-image/[symbol]` silinsin mi? İki müdür: koddan tüketici yok (grep = 0), sil; ancak dış tüketici (Make.com/Telegram görsel URL'si) koddan görünmez — Vercel loglarına bu oturumdan erişilemiyor (MCP 403), kullanıcı teyit eder. Silinmezse RL ile kalırlar.
 3. 429 yanıtında `no-store` ve `Retry-After` eski 37 uca da yayılsın mı? İki müdür: ayrı küçük iş (kapsam: başlıklar + tüketicilerde `r.ok` taraması).
+
+## Kararlar (kullanıcı, 2026-12-22)
+1. Evren dışı sembolde paneller liste dışı metniyle kapanır. 2. `GET /api/fundamentals?symbol=` (yalnız bu sorgu yolu; `fundamentals/[sembol]` kalır) ve `app/api/chart-image/[symbol]` **silinir** — dış tüketici yok (kullanıcı teyidi); bu iki uç için RL yazılmaz, kabul 4/5 kalan 5 uca uygulanır. 3. 37 uca 429 başlıkları ayrı küçük iş.
