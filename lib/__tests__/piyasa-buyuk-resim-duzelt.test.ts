@@ -98,19 +98,24 @@ describe('2: fiyat durumu nötr, gerçek pencere', () => {
   ]
   it('etiket gerçek gözlem sayısını yazar; "Dönem" ve "5g" yok', () => {
     const d = fiyatDurumu(seri)!
-    assert.equal(d.etiket, '11 kayıt ort. üstünde')
+    assert.equal(d.etiket, 'Son 11 kaydın ort. üstünde')
     assert.ok(!d.not.includes('5g'))
   })
   it('not: ortalama aralığı, son 5 kaydın gerçek tarihleri ve son kayıt tarihi', () => {
     const d = fiyatDurumu(seri)!
     assert.match(d.not, /ort\. 2–19 Ara/)
-    assert.match(d.not, /son 5 kayıt \(9→19 Ara\) \+20,0%/)
+    assert.match(d.not, /5 kayıt önceye göre \(9→19 Ara\) \+20,0%/)
+  })
+  it('başlangıç kaydı 0 ise değişim parçası gösterilmez', () => {
+    const d = fiyatDurumu(seri.map((n, i) => (i === 5 ? { ...n, deger: 0 } : n)))!
+    assert.ok(!d.not.includes('önceye göre'))
+    assert.match(d.not, /son kayıt 19 Ara/)
     assert.match(d.not, /son kayıt 19 Ara/)
   })
   it('altında / eşit; 6\'dan kısa seri null', () => {
     const alt = seri.map((n, i) => ({ ...n, deger: 20 - i }))
-    assert.equal(fiyatDurumu(alt)!.etiket, '11 kayıt ort. altında')
-    assert.equal(fiyatDurumu(seri.map((n) => ({ ...n, deger: 5 })))!.etiket, '11 kayıt ort. düzeyinde')
+    assert.equal(fiyatDurumu(alt)!.etiket, 'Son 11 kaydın ort. altında')
+    assert.equal(fiyatDurumu(seri.map((n) => ({ ...n, deger: 5 })))!.etiket, 'Son 11 kaydın ort. düzeyinde')
     assert.equal(fiyatDurumu(seri.slice(0, 5)), null)
   })
   it('PiyasaScreen: yeşil/kırmızı ve extrabold rozet yok; fiyatDurumu kullanılır', () => {
