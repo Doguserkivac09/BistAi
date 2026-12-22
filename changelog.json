@@ -12,7 +12,7 @@
         },
         {
           "category": "duzeltme",
-          "text": "Piyasa ekranında ölçülmemiş yargı içeren \"Güçlü Pozitif\", \"Risk-On/Off\" ve \"Para girişi\" etiketleri kaldırıldı; yerine fiyatın kendi kayıt ortalamasına göre nerede olduğu, tarih aralığıyla ve nötr renkte yazılıyor. Sektör güç skorundaki makro uyum bileşeninin elle atanmış bir varsayım olduğu belirtiliyor."
+          "text": "Piyasa ekranında ölçülmemiş yargı içeren \"Güçlü/Zayıf\", \"Risk-On/Off\" ve \"Para girişi\" etiketleri kaldırıldı; \"Sektör yorumu\" kutusu \"Sektör özeti\" oldu (yapay zekâ metni değildi); yerine fiyatın kendi kayıt ortalamasına göre nerede olduğu, tarih aralığıyla ve nötr renkte yazılıyor. Sektör güç skorundaki makro uyum bileşeninin elle atanmış bir varsayım olduğu belirtiliyor."
         }
       ]
     },

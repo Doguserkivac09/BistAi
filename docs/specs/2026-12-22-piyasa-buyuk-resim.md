@@ -158,7 +158,7 @@ Faz 1a: yeni `lib/dunya-gundemi/{olay-turu,konu-kart}.ts`, `lib/dunya-gundemi/{v
 ## Kararlar (kullanıcı, 2026-12-22)
 1. Etki dili kabul: konu rozeti + iktisadi yol + ölçülmüş eş hareket + karar günü oynaklığı; hisse/sektör fiyat yönü yazılmaz (dünya spec'indeki "baskı altında kalabilir" dili de bu kurala uyar).
 2. Varsayılan sekme sorusuna cevap: "Son 7 gün saçma olabilir" → sabit 7 günlük pencere Faz 1b tasarımında yeniden ele alınacak (kullanıcıyla netleştirilecek). Faz 1a'da Emtia kartındaki "ilgili resmi haber" penceresi sabit gün yerine **son N ilgili haber (en çok 3), her biri tarihli**; eski haberse tarihi açıkça görünür.
-3. Faz 1b (Büyük resim sekmesi, varsayılan sekme) kullanıcı netleştirmesinden sonra.
+3. Faz 1b (Büyük resim sekmesi) kullanıcı netleştirmesinden sonra. **Kullanıcı (2026-12-22): dünya gündemi iki ayrı listede gösterilir — konuya göre gruplu ve önem sırasına göre (merkez bankası kararları en üstte); sabit "son 7 gün" penceresi yok.** Varsayılan sekme sorusu açık.
 
 ## Notlar (Faz 1a DÜZELT, 2026-12-22)
 - **Kart haberleri:** Emtia kartının ilgili resmi haberi, ana listenin (7 gün, en yeni 60) kesilmesinden ÖNCE, ayrı bir
