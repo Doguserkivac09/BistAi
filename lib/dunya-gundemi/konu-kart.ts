@@ -7,10 +7,14 @@
  */
 import type { OlayTuru } from './olay-turu'
 
-export type KartKimligi = 'brent' | 'gold' | 'silver' | 'copper' | 'usdtry' | 'dxy' | 'us10y' | 'vix' | 'bist100'
+export const KARTLAR = ['brent', 'gold', 'silver', 'copper', 'usdtry', 'dxy', 'us10y', 'vix', 'bist100'] as const
+export type KartKimligi = (typeof KARTLAR)[number]
 
-/** Piyasa › Emtia sekmesinde görünen kartlar (DXY "Makro göstergeler" kutusunda). */
-const EMTIA_SEKMESI: ReadonlySet<KartKimligi> = new Set(['brent', 'gold', 'silver', 'usdtry', 'bist100', 'dxy'])
+/**
+ * Piyasa › Emtia sekmesinde "İlgili resmi haber" bölümü olan kartlar. DXY yalnız "Makro göstergeler" kutusunda bir
+ * sayıdır (haber bölümü yok) → `fed`/`tahvil_dolar` rozeti oraya bağlanmaz, düz metin kalır.
+ */
+const EMTIA_SEKMESI: ReadonlySet<KartKimligi> = new Set(['brent', 'gold', 'silver', 'usdtry', 'bist100'])
 
 export const GRUP_KART: Readonly<Record<string, readonly KartKimligi[]>> = {
   hurmuz: [], kizildeniz: [], suveys: [], karadeniz_tahil: [], tayvan_bogazi: [], deniz_tasimaciligi: [],
@@ -32,6 +36,9 @@ export const KONU_ADI: Readonly<Record<string, string>> = {
   resesyon: 'Resesyon', cbam: 'Sınırda karbon düzenlemesi', ateskes: 'Ateşkes', savunma_harcama: 'Savunma harcaması',
   nukleer: 'Nükleer anlaşma', gazze: 'Gazze', euro_bolgesi: 'Euro bölgesi',
 }
+
+/** Rozet listesi ve Emtia "İlgili resmi haber" başlığının alt satırı: bağ yalnız konu eşleşmesidir. */
+export const KONU_NOTU = 'konu eşleşmesi; fiyat etkisi ölçülmedi'
 
 export function konuAdi(grup: string): string {
   return KONU_ADI[grup] ?? grup

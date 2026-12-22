@@ -8,7 +8,10 @@
  */
 import { normalizeMetin } from './metin'
 
-/** 2 (2026-12-22): EIA/AB terimleri (diesel, refinery, gasoline, commercial vessels…); "fuel"/"energy" tek başına terim değil. */
+/**
+ * 2 (2026-12-22): EIA/AB terimleri (diesel, refinery, gasoline, commercial vessels…), "Federal Open Market Committee";
+ * "fuel"/"energy" tek başına terim değil. (FOMC uzun adı aynı yayınlanmamış sürüme eklendi; sürüm 2 henüz canlıda değil.)
+ */
 export const KATALOG_SURUMU = 2
 
 export interface VarlikGrubu {
@@ -28,7 +31,7 @@ export const VARLIK_SOZLUGU: VarlikGrubu[] = [
   { id: 'tayvan_bogazi', tur: 'varlik', terimler: ['Taiwan Strait', 'Tayvan Boğazı'] },
   { id: 'deniz_tasimaciligi', tur: 'varlik', terimler: ['tanker', 'tankers', 'tankerler', 'shipping lane', 'shipping lanes', 'freight rates', 'navlun', 'commercial vessels', 'merchant vessels', 'merchant ships'] },
   // Merkez bankaları ve kurumlar
-  { id: 'fed', tur: 'varlik', terimler: ['Fed', 'Federal Reserve', 'FOMC', 'Powell', 'ABD Merkez Bankası'] },
+  { id: 'fed', tur: 'varlik', terimler: ['Fed', 'Federal Reserve', 'FOMC', 'Federal Open Market Committee', 'Powell', 'ABD Merkez Bankası'] },
   { id: 'ecb', tur: 'varlik', terimler: ['ECB', 'European Central Bank', 'Avrupa Merkez Bankası', 'Lagarde', 'AMB'] },
   { id: 'boj', tur: 'varlik', terimler: ['Bank of Japan', 'BOJ', 'Japonya Merkez Bankası'] },
   { id: 'boe', tur: 'varlik', terimler: ['Bank of England', 'BoE', 'İngiltere Merkez Bankası'] },

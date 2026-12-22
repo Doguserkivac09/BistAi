@@ -29,8 +29,9 @@ import type { HaberItem } from '@/app/api/haber/route';
 import type { KapDuyuru } from '@/lib/kap';
 import { veriYasiMetni } from '@/lib/zaman-metni';
 import type { DunyaOkumaYaniti } from '@/lib/dunya-gundemi/okuma';
-import { kartaBagliGruplar, kartIcinHaberler, type KartKimligi } from '@/lib/dunya-gundemi/konu-kart';
+import { kartaBagliGruplar, type KartKimligi } from '@/lib/dunya-gundemi/konu-kart';
 import { IlgiliResmiHaber, type IlgiliHaberDurumu } from './piyasa/IlgiliResmiHaber';
+import { fiyatDurumu, type FiyatNoktasi } from '@/lib/piyasa/fiyat-durumu';
 
 interface Quote { price: number; changePercent: number; name: string }
 interface MacroResp {
@@ -44,7 +45,7 @@ interface MacroHistResp { history?: MacroHistRow[] }
 interface SymbolPerf { symbol: string; perf20d: number }
 interface Sector {
   sectorId: string; shortName: string; sectorName: string; perf20d: number; perf60d: number;
-  compositeScore: number; signal: string; reasoning: string;
+  compositeScore: number; signal: string;
   topPerformers?: SymbolPerf[]; bottomPerformers?: SymbolPerf[];
 }
 interface SectorsResp { sectors?: Sector[]; /** Hesap anı */ asOf?: string }
@@ -88,24 +89,6 @@ function AreaSpark({ values, color }: { values: number[]; color: string }) {
       <path d={line} fill="none" stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
-}
-
-/**
- * Emtia/döviz fiyat durumu — kartın KENDİ geçmiş serisinden (macro history) betimlenir:
- * son fiyat dönem ortalamasının üstünde/altında + son ~5 günlük değişim. Hüküm etiketi
- * (güçlü/zayıf) yok; yalnız ölçülen durum yazılır (D-5). Seri kısaysa (<6) gösterilmez.
- */
-function trendVerdict(series: number[]): { label: string; color: string; note: string } | null {
-  if (series.length < 6) return null;
-  const last = series[series.length - 1]!;
-  const ref = series[series.length - 6]!;
-  const mean = series.reduce((a, b) => a + b, 0) / series.length;
-  const mom5 = ref !== 0 ? ((last - ref) / ref) * 100 : 0;
-  const above = last > mean;
-  const note = `5g ${mom5 >= 0 ? '+' : ''}${mom5.toFixed(1)}%`;
-  return above
-    ? { label: 'Dönem ort. üstünde', color: '#16a35b', note }
-    : { label: 'Dönem ort. altında', color: '#e5484d', note };
 }
 
 type PiyasaTab = PiyasaSekme;
@@ -238,6 +221,9 @@ export function PiyasaScreen() {
   const tr = macro?.turkey;
   const seriesOf = (key: keyof Omit<MacroHistRow, 'snapshot_date'>) =>
     macroHist.map((r) => r[key]).filter((v): v is number => v != null);
+  // Fiyat durumu için tarihli noktalar: boş kayıt atlansa da pencere gerçek tarihleriyle yazılır.
+  const pointsOf = (key: keyof Omit<MacroHistRow, 'snapshot_date'>): FiyatNoktasi[] =>
+    macroHist.flatMap((r) => (r[key] != null ? [{ tarih: r.snapshot_date, deger: r[key] as number }] : []));
 
   const EMTIA_CARDS: { key: keyof Omit<MacroHistRow, 'snapshot_date'>; kart: KartKimligi | null; label: string; q: Quote | null | undefined }[] = [
     { key: 'gold', kart: 'gold', label: 'Altın (ons $)', q: ind.gold },
@@ -364,7 +350,7 @@ export function PiyasaScreen() {
                 {bestSector && (
                   <div className="ie-glass rounded-[16px] px-[17px] py-[15px]">
                     <div className="text-[13px] font-bold text-ink">Sektör özeti</div>
-                    {sectorComment ? (
+                    {sectorComment && (
                       <div className="mt-2.5 flex flex-col gap-2">
                         {sectorComment.rows.map((r) => (
                           <div key={r.label}>
@@ -379,8 +365,6 @@ export function PiyasaScreen() {
                         ))}
                         <p className="border-t border-hairline pt-2 text-[13px] font-semibold leading-[1.5] text-ink">{sectorComment.sonuc}</p>
                       </div>
-                    ) : (
-                      <p className="mt-2 text-[13px] font-medium leading-[1.5] text-t2">{bestSector.reasoning}</p>
                     )}
                     {flow && flow.inflow.length > 0 && (
                       <div className="mt-3 border-t border-hairline pt-2.5">
@@ -436,7 +420,7 @@ export function PiyasaScreen() {
                   ) : (
                     EMTIA_CARDS.map(({ key, kart, label, q }) => {
                       const series = seriesOf(key);
-                      const tv = trendVerdict(series);
+                      const fd = fiyatDurumu(pointsOf(key));
                       return (
                         <div key={key} className="ie-glass rounded-[16px] px-4 py-3.5">
                           <div className="flex items-center justify-between">
@@ -444,18 +428,20 @@ export function PiyasaScreen() {
                             {q && <span className="rounded-[7px] px-2 py-0.5 font-mono text-[11px] font-bold" style={{ background: `${col(q.changePercent)}1f`, color: col(q.changePercent) }}>{fmtPct(q.changePercent)}</span>}
                           </div>
                           <div className="mt-1 font-mono text-[21px] font-bold tracking-[-0.02em] text-ink">{fmtNum(q?.price)}</div>
-                          {tv && (
-                            <div className="mt-1.5 flex items-center gap-2">
-                              <span className="rounded-[7px] px-2 py-0.5 text-[11px] font-extrabold" style={{ background: `${tv.color}1f`, color: tv.color }}>{tv.label}</span>
-                              <span className="truncate font-mono text-[10px] font-medium text-t3">{tv.note}</span>
+                          {fd && (
+                            <div className="mt-1.5">
+                              <span className="rounded-[7px] bg-fill px-2 py-0.5 text-[11px] font-semibold text-t2">{fd.etiket}</span>
+                              <div className="mt-1 font-mono text-[10px] font-medium leading-[1.4] text-t3">{fd.not}</div>
                             </div>
                           )}
                           <AreaSpark values={series} color={q && q.changePercent < 0 ? '#e5484d' : '#16a35b'} />
                           {kart && kartaBagliGruplar(kart).length > 0 && (
                             <IlgiliResmiHaber
-                              haberler={dunya ? kartIcinHaberler(dunya.resmi, kart) : []}
-                              durum={dunyaDurumu}
+                              haberler={dunya?.kartHaberleri?.kartlar[kart] ?? []}
+                              durum={dunyaDurumu === 'hazir' && !dunya?.kartHaberleri ? 'hata' : dunyaDurumu}
                               bayat={dunya?.tazelik.kaynaklar.bayat ?? false}
+                              pencereGun={dunya?.kartHaberleri?.pencereGun}
+                              sinir={dunya?.kartHaberleri?.sinir ?? null}
                             />
                           )}
                         </div>

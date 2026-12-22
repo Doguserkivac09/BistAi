@@ -21,21 +21,21 @@ import { RESMI_GUN } from '../dunya-gundemi/sabitler'
 const SAYAC: DunyaSayaclari = { islenenGdelt: 1500, yasakli: 20, taninmis: 9, kuyrugaAlinan: 0, kuyrugaAlinanResmi: 4, bayat: 3, kacirilanDosya: 0, kuyruk: 4, adayKume7g: 1, adayKume7gResmi: 2 }
 const OLCUM_SURUYOR = { baslangic: '2026-12-18T03:00:00.000Z', yediGunDoldu: false }
 const yanit = (o: Partial<DunyaOkumaYaniti> = {}): DunyaOkumaYaniti => ({
-  resmi: [], tazelik: { kaynaklar: { zaman: '2026-12-20T11:02:00.000Z', bayat: false, sonKosuBasarisiz: false } },
+  resmi: [], kartHaberleri: null, tazelik: { kaynaklar: { zaman: '2026-12-20T11:02:00.000Z', bayat: false, sonKosuBasarisiz: false } },
   sayaclar: SAYAC, olcum: OLCUM_SURUYOR, uyarilar: [], ...o,
 })
 const metin = (html: string) => html.replace(/<[^>]+>/g, '')
 
 describe('ResmiAciklamalar', () => {
   it('resmi başlık tırnak içinde ve "resmi kurum yayını · EN" etiketiyle; https link rel korumalı', () => {
-    const html = renderToStaticMarkup(createElement(ResmiAciklamalar, { veriVar: true, liste: [{ id: 'a', kaynak: 'Fed', url: 'https://www.federalreserve.gov/a.htm', baslik: 'Federal Reserve Board announces X', zaman: '2026-12-17T20:30:00.000Z' }] }))
+    const html = renderToStaticMarkup(createElement(ResmiAciklamalar, { veriVar: true, liste: [{ id: 'a', kaynak: 'Fed', url: 'https://www.federalreserve.gov/a.htm', baslik: 'Federal Reserve Board announces X', zaman: '2026-12-17T20:30:00.000Z', olay_turu: 'diger', konular: [] }] }))
     assert.match(html, /“Federal Reserve Board announces X”/)
     assert.match(html, /resmi kurum yayını · EN/)
     assert.ok(!html.includes('resmi açıklama · EN'))
     assert.match(html, /rel="noopener noreferrer nofollow"/)
   })
   it('URL\'si güvenli olmayan öğe linksiz gösterilir; metin kaçışlanır', () => {
-    const html = renderToStaticMarkup(createElement(ResmiAciklamalar, { veriVar: true, liste: [{ id: 'a', kaynak: 'ECB', url: null, baslik: '<img src=x onerror=alert(1)>', zaman: '2026-12-17T20:30:00.000Z' }] }))
+    const html = renderToStaticMarkup(createElement(ResmiAciklamalar, { veriVar: true, liste: [{ id: 'a', kaynak: 'ECB', url: null, baslik: '<img src=x onerror=alert(1)>', zaman: '2026-12-17T20:30:00.000Z', olay_turu: 'diger', konular: [] }] }))
     assert.ok(!html.includes('<a '))
     assert.ok(!html.includes('<img'))
     assert.ok(html.includes('&lt;img'))

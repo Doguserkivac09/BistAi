@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { ResmiAciklama } from '@/lib/dunya-gundemi/okuma';
-import { konuAdi, konuBaglantisi } from '@/lib/dunya-gundemi/konu-kart';
+import { KONU_NOTU, konuAdi, konuBaglantisi } from '@/lib/dunya-gundemi/konu-kart';
 import { RESMI_GUN } from '@/lib/dunya-gundemi/sabitler';
 import { tarihGun, tarihSaat } from './bicim';
 
@@ -11,27 +11,28 @@ import { tarihGun, tarihSaat } from './bicim';
  * Konu rozetleri (spec 2026-12-22-piyasa-buyuk-resim): nötr renk, yalnız konunun adı ("Konu: Petrol"); yön/etki yazılmaz.
  * Konu bir Emtia kartına bağlıysa rozet o sekmeye götürür, değilse düz metindir. `denetim`/`diger` türü rozet almaz.
  */
-type Oge = Omit<ResmiAciklama, 'olay_turu' | 'konular'> & Partial<Pick<ResmiAciklama, 'olay_turu' | 'konular'>>;
-
 const ROZET = 'rounded-[6px] bg-fill px-1.5 py-0.5 text-[11px] font-semibold text-t2';
 
-function KonuRozetleri({ r }: { r: Oge }) {
-  if (r.olay_turu === 'denetim' || r.olay_turu === 'diger' || !r.konular?.length) return null;
+function KonuRozetleri({ r }: { r: ResmiAciklama }) {
+  if (r.olay_turu === 'denetim' || r.olay_turu === 'diger' || !r.konular.length) return null;
   return (
-    <span className="mt-1 flex flex-wrap gap-1">
-      {r.konular.map((k) => {
-        const href = konuBaglantisi(k);
-        return href ? (
-          <Link key={k} href={href} className={`${ROZET} hover:text-ink`}>Konu: {konuAdi(k)}</Link>
-        ) : (
-          <span key={k} className={ROZET}>Konu: {konuAdi(k)}</span>
-        );
-      })}
-    </span>
+    <>
+      <span className="mt-1 flex flex-wrap gap-1">
+        {r.konular.map((k) => {
+          const href = konuBaglantisi(k);
+          return href ? (
+            <Link key={k} href={href} className={`${ROZET} hover:text-ink`}>Konu: {konuAdi(k)}</Link>
+          ) : (
+            <span key={k} className={ROZET}>Konu: {konuAdi(k)}</span>
+          );
+        })}
+      </span>
+      <span className="mt-0.5 block text-[11px] font-medium text-t3">{KONU_NOTU}</span>
+    </>
   );
 }
 
-export function ResmiAciklamalar({ liste, veriVar, sonGuncelleme = null, bayat = false }: { liste: Oge[]; veriVar: boolean; sonGuncelleme?: string | null; bayat?: boolean }) {
+export function ResmiAciklamalar({ liste, veriVar, sonGuncelleme = null, bayat = false }: { liste: ResmiAciklama[]; veriVar: boolean; sonGuncelleme?: string | null; bayat?: boolean }) {
   const bosMetin = !veriVar
     ? 'Henüz veri toplanmadı; resmi kurum yayınları ilk güncellemeden sonra görünür.'
     : bayat && sonGuncelleme

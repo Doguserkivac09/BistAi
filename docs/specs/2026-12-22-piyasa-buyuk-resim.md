@@ -159,3 +159,18 @@ Faz 1a: yeni `lib/dunya-gundemi/{olay-turu,konu-kart}.ts`, `lib/dunya-gundemi/{v
 1. Etki dili kabul: konu rozeti + iktisadi yol + ölçülmüş eş hareket + karar günü oynaklığı; hisse/sektör fiyat yönü yazılmaz (dünya spec'indeki "baskı altında kalabilir" dili de bu kurala uyar).
 2. Varsayılan sekme sorusuna cevap: "Son 7 gün saçma olabilir" → sabit 7 günlük pencere Faz 1b tasarımında yeniden ele alınacak (kullanıcıyla netleştirilecek). Faz 1a'da Emtia kartındaki "ilgili resmi haber" penceresi sabit gün yerine **son N ilgili haber (en çok 3), her biri tarihli**; eski haberse tarihi açıkça görünür.
 3. Faz 1b (Büyük resim sekmesi, varsayılan sekme) kullanıcı netleştirmesinden sonra.
+
+## Notlar (Faz 1a DÜZELT, 2026-12-22)
+- **Kart haberleri:** Emtia kartının ilgili resmi haberi, ana listenin (7 gün, en yeni 60) kesilmesinden ÖNCE, ayrı bir
+  okumadan seçilir (`/api/dunya-gundemi` yanıtında `kartHaberleri`; aynı tablo, aynı `HABER_SUTUNLARI`, anon istemci;
+  geri bakış `KART_HABER_GUN = 90`, satır sınırı `KART_HABER_SATIR = 1000`). Boş metin taranan pencereyi söyler; satır
+  sınırı dolduysa "son N resmi kayıtta yok" der. Kartta gösterilen haber yine tarihli ve "N gün önce" ibareli.
+- **Sözlük genişlemesi GDELT süzgecini de genişletir:** `varlik-sozlugu.ts` terimleri (diesel, refinery, "Federal Open
+  Market Committee"…) `topla` başlık süzgecindeki `tetikleyiciVar` (`suzgec.ts`) için de geçerlidir; GDELT'ten kuyruğa
+  alınan haber sayısı artabilir.
+- **Katalog sürümü satırda yok:** `dunya_haberleri.varlik_gruplari` yazıldığı andaki sözlükle hesaplanır, satırda
+  `KATALOG_SURUMU` tutulmaz → Faz 1b geçiş ölçüsü v1 ve v2 satırlarını karıştırabilir. **Faz 1b öncesi çözülecek**
+  (sürüm sütunu ya da ölçüde okuma anında yeniden türetme).
+- **metal → copper:** `GRUP_KART.metal = ['copper']` bakır kartı Emtia sekmesinde yokken etkisizdir; bakır kartı eklenirse
+  eşleme (çelik/alüminyum/demir cevheri de `metal` grubunda) gözden geçirilecek.
+- **DXY:** Emtia sekmesinde yalnız "Makro göstergeler" sayısıdır (haber bölümü yok) → `fed`/`tahvil_dolar` rozetleri düz metin.
