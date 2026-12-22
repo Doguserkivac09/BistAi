@@ -8,12 +8,10 @@
  * verisi geldiği sürece normal ekranı görür.
  */
 
-import { BIST_SYMBOLS } from '@/types';
+import { BIST_KUMESI } from '@/lib/sembol-evreni';
 
 export const KAPSAM_DISI_METNI =
   'Bu sembol için Borsa İstanbul verisi bulunamadı. Uygulama şimdilik yalnız Borsa İstanbul hisselerini kapsıyor.';
-
-const BIST_KUMESI = new Set<string>(BIST_SYMBOLS);
 
 export function bistDisiVeriYok(p: {
   sembol: string;
@@ -49,7 +47,8 @@ export interface HisseBaslikEylemleri {
  * kalır: sembol sayfa açıldığında izleme listesindeyse görünür (eski ABD kaydı çıkarılabilsin),
  * değilse gizlenir (yeni BIST dışı kayıt açılmasın). `izlemedeyken` çağıranda açılıştaki durumdan
  * başlar ve yalnız true'ya kilitlenir — yanlışlıkla çıkaran kullanıcı aynı oturumda geri ekleyebilir.
- * BIST hissesinde yıldız her zaman görünür. Sunucu tarafı sembol doğrulaması ayrı iştir (envanter).
+ * BIST hissesinde yıldız her zaman görünür. Sunucu tarafı sembol doğrulaması: G5 uçlarında
+ * `lib/sembol-evreni.ts` (spec 2026-12-22-hiz-siniri-g5).
  */
 export function hisseBaslikEylemleri(kapsamDisi: boolean, izlemedeyken?: boolean): HisseBaslikEylemleri {
   return {

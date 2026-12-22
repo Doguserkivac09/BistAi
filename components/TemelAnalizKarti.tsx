@@ -8,6 +8,8 @@
 
 import { useEffect, useState } from 'react';
 import type { YahooFundamentals } from '@/lib/yahoo-fundamentals';
+import { panelYanitiOku } from '@/lib/panel-yaniti';
+import { LISTE_DISI_METNI } from '@/lib/sembol-evreni';
 
 interface Props {
   sembol: string;
@@ -101,15 +103,22 @@ function MaRow({
 
 export function TemelAnalizKarti({ sembol, currentPrice }: Props) {
   const [data, setData] = useState<YahooFundamentals | null>(null);
+  const [listeDisi, setListeDisi] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
     setData(null);
+    setListeDisi(false);
     fetch(`/api/fundamentals/${encodeURIComponent(sembol)}`)
-      .then(r => r.ok ? r.json() as Promise<YahooFundamentals> : null)
-      .then(d => { if (!cancelled) { setData(d); setLoading(false); } })
+      .then(r => panelYanitiOku<YahooFundamentals>(r))
+      .then(d => {
+        if (cancelled) return;
+        setData(d.tur === 'tamam' ? d.veri : null);
+        setListeDisi(d.tur === 'evren_disi');
+        setLoading(false);
+      })
       .catch(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, [sembol]);
@@ -135,7 +144,7 @@ export function TemelAnalizKarti({ sembol, currentPrice }: Props) {
 
   if (!data) return (
     <div className="rounded-xl border border-border bg-surface p-6 text-center">
-      <p className="text-sm text-text-secondary">Temel veri bulunamadı.</p>
+      <p className="text-sm text-text-secondary">{listeDisi ? LISTE_DISI_METNI : 'Temel veri bulunamadı.'}</p>
     </div>
   );
 

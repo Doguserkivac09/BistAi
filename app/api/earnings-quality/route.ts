@@ -6,6 +6,8 @@
  * computeEarningsQuality ile "gerçekten kâr ediyor mu?" analizini döner.
  * ai_cache per-sembol (3 gün TTL — mali tablolar çeyreklik değişir, İş Yatırım'ı yorma).
  * Auth: gerekmez (public). Lisans: türetilmiş analiz döner, ham tablo DEĞİL.
+ * Hız sınırı 20/dk/IP (örnek başına); evren kontrolü ai_cache okumasından önce — evren dışı
+ * sembol için ne ai_cache okunur ne yazılır (spec 2026-12-22-hiz-siniri-g5).
  */
 
 import { NextRequest, NextResponse } from 'next/server';
@@ -13,6 +15,8 @@ import { createClient } from '@supabase/supabase-js';
 import { fetchIsyFinancials, toStandaloneQuarters, recentQuarterRefs } from '@/lib/isyatirim-financials';
 import { computeEarningsQuality } from '@/lib/earnings-quality-engine';
 import { fetchTurkeyInflation } from '@/lib/turkey-macro';
+import { checkRateLimit, getClientIP, hizSiniriYaniti } from '@/lib/rate-limit';
+import { bistSembolu, evrenDisiYaniti } from '@/lib/sembol-evreni';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 30;
@@ -26,8 +30,13 @@ function admin() {
 }
 
 export async function GET(req: NextRequest) {
-  const sembol = (req.nextUrl.searchParams.get('symbol') ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-  if (!sembol) return NextResponse.json({ error: 'symbol gerekli' }, { status: 400 });
+  const rl = checkRateLimit(`${getClientIP(req.headers)}:earnings-quality`, 20, 60_000);
+  if (!rl.allowed) return hizSiniriYaniti(rl);
+
+  const ham = req.nextUrl.searchParams.get('symbol');
+  if (!ham?.trim()) return NextResponse.json({ error: 'symbol gerekli' }, { status: 400 });
+  const sembol = bistSembolu(ham);
+  if (!sembol) return evrenDisiYaniti();
   const sb = admin();
   const cacheKey = `earnings-quality:${sembol}`;
 

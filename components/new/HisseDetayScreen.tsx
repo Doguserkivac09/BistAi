@@ -35,6 +35,9 @@ import KarKalitesi from '@/components/new/KarKalitesi';
 import BankaPaneli from '@/components/new/BankaPaneli';
 import { isBankSector } from '@/lib/bank-health';
 import { bistDisiVeriYok, hisseBaslikEylemleri, KAPSAM_DISI_METNI } from '@/lib/hisse-kapsam';
+import { LISTE_DISI_METNI } from '@/lib/sembol-evreni';
+import { panelYanitiOku, mtfYanitiGecerli, type PanelDurumu } from '@/lib/panel-yaniti';
+import { ZamanDilimleriPaneli } from '@/components/new/hisse/ZamanDilimleriPaneli';
 import { toast } from 'sonner';
 
 interface InvestScoreLite {
@@ -227,9 +230,10 @@ export function HisseDetayScreen({ sembol, isInWatchlist, savedSignalTypes }: Hi
   const [addOpen, setAddOpen] = useState(false);
 
   // Teknik/Temel sekmeleri — "tek bakış" verdict-first veri kaynakları
-  const [mtf, setMtf] = useState<MtfResponse | null>(null);
+  const [mtf, setMtf] = useState<PanelDurumu<MtfResponse>>({ tur: 'yukleniyor' });
   const [invScore, setInvScore] = useState<InvestScoreLite | null>(null);
   const [fund, setFund] = useState<YahooFundamentals | null>(null);
+  const [fundListeDisi, setFundListeDisi] = useState(false);
   const [peerVal, setPeerVal] = useState<PeerValLite | null>(null);
   const [sectorPeers, setSectorPeers] = useState<SectorPeer[]>([]);
 
@@ -284,10 +288,11 @@ export function HisseDetayScreen({ sembol, isInWatchlist, savedSignalTypes }: Hi
   // Zaman dilimleri (MTF)
   useEffect(() => {
     let cancelled = false;
+    setMtf({ tur: 'yukleniyor' });
     fetch(`/api/mtf-analiz?symbol=${encodeURIComponent(sembol)}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d: MtfResponse | null) => { if (!cancelled) setMtf(d); })
-      .catch(() => {});
+      .then((r) => panelYanitiOku<MtfResponse>(r, mtfYanitiGecerli))
+      .then((d) => { if (!cancelled) setMtf(d); })
+      .catch(() => { if (!cancelled) setMtf({ tur: 'hata' }); });
     return () => { cancelled = true; };
   }, [sembol]);
 
@@ -305,8 +310,12 @@ export function HisseDetayScreen({ sembol, isInWatchlist, savedSignalTypes }: Hi
   useEffect(() => {
     let cancelled = false;
     fetch(`/api/fundamentals/${encodeURIComponent(sembol)}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d: YahooFundamentals | null) => { if (!cancelled) setFund(d); })
+      .then((r) => panelYanitiOku<YahooFundamentals>(r))
+      .then((d) => {
+        if (cancelled) return;
+        setFund(d.tur === 'tamam' ? d.veri : null);
+        setFundListeDisi(d.tur === 'evren_disi');
+      })
       .catch(() => {});
     return () => { cancelled = true; };
   }, [sembol]);
@@ -833,11 +842,11 @@ export function HisseDetayScreen({ sembol, isInWatchlist, savedSignalTypes }: Hi
           )}
         </div>
 
-        <div className="ie-glass flex-1 rounded-[16px] px-[17px] py-[15px]">
-          <div className="mb-2 text-[14px] font-extrabold text-ink">Zaman dilimleri</div>
-          {mtf ? (
+        <ZamanDilimleriPaneli
+          durum={mtf}
+          satirlar={(veri) => (
             <div className="flex flex-col">
-              {mtf.rows.map((r, i) => (
+              {veri.rows.map((r, i) => (
                 <div key={r.tf} className={`flex items-center gap-2.5 py-2 ${i > 0 ? 'border-t border-hairline' : ''}`}>
                   <span className="w-12 text-[12px] font-bold text-ink">{r.shortLabel}</span>
                   <span
@@ -853,10 +862,8 @@ export function HisseDetayScreen({ sembol, isInWatchlist, savedSignalTypes }: Hi
                 </div>
               ))}
             </div>
-          ) : (
-            <div className="animate-pulse space-y-2">{[1, 2, 3, 4].map((i) => <div key={i} className="h-9 rounded-[8px] bg-fill" />)}</div>
           )}
-        </div>
+        />
       </div>
     </div>
   );
@@ -923,6 +930,7 @@ export function HisseDetayScreen({ sembol, isInWatchlist, savedSignalTypes }: Hi
           )}
         </div>
 
+        {fundListeDisi && <p className="text-[12px] font-medium text-t3">{LISTE_DISI_METNI}</p>}
         <div className="flex gap-2.5">
           {([
             ['Piyasa değeri', fund?.marketCap != null ? `₺${fmtBigNumber(fund.marketCap)}` : '—'],

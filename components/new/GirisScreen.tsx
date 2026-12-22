@@ -16,6 +16,7 @@ import Link from 'next/link';
 import { createClient } from '@/lib/supabase';
 import { Wordmark, AnimatedNightScene } from '@/components/new/brand';
 import { ON_KAPI_VAATLERI } from '@/lib/on-kapi-metinleri';
+import { guvenliIcYol } from '@/lib/auth/guvenli-yol';
 
 function AppleIcon() {
   return (
@@ -38,9 +39,8 @@ export function GirisScreen() {
   const [guestLoading, setGuestLoading] = useState(false);
 
   const searchParams = useSearchParams();
-  const rawRedirect = searchParams.get('redirect') ?? '/bugun';
-  // Open redirect koruması — sadece relative path'lere izin ver
-  const redirect = rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') ? rawRedirect : '/bugun';
+  // Open redirect koruması (G10) — yalnız site içi yol; `/\evil.com` gibi girdiler reddedilir
+  const redirect = guvenliIcYol(searchParams.get('redirect'), '/bugun');
 
   // /auth/callback başarısız olduğunda sebebi TAŞIR. Eskiden sessizce buraya
   // düşülüyordu: kullanıcı boş giriş ekranı görüp "doğrulama çalışmıyor" diyordu.

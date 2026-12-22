@@ -10,6 +10,11 @@ import {
 import { BIST_SYMBOLS } from '@/types';
 import Link from 'next/link';
 import { PriceAlertButton } from '@/components/PriceAlertButton';
+import { SinyalHucresi } from '@/components/watchlist/SinyalHucresi';
+import {
+  portfolyoSinyalYanitiOku, sinyalHucreDurumu,
+  type PortfolyoSinyalYaniti, type SinyalHucreDurumu,
+} from '@/lib/portfolyo-sinyal';
 
 // ─── Tipler ───────────────────────────────────────────────────────────────────
 
@@ -20,11 +25,6 @@ interface WatchlistItem {
   created_at: string;
 }
 
-interface SinvalInfo {
-  type: string;
-  direction: 'yukari' | 'asagi' | 'nötr';
-  severity: 'güçlü' | 'orta' | 'zayıf';
-}
 
 interface FiyatInfo {
   fiyat: number;
@@ -35,18 +35,6 @@ interface FiyatInfo {
 type SortBy = 'date' | 'change' | 'signal' | 'alpha';
 
 // ─── Yardımcı ─────────────────────────────────────────────────────────────────
-
-function dirColor(d: string) {
-  if (d === 'yukari') return 'text-emerald-400';
-  if (d === 'asagi')  return 'text-red-400';
-  return 'text-zinc-400';
-}
-
-function sevBadge(s: string) {
-  if (s === 'güçlü') return 'bg-red-500/20 text-red-400';
-  if (s === 'orta')  return 'bg-amber-500/20 text-amber-400';
-  return 'bg-zinc-500/20 text-zinc-400';
-}
 
 // ─── Sparkline (inline SVG) ───────────────────────────────────────────────────
 
@@ -106,12 +94,12 @@ function EmptyWatchlist({ onAdd }: { onAdd: () => void }) {
 // ─── Hisse satırı ─────────────────────────────────────────────────────────────
 
 function WatchRow({
-  item, fiyat, sinyaller, onDelete, isSelected, onToggleSelect,
+  item, fiyat, sinyalDurumu, onDelete, isSelected, onToggleSelect,
   target, onTargetChange,
 }: {
   item: WatchlistItem;
   fiyat: FiyatInfo | null;
-  sinyaller: SinvalInfo[];
+  sinyalDurumu: SinyalHucreDurumu;
   onDelete: (id: string) => void;
   isSelected: boolean;
   onToggleSelect: (id: string) => void;
@@ -119,6 +107,7 @@ function WatchRow({
   onTargetChange: (sembol: string, value: string) => void;
 }) {
   const router = useRouter();
+  const sinyaller = sinyalDurumu.tur === 'var' ? sinyalDurumu.sinyaller : [];
   const up = fiyat && fiyat.degisim >= 0;
   const [editingTarget, setEditingTarget] = useState(false);
   const [targetInput, setTargetInput] = useState(target);
@@ -242,23 +231,7 @@ function WatchRow({
 
       {/* Sinyaller */}
       <td className="hidden sm:table-cell py-3 px-3">
-        {sinyaller.length > 0 ? (
-          <div className="flex flex-wrap gap-1">
-            {sinyaller.slice(0, 2).map((sig, i) => (
-              <span key={i} className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${sevBadge(sig.severity)}`}>
-                <span className={dirColor(sig.direction)}>
-                  {sig.direction === 'yukari' ? '▲' : sig.direction === 'asagi' ? '▼' : '→'}
-                </span>
-                {sig.type}
-              </span>
-            ))}
-            {sinyaller.length > 2 && (
-              <span className="text-xs text-text-muted">+{sinyaller.length - 2}</span>
-            )}
-          </div>
-        ) : (
-          <span className="text-xs text-text-muted">Sinyal yok</span>
-        )}
+        <SinyalHucresi durum={sinyalDurumu} />
       </td>
 
       {/* İşlemler */}
@@ -425,7 +398,8 @@ export default function WatchlistPage() {
   const [showModal, setShowModal]   = useState(false);
   const [error, setError]           = useState<string | null>(null);
   const [fiyatlar, setFiyatlar]     = useState<Record<string, FiyatInfo>>({});
-  const [sinyalMap, setSinyalMap]   = useState<Record<string, SinvalInfo[]>>({});
+  // null = yükleniyor, 'hata' = istek başarısız (429/ağ) — "Sinyal yok" ile karışmaz (İ3)
+  const [sinyalYanit, setSinyalYanit] = useState<PortfolyoSinyalYaniti | 'hata' | null>(null);
   const [sortBy, setSortBy]         = useState<SortBy>('date');
   const [selected, setSelected]     = useState<Set<string>>(new Set());
   const [bulkDeleting, setBulkDeleting] = useState(false);
@@ -493,9 +467,9 @@ export default function WatchlistPage() {
 
       if (semboller.length > 0) {
         fetch(`/api/portfolyo/sinyaller?semboller=${semboller.join(',')}`)
-          .then((r) => r.json())
-          .then((d: Record<string, SinvalInfo[]>) => { if (mountedRef.current) setSinyalMap(d); })
-          .catch(() => {});
+          .then(portfolyoSinyalYanitiOku)
+          .then((d) => { if (mountedRef.current) setSinyalYanit(d); })
+          .catch(() => { if (mountedRef.current) setSinyalYanit('hata'); });
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Bilinmeyen hata');
@@ -518,8 +492,12 @@ export default function WatchlistPage() {
       return db - da;
     }
     if (sortBy === 'signal') {
-      const sa = (sinyalMap[a.sembol] ?? []).length;
-      const sb = (sinyalMap[b.sembol] ?? []).length;
+      const say = (sembol: string) => {
+        const d = sinyalHucreDurumu(sinyalYanit, sembol);
+        return d.tur === 'var' ? d.sinyaller.length : 0;
+      };
+      const sa = say(a.sembol);
+      const sb = say(b.sembol);
       return sb - sa;
     }
     return 0;
@@ -745,7 +723,7 @@ export default function WatchlistPage() {
                             key={item.id}
                             item={item}
                             fiyat={fiyatlar[item.sembol] ?? null}
-                            sinyaller={sinyalMap[item.sembol] ?? []}
+                            sinyalDurumu={sinyalHucreDurumu(sinyalYanit, item.sembol)}
                             onDelete={handleDelete}
                             isSelected={selected.has(item.id)}
                             onToggleSelect={toggleSelect}

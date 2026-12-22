@@ -1,45 +1,64 @@
 /**
  * Portföydeki hisseler için aktif sinyaller.
  * GET /api/portfolyo/sinyaller?semboller=THYAO,GARAN,ASELS
- * Yanıt: Record<sembol, { type, direction, severity }[]>
+ * Yanıt: { sinyaller: Record<sembol, { type, direction, severity }[]>, kapsamDisi, alinamadi }
+ *  - kapsamDisi: sembol evreninde değil, dış çağrı yapılmadı
+ *  - alinamadi:  Yahoo verisi alınamadı (hata ya da boş mum) — "sinyal yok" ile karışmaz (İ3)
+ * Hız sınırı 10/dk/IP (örnek başına), spec 2026-12-22-hiz-siniri-g5.
  */
 
 import { NextRequest, NextResponse } from 'next/server';
 import { fetchOHLCV } from '@/lib/yahoo';
 import { detectAllSignals } from '@/lib/signals';
+import { checkRateLimit, getClientIP, hizSiniriYaniti } from '@/lib/rate-limit';
+import { bistSembolu } from '@/lib/sembol-evreni';
+import type { PortfolyoSinyalYaniti, SinyalOzeti } from '@/lib/portfolyo-sinyal';
+
+const EN_COK = 20;
 
 export async function GET(request: NextRequest) {
-  const param = request.nextUrl.searchParams.get('semboller');
-  if (!param) return NextResponse.json({});
+  const rl = checkRateLimit(`${getClientIP(request.headers)}:portfolyo-sinyaller`, 10, 60_000);
+  if (!rl.allowed) return hizSiniriYaniti(rl);
 
-  const semboller = param
-    .split(',')
-    .map((s) => s.trim().toUpperCase())
-    .filter(Boolean)
-    .slice(0, 20); // max 20 sembol
+  const out: PortfolyoSinyalYaniti = { sinyaller: {}, kapsamDisi: [], alinamadi: [] };
+  const param = request.nextUrl.searchParams.get('semboller');
+  if (!param) return NextResponse.json(out);
+
+  const ham = Array.from(new Set(
+    param.split(',').map((s) => s.trim().toUpperCase()).filter(Boolean),
+  )).slice(0, EN_COK);
+
+  const semboller: string[] = [];
+  for (const s of ham) {
+    const b = bistSembolu(s);
+    if (b) semboller.push(b);
+    else out.kapsamDisi.push(s);
+  }
 
   const results = await Promise.allSettled(
     semboller.map(async (sembol) => {
       const { candles } = await fetchOHLCV(sembol, 90);
-      if (candles.length === 0) return { sembol, signals: [] };
-      const signals = detectAllSignals(sembol, candles);
-      return {
-        sembol,
-        signals: signals.map((s) => ({
-          type:      s.type,
-          direction: s.direction,
-          severity:  s.severity,
-        })),
-      };
+      if (candles.length === 0) return { sembol, signals: null };
+      const signals: SinyalOzeti[] = detectAllSignals(sembol, candles).map((s) => ({
+        type:      s.type,
+        direction: s.direction,
+        severity:  s.severity,
+      }));
+      return { sembol, signals };
     })
   );
 
-  const out: Record<string, { type: string; direction: string; severity: string }[]> = {};
-  for (const r of results) {
-    if (r.status === 'fulfilled') {
-      out[r.value.sembol] = r.value.signals;
+  results.forEach((r, i) => {
+    const sembol = semboller[i]!;
+    if (r.status === 'fulfilled' && r.value.signals) {
+      out.sinyaller[sembol] = r.value.signals;
+    } else {
+      if (r.status === 'rejected') {
+        console.error(`[portfolyo/sinyaller] ${sembol}:`, r.reason instanceof Error ? r.reason.message : r.reason);
+      }
+      out.alinamadi.push(sembol);
     }
-  }
+  });
 
   return NextResponse.json(out);
 }
