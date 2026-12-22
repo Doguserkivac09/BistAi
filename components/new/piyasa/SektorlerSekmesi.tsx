@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { sektorIvmesi } from '@/lib/piyasa/sektor-ivme';
+import { altmisVerisiVar, sektorIvmesi } from '@/lib/piyasa/sektor-ivme';
 import type { MoversResp, Sector, SeritDurumu } from '@/lib/piyasa/tipler';
 import { veriYasiMetni } from '@/lib/zaman-metni';
 
@@ -44,7 +44,9 @@ export function SektorlerSekmesi({ sektorDurumu, sektorler, asOf, moversDurumu, 
     rows: [
       flow.hizlanan.length > 0
         ? { label: 'Fiyatı hızlanan sektörler (para akışı ölçülmedi)', text: names(flow.hizlanan, 3), tone: 'up' as const }
-        : { label: 'Fiyatı hızlanan sektör', text: 'Son 20 günde 60 günlük hızının üstüne çıkan sektör yok.', tone: 'flat' as const },
+        : flow.altmisVeriYok > 0
+          ? { label: 'Fiyatı hızlanan sektör', text: `Listelenecek sektör yok; ${flow.altmisVeriYok} sektörde 60 günlük ortalaması yok ya da 0,00, bunlar hızlanan listesine alınmadı.`, tone: 'flat' as const }
+          : { label: 'Fiyatı hızlanan sektör', text: 'Son 20 günde 60 günlük hızının üstüne çıkan sektör yok.', tone: 'flat' as const },
       flow.dusen.length > 0
         ? { label: '20 günde düşen sektörler', text: names(flow.dusen, 2), tone: 'down' as const }
         : null,
@@ -76,6 +78,9 @@ export function SektorlerSekmesi({ sektorDurumu, sektorler, asOf, moversDurumu, 
               {flow ? <><span className="font-mono text-up">{flow.hizlanan.length}</span> hızlanan · <span className="font-mono text-down">{flow.dusen.length}</span> düşen</> : '—'}
             </div>
             <div className="text-[11px] font-medium text-t3"><span className="font-mono">{sektorler.length}</span> sektör · para akışı ölçülmedi</div>
+            {flow && flow.altmisVeriYok > 0 && (
+              <div className="text-[11px] font-medium text-t3"><span className="font-mono">{flow.altmisVeriYok}</span> sektörde 60 günlük ortalaması yok ya da 0,00; hızlanan listesine alınmadı.</div>
+            )}
           </div>
         </div>
 
@@ -109,7 +114,7 @@ export function SektorlerSekmesi({ sektorDurumu, sektorler, asOf, moversDurumu, 
                   <span className="w-[110px] shrink-0 truncate text-[13px] font-bold text-ink lg:w-[130px]">{s.shortName}</span>
                   <span className="hidden w-[64px] shrink-0 truncate text-[11px] font-semibold text-t3 sm:block">{s.topPerformers?.[0]?.symbol ?? '—'}</span>
                   <span className="hidden w-[54px] shrink-0 text-right font-mono text-[12px] font-semibold sm:block" style={{ color: col(s.perf20d) }}>{fmtPct(s.perf20d)}</span>
-                  <span className="hidden w-[54px] shrink-0 text-right font-mono text-[12px] font-semibold lg:block" style={{ color: col(s.perf60d) }}>{fmtPct(s.perf60d)}</span>
+                  <span className="hidden w-[54px] shrink-0 text-right font-mono text-[12px] font-semibold lg:block" style={{ color: altmisVerisiVar(s.perf60d) ? col(s.perf60d) : undefined }}>{altmisVerisiVar(s.perf60d) ? fmtPct(s.perf60d) : '—'}</span>
                   <div className="min-w-0 flex-1"><DivergingBar v={s.compositeScore} /></div>
                 </Link>
               ))}

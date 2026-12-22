@@ -14,11 +14,14 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { KADEME_BASLIKLARI } from '../dunya-gundemi/gundem-listeleri'
 import { gundemListeleri, okumaYaniti, type HaberSatiri } from '../dunya-gundemi/okuma'
 import { sektorIvmesi } from '../piyasa/sektor-ivme'
+import type { Sector } from '../piyasa/tipler'
 import { kayitYasi, type MakroKayit } from '../piyasa/buyuk-resim'
 import { getSymbolsBySector, SECTOR_REPRESENTATIVES, sektorTemsilcileri } from '../sectors'
 import { DunyaListeleri } from '../../components/new/dunya/DunyaListeleri'
 import { SektorSeridi } from '../../components/new/piyasa/SektorSeridi'
 import { VarliklarSeridi } from '../../components/new/piyasa/VarliklarSeridi'
+import { SektorlerSekmesi } from '../../components/new/piyasa/SektorlerSekmesi'
+import { MACRO_GECMIS_CACHE_CONTROL } from '../cache-headers'
 
 ;(globalThis as { React?: typeof React }).React = React
 
@@ -67,6 +70,7 @@ describe('5: kademe 1 kısa görünüm kesilme notu', () => {
 // ── Sektör şeridi ─────────────────────────────────────────────────────────
 
 const sektor = (id: string, p20: number, p60: number) => ({ sectorId: id, shortName: id.toUpperCase(), perf20d: p20, perf60d: p60 })
+const tamSektor = (id: string, p20: number, p60: number) => ({ ...sektor(id, p20, p60), sectorName: id, compositeScore: p20, signal: 'notr' }) as unknown as Sector
 
 describe('2: 60 günlük verisi olmayan sektör "hızlanan" sayılmaz (İ3)', () => {
   const liste = [sektor('a', 5, 0), sektor('b', 4, Number.NaN), sektor('c', 3, 3), sektor('d', -2, 0)]
@@ -77,11 +81,23 @@ describe('2: 60 günlük verisi olmayan sektör "hızlanan" sayılmaz (İ3)', ()
     // Düşen listesi yalnız 20 günlük getiriye bakar.
     assert.deepEqual(r.dusen.map((x) => x.s.sectorId), ['d'])
   })
-  it('şerit "n sektörde 60 günlük veri yok" notunu yazar; hepsi varsa yazmaz', () => {
+  it('şerit "n sektörde 60 günlük ortalaması yok" notunu yazar; hepsi varsa yazmaz', () => {
     const t = render(createElement(SektorSeridi, { durum: 'hazir', sektorler: liste, asOf: null, eksik: [], semboller: {} }))
-    assert.match(t, /3 sektörde 60 günlük veri yok/)
+    assert.match(t, /3 sektörde 60 günlük ortalaması yok/)
     const t2 = render(createElement(SektorSeridi, { durum: 'hazir', sektorler: [sektor('c', 3, 3)], asOf: null, eksik: [], semboller: {} }))
-    assert.ok(!t2.includes('60 günlük veri yok'))
+    assert.ok(!t2.includes('60 günlük ortalaması yok'))
+  })
+  it('şerit notu yumuşak: "ortalaması yok ya da 0,00"', () => {
+    const t = render(createElement(SektorSeridi, { durum: 'hazir', sektorler: liste, asOf: null, eksik: [], semboller: {} }))
+    assert.match(t, /60 günlük ortalaması yok ya da 0,00/)
+  })
+  it('Sektörler sekmesi de notu yazar; 60 gün sütunu veri yokken "—", boş liste metni veri yokluğunu söyler', () => {
+    const t = render(createElement(SektorlerSekmesi, { sektorDurumu: 'hazir', sektorler: liste.map((x) => tamSektor(x.sectorId, x.perf20d, x.perf60d)), asOf: null, moversDurumu: 'hazir', movers: null }))
+    assert.match(t, /3 sektörde 60 günlük ortalaması yok ya da 0,00/)
+    assert.ok(!t.includes('+0.00%') && !t.includes('NaN'), t)
+    const t2 = render(createElement(SektorlerSekmesi, { sektorDurumu: 'hazir', sektorler: [tamSektor('a', 5, 0)], asOf: null, moversDurumu: 'hazir', movers: null }))
+    assert.ok(!t2.includes('60 günlük hızının üstüne çıkan sektör yok'), t2)
+    assert.match(t2, /hızlanan listesine alınmadı/)
   })
   it('sector-engine.ts değişmedi: sinyal istemci tarafında 0/sonlu-değil kuralıyla', () => {
     assert.ok(oku('lib/piyasa/sektor-ivme.ts').includes('Number.isFinite'))
@@ -131,11 +147,16 @@ describe('6: Varlıklar son kaydın yaşı ve bayat işareti', () => {
   })
   it('hafta sonu boşluğu bayat sayılmaz; pazartesi kaydı vakti geçince bayat', () => {
     assert.deepEqual(kayitYasi('2026-12-18', t('2026-12-21T06:30:00Z')), { metin: '3 gün önce', bayat: false })
-    assert.deepEqual(kayitYasi('2026-12-18', t('2026-12-21T08:00:00Z')), { metin: '3 gün önce', bayat: true })
+    assert.deepEqual(kayitYasi('2026-12-18', t('2026-12-21T09:30:00Z')), { metin: '3 gün önce', bayat: true })
     assert.deepEqual(kayitYasi('2026-12-18', t('2026-12-20T12:00:00Z')), { metin: '2 gün önce', bayat: false })
   })
   it('geçersiz tarih → null', () => {
     assert.equal(kayitYasi('bozuk', t('2026-12-22T09:00:00Z')), null)
+  })
+  it('önbellek + cron kayması payı: geçmiş yanıtı s-maxage+swr ≤ 1 sa; 08:30 UTC\'de dünkü kayıt henüz bayat değil, 09:30\'da bayat', () => {
+    assert.equal(MACRO_GECMIS_CACHE_CONTROL, 'public, s-maxage=1800, stale-while-revalidate=1800')
+    assert.equal(kayitYasi('2026-12-21', t('2026-12-22T08:30:00Z'))!.bayat, false)
+    assert.equal(kayitYasi('2026-12-21', t('2026-12-22T09:30:00Z'))!.bayat, true)
   })
   const kayit = (tarih: string): MakroKayit => ({
     snapshot_date: tarih, brent: 70, gold: 2000, usdtry: 40, dxy: 100, us10y: 4.2, vix: 15, bist100: 10000, silver: 30, eem: 40,

@@ -89,8 +89,11 @@ export const us10yGecerli = (v: number) => v >= 0 && v <= 20
 
 /** `cron/macro` kayıt saati (`vercel.json` "0 6 * * 1-5": 06:00 UTC = 09:00 TSİ, yalnız hafta içi). */
 const KAYIT_SAATI_UTC = 6
-/** Kayıt anından sonra bu kadar saat geçmeden o günün kaydı "gelmedi" sayılmaz (cron süresi payı). */
-const KAYIT_PAYI_SAAT = 1
+/**
+ * Kayıt anından sonra bu kadar saat geçmeden o günün kaydı "gelmedi" sayılmaz: cron kayması (~1 sa) + geçmiş yanıtının
+ * CDN önbelleği (`MACRO_GECMIS_CACHE_CONTROL` s-maxage 1800 + swr 1800 = 1 sa) + pay. Önbellek süresi uzarsa bu da uzamalı.
+ */
+const KAYIT_PAYI_SAAT = 3
 
 /** Şu ana göre en son gelmiş olması gereken hafta içi kaydın tarihi (`YYYY-MM-DD`). */
 function beklenenSonKayit(simdiMs: number): string {

@@ -18,7 +18,7 @@ export const EKSIK_ONBELLEK = 'public, s-maxage=60';
 export const MACRO_CACHE_CONTROL = 'public, s-maxage=60, stale-while-revalidate=600';
 /** /api/fonlar başarılı yanıt — veri günde 1 cron (`scannedAt` gösteriliyor). */
 /** /api/macro?history — macro_snapshots günde bir kez yazılır (cron/macro). */
-export const MACRO_GECMIS_CACHE_CONTROL = 'public, s-maxage=3600, stale-while-revalidate=86400';
+export const MACRO_GECMIS_CACHE_CONTROL = 'public, s-maxage=1800, stale-while-revalidate=1800';
 export const FONLAR_CACHE_CONTROL = 'public, s-maxage=1800, stale-while-revalidate=86400';
 
 const GUN_ICI_TF = new Set(['15m', '30m', '1h']);

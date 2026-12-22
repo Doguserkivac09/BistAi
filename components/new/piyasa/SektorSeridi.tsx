@@ -83,7 +83,7 @@ export function SektorSeridi({ durum, sektorler, asOf, eksik, semboller }: {
           {eksik.length > 0 && <p className="mt-1 text-[11px] font-medium text-t3"><span className="font-mono">{eksik.length}</span> hissenin verisi alınamadı.</p>}
           {ivme.altmisVeriYok > 0 && (
             <p className="mt-1 text-[11px] font-medium text-t3">
-              <span className="font-mono">{ivme.altmisVeriYok}</span> sektörde 60 günlük veri yok; bunlar hızlanan listesine alınmadı.
+              <span className="font-mono">{ivme.altmisVeriYok}</span> sektörde 60 günlük ortalaması yok ya da 0,00; bunlar hızlanan listesine alınmadı.
             </p>
           )}
           <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
