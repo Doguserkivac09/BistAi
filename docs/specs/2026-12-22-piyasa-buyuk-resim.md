@@ -1,5 +1,5 @@
 # Piyasa "Büyük Resim": dünya haberi ↔ varlık ↔ sektör bağlantıları
-> 2026-12-22 · Durum: ONAYLANDI Faz 1a (rev.3; yazılım müdürü ONAY; kullanıcı 2026-12-22: etki dili kabul) · Faz 1b açık soru bekliyor · İsteyen: kullanıcı (sözlü, 2026-12-22) · Okuma tabanı: `origin/main` `3a37985`
+> 2026-12-22 · Durum: ONAYLANDI Faz 1a (rev.3; yazılım müdürü ONAY; kullanıcı 2026-12-22: etki dili kabul) · Faz 1a ✅ canlıda (PR #42) · Faz 1b kararları alındı · İsteyen: kullanıcı (sözlü, 2026-12-22) · Okuma tabanı: `origin/main` `3a37985`
 > İlgili: `docs/specs/2026-12-20-dunya-gundemi.md` (rev. 5, onaylı; Faz 1a canlıda, Faz 1b kararı 7 günlük ölçüme bağlı)
 
 ## Amaç
@@ -158,7 +158,7 @@ Faz 1a: yeni `lib/dunya-gundemi/{olay-turu,konu-kart}.ts`, `lib/dunya-gundemi/{v
 ## Kararlar (kullanıcı, 2026-12-22)
 1. Etki dili kabul: konu rozeti + iktisadi yol + ölçülmüş eş hareket + karar günü oynaklığı; hisse/sektör fiyat yönü yazılmaz (dünya spec'indeki "baskı altında kalabilir" dili de bu kurala uyar).
 2. Varsayılan sekme sorusuna cevap: "Son 7 gün saçma olabilir" → sabit 7 günlük pencere Faz 1b tasarımında yeniden ele alınacak (kullanıcıyla netleştirilecek). Faz 1a'da Emtia kartındaki "ilgili resmi haber" penceresi sabit gün yerine **son N ilgili haber (en çok 3), her biri tarihli**; eski haberse tarihi açıkça görünür.
-3. Faz 1b (Büyük resim sekmesi) kullanıcı netleştirmesinden sonra. **Kullanıcı (2026-12-22): dünya gündemi iki ayrı listede gösterilir — konuya göre gruplu ve önem sırasına göre (merkez bankası kararları en üstte); sabit "son 7 gün" penceresi yok.** Varsayılan sekme sorusu açık.
+3. Faz 1b (Büyük resim sekmesi) kullanıcı netleştirmesinden sonra. **Kullanıcı (2026-12-22): dünya gündemi iki ayrı listede gösterilir — konuya göre gruplu ve önem sırasına göre (merkez bankası kararları en üstte); sabit "son 7 gün" penceresi yok.** **Kullanıcı (2026-12-22): Piyasa "Büyük resim" sekmesiyle açılır** (varsayılan sekme); BugunScreen sektör bağlantıları `/makro?tab=sektorler` olur.
 
 ## Notlar (Faz 1a DÜZELT, 2026-12-22)
 - **Kart haberleri:** Emtia kartının ilgili resmi haberi, ana listenin (7 gün, en yeni 60) kesilmesinden ÖNCE, ayrı bir
