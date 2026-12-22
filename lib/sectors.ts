@@ -550,6 +550,15 @@ export const SECTOR_REPRESENTATIVES: Partial<Record<SectorId, string[]>> = {
   saglik:                   ['SELEC', 'DEVA', 'ONCSM'],
 };
 
+/**
+ * Sektör ortalamasına giren hisseler: temsilci listesi varsa o, yoksa sektörün ilk 5 hissesi. Tek kaynak:
+ * `/api/sectors` hesabı (`lib/sektorler-okuma.ts`) ve şeritteki temsilci sayısı (`lib/piyasa/sektor-ivme.ts`) bunu çağırır.
+ */
+export function sektorTemsilcileri(sectorId: SectorId): string[] {
+  const reps = SECTOR_REPRESENTATIVES[sectorId];
+  return reps && reps.length > 0 ? reps : getSymbolsBySector(sectorId).slice(0, 5);
+}
+
 // ── Sektör Momentum ─────────────────────────────────────────────────
 
 import type { OHLCVCandle } from '@/types';

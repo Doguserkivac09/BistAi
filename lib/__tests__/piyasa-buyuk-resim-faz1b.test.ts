@@ -242,7 +242,7 @@ describe('Büyük resim: sayfa notu ve şeritler', () => {
     const t = render(createElement(BuyukResim, {
       gecmis: { durum: 'hazir', satirlar: [kayit(0), kayit(1)] },
       sektor: { durum: 'hazir', sektorler: [sektor('a', 5, 3)], asOf: '2026-12-22T09:00:00Z', eksik: [], semboller: {} },
-      dunya: { durum: 'hazir', veri: okumaYaniti([], [], SIMDI, { sonVeriliKosu: null, ilkKosuBaslangic: null, kartSatirlari: [satir('fed', FED_KARAR, 3)] }) },
+      dunya: { durum: 'hazir', veri: okumaYaniti([], SIMDI, { sonVeriliKosu: null, ilkKosuBaslangic: null, kartSatirlari: [satir('fed', FED_KARAR, 3)] }) },
     }))
     assert.match(t, /Bu sekme varlık fiyatlarını, resmi kurum yayınlarını ve sektör fiyat hareketini yan yana gösterir; her bölümün kaynağı ve tarihi kendi başlığında\. Aralarında ölçülmüş bir ilişki iddia edilmez\./)
     assert.match(t, /Varlıklar/)
@@ -291,14 +291,15 @@ describe('kabul 13: boyut ve kompozisyon (D5)', () => {
 })
 
 describe('kabul 12: yanıt eklemeli', () => {
-  it('okumaYaniti gundem alanını ekler; resmi, tazelik, sayaçlar, olcum, uyarilar duruyor', () => {
-    const y = okumaYaniti([], [], SIMDI, { sonVeriliKosu: null, ilkKosuBaslangic: null, kartSatirlari: [] })
-    assert.deepEqual(Object.keys(y).sort(), ['gundem', 'kartHaberleri', 'olcum', 'resmi', 'sayaclar', 'tazelik', 'uyarilar'])
+  // `resmi` (7 gün) tüketicisiz kaldığı için Faz 1b DÜZELT 4'te kaldırıldı (spec B9 envanteri).
+  it('okumaYaniti gundem alanını ekler; tazelik, sayaçlar, olcum, uyarilar duruyor', () => {
+    const y = okumaYaniti([], SIMDI, { sonVeriliKosu: null, ilkKosuBaslangic: null, kartSatirlari: [] })
+    assert.deepEqual(Object.keys(y).sort(), ['gundem', 'kartHaberleri', 'olcum', 'sayaclar', 'tazelik', 'uyarilar'])
     assert.deepEqual(Object.keys(y.kartHaberleri!).sort(), ['enEski', 'kartlar', 'sinir'])
     assert.deepEqual(Object.keys(y.gundem!).sort(), ['enEski', 'konular', 'sinir', 'turSirasi'])
   })
   it('gundem öğeleri yalnız aciklama() alanlarını taşır (BM2 açık kopya)', () => {
-    const y = okumaYaniti([], [], SIMDI, { sonVeriliKosu: null, ilkKosuBaslangic: null, kartSatirlari: [{ ...satir('fed', FED_KARAR, 1), gizli: 'X' } as HaberSatiri] })
+    const y = okumaYaniti([], SIMDI, { sonVeriliKosu: null, ilkKosuBaslangic: null, kartSatirlari: [{ ...satir('fed', FED_KARAR, 1), gizli: 'X' } as HaberSatiri] })
     const h: ResmiAciklama = y.gundem!.turSirasi[0].haberler[0]
     assert.deepEqual(Object.keys(h).sort(), ['baslik', 'id', 'kaynak', 'konular', 'olay_turu', 'url', 'zaman'])
   })

@@ -1,14 +1,14 @@
 /**
  * Herkese açık okuma ucunun saf yanıt kurucusu (spec "Güvenlik yüzeyi", BM2). Girdi satırları çerezsiz anon istemciyle
  * okunur (RLS + sütun GRANT'i geçerli); yanıt yalnız aşağıda açıkça kopyalanan alanları taşır — gizli sütun gelse
- * bile yanıta geçmez (sızıntı önlemi, ENGELLEYİCİ madde 9). Faz 1a: yalnız resmi akış listesi, tazelik (yalnız veri alınan koşuyla ilerler), sayaçlar,
+ * bile yanıta geçmez (sızıntı önlemi, ENGELLEYİCİ madde 9). Resmi kayıtlar `kartSatirlari`'ndan (kart haberleri + Dünya listeleri), tazelik (yalnız veri alınan koşuyla ilerler), sayaçlar,
  * aday konu ölçümünün başlangıcı.
  */
 import type { KaynakDurumu } from './durum'
 import { KARTLAR, kartIcinHaberler, type KartKimligi } from './konu-kart'
 import { konular, olayTuru, type OlayTuru } from './olay-turu'
 import { RESMI_AKISLAR } from './resmi-akislar'
-import { KART_HABER_GUN, KART_HABER_SATIR, KART_ILGILI_GUN, RESMI_GUN } from './sabitler'
+import { KART_HABER_GUN, KART_HABER_SATIR, KART_ILGILI_GUN } from './sabitler'
 import { konuGruplari, turSirasi, type GundemKademesi, type GundemKonusu, type KimlikliAciklama } from './gundem-listeleri'
 
 export const HABER_SUTUNLARI = 'id,kaynak_turu,url,alan_adi,yayinci_kimligi,dil,haber_zamani,baslik_gosterilir'
@@ -42,9 +42,9 @@ export interface OkumaEk {
   /** İlk `topla` koşusunun başlangıcı (Faz 1b geçiş ölçümünün başlangıcı). */
   ilkKosuBaslangic: string | null
   /**
-   * Resmi kayıtların ayrı okuması (son `KART_HABER_GUN` gün, en çok `KART_HABER_SATIR` satır): Emtia kartı haberleri ve
-   * Dünya listeleri (`gundem`) bundan seçilir; ana liste kesilmeden önce seçilsin diye ayrıdır (D6/D12). null ya da
-   * verilmemiş = okunamadı → `kartHaberleri: null`, `gundem: null`.
+   * Resmi kayıtların okuması (son `KART_HABER_GUN` gün, en çok `KART_HABER_SATIR` satır): Emtia kartı haberleri ve
+   * Dünya listeleri (`gundem`) bundan, kesilmeden önce seçilir (D6/D12). null ya da verilmemiş = okunamadı →
+   * `kartHaberleri: null`, `gundem: null`.
    */
   kartSatirlari?: HaberSatiri[] | null
 }
@@ -97,7 +97,6 @@ export interface GundemListeleri {
 }
 
 export interface DunyaOkumaYaniti {
-  resmi: ResmiAciklama[]
   /** Kart okuması başarısızsa null (ekran "yok" demez). */
   kartHaberleri: KartHaberleri | null
   /** Resmi kayıt okuması başarısızsa null (ekran "alınamadı" der). */
@@ -179,9 +178,8 @@ export function gundemListeleri(satirlar: HaberSatiri[], simdi: Date, satirSinir
   return { turSirasi: turSirasi(ogeler), konular: konuGruplari(ogeler), enEski: enEskiZaman(taranan), sinir: satirSiniriDurumu(satirlar, satirSiniri) }
 }
 
-export function okumaYaniti(haberler: HaberSatiri[], kosular: KosuSatiri[], simdi: Date, ek: OkumaEk): DunyaOkumaYaniti {
+export function okumaYaniti(kosular: KosuSatiri[], simdi: Date, ek: OkumaEk): DunyaOkumaYaniti {
   const t = simdi.getTime()
-  const resmi = resmiPencere(haberler, t, RESMI_GUN).slice(0, 60).map(aciklama)
   const kartHaberleriYanit = ek.kartSatirlari ? kartHaberleri(ek.kartSatirlari, simdi) : null
   const gundem = ek.kartSatirlari ? gundemListeleri(ek.kartSatirlari, simdi) : null
 
@@ -227,5 +225,5 @@ export function okumaYaniti(haberler: HaberSatiri[], kosular: KosuSatiri[], simd
     if (sonDurum.hata_kodlari.includes('gkg_dosya')) uyarilar.push({ kaynak: 'GDELT dosyaları', kod: 'dosya_hata' })
     if (sonDurum.hata_kodlari.includes('gkg_yazim')) uyarilar.push({ kaynak: 'GDELT kayıtları', kod: 'yazim' })
   }
-  return { resmi, kartHaberleri: kartHaberleriYanit, gundem, tazelik: { kaynaklar }, sayaclar, olcum: olcumDurumu, uyarilar }
+  return { kartHaberleri: kartHaberleriYanit, gundem, tazelik: { kaynaklar }, sayaclar, olcum: olcumDurumu, uyarilar }
 }

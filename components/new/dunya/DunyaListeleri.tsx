@@ -4,12 +4,12 @@ import { KONU_NOTU, konuAdi } from '@/lib/dunya-gundemi/konu-kart';
 import { gunOnce, kararYokMetni, pencereBasligi } from '@/lib/dunya-gundemi/pencere-metni';
 import { GUNDEM_KISA_KONU } from '@/lib/dunya-gundemi/sabitler';
 import type { SeritDurumu } from '@/lib/piyasa/tipler';
-import { KonuRozetleri } from './ResmiAciklamalar';
+import { KonuRozetleri } from './KonuRozetleri';
 import { tarihGun } from './bicim';
 
 /**
  * Dünya listeleri (spec docs/specs/2026-12-22-piyasa-buyuk-resim.md Faz 1b, B2(b)–B3; kullanıcı kararı 2026-12-22): resmi
- * kurum yayınları iki listede — "Yayın türüne göre" (merkez bankası kararları önce) ve "Konuya göre". Sabit gün penceresi
+ * kurum yayınları iki listede — "Yayın türüne göre" (Fed/ECB kararları önce) ve "Konuya göre". Sabit gün penceresi
  * yok: pencere okunan en eski kayıttan yazılır. Büyük resim sekmesinde kısa görünüm (+ "Tümü → Dünya"), Dünya sayfasında
  * tam görünüm. Sıra yayının türüne göredir; piyasa etkisinin büyüklüğü ölçülmedi, yön yazılmaz, renk nötr.
  * "N gün önce" istemcide `zaman`'dan hesaplanır (sunucu yanıtı önbellekte bayatlamasın).
@@ -17,7 +17,9 @@ import { tarihGun } from './bicim';
 export type DunyaGorunumu = 'kisa' | 'tam';
 
 const KAYNAK_SATIRI = 'Yalnız Fed, ECB, Avrupa Komisyonu ve ABD EIA yayın başlıkları';
-const TUR_ALT_SATIRI = 'Sıra yayının türüne göredir (merkez bankası kararları önce); piyasa etkisinin büyüklüğü ölçülmedi.';
+const TUR_ALT_SATIRI = 'Sıra yayının türüne göredir (Fed/ECB kararları önce); piyasa etkisinin büyüklüğü ölçülmedi.';
+/** Kademe 1 kısa görünüm: kurum başına son karar gösterilir (`gundem-listeleri.ts` `kisa`). */
+const KADEME1_KISA_NOTU = "Fed ve ECB'nin son kararı";
 
 function Satir({ r, simdi, rozet }: { r: ResmiAciklama; simdi: number; rozet: boolean }) {
   const g = gunOnce(r.zaman, simdi);
@@ -45,17 +47,24 @@ function Satir({ r, simdi, rozet }: { r: ResmiAciklama; simdi: number; rozet: bo
   );
 }
 
-/** `adetBaslikta`: kayıt sayısı başlıkta zaten yazılıysa kesilme notu yalnız "en yeni N" der. */
-function Baslik4({ children, adet, gosterilen, adetBaslikta = false }: { children: React.ReactNode; adet: number; gosterilen: number; adetBaslikta?: boolean }) {
+/**
+ * `adetBaslikta`: kayıt sayısı başlıkta zaten yazılıysa kesilme notu yalnız "en yeni N" der. `secim`: gösterilen satırlar
+ * "en yeni N" değil başka bir seçimse (kademe 1 kısa görünüm) onun adı; not "<secim> · N kayıt" olur.
+ */
+function Baslik4({ children, adet, gosterilen, adetBaslikta = false, secim }: { children: React.ReactNode; adet: number; gosterilen: number; adetBaslikta?: boolean; secim?: string }) {
   return (
     <h4 className="mt-3 text-[12.5px] font-bold text-ink">
       {children}
-      {adet > gosterilen && (
+      {adet > gosterilen && (secim ? (
+        <span className="font-medium text-t3">
+          {` · ${secim} · `}<span className="font-mono">{adet}</span> kayıt
+        </span>
+      ) : (
         <span className="font-medium text-t3">
           {' · en yeni '}<span className="font-mono">{gosterilen}</span>
           {!adetBaslikta && <> / <span className="font-mono">{adet}</span> kayıt</>}
         </span>
-      )}
+      ))}
     </h4>
   );
 }
@@ -69,7 +78,7 @@ function TurListesi({ g, kisa, simdi }: { g: GundemListeleri; kisa: boolean; sim
         const liste = kisa ? k.kisa : k.haberler;
         return (
           <div key={k.kademe}>
-            <Baslik4 adet={k.adet} gosterilen={liste.length}>{k.baslik}</Baslik4>
+            <Baslik4 adet={k.adet} gosterilen={liste.length} secim={kisa && k.kademe === 1 ? KADEME1_KISA_NOTU : undefined}>{k.baslik}</Baslik4>
             {liste.length === 0 ? (
               <p className="mt-1 text-[12.5px] text-t2">{kararYokMetni(g.enEski, g.sinir)}</p>
             ) : (

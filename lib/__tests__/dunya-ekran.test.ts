@@ -21,7 +21,7 @@ import { RESMI_GUN } from '../dunya-gundemi/sabitler'
 const SAYAC: DunyaSayaclari = { islenenGdelt: 1500, yasakli: 20, taninmis: 9, kuyrugaAlinan: 0, kuyrugaAlinanResmi: 4, bayat: 3, kacirilanDosya: 0, kuyruk: 4, adayKume7g: 1, adayKume7gResmi: 2 }
 const OLCUM_SURUYOR = { baslangic: '2026-12-18T03:00:00.000Z', yediGunDoldu: false }
 const yanit = (o: Partial<DunyaOkumaYaniti> = {}): DunyaOkumaYaniti => ({
-  resmi: [], kartHaberleri: null, gundem: null, tazelik: { kaynaklar: { zaman: '2026-12-20T11:02:00.000Z', bayat: false, sonKosuBasarisiz: false } },
+  kartHaberleri: null, gundem: null, tazelik: { kaynaklar: { zaman: '2026-12-20T11:02:00.000Z', bayat: false, sonKosuBasarisiz: false } },
   sayaclar: SAYAC, olcum: OLCUM_SURUYOR, uyarilar: [], ...o,
 })
 const metin = (html: string) => html.replace(/<[^>]+>/g, '')

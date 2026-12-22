@@ -1,7 +1,8 @@
 /**
  * GET /api/dunya-gundemi — herkese açık okuma (spec "Güvenlik yüzeyi"). Çerezsiz anon istemci; RLS + sütun
- * GRANT'i geçerli; sütunlar açıkça listelenir. Dış kaynağa fan-out ve AI yok. Faz 1a: resmi açıklamalar, tazelik,
- * kaynak durumu sayaçları. `hikaye`/`durum` parametreleri Faz 1b içindir; şimdiden doğrulanır (M5).
+ * GRANT'i geçerli; sütunlar açıkça listelenir. Dış kaynağa fan-out ve AI yok. Resmi kayıtlar tek okumayla (kart haberleri +
+ * Dünya listeleri), tazelik, kaynak durumu sayaçları. 7 günlük `resmi` listesi Faz 1b'de tüketicisiz kaldı, kaldırıldı.
+ * `hikaye`/`durum` parametreleri Faz 1b içindir; şimdiden doğrulanır (M5).
  */
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
@@ -9,7 +10,6 @@ import { z } from 'zod'
 
 import { checkRateLimit, getClientIP } from '@/lib/rate-limit'
 import { HABER_SUTUNLARI, KOSU_SUTUNLARI, okumaYaniti, type HaberSatiri, type KosuSatiri } from '@/lib/dunya-gundemi/okuma'
-import { RESMI_GUN } from '@/lib/dunya-gundemi/sabitler'
 import { KART_HABER_GUN, KART_HABER_SATIR } from '@/lib/dunya-gundemi/sabitler'
 
 export const dynamic = 'force-dynamic'
@@ -33,10 +33,7 @@ export async function GET(req: NextRequest) {
   const sb = createClient(url, anon, { auth: { autoRefreshToken: false, persistSession: false } })
 
   const simdi = new Date()
-  const [haberler, kosular, sonVerili, ilkKosu, kartHaber] = await Promise.all([
-    sb.from('dunya_haberleri').select(HABER_SUTUNLARI).eq('kaynak_turu', 'resmi')
-      .gte('haber_zamani', new Date(simdi.getTime() - RESMI_GUN * 24 * 3600_000).toISOString())
-      .order('haber_zamani', { ascending: false }).limit(100),
+  const [kosular, sonVerili, ilkKosu, kartHaber] = await Promise.all([
     sb.from('dunya_kosular').select(KOSU_SUTUNLARI).eq('parca', 'topla')
       .gte('baslangic', new Date(simdi.getTime() - 48 * 3600_000).toISOString())
       .order('baslangic', { ascending: false }).limit(20),
@@ -47,19 +44,19 @@ export async function GET(req: NextRequest) {
     // Faz 1b geçiş ölçümünün başlangıcı: ilk topla koşusu.
     sb.from('dunya_kosular').select('baslangic').eq('parca', 'topla')
       .order('baslangic', { ascending: true }).limit(1),
-    // Emtia kartı haberleri: ana listeden (en yeni 60) bağımsız, kesmeden önce süzülsün diye ayrı ve geniş okuma (D6/D12).
+    // Resmi kayıtlar: Emtia kartı haberleri ve Dünya listeleri (`gundem`) bu tek, geniş okumadan seçilir (D6/D12).
     sb.from('dunya_haberleri').select(HABER_SUTUNLARI).eq('kaynak_turu', 'resmi')
       .gte('haber_zamani', new Date(simdi.getTime() - KART_HABER_GUN * 24 * 3600_000).toISOString())
       .order('haber_zamani', { ascending: false }).limit(KART_HABER_SATIR),
   ])
-  const hata = haberler.error ?? kosular.error ?? sonVerili.error ?? ilkKosu.error
+  const hata = kosular.error ?? sonVerili.error ?? ilkKosu.error
   if (hata) {
     console.error('[dunya-gundemi] okuma hatası', hata.code ?? '-')
     return NextResponse.json({ error: 'Veri şu an okunamadı.' }, { status: 503 })
   }
-  // Kart okuması başarısızsa yalnız kart bölümü "alınamadı" der; ana liste etkilenmez.
+  // Resmi kayıt okuması başarısızsa yalnız kartlar ve Dünya listeleri "alınamadı" der; uç 503 dönmez (tazelik/sayaçlar kalır).
   if (kartHaber.error) console.error('[dunya-gundemi] kart haberleri okunamadı', kartHaber.error.code ?? '-')
-  const yanit = okumaYaniti(haberler.data as unknown as HaberSatiri[], kosular.data as unknown as KosuSatiri[], simdi, {
+  const yanit = okumaYaniti(kosular.data as unknown as KosuSatiri[], simdi, {
     sonVeriliKosu: ((sonVerili.data ?? []) as unknown as KosuSatiri[])[0] ?? null,
     ilkKosuBaslangic: ((ilkKosu.data ?? []) as { baslangic: string }[])[0]?.baslangic ?? null,
     kartSatirlari: kartHaber.error ? null : ((kartHaber.data ?? []) as unknown as HaberSatiri[]),

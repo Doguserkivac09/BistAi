@@ -41,10 +41,10 @@ describe('1: kart haberleri kesmeden önce seçilir (D6/D12)', () => {
   const eski = satir('eia-eski', 'eia', 'Global seaborne diesel exports recovered in October', 24 * 40)
   const tum = [...yeni, eski]
 
-  it('ana liste 60\'a kesilse de eski EIA petrol haberi Brent kartında görünür', () => {
-    const y = okumaYaniti(yeni, [], SIMDI, { sonVeriliKosu: null, ilkKosuBaslangic: null, kartSatirlari: tum })
-    assert.equal(y.resmi.length, 60)
-    assert.ok(!y.resmi.some((r) => r.id === 'eia-eski'))
+  // 7 günlük `resmi` ana listesi Faz 1b DÜZELT 4'te kalktı; kart seçiminin kesmeden önce yapıldığı beklentisi kalır.
+  it('70 yeni alakasız kayda rağmen eski EIA petrol haberi Brent kartında görünür', () => {
+    const y = okumaYaniti([], SIMDI, { sonVeriliKosu: null, ilkKosuBaslangic: null, kartSatirlari: tum })
+    assert.ok(!('resmi' in y))
     assert.ok(y.kartHaberleri)
     assert.deepEqual(y.kartHaberleri!.kartlar.brent.map((r) => r.id), ['eia-eski'])
     // Faz 1b (B3a): pencereGun yerine taranan en eski kayıt (kart penceresi 90 güne kırpılmış).
@@ -62,16 +62,17 @@ describe('1: kart haberleri kesmeden önce seçilir (D6/D12)', () => {
     assert.deepEqual(k.sinir, { kayit: tum.length, enEski: eski.haber_zamani })
     assert.ok(KART_HABER_SATIR >= 500)
   })
-  it('kart okuması yapılamadıysa kartHaberleri null (ana liste etkilenmez)', () => {
-    const y = okumaYaniti(yeni, [], SIMDI, { sonVeriliKosu: null, ilkKosuBaslangic: null, kartSatirlari: null })
+  it('kart okuması yapılamadıysa kartHaberleri ve gundem null; tazelik/ölçüm alanları yine döner', () => {
+    const y = okumaYaniti([], SIMDI, { sonVeriliKosu: null, ilkKosuBaslangic: null, kartSatirlari: null })
     assert.equal(y.kartHaberleri, null)
-    assert.equal(y.resmi.length, 60)
+    assert.equal(y.gundem, null)
+    assert.ok(y.tazelik && y.olcum)
   })
   it('route: kart haberleri ayrı sorgu, aynı sütunlar, açık pencere ve satır sınırı', () => {
     const kaynak = readFileSync(join(KOK, 'app/api/dunya-gundemi/route.ts'), 'utf8')
     assert.ok(kaynak.includes('KART_HABER_GUN'))
     assert.ok(kaynak.includes('.limit(KART_HABER_SATIR)'))
-    assert.equal((kaynak.match(/select\(HABER_SUTUNLARI\)/g) ?? []).length, 2)
+    assert.equal((kaynak.match(/select\(HABER_SUTUNLARI\)/g) ?? []).length, 1)
   })
 
   const hazir = (haberler: ResmiAciklama[], sinir: { kayit: number; enEski: string } | null = null) =>

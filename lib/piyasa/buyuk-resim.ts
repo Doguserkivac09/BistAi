@@ -8,6 +8,7 @@
  * (0–20 dışı) "veri hatası şüphesi"; kayıt sayısı yetmezse "yetersiz kayıt (n)", hiç kayıt yoksa "veri yok" (0 değil).
  * Saf; istemci bileşenleri içe aktarır.
  */
+import { veriYasiMetni } from '@/lib/zaman-metni'
 
 export type MakroAlan = 'gold' | 'silver' | 'brent' | 'usdtry' | 'bist100' | 'eem' | 'dxy' | 'us10y' | 'vix'
 export type MakroKayit = { snapshot_date: string } & Partial<Record<MakroAlan, number | null>>
@@ -85,6 +86,32 @@ export function ilkSonYuzde(seri: readonly number[]): number | null {
 
 /** ^TNX ölçek kaymasına karşı: ABD 10Y faizi 0–20 aralığında değilse değer şüphelidir. */
 export const us10yGecerli = (v: number) => v >= 0 && v <= 20
+
+/** `cron/macro` kayıt saati (`vercel.json` "0 6 * * 1-5": 06:00 UTC = 09:00 TSİ, yalnız hafta içi). */
+const KAYIT_SAATI_UTC = 6
+/** Kayıt anından sonra bu kadar saat geçmeden o günün kaydı "gelmedi" sayılmaz (cron süresi payı). */
+const KAYIT_PAYI_SAAT = 1
+
+/** Şu ana göre en son gelmiş olması gereken hafta içi kaydın tarihi (`YYYY-MM-DD`). */
+function beklenenSonKayit(simdiMs: number): string {
+  const d = new Date(simdiMs - (KAYIT_SAATI_UTC + KAYIT_PAYI_SAAT) * 3600_000)
+  while (d.getUTCDay() === 0 || d.getUTCDay() === 6) d.setUTCDate(d.getUTCDate() - 1)
+  return d.toISOString().slice(0, 10)
+}
+
+/**
+ * Son kaydın yaşı (Emtia/Sektörler `veriYasiMetni` mantığı; kayıt anı `son` günü 09:00 TSİ): 1 günden yeniyse "3 sa önce",
+ * değilse "N gün önce". `bayat`: son hafta içi kayıt vakti (+ pay) geçtiği halde o kayıt yok (cron durursa görünsün).
+ * Hafta sonu boşluğu bayat sayılmaz. Geçersiz tarih → null.
+ */
+export function kayitYasi(son: string, simdiMs: number): { metin: string; bayat: boolean } | null {
+  const t = Date.parse(`${son}T${String(KAYIT_SAATI_UTC).padStart(2, '0')}:00:00Z`)
+  if (!Number.isFinite(t)) return null
+  const gun = Math.floor((simdiMs - t) / GUN_MS)
+  const metin = gun >= 1 ? `${gun} gün önce` : veriYasiMetni(new Date(t), simdiMs)
+  if (metin === null) return null
+  return { metin, bayat: son < beklenenSonKayit(simdiMs) }
+}
 
 const AY = new Intl.DateTimeFormat('tr-TR', { month: 'short', timeZone: 'UTC' })
 /** `YYYY-MM-DD` → "22 Kas". */

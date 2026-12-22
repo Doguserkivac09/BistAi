@@ -41,7 +41,7 @@ export interface KimlikliAciklama {
 
 export const KADEME_BASLIKLARI: Readonly<Record<Kademe, string>> = {
   1: 'Fed ve ECB para politikası kararları (TCMB bu kaynaklarda yok)',
-  2: 'Merkez bankası tutanakları',
+  2: 'Fed ve ECB tutanakları',
   3: 'Diğer kurum kararları',
   4: 'Konuşmalar',
   5: 'Veri yayınları',
@@ -77,6 +77,7 @@ export function turSirasi(ogeler: readonly KimlikliAciklama[]): GundemKademesi[]
   for (const k of [1, 2, 3, 4, 5, 6, 7] as Kademe[]) {
     const icindekiler = sirali.filter((o) => kademe(o.kimlik, o.a.olay_turu) === k)
     if (k !== 1 && icindekiler.length === 0) continue
+    // Kademe 1 kısa görünüm: kurum başına son karar (ekranda "Fed ve ECB'nin son kararı · N kayıt").
     const kisa = k === 1
       ? [...MERKEZ_BANKASI].flatMap((kurum) => icindekiler.find((o) => o.kimlik === kurum) ?? []).sort(karsilastir)
       : icindekiler.slice(0, GUNDEM_KISA_KADEME_SATIR)

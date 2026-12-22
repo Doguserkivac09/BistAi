@@ -238,6 +238,9 @@ Rozet bağlantısı Faz 1a `konuBaglantisi`; alt satır `KONU_NOTU`.
 içinde `kartSatirlari`'ndan (`gundemListeleri(satirlar, simdi)`, `okuma.ts`; kart okuması başarısızsa `gundem: null` → "alınamadı").
 **Yeni sorgu yok, `app/api/dunya-gundemi/route.ts` diff'i boş, `s-maxage=600` yeterli** (müdür teyidi). Alanlar yalnız `aciklama()`
 (`okuma.ts:117-128`) çıktısından (BM2 açık kopya). `resmi` (7 gün) alanı kalır, tüketicisi kalmaz → envanter (B9).
+**DÜZELT (2026-12-22, mimari M7):** `resmi` alanı ve onu besleyen 7 günlük `haberler` sorgusu kaldırıldı (tüketici yok; sorgu hata
+verirse tüm uç 503 olup Dünya listeleri ve Emtia kartlarını düşürüyordu). Route diff'i boş kuralına mimari gereği istisna; yanıtın
+geri kalanı ve yetki sınıfı değişmedi.
 
 ### B4. Veri yükü ve durumlar (D2)
 Yeni uç **yok**. `PiyasaScreen.tsx:128-149`'daki ortak `allSettled`'lar **bölünür**; her uç **ayrı zincir**, **hepsinde `r.ok`**
@@ -324,7 +327,19 @@ sınıfı aynı, `requireCron`); migration yok.
   `macro-score.ts:153`'ü de besler. **Doğrulanmadı**, ayrı iş. Büyük resim snapshot kullandığı için etkilenmez.
 - **Envanter (yazılım):** `/api/macro` `days` doğrulanmıyor (`parseInt` → NaN → geçersiz tarih → 500; `route.ts:81-83`) · AppShell
   `isActive` `?tab` içeren href'leri eşleştirmiyor (iki "Piyasa" öğesi aynı anda etkin/edilgin) · `/api/dunya-gundemi` `resmi` (7 gün)
-  alanı Faz 1b sonrası tüketicisiz — kaldırma küçük iş.
+  alanı Faz 1b sonrası tüketicisiz — ✅ Faz 1b DÜZELT'te kaldırıldı (2026-12-22, B3 notu).
+- **Envanter (yazılım):** `components/new/dunya/ResmiAciklamalar.tsx` tüketicisiz (Dünya sayfası `DunyaListeleri` kullanır) — sil
+  (testleri `dunya-ekran.test.ts`, `piyasa-buyuk-resim.test.ts`, `piyasa-buyuk-resim-duzelt.test.ts` ile birlikte; `RESMI_GUN` de
+  yalnız onda kalır). `KonuRozetleri` kendi dosyasına taşındı, silme onu etkilemez.
+- **Envanter (dürüstlük/yazılım):** Gündem sekmesinde `/api/haber` ve `/api/kap` hatası boş liste gibi görünüyor (eski davranış;
+  hata ≠ boş, D2 deseni uygulanmalı).
+- **Envanter (yazılım, M1):** `fmtPct`/`col` yardımcıları `EmtiaSekmesi.tsx` ve `SektorlerSekmesi.tsx`'te (ve başka ekranlarda) kopya.
+- **Envanter (veri, Faz 2):** sektör şeridindeki "n hisse" istemcide `semboller`'den sayılıyor; motorun ortalamaya kattığı hisse
+  sayısı (`sector-engine.ts` `symbolPerformances.length`) yanıta taşınmalı. Aynı işte 60 günlük veri yokluğu da yanıtta açık alan
+  olmalı (şu an `perf60d` 0 → istemci "60 günlük veri yok" sayıyor, `lib/piyasa/sektor-ivme.ts` `altmisVerisiVar`).
+- **Envanter (veri):** `us10y` ÷10 ölçek kaymasına alt eşik yok (`us10yGecerli` yalnız 0–20). Canlı SELECT 2026-12-22: `us10y`
+  4,86–5,02 (yüzde), 40 günde 29 kayıt, null yok — kayma gözlenmedi; ÷10 kayması (0,49 gibi) 0–20 içinde kaldığı için yakalanmaz.
+- **Envanter (veri, yan bulgu):** `macro-data.ts` `chartPreviousClose` (yukarıdaki madde) — Emtia "günlük %" ayrıca doğrulanmalı.
 
 ### rev.2 değişiklik listesi (müdür DÜZELT → bölüm)
 Yazılım: D1 → B1, kabul 1 · D2 → B4, kabul 9 ("eager yüklemeler değişmez" cümlesi kalktı) · D3 → B2(a), kabul 5 · D4 → B2(a), kabul 4 ·

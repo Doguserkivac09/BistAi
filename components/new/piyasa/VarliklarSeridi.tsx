@@ -1,24 +1,30 @@
-import { kisaTarih, varliklarGorunumu, type MakroKayit } from '@/lib/piyasa/buyuk-resim';
+import { kayitYasi, kisaTarih, varliklarGorunumu, type MakroKayit } from '@/lib/piyasa/buyuk-resim';
 import type { SeritDurumu } from '@/lib/piyasa/tipler';
 
 /**
  * Büyük resim › Varlıklar şeridi (spec docs/specs/2026-12-22-piyasa-buyuk-resim.md Faz 1b, B2(a)). Kaynak `macro_snapshots`
  * günlük kaydı; hesap `lib/piyasa/buyuk-resim.ts`. Değişimler nötr renkte (yön rengi yok); "1g/20g" yerine kayıt sayısı
- * ve tarihler yazılır.
+ * ve tarihler yazılır. Son kaydın yaşı ve bayat işareti istemcide `simdi`'den (cron durursa görünsün).
  */
 const DIPNOT =
   "Kayıt 09:00 TSİ'de alınır. BIST 100, ABD 10Y ve VIX o anda önceki kapanıştır; Brent, altın, DXY ve USD/TRY kayıt anındaki işlem fiyatıdır.";
 const USD_DIPNOT =
   'BIST 100 (USD bazlı): Endeks önceki kapanış, kur ertesi sabah 09:00; ikisi aynı anın fiyatı değildir. BIST tatilinde ve hafta sonundan sonra değişimin bir kısmı yalnız kurdan gelir.';
 
-export function VarliklarSeridi({ durum, satirlar }: { durum: SeritDurumu; satirlar: readonly MakroKayit[] }) {
+export function VarliklarSeridi({ durum, satirlar, simdi = Date.now() }: { durum: SeritDurumu; satirlar: readonly MakroKayit[]; simdi?: number }) {
   const g = durum === 'hazir' ? varliklarGorunumu(satirlar) : null;
+  const yas = g?.son ? kayitYasi(g.son, simdi) : null;
   return (
     <section className="ie-glass rounded-[16px] px-4 py-3.5">
       <h2 className="text-[14px] font-extrabold text-ink">Varlıklar</h2>
       <p className="mt-0.5 text-[11.5px] font-medium text-t3">
         Günlük kayıt
-        {g?.son && <> · son kayıt <span className="font-mono">{kisaTarih(g.son)}</span> 09:00 TSİ</>}
+        {g?.son && (
+          <>
+            {' · son kayıt '}<span className="font-mono">{kisaTarih(g.son)}</span> 09:00 TSİ
+            {yas && <> (<span className="font-mono">{yas.metin}</span>{yas.bayat && <span className="font-semibold text-t2"> · bayat: beklenen günlük kayıt gelmedi</span>})</>}
+          </>
+        )}
         {g?.yirmiOnce && <> · 20 kayıt önce <span className="font-mono">{kisaTarih(g.yirmiOnce)}</span></>}
         {' · Yahoo Finance'}
       </p>

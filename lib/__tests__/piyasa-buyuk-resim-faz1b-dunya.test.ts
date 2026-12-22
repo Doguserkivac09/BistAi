@@ -147,13 +147,13 @@ describe('kabul 8: pencere gerçek en eski kayıttan (B3a)', () => {
     assert.ok(!oku('components/new/piyasa/IlgiliResmiHaber.tsx').includes('KART_HABER_GUN'))
   })
   it('"N gün önce" istemcide zaman + simdi\'den; sunucu yanıtında metin yok', () => {
-    const y = okumaYaniti([], [], SIMDI, { sonVeriliKosu: null, ilkKosuBaslangic: null, kartSatirlari: [satir('eia', EIA_VERI, 10)] })
+    const y = okumaYaniti([], SIMDI, { sonVeriliKosu: null, ilkKosuBaslangic: null, kartSatirlari: [satir('eia', EIA_VERI, 10)] })
     assert.ok(!JSON.stringify(y).includes('gün önce'))
     const t = render(createElement(DunyaListeleri, { durum: 'hazir', gundem: y.gundem, gorunum: 'tam', simdi: SIMDI.getTime() }))
     assert.match(t, /10 gün önce/)
   })
   it('kartSatirlari null → gundem: null; şerit "alınamadı"', () => {
-    const y = okumaYaniti([], [], SIMDI, { sonVeriliKosu: null, ilkKosuBaslangic: null, kartSatirlari: null })
+    const y = okumaYaniti([], SIMDI, { sonVeriliKosu: null, ilkKosuBaslangic: null, kartSatirlari: null })
     assert.equal(y.gundem, null)
     const t = render(createElement(DunyaListeleri, { durum: 'hazir', gundem: null, gorunum: 'kisa' }))
     assert.match(t, /alınamadı/)
@@ -169,7 +169,7 @@ describe('Dünya listeleri render', () => {
   it('iki liste: "Yayın türüne göre" alt satırı ve "Konuya göre"; kaynak satırı; önem kelimesi yok', () => {
     const t = render(createElement(DunyaListeleri, { durum: 'hazir', gundem: g, gorunum: 'tam', simdi: SIMDI.getTime() }))
     assert.match(t, /Yayın türüne göre/)
-    assert.match(t, /Sıra yayının türüne göredir \(merkez bankası kararları önce\); piyasa etkisinin büyüklüğü ölçülmedi\./)
+    assert.match(t, /Sıra yayının türüne göredir \(Fed\/ECB kararları önce\); piyasa etkisinin büyüklüğü ölçülmedi\./)
     assert.match(t, /Konuya göre/)
     assert.match(t, /Petrol \(1 kayıt\)/)
     assert.match(t, /Yalnız Fed, ECB, Avrupa Komisyonu ve ABD EIA yayın başlıkları/)

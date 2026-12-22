@@ -142,12 +142,14 @@ const haber = (id: string, kimlik: string, baslik: string, saat: number) => ({
 
 describe('okuma yanıtı: olay_turu + konular okuma anında', () => {
   it('her resmi öğe olay_turu ve konular taşır', () => {
-    const y = okumaYaniti([
+    // 7 günlük `resmi` alanı kalktı (Faz 1b DÜZELT 4); öğeler `gundem` (kartSatirlari) üzerinden.
+    const y = okumaYaniti([], SIMDI, { sonVeriliKosu: null, ilkKosuBaslangic: null, kartSatirlari: [
       haber('a', 'eia', 'Global seaborne diesel exports recovered in October', 3),
       haber('b', 'fed', 'Federal Reserve Board issues enforcement action with former employee of Heritage State Bank', 2),
-    ], [], SIMDI, { sonVeriliKosu: null, ilkKosuBaslangic: null })
-    const a = y.resmi.find((r) => r.id === 'a')!
-    const b = y.resmi.find((r) => r.id === 'b')!
+    ] })
+    const liste = y.gundem!.turSirasi.flatMap((k) => k.haberler)
+    const a = liste.find((r) => r.id === 'a')!
+    const b = liste.find((r) => r.id === 'b')!
     assert.equal(a.olay_turu, 'veri')
     assert.ok(a.konular.includes('petrol'))
     assert.equal(b.olay_turu, 'denetim')
