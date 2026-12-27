@@ -189,7 +189,7 @@ describe('kabuk: K1 ekranında içerik zemini K1', () => {
   it('k1EkraniMi: /makro ve /makro/dunya evet, diğerleri hayır', () => {
     assert.equal(k1EkraniMi('/makro'), true)
     assert.equal(k1EkraniMi('/makro/dunya'), true)
-    for (const y of ['/bugun', '/makrox', '/fonlar', '/', '']) assert.equal(k1EkraniMi(y), false, y)
+    for (const y of ['/makrox', '/fonlar', '/', '']) assert.equal(k1EkraniMi(y), false, y)
   })
   it('AppShell zemin seçimini k1EkraniMi ile yapar', () => {
     assert.ok(oku('components/new/AppShell.tsx').includes('k1EkraniMi('))

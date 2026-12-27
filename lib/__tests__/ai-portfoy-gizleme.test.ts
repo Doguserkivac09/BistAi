@@ -5,7 +5,7 @@
  * yapılınca da bu test yeşil kalmalı. Sınadığı şey, her giriş noktasının bayrağa BAĞLI olması:
  *  - 3 okuma API'sinde GET'in ilk deyimi `isUnderMaintenance('aiPortfoyler')` kontrolü
  *    (Yahoo/Supabase çağrısı ondan sonra gelir) ve 503 + AI_PORTFOY_BAKIM_BODY döner.
- *  - Hub sayfası, 3 detay layout'u, AppShell, eski NavbarClient ve BugunScreen bayrağa doğru
+ *  - Hub sayfası, 3 detay layout'u, AppShell ve eski NavbarClient bayrağa doğru (BugunScreen K1 Faz 2'den beri hiç bağlanmaz)
  *    YÖNDE bağlı: linkler/istekler/şerit metinleri/AiPortfoyleriScreen yalnız bayrak KAPALIYKEN,
  *    BakimEkrani ve 3 layout redirect'i yalnız bayrak AÇIKKEN erişilir (etkinDeger).
  *  - 5 AI portföy cron'u bayrağı OKUMAZ (1a: cron'lar sürer).
@@ -266,14 +266,21 @@ describe('AI Portföyleri — nav ve Bugün girişleri yalnız bayrak KAPALIYKEN
     kontrol('components/NavbarClient.tsx', (t) => t === '/ai-portfoyler' || t === '/haftalik-secimler', 2)
   })
 
-  it('BugunScreen: 3 istek, şerit metinleri ve "Detay →" linki', () => {
-    kontrol(
+  // K1 Faz 2 (kullanıcı kararı 2, C seçeneği): Bugün'ün AI Portföyleri şeridi kalktı. Bugün bu
+  // bölüme hiç bağlanmaz (bayrak açılsa da) — bayrağa bağlı giriş yerine hiç giriş yok (daha sıkı).
+  it('BugunScreen ve bölümleri: AI Portföyleri isteği, metni ya da linki yok', () => {
+    for (const yol of [
       'components/new/BugunScreen.tsx',
-      (t) =>
+      'components/new/bugun/PortfoyBolumu.tsx',
+      'components/new/bugun/TakipBolumu.tsx',
+      'components/new/bugun/PiyasadaBugun.tsx',
+      'components/new/bugun/GozlemBolumleri.tsx',
+    ]) {
+      const d = dugumBul(ayristir(yol), (t) =>
         ['/api/weekly-picks', '/api/ai-portfolio', '/api/apex-portfolio', '/ai-portfoyler'].includes(t) ||
-        /Haftanın seçimleri|AI Portföyleri|BIST'i geçti/.test(t),
-      6,
-    )
+        /Haftanın seçimleri|AI Portföyleri|BIST'i geçti/.test(t))
+      assert.equal(d.length, 0, yol)
+    }
   })
 })
 

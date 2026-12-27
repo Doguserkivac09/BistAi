@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import { BugunScreen } from '@/components/new/BugunScreen';
 
 export const metadata: Metadata = {
-  title: 'Bugün — Ne Yapmalıyım? | bistAI',
+  title: 'Bugün | bistAI',
   description:
-    'Günlük tek net aksiyon: teknik sinyal + akıllı para birikimini birleştiren kural-tabanlı motor. Uzak Dur / İzle / Değerlendir / Güçlü İzle.',
+    'Günün özeti: portföyün ve takip listen, piyasada ölçülen olağan dışı hareketler, işlem hacmi, sektörler, gündem ve yaklaşan bilançolar. Gözlemdir, yatırım tavsiyesi değildir.',
 };
 
 export default function BugunPage() {

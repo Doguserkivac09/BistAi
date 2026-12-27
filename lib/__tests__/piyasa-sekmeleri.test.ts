@@ -80,11 +80,14 @@ describe('PiyasaScreen sekmeyi URL\'den türetir (D1)', () => {
 })
 
 describe('sektör niyetli bağlantılar (kabul 2)', () => {
-  it('Bugün: iki sektör bağlantısı ?tab=sektorler', () => {
-    const k = oku('components/new/BugunScreen.tsx')
-    assert.ok(k.includes('<Baglanti href="/makro?tab=sektorler">Sektörler →</Baglanti>'))
-    assert.ok(k.includes('<Baglanti href="/makro?tab=sektorler">Sektör analizi →</Baglanti>'))
-    assert.ok(!k.includes('<Baglanti href="/makro">'))
+  // K1 Faz 2: Bugün'ün sektör bağlantısı "Piyasada bugün" bölümünde tek "Tüm sektörler →" oldu
+  // (eski iki bağlantılı iki sütunlu düzen kalktı); niyet aynı: Piyasa'nın Sektörler sekmesi.
+  it('Bugün: sektör bağlantısı ?tab=sektorler, çıplak /makro yok', () => {
+    const k = oku('components/new/bugun/PiyasadaBugun.tsx')
+    assert.ok(k.includes('<TumuBaglantisi href="/makro?tab=sektorler">Tüm sektörler</TumuBaglantisi>'))
+    for (const yol of ['components/new/BugunScreen.tsx', 'components/new/bugun/PiyasadaBugun.tsx']) {
+      assert.ok(!/href="\/makro"/.test(oku(yol)), yol)
+    }
   })
   // K1 Faz 1b: eski "Diğer" penceresi (Sektör Analizi düğmesi) kalktı; spec'teki "Daha" listesinde
   // sektör girişi yok (Piyasa sekmesinden erişilir). Kenar çubuğu da sektöre ayrı bağlantı vermez.

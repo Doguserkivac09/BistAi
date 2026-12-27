@@ -12,7 +12,7 @@ Playwright ile yazılmış kritik akış testleri.
 | `03-alarm.spec.ts` | Fiyat alarmı + bildirim tercihleri |
 | `04-sayfa-sagligi.spec.ts` | Smoke test (tüm sayfalar) + API sağlık |
 | `05-sayfa-gecisi.spec.ts` | Kalıcı kabuk + Edge çizgisi + azaltılmış hareket (oturumsuz, `acik-sayfalar` projesi) |
-| `k1-gorsel.spec.ts` | K1 görsel kıyas: giriş (hata durumu dahil), kayıt, karşılama, kabuk (yardım; referans Faz 1b'de yenilendi); 390 + 1440×900, açık + koyu; eşik 0 (`k1-gorsel` projesi) |
+| `k1-gorsel.spec.ts` | K1 görsel kıyas: giriş (hata durumu dahil), kayıt, karşılama, kabuk (yardım; referans Faz 1b'de yenilendi), Piyasa (Faz 1c), Bugün (Faz 2: dolu/boş/hata); 390 + 1440×900, açık + koyu; eşik 0 (`k1-gorsel` projesi) |
 
 ## Çalıştırma
 
@@ -68,6 +68,11 @@ kanıt, geçmemiş ekran dosyalarında `git diff`'in boş olmasıdır (spec kabu
 Gündem, Dünya; bir de bütün Piyasa uçları 500 dönerken). Uç yanıtları `e2e/yardimci/piyasa-ornek.ts`'teki **örnek**
 değerlere `page.route` ile bağlanır, saat 22 Ara 2026 19:00 TSİ'ye sabitlenir. Giriş/kayıt/karşılama ve yardım
 referansları değişmedi (eşik 0).
+
+**Faz 2 (Bugün K1'e geçti):** `bugun-*` referansları bu fazda üretildi: dolu (oturumlu; portföy + takip listesi),
+boş (portföy/takip/tarama/haber boş) ve bütün Bugün uçları 500 dönerken. `/bugun` oturumlu: sahte Auth çerezi
+(`sahteOturumCerezi`) + uç yanıtları `e2e/yardimci/bugun-ornek.ts`'teki **örnek** değerler (`page.route`), saat 22 Ara
+2026 19:00 TSİ. Giriş/kayıt/karşılama, yardım ve piyasa referansları değişmedi (eşik 0; aynı Chromium 1243).
 
 ## CI/CD
 

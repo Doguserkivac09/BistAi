@@ -2,6 +2,29 @@
   "stage": "Pre-Alpha",
   "versions": [
     {
+      "version": "0.6.3",
+      "date": "2026-12-27",
+      "type": "patch",
+      "items": [
+        {
+          "category": "iyilestirme",
+          "text": "Bugün sayfası yeni sade görünüme geçti: tek sütun, kutusuz listeler. Sayfa günün özet cümlesiyle açılıyor; sırasıyla portföyün, takip listen, gözlemler, piyasada bugün (hacmi olağandışı artanlar, en çok işlem görenler, sektörler, gündemden iki başlık) ve yaklaşan bilançolar geliyor. Her listede ilk üç satır ve tamamına giden bağlantı var."
+        },
+        {
+          "category": "iyilestirme",
+          "text": "\"Hacmi olağandışı artanlar\" listesi artık gerçekten hacme göre sıralanıyor: son hacmi son 5 günün ortalamasının en az 2,5 katı olan likit hisseler, yükselen de düşen de. Önceki \"ivme kazananlar\" listesi günün en çok yükselenleriydi."
+        },
+        {
+          "category": "iyilestirme",
+          "text": "Portföy kartındaki günlük değişim, Portföy sayfasıyla aynı hesaptan geliyor ve hangi güne ait olduğunu yazıyor (seans içinde \"bugün, gecikmeli\", değilse son işlem günü). Fiyatı alınamayan pozisyon varsa kaç pozisyondan hesaplandığı yazılıyor."
+        },
+        {
+          "category": "duzeltme",
+          "text": "Takip listesindeki renkli \"akıllı para\" noktası kaldırıldı; ölçülmüş bir başarı kaydı olmayan sinyali renkle ima ediyordu. Takip listesinde artık son 20 işlem gününün çizgisi var."
+        }
+      ]
+    },
+    {
       "version": "0.6.2",
       "date": "2026-12-27",
       "type": "patch",

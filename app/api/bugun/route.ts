@@ -3,7 +3,7 @@
  * GET /api/bugun
  *
  * Ekranın kamuya açık bloklarını TEK istekte döndürür: endeksler + döviz/altın,
- * öne çıkan gözlemler, ivme kazananlar, en çok işlem görenler, sektörlerin günlük
+ * öne çıkan gözlemler, ivme kazananlar, hacmi olağandışı artanlar, en çok işlem görenler, sektörlerin günlük
  * performansı, piyasa genişliği, günün özeti, yaklaşan bilançolar.
  * Kişisel bloklar (portföy, takip listesi) oturum gerektirdiği için AYRI kalır.
  *
@@ -17,7 +17,7 @@
 
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
-import { buildOzet, buildSummary, buildEarnings, type ScanRow } from '@/lib/bugun-ozet';
+import { buildOzet, summaryParcalari, buildEarnings, type ScanRow } from '@/lib/bugun-ozet';
 import { fetchCommodityQuote } from '@/lib/commodity';
 import { getStoredFundamentals } from '@/lib/firsatlar-fundamentals-runner';
 
@@ -103,13 +103,17 @@ export async function GET() {
     : null;
   const endeksAyniGun = index.bist100?.date != null && index.bist100.date === taramaGunu;
 
+  const summaryParts = summaryParcalari(ozet, endeksAyniGun ? (index.bist100?.chg ?? null) : null);
+
   return NextResponse.json(
     {
       asOf,
       index,
       fx,
       ...ozet,
-      summary: buildSummary(ozet, endeksAyniGun ? (index.bist100?.chg ?? null) : null),
+      // `summaryParts`: aynı cümleler ayrı ayrı (K1 Bugün: ilk cümle başlık); `summary` eski biçim.
+      summary: summaryParts.length ? summaryParts.join(' ') : null,
+      summaryParts,
       taramaGunu,
       earnings: fund?.items ? buildEarnings(fund.items) : [],
     },

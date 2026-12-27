@@ -75,6 +75,11 @@ export interface SektorGunluk { id: string; name: string; chg: number; n: number
 export interface BugunOzet {
   highlights: Gozlem[];
   movers: SatirHacim[];
+  /**
+   * Hacmi olağandışı artanlar: son hacim ÷ son 5 günün ortalaması ≥ `ESIK.hacimKati`, kata göre
+   * azalan. Fiyat yönünden bağımsız (düşenler de girer) — yüksek hacim yön bilgisi değildir.
+   */
+  hacimliler: SatirHacim[];
   traded: SatirIslem[];
   sectors: SektorGunluk[];
   breadth: { up: number; down: number; flat: number; total: number };
@@ -163,6 +168,12 @@ export function buildOzet(rows: ScanRow[]): BugunOzet {
     .slice(0, 5)
     .map((r) => ({ sym: r.sembol, chg: r.changePercent!, relVol5: r.relVol5 }));
 
+  const hacimliler = evren
+    .filter((r) => r.relVol5 != null && Number.isFinite(r.relVol5) && r.relVol5 >= ESIK.hacimKati)
+    .sort((a, b) => b.relVol5! - a.relVol5!)
+    .slice(0, 5)
+    .map((r) => ({ sym: r.sembol, chg: r.changePercent!, relVol5: r.relVol5 }));
+
   const traded = [...evren]
     .sort((a, b) => tlHacim(b) - tlHacim(a))
     .slice(0, 5)
@@ -197,7 +208,7 @@ export function buildOzet(rows: ScanRow[]): BugunOzet {
     total: tum.length,
   };
 
-  return { highlights: buildHighlights(rows), movers, traded, sectors, breadth, universe: evren.length };
+  return { highlights: buildHighlights(rows), movers, hacimliler, traded, sectors, breadth, universe: evren.length };
 }
 
 /**
@@ -212,6 +223,15 @@ export function buildSummary(
   o: BugunOzet,
   bist100Chg: number | null,
 ): string | null {
+  const parcalar = summaryParcalari(o, bist100Chg);
+  return parcalar.length ? parcalar.join(' ') : null;
+}
+
+/**
+ * `buildSummary`'nin cümleleri ayrı ayrı (K1 Bugün: ilk cümle başlık, kalanı özet satırı).
+ * Veri yoksa boş dizi; cümle uydurulmaz.
+ */
+export function summaryParcalari(o: BugunOzet, bist100Chg: number | null): string[] {
   const parcalar: string[] = [];
   if (bist100Chg != null) {
     parcalar.push(
@@ -236,7 +256,7 @@ export function buildSummary(
       parcalar.push(`Tüm sektörler artıda; en güçlüsü ${en.name}.`);
     }
   }
-  return parcalar.length ? parcalar.join(' ') : null;
+  return parcalar;
 }
 
 // ── Yaklaşan bilançolar ─────────────────────────────────────────────────────
