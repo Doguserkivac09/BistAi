@@ -1,6 +1,15 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
+ * K1 görsel kıyas modu (docs/specs/2026-12-27-tasarim-k1.md kabul 1, 8). `K1_GORSEL=1` iken
+ * yalnız `k1-gorsel` projesi anlamlıdır: sahte Auth (127.0.0.1:54321) + önceden
+ * `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321` ile derlenmiş `next start` (3100).
+ * Adımlar: `e2e/README.md` "K1 görsel kıyas".
+ */
+const K1_GORSEL = process.env.K1_GORSEL === '1';
+const K1_GORSEL_SPEC = /k1-gorsel\.spec\.ts/;
+
+/**
  * BistAI E2E Test Konfigürasyonu
  *
  * Test akışları:
@@ -20,7 +29,7 @@ export default defineConfig({
   ],
 
   use: {
-    baseURL: process.env.E2E_BASE_URL ?? 'http://localhost:3000',
+    baseURL: process.env.E2E_BASE_URL ?? (K1_GORSEL ? 'http://localhost:3100' : 'http://localhost:3000'),
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
@@ -57,7 +66,7 @@ export default defineConfig({
     {
       name: 'mobile-chrome',
       dependencies: ['setup'],
-      testIgnore: /05-sayfa-gecisi\.spec\.ts/,
+      testIgnore: [/05-sayfa-gecisi\.spec\.ts/, K1_GORSEL_SPEC],
       use: {
         ...devices['iPhone 14'],
         storageState: 'e2e/.auth/user.json',
@@ -68,7 +77,7 @@ export default defineConfig({
     {
       name: 'desktop-chrome',
       dependencies: ['setup'],
-      testIgnore: /05-sayfa-gecisi\.spec\.ts/,
+      testIgnore: [/05-sayfa-gecisi\.spec\.ts/, K1_GORSEL_SPEC],
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 1280, height: 720 },
@@ -77,13 +86,48 @@ export default defineConfig({
         storageState: 'e2e/.auth/user.json',
       },
     },
+
+    // K1 görsel kıyas — 390 ve 1440×900, açık + koyu (genişlikler spec dosyasında
+    // `test.use` ile). Referanslar e2e/k1-gorsel-referans/ (platform son eki yok: hep
+    // aynı ortamda — yerel Linux Chromium — üretilip kıyaslanır).
+    {
+      name: 'k1-gorsel',
+      testMatch: K1_GORSEL_SPEC,
+      snapshotPathTemplate: '{testDir}/k1-gorsel-referans/{arg}{ext}',
+      retries: 0,
+      use: {
+        ...devices['Desktop Chrome'],
+        locale: 'tr-TR',
+        timezoneId: 'Europe/Istanbul',
+        colorScheme: 'light',
+        video: 'off',
+        trace: 'off',
+      },
+    },
   ],
 
   // Next.js dev server'ı otomatik başlat (local test için)
-  webServer: process.env.CI ? undefined : {
-    command: 'npm run dev',
-    url: 'http://localhost:3000',
-    reuseExistingServer: true,
-    timeout: 120_000,
-  },
+  webServer: K1_GORSEL
+    ? [
+        {
+          command: 'node e2e/yardimci/sahte-auth.mjs',
+          url: 'http://127.0.0.1:54321/health',
+          reuseExistingServer: true,
+          timeout: 30_000,
+        },
+        {
+          command: 'npx next start -p 3100',
+          url: 'http://localhost:3100/giris',
+          reuseExistingServer: true,
+          timeout: 120_000,
+        },
+      ]
+    : process.env.CI
+      ? undefined
+      : {
+          command: 'npm run dev',
+          url: 'http://localhost:3000',
+          reuseExistingServer: true,
+          timeout: 120_000,
+        },
 });
