@@ -11,7 +11,7 @@
 
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import React, { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
@@ -166,6 +166,26 @@ describe('AppShell (kabul 5, 10)', () => {
     assert.ok(k.includes('data-testid="app-shell"'))
     assert.ok(k.includes('data-baglanma={baglanma}'))
     assert.ok(k.includes('<SayfaGecisiSaglayici>'))
+  })
+})
+
+describe('EskiEkranZemini yalnız kabukta (geçiş dönemi)', () => {
+  const ICE_AKTARIR = /from ['"][^'"]*EskiEkranZemini['"]/
+  it('AppShell içe aktarır', () => {
+    assert.match(readFileSync('components/new/AppShell.tsx', 'utf8'), ICE_AKTARIR)
+  })
+  it('K1_DOSYALAR\'daki başka hiçbir dosya içe aktarmaz', () => {
+    const aktaran = K1_DOSYALAR.filter((d) => d !== 'components/new/AppShell.tsx' && ICE_AKTARIR.test(readFileSync(d, 'utf8')))
+    assert.deepEqual(aktaran, [])
+  })
+  it('components/ ve app/ altında AppShell dışında içe aktaran yok', () => {
+    const tara = (dizin: string): string[] =>
+      readdirSync(dizin, { withFileTypes: true }).flatMap((e) => {
+        const yol = `${dizin}/${e.name}`
+        if (e.isDirectory()) return tara(yol)
+        return /\.tsx?$/.test(e.name) && ICE_AKTARIR.test(readFileSync(yol, 'utf8')) ? [yol] : []
+      })
+    assert.deepEqual([...tara('components'), ...tara('app')], ['components/new/AppShell.tsx'])
   })
 })
 
