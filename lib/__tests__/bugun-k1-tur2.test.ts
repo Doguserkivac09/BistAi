@@ -138,6 +138,9 @@ describe('sektör cümlesi: en yüksek ≤ %0 iken "en güçlü" yok', () => {
     const t = summaryParcalari(o(0, -1), null, Z).join(' ')
     assert.ok(!/en güçlü/i.test(t), t)
     assert.match(t, /Artıda sektör yoktu/)
+    // En üstteki sektör görünen değerde %0,0: "en az düşen" denmez, yatay denir.
+    assert.ok(!/en az düşen/.test(t), t)
+    assert.match(t, /A yatay kaldı, en sert düşen B oldu/)
   })
   it('hepsi 0 → değişmedi', () => {
     assert.match(summaryParcalari(o(0, 0), null, Z).join(' '), /Sektör ortancaları değişmedi/)

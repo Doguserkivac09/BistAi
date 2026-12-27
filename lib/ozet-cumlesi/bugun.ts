@@ -108,7 +108,7 @@ export function summaryParcalari(
     } else if (ust === 0 && alt === 0) {
       parcalar.push('Sektör ortancaları değişmedi.');
     } else if (ust === 0) {
-      parcalar.push(`Artıda sektör yoktu; en az düşen ${en.name}, en sert düşen ${son.name} oldu.`);
+      parcalar.push(`Artıda sektör yoktu; ${en.name} yatay kaldı, en sert düşen ${son.name} oldu.`);
     } else if (alt > 0) {
       parcalar.push(`Tüm sektörler artıdaydı; en güçlüsü ${en.name} oldu.`);
     } else {
