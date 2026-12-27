@@ -17,6 +17,10 @@
         {
           "category": "iyilestirme",
           "text": "Renk yalnız gerçekleşmiş fiyat değişiminde kullanılıyor (artış yeşil, düşüş kırmızı) ve işaret her zaman yazılıyor; sektör çubukları ve konu etiketleri tek renk."
+        },
+        {
+          "category": "duzeltme",
+          "text": "Emtia ve döviz sekmesinde kaynağa ulaşılamadığında devreye giren sabit yedek değerler artık gösterilmiyor; yerine \"veri yok\" yazıyor. CDS kutucuğundaki sayı gerçek CDS değil, kur oynaklığından türetilmiş bir tahmindi; kaldırıldı (ücretsiz CDS kaynağı yok). TCMB faizi ve enflasyonun altında kaynağı ve ne zaman alındığı yazıyor."
         }
       ]
     },
