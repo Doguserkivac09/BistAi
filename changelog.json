@@ -2,6 +2,21 @@
   "stage": "Pre-Alpha",
   "versions": [
     {
+      "version": "0.6.1",
+      "date": "2026-12-27",
+      "type": "patch",
+      "items": [
+        {
+          "category": "iyilestirme",
+          "text": "Mobil alt menü beş sekme oldu: Bugün, Piyasa, Portföy, Asistan ve Daha. Fonlar, hisse tarama, bilanço kalitesi, alarmlar, profil ve yardım \"Daha\" listesinde; bakımdaki Fırsatlar ve VIOP orada \"bakımda\" yazısıyla duruyor. Hisse ve sektör sayfalarındayken menüde Piyasa seçili görünüyor."
+        },
+        {
+          "category": "iyilestirme",
+          "text": "Menüler ve üst bar sade, beyaz zeminli yeni görünüme geçti; masaüstünde bulunduğun bölüm solda ince bir çizgiyle işaretleniyor. Sayfaların içeriği bu sürümde değişmedi, sırayla yeni görünüme geçecek."
+        }
+      ]
+    },
+    {
       "version": "0.6.0",
       "date": "2026-12-22",
       "type": "minor",

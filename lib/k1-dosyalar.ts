@@ -23,6 +23,12 @@ export const K1_DOSYALAR: readonly string[] = [
   'components/new/k1/SekmeCubugu.tsx',
   'components/new/k1/Sparkline.tsx',
   'components/new/k1/yon-renk.ts',
+  // Faz 1b — kabuk (içerik alanının geçiş zemini ayrı: components/new/EskiEkranZemini.tsx)
+  'components/new/AppShell.tsx',
+  'components/new/k1/AltMenu.tsx',
+  'components/new/k1/BorsaDurumu.tsx',
+  'components/new/k1/DahaPenceresi.tsx',
+  'components/new/k1/KenarCubugu.tsx',
 ]
 
 /** Eski renk adları (tailwind.config.js) — sınıf önekiyle birlikte aranır. */

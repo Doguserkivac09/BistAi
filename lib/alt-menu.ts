@@ -1,6 +1,6 @@
 /**
  * K1 mobil alt menü ve "Daha" penceresi (docs/specs/2026-12-27-tasarim-k1.md "AltMenu",
- * "Daha penceresi"). Saf; bileşenler (`k1/AltMenu.tsx`, `k1/DahaPenceresi.tsx`) Faz 1b'de gelir.
+ * "Daha penceresi"). Saf; bileşenler `components/new/k1/AltMenu.tsx` ve `k1/DahaPenceresi.tsx`.
  * Bakım bilgisi tek anahtardan: `lib/maintenance.ts`.
  */
 

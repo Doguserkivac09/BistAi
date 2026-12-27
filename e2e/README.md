@@ -12,7 +12,7 @@ Playwright ile yazılmış kritik akış testleri.
 | `03-alarm.spec.ts` | Fiyat alarmı + bildirim tercihleri |
 | `04-sayfa-sagligi.spec.ts` | Smoke test (tüm sayfalar) + API sağlık |
 | `05-sayfa-gecisi.spec.ts` | Kalıcı kabuk + Edge çizgisi + azaltılmış hareket (oturumsuz, `acik-sayfalar` projesi) |
-| `k1-gorsel.spec.ts` | K1 görsel kıyas: giriş (hata durumu dahil), kayıt, karşılama, kabuk (yardım); 390 + 1440×900, açık + koyu; eşik 0 (`k1-gorsel` projesi) |
+| `k1-gorsel.spec.ts` | K1 görsel kıyas: giriş (hata durumu dahil), kayıt, karşılama, kabuk (yardım; referans Faz 1b'de yenilendi); 390 + 1440×900, açık + koyu; eşik 0 (`k1-gorsel` projesi) |
 
 ## Çalıştırma
 
@@ -51,8 +51,18 @@ K1_GORSEL=1 npx playwright test --project=k1-gorsel        # kıyas (eşik 0)
 # Referansı yalnız bilinçli olarak yenile: --update-snapshots
 ```
 
-Referanslar yerel Linux headless Chromium'da üretildi; başka işletim sistemi/Chromium
-sürümünde yazı tipi işlemesi farklı olabilir; kıyas aynı ortamda yapılır.
+Referanslar yerel Linux'ta **Chromium headless_shell revizyon 1243** ile üretildi (Faz 1a ve 1b).
+Depodaki `@playwright/test` 1.59.1 revizyon **1217** bekler; 1217 kurulu olmadığı için çalıştırmada
+geçici bir yapılandırmayla `launchOptions.executablePath: '/opt/pw-browsers/chromium_headless_shell'`
+(1243) verildi. Başka işletim sistemi/Chromium sürümünde yazı tipi işlemesi farklı olabilir; kıyas
+aynı ortamda yapılır, sürüm değişirse referanslar bilinçli olarak yeniden üretilir.
+
+**Faz 1b (kabuk K1'e geçti):** `yardim-*` referansları bilinçli olarak yenilendi (yeni kabuk = yeni
+beklenen). Giriş, giriş hata, kayıt ve karşılama referansları değişmedi; eşik 0 ile geçer. K1'e
+geçmemiş ekranların içerik alanı ayrıca 390 genişlikte, alt menü gizlenip `<main>` öğesi üzerinden
+eski ve yeni derlemeyle kıyaslandı (`/yardim`, `/fonlar`, `/sohbet`, `/makro`; açık + koyu: 0 piksel
+fark). 1440'ta kenar çubuğu geometrisi değiştiği için içerik alanının genişliği farklıdır; orada
+kanıt, geçmemiş ekran dosyalarında `git diff`'in boş olmasıdır (spec kabul 11).
 
 ## CI/CD
 
