@@ -1,12 +1,12 @@
 import { sparkYolu } from '@/lib/grafik/yol';
+import type { DegisimYonu } from '@/lib/k1-bicim';
+import { YON_RENK } from './yon-renk';
 
 /**
  * Küçük çizgi grafik — yalnız SVG çizer; yol `lib/grafik/yol.ts` `sparkYolu` (testli).
  * Renk yalnız fiyat serisinde yön verir (`yon`); diğer seriler `notr`. Dekoratiftir:
  * değer ve değişim yanındaki metinde yazılı olduğundan ekran okuyucudan gizlenir.
  */
-const RENK = { artis: 'text-k1-up', dusus: 'text-k1-down', notr: 'text-k1-t2' } as const;
-
 export function Sparkline({
   degerler,
   genislik = 120,
@@ -17,7 +17,7 @@ export function Sparkline({
   degerler: readonly number[];
   genislik?: number;
   yukseklik?: number;
-  yon?: keyof typeof RENK;
+  yon?: DegisimYonu;
   className?: string;
 }) {
   const yol = sparkYolu(degerler, { genislik, yukseklik, pay: 2 });
@@ -27,7 +27,7 @@ export function Sparkline({
       width={genislik}
       height={yukseklik}
       viewBox={`0 0 ${genislik} ${yukseklik}`}
-      className={`${RENK[yon]} ${className}`}
+      className={`${YON_RENK[yon]} ${className}`}
       aria-hidden
       focusable="false"
     >

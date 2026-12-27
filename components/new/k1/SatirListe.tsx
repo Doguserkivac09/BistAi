@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Degisim } from './Degisim';
 import { Sparkline } from './Sparkline';
-import type { DegisimBirimi } from '@/lib/k1-bicim';
+import { degisimYonu, type DegisimBirimi } from '@/lib/k1-bicim';
 
 /**
  * Kutusuz liste: satırlar ince `k1-cizgi` ile ayrılır. Satır: solda ad + "ne olduğu"
@@ -23,22 +23,22 @@ export function Satir({
   deger,
   degisim,
   birim = '%',
-  renkli = true,
+  renkli,
 }: {
   ad: string;
   /** Rakamın ne olduğu, ör. "Kur" ya da "$ / varil". */
   aciklama?: string;
   href?: string;
-  /** Sparkline değerleri; yön rengi `degisim`in işaretinden (yalnız `renkli` iken). */
+  /** Sparkline değerleri; yön rengi `degisim`in görünen işaretinden (yalnız `renkli` iken). */
   spark?: readonly number[];
   /** Biçimlenmiş değer; eksikse `null` → "veri yok". */
   deger: string | null;
   degisim?: number | null;
   birim?: DegisimBirimi;
-  /** Gerçekleşmiş fiyat değişimi değilse `false` (kullanıcı kararı 1). */
-  renkli?: boolean;
+  /** Zorunlu: yalnız gerçekleşmiş fiyat değişiminde `true` (kullanıcı kararı 1). */
+  renkli: boolean;
 }) {
-  const yon = !renkli || degisim == null || degisim === 0 ? 'notr' : degisim > 0 ? 'artis' : 'dusus';
+  const yon = renkli ? degisimYonu(degisim, birim) : 'notr';
   const icerik = (
     <div className="flex items-center gap-3 py-3.5">
       <div className="min-w-0 flex-1">

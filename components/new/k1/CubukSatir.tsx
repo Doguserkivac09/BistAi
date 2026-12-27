@@ -1,34 +1,35 @@
-import { cubukErisilebilirMetin, degisimMetni, degisimYonu } from '@/lib/k1-bicim';
+import { cubukErisilebilirMetin, cubukMetni, degisimYonu, type CubukTuru } from '@/lib/k1-bicim';
+import { YON_DOLUM, YON_METIN } from './yon-renk';
 
 /**
- * Yatay çubuk satırı: ad, `k1-iz` üstünde dolum, sağda değer. Fiyat değişimi yön rengiyle
- * (kullanıcı kararı 1), pay/dağılım `k1-bilgi` mavisiyle. Erişilebilir metin değeri işaretiyle
- * okur (kabul 3); çubuk dekoratif.
+ * Yatay çubuk satırı: ad, `k1-iz` üstünde dolum, sağda değer. `tur` zorunlu:
+ *  - `fiyat`: gerçekleşmiş fiyat değişimi → yön rengi (kullanıcı kararı 1)
+ *  - `notr`: işaretli ama yön rengi taşımayan değer (skor, sektör gücü…) → `k1-bilgi` mavisi
+ *  - `pay`: dağılım payı → `k1-bilgi` mavisi, "%34" / "-%3"
+ * Erişilebilir metin değeri işaretiyle okur (kabul 3); çubuk dekoratif.
  */
 export function CubukSatir({
   ad,
   deger,
   olcek,
-  tur = 'fiyat',
+  tur,
 }: {
   ad: string;
   /** Yüzde; eksikse `null` → "veri yok". */
   deger: number | null;
   /** Tam çubuğa karşılık gelen mutlak değer (listedeki en büyük |değer|). */
   olcek: number;
-  /** `fiyat`: gerçekleşmiş fiyat değişimi; `pay`: dağılım (mavi, işaretsiz). */
-  tur?: 'fiyat' | 'pay';
+  tur: CubukTuru;
 }) {
-  const var_ = typeof deger === 'number' && Number.isFinite(deger);
-  const oran = var_ && olcek > 0 ? Math.min(1, Math.abs(deger) / olcek) : 0;
+  const sonlu = typeof deger === 'number' && Number.isFinite(deger);
+  const oran = sonlu && olcek > 0 ? Math.min(1, Math.abs(deger) / olcek) : 0;
+  const fiyat = tur === 'fiyat';
   const yon = degisimYonu(deger);
-  const dolum = tur === 'pay' ? 'bg-k1-bilgi' : yon === 'artis' ? 'bg-k1-up' : yon === 'dusus' ? 'bg-k1-down' : 'bg-k1-t2';
-  const metinRengi = tur === 'pay' ? 'text-k1-ink' : yon === 'artis' ? 'text-k1-up-metin' : yon === 'dusus' ? 'text-k1-down-metin' : 'text-k1-t2';
-  const metin = !var_ ? 'veri yok' : tur === 'pay' ? `%${Math.round(deger).toLocaleString('tr-TR')}` : degisimMetni(deger);
-  const erisim = tur === 'pay' ? `${ad}: ${metin}` : cubukErisilebilirMetin(ad, deger);
+  const dolum = fiyat ? YON_DOLUM[yon] : 'bg-k1-bilgi';
+  const metinRengi = !sonlu ? 'text-k1-t2' : fiyat ? YON_METIN[yon] : 'text-k1-ink';
 
   return (
-    <div className="flex items-center gap-3 py-2" role="group" aria-label={erisim}>
+    <div className="flex items-center gap-3 py-2" role="group" aria-label={cubukErisilebilirMetin(ad, deger, tur)}>
       <span className="w-[38%] shrink-0 truncate text-[15px] text-k1-ink" aria-hidden>
         {ad}
       </span>
@@ -36,7 +37,7 @@ export function CubukSatir({
         {oran > 0 && <span className={`absolute inset-y-0 left-0 rounded-full ${dolum}`} style={{ width: `${Math.max(oran * 100, 3)}%` }} />}
       </span>
       <span className={`w-[64px] shrink-0 text-right font-k1-rakam text-[15px] font-semibold tabular-nums ${metinRengi}`} aria-hidden>
-        {metin}
+        {cubukMetni(deger, tur)}
       </span>
     </div>
   );

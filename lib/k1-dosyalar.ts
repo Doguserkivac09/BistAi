@@ -22,6 +22,7 @@ export const K1_DOSYALAR: readonly string[] = [
   'components/new/k1/SayfaBasligi.tsx',
   'components/new/k1/SekmeCubugu.tsx',
   'components/new/k1/Sparkline.tsx',
+  'components/new/k1/yon-renk.ts',
 ]
 
 /** Eski renk adları (tailwind.config.js) — sınıf önekiyle birlikte aranır. */

@@ -6,7 +6,7 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { cubukErisilebilirMetin, degisimMetni, degisimYonu } from '../k1-bicim'
+import { cubukErisilebilirMetin, cubukMetni, degisimMetni, degisimYonu, payMetni, sayiMetni } from '../k1-bicim'
 
 describe('degisimMetni (Degisim bileşeni)', () => {
   it('kabul 3 örnekleri', () => {
@@ -34,10 +34,36 @@ describe('degisimYonu', () => {
   })
 })
 
-describe('cubukErisilebilirMetin (CubukSatir)', () => {
-  it('değeri işaretiyle okur', () => {
-    assert.equal(cubukErisilebilirMetin('Bankacılık', 4.8), 'Bankacılık: +4,8%')
-    assert.equal(cubukErisilebilirMetin('Perakende', -0.4), 'Perakende: -0,4%')
-    assert.equal(cubukErisilebilirMetin('Enerji', null), 'Enerji: veri yok')
+describe('CubukSatir metinleri', () => {
+  it('fiyat ve nötr: değer işaretiyle', () => {
+    for (const tur of ['fiyat', 'notr'] as const) {
+      assert.equal(cubukMetni(4.8, tur), '+4,8%')
+      assert.equal(cubukMetni(-0.4, tur), '-0,4%')
+    }
+  })
+  it('pay: "%34", negatifte işaret önde ("-%3", "%-3" değil)', () => {
+    assert.equal(cubukMetni(34.4, 'pay'), '%34')
+    assert.equal(cubukMetni(-3, 'pay'), '-%3')
+    assert.equal(payMetni(0), '%0')
+    assert.equal(payMetni(null), '—')
+  })
+  it('eksik → "veri yok"', () => {
+    assert.equal(cubukMetni(null, 'fiyat'), 'veri yok')
+    assert.equal(cubukMetni(Number.NaN, 'pay'), 'veri yok')
+  })
+  it('erişilebilir metin değeri işaretiyle okur', () => {
+    assert.equal(cubukErisilebilirMetin('Bankacılık', 4.8, 'fiyat'), 'Bankacılık: +4,8%')
+    assert.equal(cubukErisilebilirMetin('Perakende', -0.4, 'notr'), 'Perakende: -0,4%')
+    assert.equal(cubukErisilebilirMetin('Hisse', -3, 'pay'), 'Hisse: -%3')
+    assert.equal(cubukErisilebilirMetin('Enerji', null, 'fiyat'), 'Enerji: veri yok')
+  })
+})
+
+describe('sayiMetni', () => {
+  it('Türkçe biçim; sonlu olmayan → "—"', () => {
+    assert.equal(sayiMetni(11098), '11.098')
+    assert.equal(sayiMetni(51.44, 2), '51,44')
+    assert.equal(sayiMetni(Number.NaN), '—')
+    assert.equal(sayiMetni(Number.POSITIVE_INFINITY, 2), '—')
   })
 })

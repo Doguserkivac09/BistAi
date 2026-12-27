@@ -1,11 +1,12 @@
 import { alanYolu, sparkYolu } from '@/lib/grafik/yol';
+import type { DegisimYonu } from '@/lib/k1-bicim';
+import { YON_RENK } from './yon-renk';
 
 /**
  * Alan grafiği: çizgi + %7 dolgu (koyu temada %12). Altında kaynak ve son veri zamanı yazar
  * (İ2); seans içinde "gecikmeli" eklenir. Tazelik metni çağıranın veri zamanından türetilir,
  * sabit yazılmaz. Etkileşimli grafik gerekiyorsa `InteractiveChart.tsx` (Hisse) kullanılır.
  */
-const RENK = { artis: 'text-k1-up', dusus: 'text-k1-down', notr: 'text-k1-t2' } as const;
 const GENISLIK = 600;
 
 export function AlanGrafik({
@@ -20,7 +21,7 @@ export function AlanGrafik({
   degerler: readonly number[];
   yukseklik?: number;
   /** Yalnız fiyat serisinde yön rengi; diğerleri `notr`. */
-  yon?: keyof typeof RENK;
+  yon?: DegisimYonu;
   /** Ör. "Yahoo Finance". */
   kaynak: string;
   /** Son verinin zamanı, ör. "22 Ara 18:10"; bilinmiyorsa `null` → "son veri zamanı bilinmiyor". */
@@ -46,7 +47,7 @@ export function AlanGrafik({
         <svg
           viewBox={`0 0 ${GENISLIK} ${yukseklik}`}
           preserveAspectRatio="none"
-          className={`block w-full ${RENK[yon]}`}
+          className={`block w-full ${YON_RENK[yon]}`}
           style={{ height: yukseklik }}
           role="img"
           aria-label={etiket}

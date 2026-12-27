@@ -26,12 +26,32 @@ export function degisimYonu(v: number | null | undefined, birim: DegisimBirimi =
   return r > 0 ? 'artis' : r < 0 ? 'dusus' : 'notr'
 }
 
-/** CubukSatir erişilebilir metni: "Bankacılık: +4,8%"; eksik → "Enerji: veri yok" (İ3). */
-export function cubukErisilebilirMetin(ad: string, v: number | null | undefined, birim: DegisimBirimi = '%'): string {
-  return `${ad}: ${sonlu(v) ? degisimMetni(v, birim) : 'veri yok'}`
+/**
+ * CubukSatir türü (zorunlu): `fiyat` gerçekleşmiş fiyat değişimi (yön rengi); `notr` işaretli
+ * ama renksiz değer (skor, sektör gücü… — mavi dolum); `pay` dağılım payı (mavi, "%34").
+ */
+export type CubukTuru = 'fiyat' | 'notr' | 'pay'
+
+/** Pay metni: `34.4` → "%34", `-3` → "-%3" (işaret önde); eksik → "—". */
+export function payMetni(v: number | null | undefined): string {
+  if (!sonlu(v)) return '—'
+  const r = Math.round(v)
+  return `${r < 0 ? '-' : ''}%${sayiMetni(Math.abs(r), 0)}`
 }
 
-/** Türkçe sayı: `11098` → "11.098", `51.44, 2` → "51,44". */
+/** CubukSatir'ın görünen değer metni; eksik → "veri yok" (İ3). */
+export function cubukMetni(v: number | null | undefined, tur: CubukTuru): string {
+  if (!sonlu(v)) return 'veri yok'
+  return tur === 'pay' ? payMetni(v) : degisimMetni(v)
+}
+
+/** CubukSatir erişilebilir metni: "Bankacılık: +4,8%", "Hisse: -%3", "Enerji: veri yok". */
+export function cubukErisilebilirMetin(ad: string, v: number | null | undefined, tur: CubukTuru): string {
+  return `${ad}: ${cubukMetni(v, tur)}`
+}
+
+/** Türkçe sayı: `11098` → "11.098", `51.44, 2` → "51,44"; sonlu değilse "—". */
 export function sayiMetni(v: number, ondalik = 0): string {
+  if (!Number.isFinite(v)) return '—'
   return v.toLocaleString('tr-TR', { minimumFractionDigits: ondalik, maximumFractionDigits: ondalik })
 }

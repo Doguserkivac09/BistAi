@@ -166,6 +166,21 @@ describe('K1 dosyaları yalnız yeni token kullanır (kabul 2)', () => {
     const kullanan = K1_DOSYALAR.filter((d) => readFileSync(d, 'utf8').includes('font-k1-serif'))
     assert.deepEqual(kullanan.sort(), izinli)
   })
+  it('yön→renk eşlemesi tek kaynakta (k1/yon-renk.ts); bileşenler kendi eşlemesini tutmaz', () => {
+    for (const ad of ['Sparkline', 'AlanGrafik', 'Degisim', 'CubukSatir', 'SatirListe']) {
+      const k = readFileSync(`components/new/k1/${ad}.tsx`, 'utf8')
+      if (ad !== 'SatirListe') assert.ok(k.includes("from './yon-renk'"), ad) // SatirListe rengi Degisim/Sparkline'a bırakır
+      assert.ok(!/text-k1-(up|down)(-metin)?\b|bg-k1-(up|down)\b/.test(k), `${ad} renk sınıfını doğrudan yazıyor`)
+    }
+  })
+  it('renk varsayılan değil: `renkli` varsayılanı true olamaz; CubukSatir `tur` zorunlu', () => {
+    for (const ad of ['Degisim', 'SatirListe', 'BuyukRakam']) {
+      const k = readFileSync(`components/new/k1/${ad}.tsx`, 'utf8')
+      assert.ok(!/renkli\s*=\s*true/.test(k), ad)
+    }
+    const c = readFileSync('components/new/k1/CubukSatir.tsx', 'utf8')
+    assert.ok(/tur: CubukTuru;/.test(c) && !/tur\s*=\s*'/.test(c))
+  })
   it('yasak kalıplar örnekleri yakalar, k1 adlarını yakalamaz', () => {
     const yakala = (s: string) => K1_YASAK_KALIPLAR.some((k) => k.test(s))
     for (const s of ['text-up', 'bg-panel', 'border-hairline', 'text-t2', 'bg-down/15', '#16a35b', 'ie-glass', 'font-mono', 'text-ink']) {

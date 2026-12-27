@@ -10,7 +10,7 @@ export function BuyukRakam({
   deger,
   degisim,
   birim = '%',
-  renkli = true,
+  renkli,
   aciklama,
 }: {
   /** Üst satır, ör. "BIST 100". */
@@ -19,8 +19,8 @@ export function BuyukRakam({
   deger: string | null;
   degisim?: number | null;
   birim?: DegisimBirimi;
-  /** Gerçekleşmiş fiyat değişimi değilse `false` (kullanıcı kararı 1). */
-  renkli?: boolean;
+  /** Zorunlu: yalnız gerçekleşmiş fiyat değişiminde `true` (kullanıcı kararı 1). */
+  renkli: boolean;
   /** Rakamın ne olduğunu söyleyen düz yazı, ör. "Endeks puanı, gün sonu". */
   aciklama?: string;
 }) {
