@@ -148,7 +148,7 @@ bölünür ve kayıt tarihleri sabittir; "tam hizalı" iddiası yapılmaz. Kural
   sabah 09:00; ikisi aynı anın fiyatı değildir. BIST tatilinde ve hafta sonundan sonra değişimin bir kısmı yalnız kurdan gelir."*
 - **ABD 10Y değişimi baz puan** (`(son − önceki) × 100`, "+15 bp"), yüzde değil (D9 birim). Diğerleri %. `us10y` değeri 0–20
   dışıysa (^TNX ölçek kayması) satır değeri yerine "veri hatası şüphesi", değişim gösterilmez (test).
-- Değişim rakamları **nötr renk** (+/− işaretiyle; yeşil/kırmızı yok).
+- Değişim rakamları **nötr renk** (+/− işaretiyle; yeşil/kırmızı yok). _Not (2026-12-27): K1 kullanıcı kararıyla yerini aldı — gerçekleşmiş fiyat değişimi yeşil/kırmızı + işaret; bkz. `2026-12-27-tasarim-k1.md` "Kullanıcı kararları"._
 - Göstergenin boş olmayan kaydı 21'den azsa "20 kayıt önceye göre" sütunu "yetersiz kayıt (n)"; hiç kayıt → "veri yok", 0 değil.
 - Veri yükü: `/api/macro?history=true&days=40` tek çağrı. `MacroHistRow` tipine `dxy`, `us10y`, `vix` eklenir (D3; uç zaten seçiyor,
   `route.ts:89`). **Emtia 20 gün süzmesi (D3):** saf `sonGunler(satirlar, 20, simdi)` (`lib/piyasa/buyuk-resim.ts`); çapa sunucuyla
