@@ -1,4 +1,4 @@
-import { defineConfig, devices } from '@playwright/test';
+import { defineConfig, devices, type Project } from '@playwright/test';
 
 /**
  * K1 görsel kıyas modu (docs/specs/2026-12-27-tasarim-k1.md kabul 1, 8). `K1_GORSEL=1` iken
@@ -8,6 +8,20 @@ import { defineConfig, devices } from '@playwright/test';
  */
 const K1_GORSEL = process.env.K1_GORSEL === '1';
 const K1_GORSEL_SPEC = /k1-gorsel\.spec\.ts/;
+const K1_GORSEL_PROJESI: Project = {
+  name: 'k1-gorsel',
+  testMatch: K1_GORSEL_SPEC,
+  snapshotPathTemplate: '{testDir}/k1-gorsel-referans/{arg}{ext}',
+  retries: 0,
+  use: {
+    ...devices['Desktop Chrome'],
+    locale: 'tr-TR',
+    timezoneId: 'Europe/Istanbul',
+    colorScheme: 'light',
+    video: 'off',
+    trace: 'off',
+  },
+};
 
 /**
  * BistAI E2E Test Konfigürasyonu
@@ -89,21 +103,9 @@ export default defineConfig({
 
     // K1 görsel kıyas — 390 ve 1440×900, açık + koyu (genişlikler spec dosyasında
     // `test.use` ile). Referanslar e2e/k1-gorsel-referans/ (platform son eki yok: hep
-    // aynı ortamda — yerel Linux Chromium — üretilip kıyaslanır).
-    {
-      name: 'k1-gorsel',
-      testMatch: K1_GORSEL_SPEC,
-      snapshotPathTemplate: '{testDir}/k1-gorsel-referans/{arg}{ext}',
-      retries: 0,
-      use: {
-        ...devices['Desktop Chrome'],
-        locale: 'tr-TR',
-        timezoneId: 'Europe/Istanbul',
-        colorScheme: 'light',
-        video: 'off',
-        trace: 'off',
-      },
-    },
+    // aynı ortamda — yerel Linux Chromium — üretilip kıyaslanır). Proje yalnız
+    // K1_GORSEL=1 iken listede (sahte Auth'a bağlı derleme olmadan anlamsız).
+    ...(K1_GORSEL ? [K1_GORSEL_PROJESI] : []),
   ],
 
   // Next.js dev server'ı otomatik başlat (local test için)
@@ -118,7 +120,8 @@ export default defineConfig({
         {
           command: 'npx next start -p 3100',
           url: 'http://localhost:3100/giris',
-          reuseExistingServer: true,
+          // Eski derlemeyi sunan artık bir sunucu yeniden kullanılmasın (port doluysa hata ver).
+          reuseExistingServer: false,
           timeout: 120_000,
         },
       ]
