@@ -34,7 +34,7 @@ export interface PiyasaOzetGirdisi {
   usdtry: number | null
   brent: number | null
   /**
-   * Dolar/Brent kaydının zamanı (ör. "09:00" ya da "22 Ara 09:00"). Endeksle aynı anda
+   * Dolar/Brent kaydının zamanı (ör. "22 Ara 09:47"; `macro_snapshots.created_at`). Endeksle aynı anda
    * ölçülmediği için cümlede belirtilir; bilinmiyorsa (`null`) Dolar/Brent cümleye girmez.
    */
   kurZamani: string | null
@@ -100,7 +100,7 @@ function piyasalarCumlesi(g: PiyasaOzetGirdisi): string | null {
   return parcalar.length > 0 ? `${parcalar.join(', ')} (son kayıt ${g.kurZamani}).` : null
 }
 
-/** Örnek: "BIST 100, 22 Ara işlem gününü 11.098 seviyesinde, %0,8 artışla kapattı. Dolar 51,44 TL, Brent 88,8 dolar (son kayıt 09:00)." */
+/** Örnek: "BIST 100, 22 Ara işlem gününü 11.098 seviyesinde, %0,8 artışla kapattı. Dolar 51,44 TL, Brent 88,8 dolar (son kayıt 22 Ara 09:47)." */
 export function piyasaOzetCumlesi(g: PiyasaOzetGirdisi): string {
   return [endeksCumlesi(g), piyasalarCumlesi(g)].filter((x): x is string => !!x).join(' ')
 }

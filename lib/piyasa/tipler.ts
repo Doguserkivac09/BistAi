@@ -6,11 +6,14 @@
 /** Her uç/şerit kendi durumunu taşır; hata ≠ boş (hata "alınamadı", boş "veri yok"). */
 export type SeritDurumu = 'yukleniyor' | 'hata' | 'hazir'
 
+export interface TurkiyeGostergesi { value: number; source?: string | null; updatedAt?: string | null }
+
 export interface Quote { price: number; changePercent: number; name: string }
 
 export interface MacroResp {
   indicators?: Partial<Record<'usdtry' | 'gold' | 'brent' | 'vix' | 'dxy' | 'us10y' | 'silver' | 'eem' | 'bist100', Quote | null>>
-  turkey?: { policyRate: { value: number } | null; cds5y: { value: number } | null; inflation: { value: number } | null; bond10y: { value: number } | null }
+  /** `lib/turkey-macro.ts` `TurkeyIndicator`'ın okunan kısmı (`source`, `updatedAt` yanıtta zaten var). */
+  turkey?: Partial<Record<'policyRate' | 'cds5y' | 'inflation' | 'bond10y', TurkiyeGostergesi | null>>
   /** Hesap anı — sunucu önbelleğinden gelse de bu an gösterilir. */
   fetchedAt?: string
 }

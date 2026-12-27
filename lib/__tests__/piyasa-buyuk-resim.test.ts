@@ -14,7 +14,7 @@ import { OLAY_TURLERI, olayTuru, konular, type OlayTuru } from '../dunya-gundemi
 import { KATALOG_SURUMU, VARLIK_SOZLUGU, basliktakiGruplar } from '../dunya-gundemi/varlik-sozlugu'
 import { GRUP_KART, KONU_ADI, kartIcinHaberler, konuBaglantisi, kartaBagliGruplar } from '../dunya-gundemi/konu-kart'
 import { okumaYaniti, type ResmiAciklama } from '../dunya-gundemi/okuma'
-import { ResmiAciklamalar } from '../../components/new/dunya/ResmiAciklamalar'
+import { konuRozetleri } from '../../components/new/dunya/KonuRozetleri'
 import { IlgiliResmiHaber } from '../../components/new/piyasa/IlgiliResmiHaber'
 
 ;(globalThis as { React?: typeof React }).React = React
@@ -199,7 +199,7 @@ describe('Emtia kartında ilgili resmi haber (kabul 5)', () => {
 
 describe('Dünya kartında nötr konu rozeti', () => {
   it('"Konu: Petrol" rozeti, Emtia sekmesine bağlantı; bağlantısız grup düz metin', () => {
-    const html = renderToStaticMarkup(createElement(ResmiAciklamalar, { veriVar: true, liste: [ra('1', 'ABD EIA', 'Diesel', 1, ['petrol', 'gazze'])] }))
+    const html = renderToStaticMarkup(createElement(React.Fragment, null, konuRozetleri(ra('1', 'ABD EIA', 'Diesel', 1, ['petrol', 'gazze']))))
     const t = metin(html)
     assert.match(t, /Konu: Petrol/)
     assert.match(t, /Konu: Gazze/)
@@ -207,8 +207,7 @@ describe('Dünya kartında nötr konu rozeti', () => {
     assert.ok(!/href="[^"]*"[^>]*>Konu: Gazze/.test(html))
   })
   it('denetim türü rozet almaz', () => {
-    const t = metin(renderToStaticMarkup(createElement(ResmiAciklamalar, { veriVar: true, liste: [ra('1', 'Fed', 'X', 1, ['fed'], 'denetim')] })))
-    assert.ok(!t.includes('Konu:'))
+    assert.equal(konuRozetleri(ra('1', 'Fed', 'X', 1, ['fed'], 'denetim')), null)
   })
   it('rozet metninde yön/etki kelimesi yok', () => {
     for (const ad of Object.values(KONU_ADI)) {
@@ -230,7 +229,8 @@ describe('PiyasaScreen D-5 metinleri (kabul 6–7)', () => {
     const dosyalar = [
       kaynak,
       readFileSync(join(KOK, 'components', 'new', 'piyasa', 'IlgiliResmiHaber.tsx'), 'utf8'),
-      readFileSync(join(KOK, 'components', 'new', 'dunya', 'ResmiAciklamalar.tsx'), 'utf8'),
+      readFileSync(join(KOK, 'components', 'new', 'dunya', 'KonuRozetleri.tsx'), 'utf8'),
+      readFileSync(join(KOK, 'components', 'new', 'dunya', 'DunyaListeleri.tsx'), 'utf8'),
     ]
     for (const d of dosyalar) assert.ok(!/(iyi etki|kötü etki|olumlu etki|olumsuz etki)/i.test(d))
   })

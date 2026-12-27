@@ -1,6 +1,6 @@
 /**
  * Piyasa › Büyük resim "Varlıklar" şeridinin hesabı (spec docs/specs/2026-12-22-piyasa-buyuk-resim.md Faz 1b, B2(a)).
- * Kaynak: `macro_snapshots` günlük kaydı (`/api/macro?history=true`). Kayıt 09:00 TSİ'de alınır; BIST 100, ABD 10Y ve
+ * Kaynak: `macro_snapshots` günlük kaydı (`/api/macro?history=true`). Kayıt her iş günü sabah alınır (cron 06:00 UTC, gerçek yazım ≈ 06:47 UTC); BIST 100, ABD 10Y ve
  * VIX o anda önceki kapanış, Brent/altın/DXY/USD-TRY kayıt anındaki işlem fiyatıdır — "aynı anın fiyatı" iddia edilmez.
  *
  * Kurallar: "önceki" ve "20 kayıt önce" her gösterge için KENDİ boş olmayan kayıtlarında sayılır (D4); XU100 USD bazlı
@@ -91,7 +91,11 @@ export function ilkSonYuzde(seri: readonly number[]): number | null {
 /** ^TNX ölçek kaymasına karşı: ABD 10Y faizi 0–20 aralığında değilse değer şüphelidir. */
 export const us10yGecerli = (v: number) => v >= 0 && v <= 20
 
-/** `cron/macro` kayıt saati (`vercel.json` "0 6 * * 1-5": 06:00 UTC = 09:00 TSİ, yalnız hafta içi). */
+/**
+ * `cron/macro` kayıt saati (`vercel.json` "0 6 * * 1-5": 06:00 UTC = 09:00 TSİ, yalnız hafta içi). Gerçek yazım anı
+ * daha geç: canlı `created_at` her gün ≈ 06:47 UTC (2026-12 SELECT). Bayat kapısı için yeterli: pay 3 saat
+ * (`KAYIT_PAYI_SAAT`) bu gecikmeyi kapsar. Ekranda saat buradan değil `created_at`'ten yazılır.
+ */
 const KAYIT_SAATI_UTC = 6
 /**
  * Kayıt anından sonra bu kadar saat geçmeden o günün kaydı "gelmedi" sayılmaz: cron kayması (~1 sa) + geçmiş yanıtının

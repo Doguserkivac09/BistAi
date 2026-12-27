@@ -1,5 +1,5 @@
 import type { ResmiAciklama } from '@/lib/dunya-gundemi/okuma';
-import { KONU_NOTU, konuAdi, konuBaglantisi } from '@/lib/dunya-gundemi/konu-kart';
+import { konuAdi, konuBaglantisi } from '@/lib/dunya-gundemi/konu-kart';
 import { KonuEtiketi } from '@/components/new/k1/KonuEtiketi';
 
 /**
@@ -19,16 +19,4 @@ export function konuRozetleri(r: ResmiAciklama): React.ReactNode {
       </KonuEtiketi>
     );
   });
-}
-
-/** `DunyaListeleri`'nde not liste başında bir kez yazılır (`notlu={false}`). */
-export function KonuRozetleri({ r, notlu = true }: { r: ResmiAciklama; notlu?: boolean }) {
-  const rozetler = konuRozetleri(r);
-  if (!rozetler) return null;
-  return (
-    <>
-      <span className="mt-1 flex flex-wrap gap-1.5">{rozetler}</span>
-      {notlu && <span className="mt-0.5 block text-[12px] text-k1-t2">{KONU_NOTU}</span>}
-    </>
-  );
 }

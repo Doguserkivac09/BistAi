@@ -186,7 +186,7 @@ function islemGunuMu(gun: string): boolean {
   return g !== 0 && g !== 6 && !trTatilMi(gun);
 }
 /** `gun`'den önceki ilk işlem günü (hafta sonu ve tatil atlanır). */
-function oncekiIslemGunu(gun: string): string {
+export function oncekiIslemGunu(gun: string): string {
   let g = gunEkle(gun, -1);
   for (let i = 0; i < 20 && !islemGunuMu(g); i++) g = gunEkle(g, -1);
   return g;

@@ -164,9 +164,10 @@ describe('6: Varlıklar son kaydın yaşı ve bayat işareti', () => {
   it('şerit başlığında yaş ve bayat işareti görünür', () => {
     const satirlar = [kayit('2026-12-17'), kayit('2026-12-18')]
     const bayat = render(createElement(VarliklarSeridi, { durum: 'hazir', satirlar, simdi: t('2026-12-22T09:00:00Z') }))
-    assert.match(bayat, /son kayıt 18 Ara 09:00 TSİ \(4 gün önce · bayat: beklenen günlük kayıt gelmedi\)/)
+    // Faz 1c denetçi düzeltmesi 5: sabit "09:00 TSİ" kalktı; created_at yoksa saatsiz ifade.
+    assert.match(bayat, /son kayıt 18 Ara, günlük sabah kaydı \(4 gün önce · bayat: beklenen günlük kayıt gelmedi\)/)
     const taze = render(createElement(VarliklarSeridi, { durum: 'hazir', satirlar, simdi: t('2026-12-18T07:00:00Z') }))
-    assert.match(taze, /son kayıt 18 Ara 09:00 TSİ \(1 sa önce\)/)
+    assert.match(taze, /son kayıt 18 Ara, günlük sabah kaydı \(1 sa önce\)/)
     assert.ok(!taze.includes('bayat'))
   })
 })
@@ -176,6 +177,6 @@ describe('7: KonuRozetleri kendi dosyasında', () => {
     const k = oku('components/new/dunya/DunyaListeleri.tsx')
     assert.ok(k.includes("from './KonuRozetleri'"))
     assert.ok(!k.includes("from './ResmiAciklamalar'"))
-    assert.ok(oku('components/new/dunya/KonuRozetleri.tsx').includes('export function KonuRozetleri'))
+    assert.ok(oku('components/new/dunya/KonuRozetleri.tsx').includes('export function konuRozetleri'))
   })
 })

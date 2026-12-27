@@ -11,6 +11,7 @@
 
 import { fetchAllMacroQuotes, type MacroSnapshot as YahooMacroSnapshot } from '@/lib/macro-data';
 import { fetchAllTurkeyMacro, type TurkeyMacroData } from '@/lib/turkey-macro';
+import { YEDEK_KAYNAK } from '@/lib/piyasa/turkiye-gosterge';
 import { fetchAllFredData, type FredSnapshot } from '@/lib/fred';
 import { calculateMacroScore, calculateUSEconomyHealth, type MacroScoreResult } from '@/lib/macro-score';
 import { calculateRiskScore, type RiskScoreResult } from '@/lib/risk-engine';
@@ -137,8 +138,7 @@ export async function getRiskScore(): Promise<RiskScoreResult> {
 // Cron ve sicil yolları (viop-scan, apex, ai-portfolio, firsatlar, alerts, simulasyon...) `getMacroFull`
 // ile önbelleksiz kalır (point-in-time). Spec: docs/specs/2026-12-22-sunucu-onbellegi.md
 
-/** Hesaplanan ama ekranda tahmin/sabit değer yerine geçen kaynaklar (`createFallbackIndicator`). */
-const YEDEK_KAYNAK = /hardcoded|error-fallback|^proxy-estimate$/;
+// Ekranda tahmin/sabit değer yerine geçen kaynaklar: `YEDEK_KAYNAK` (lib/piyasa/turkiye-gosterge.ts, tek kaynak).
 
 /**
  * Bundle'da kısmi ya da yedek değer var mı: bir kaynak tümden düştüyse veya bir TR göstergesi sabit

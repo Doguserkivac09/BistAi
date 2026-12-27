@@ -71,7 +71,7 @@ export function GundemSekmesi({ haberler, kap, yukleniyor }: { haberler: HaberIt
           <ul>
             {filteredFeed.slice(0, 30).map((item, i) => (
               <li key={i}>
-                <GozlemMaddesi etiket={TUR_ETIKETI[item.type]} baslik={item.title} meta={[item.source, item.time]} />
+                <GozlemMaddesi etiket={TUR_ETIKETI[item.type]} baslik={`“${item.title}”`} meta={[item.source, item.time]} />
               </li>
             ))}
           </ul>

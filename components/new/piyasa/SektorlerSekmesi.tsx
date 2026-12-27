@@ -15,7 +15,6 @@ import { Satir, SatirListe } from '@/components/new/k1/SatirListe';
  * Renk (kullanıcı kararı 1): sektör rakamları, güç skoru ve özet etiketleri nötr; yalnız tek hisselerin günlük
  * fiyat değişimi ("Öne çıkanlar") yön rengi alır, işaret her zaman yazılır.
  */
-const fmtPct = (v: number | null | undefined) => degisimMetni(v);
 
 /** Güç skoru: ortadan iki yana nötr mavi çubuk (skor bir fiyat değişimi değil, yön rengi almaz). */
 function DivergingBar({ v }: { v: number }) {
@@ -42,7 +41,7 @@ export function SektorlerSekmesi({ sektorDurumu, sektorler, asOf, moversDurumu, 
   const worstSector = sortedSectors.length > 1 ? sortedSectors[sortedSectors.length - 1]! : null;
   // Sektör fiyat ivmesi (D-5): FİYAT ölçüsü; sektöre giren/çıkan para ölçülmedi, ekranda öyle yazılır.
   const flow = sektorler.length > 0 ? sektorIvmesi(sektorler) : null;
-  const names = (arr: { s: Sector }[], n: number) => arr.slice(0, n).map((x) => `${x.s.shortName} ${fmtPct(x.s.perf20d)}`).join(' · ');
+  const names = (arr: { s: Sector }[], n: number) => arr.slice(0, n).map((x) => `${x.s.shortName} ${degisimMetni(x.s.perf20d)}`).join(' · ');
   const lider = bestSector?.topPerformers?.[0];
   // Sektör özeti — fiyat hareketinin etiketli betimlemesi (hüküm/yön yok).
   const sectorComment = flow && bestSector ? {
@@ -56,7 +55,7 @@ export function SektorlerSekmesi({ sektorDurumu, sektorler, asOf, moversDurumu, 
         ? { label: '20 günde düşen sektörler', text: names(flow.dusen, 2) }
         : null,
       lider
-        ? { label: 'Lider sektörü taşıyan hisse', text: `${bestSector.shortName}: ${lider.symbol} ${fmtPct(lider.perf20d)}` }
+        ? { label: 'Güç skoru en yüksek sektörde 20 günde en çok yükselen', text: `${bestSector.shortName}: ${lider.symbol} ${degisimMetni(lider.perf20d)}` }
         : null,
     ].filter((x): x is { label: string; text: string } => x !== null),
     sonuc: 'Bu özet yalnız fiyat hareketini betimler; sektörlere giren ya da çıkan para ölçülmedi.',
@@ -66,8 +65,8 @@ export function SektorlerSekmesi({ sektorDurumu, sektorler, asOf, moversDurumu, 
   return (
     <div>
       <OzetIzgara className="mt-6">
-        <OzetKutucuk etiket="Güç skoru en yüksek" deger={bestSector?.shortName ?? '—'} alt={bestSector ? `${fmtPct(bestSector.perf20d)} · 20G` : undefined} />
-        <OzetKutucuk etiket="Güç skoru en düşük" deger={worstSector?.shortName ?? '—'} alt={worstSector ? `${fmtPct(worstSector.perf20d)} · 20G` : undefined} />
+        <OzetKutucuk etiket="Güç skoru en yüksek" deger={bestSector?.shortName ?? '—'} alt={bestSector ? `${degisimMetni(bestSector.perf20d)} · 20G` : undefined} />
+        <OzetKutucuk etiket="Güç skoru en düşük" deger={worstSector?.shortName ?? '—'} alt={worstSector ? `${degisimMetni(worstSector.perf20d)} · 20G` : undefined} />
         <OzetKutucuk
           etiket="20 gün fiyat ivmesi"
           deger={flow ? `${flow.hizlanan.length} hızlanan · ${flow.dusen.length} düşen` : '—'}
@@ -89,7 +88,7 @@ export function SektorlerSekmesi({ sektorDurumu, sektorler, asOf, moversDurumu, 
         <div>
           {/* Sütun başlıkları — hangi sayının ne olduğu satırın üstünde okunsun */}
           <div className="flex items-center gap-3 border-b border-k1-cizgi pb-2 pt-1 text-[13px] text-k1-t2">
-            <span className="w-[112px] shrink-0">Sektör · lider hisse</span>
+            <span className="w-[112px] shrink-0">Sektör · 20 günde en çok yükselen</span>
             <span className="w-[56px] shrink-0 text-right">20 gün</span>
             <span className="hidden w-[56px] shrink-0 text-right sm:block">60 gün</span>
             <span className="min-w-0 flex-1 pl-2">Güç skoru</span>
@@ -102,8 +101,8 @@ export function SektorlerSekmesi({ sektorDurumu, sektorler, asOf, moversDurumu, 
                     <span className="block truncate text-[15px] font-semibold text-k1-ink">{s.shortName}</span>
                     <span className="block truncate text-[13px] text-k1-t2">{s.topPerformers?.[0]?.symbol ?? '—'}</span>
                   </span>
-                  <span className="w-[56px] shrink-0 text-right font-k1-rakam text-[14px] tabular-nums text-k1-ink">{fmtPct(s.perf20d)}</span>
-                  <span className="hidden w-[56px] shrink-0 text-right font-k1-rakam text-[14px] tabular-nums text-k1-ink sm:block">{altmisVerisiVar(s.perf60d) ? fmtPct(s.perf60d) : '—'}</span>
+                  <span className="w-[56px] shrink-0 text-right font-k1-rakam text-[14px] tabular-nums text-k1-ink">{degisimMetni(s.perf20d)}</span>
+                  <span className="hidden w-[56px] shrink-0 text-right font-k1-rakam text-[14px] tabular-nums text-k1-ink sm:block">{altmisVerisiVar(s.perf60d) ? degisimMetni(s.perf60d) : '—'}</span>
                   <div className="min-w-0 flex-1 pl-2"><DivergingBar v={s.compositeScore} /></div>
                 </Link>
               </li>
@@ -115,7 +114,7 @@ export function SektorlerSekmesi({ sektorDurumu, sektorler, asOf, moversDurumu, 
         <strong className="font-semibold text-k1-govde">20 / 60 gün</strong>: sektörün o dönemdeki ortalama getirisi.
         <strong className="font-semibold text-k1-govde"> Güç skoru</strong>: 20/60 günlük fiyat momentumu ile sektörün makro
         duyarlılığından üretilen −100…+100 arası bileşik puan; liste bu skora göre sıralı. Makro duyarlılık bileşeni
-        elle atanmış varsayım, ölçülmedi. Satıra tıkla → sektör detayı.
+        elle atanmış varsayım, ölçülmedi. Alt satırdaki hisse: sektörün temsilci hisseleri içinde 20 günlük getirisi en yüksek olan. Satıra tıkla → sektör detayı.
       </p>
 
       {bestSector && (
@@ -141,7 +140,7 @@ export function SektorlerSekmesi({ sektorDurumu, sektorler, asOf, moversDurumu, 
                     <Link href={`/sektorler/${s.sectorId}`} className="flex items-center justify-between gap-3 py-2.5 hover:bg-k1-fill">
                       <span className="truncate text-[15px] font-semibold text-k1-ink">{s.shortName}</span>
                       <span className="shrink-0 font-k1-rakam text-[14px] tabular-nums text-k1-ink">
-                        {fmtPct(s.perf20d)} <span className="text-k1-t2">· hızlanma +{sayiMetni(ivme, 1)}p</span>
+                        {degisimMetni(s.perf20d)} <span className="text-k1-t2">· hızlanma +{sayiMetni(ivme, 1)}p</span>
                       </span>
                     </Link>
                   </li>

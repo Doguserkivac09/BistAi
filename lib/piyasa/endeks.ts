@@ -10,8 +10,9 @@
  */
 import type { OHLCVCandle } from '@/types'
 import type { PiyasaOzetGirdisi } from '@/lib/ozet-cumlesi/piyasa'
-import { kapanisDurumu, sonIslemGunu } from '@/lib/portfoy-ozet'
-import { kisaTarih, type MakroKayit } from '@/lib/piyasa/buyuk-resim'
+import { kapanisDurumu, oncekiIslemGunu, sonIslemGunu } from '@/lib/portfoy-ozet'
+import { ilkSonYuzde, kisaTarih, type MakroKayit } from '@/lib/piyasa/buyuk-resim'
+import { degisimMetni, sayiMetni } from '@/lib/k1-bicim'
 
 export type EndeksAraligi = '1G' | '1H' | '1A' | '3A' | '1Y'
 
@@ -43,20 +44,35 @@ function gecerliGun(s: unknown): s is string {
 
 const sonlu = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
 
-/** Yalnız günlük (tarih metinli), kapanışı sonlu mumlar; tarihe göre sıralı. */
+/**
+ * Yalnız günlük (tarih metinli), kapanışı sonlu mumlar; tarihe göre sıralı. Aynı tarihli mumlar tekilleşir:
+ * girdide sonra gelen tutulur (Yahoo seans içinde son günü ara sıra iki kez verir).
+ */
 function gunlukMumlar(mumlar: readonly OHLCVCandle[]): { tarih: string; kapanis: number }[] {
-  return mumlar
-    .flatMap((m) => (gecerliGun(m.date) && sonlu(m.close) ? [{ tarih: m.date, kapanis: m.close }] : []))
-    .sort((a, b) => a.tarih.localeCompare(b.tarih))
+  const gun = new Map<string, number>()
+  for (const m of mumlar) if (gecerliGun(m.date) && sonlu(m.close)) gun.set(m.date, m.close)
+  return [...gun].map(([tarih, kapanis]) => ({ tarih, kapanis })).sort((a, b) => a.tarih.localeCompare(b.tarih))
 }
 
+/**
+ * `chg` yalnız önceki mum GERÇEKTEN önceki işlem günüyse (tatil takvimi: `oncekiIslemGunu`). Arada bir işlem günü
+ * eksikse değişim birden çok günü kapsar ve "önceki işlem gününe göre" yazılamaz → null (ekranda "—", cümlede yok).
+ */
 export function endeksOzeti(mumlar: readonly OHLCVCandle[]): EndeksOzeti {
   const g = gunlukMumlar(mumlar)
   const son = g[g.length - 1]
   if (!son) return { deger: null, chg: null, asOfDate: null }
   const onceki = g[g.length - 2]
-  const chg = onceki && onceki.kapanis > 0 ? ((son.kapanis - onceki.kapanis) / onceki.kapanis) * 100 : null
+  const ardisik = !!onceki && onceki.tarih === oncekiIslemGunu(son.tarih)
+  const chg = ardisik && onceki.kapanis > 0 ? ((son.kapanis - onceki.kapanis) / onceki.kapanis) * 100 : null
   return { deger: son.kapanis, chg, asOfDate: son.tarih }
+}
+
+/** Grafiğin altındaki ölçek satırı: "1H: +2,7% · en düşük 10.790 · en yüksek 11.098"; 2 değerden azsa null. */
+export function aralikOzeti(degerler: readonly number[], etiket: string): string | null {
+  const v = degerler.filter(sonlu)
+  if (v.length < 2) return null
+  return `${etiket}: ${degisimMetni(ilkSonYuzde(v))} · en düşük ${sayiMetni(Math.min(...v), 0)} · en yüksek ${sayiMetni(Math.max(...v), 0)}`
 }
 
 /** Son mumdan geriye N takvim günü (son gün dahil) içindeki kapanışlar. */
@@ -87,6 +103,12 @@ export function gunIciDilim(mumlar: readonly OHLCVCandle[]): { degerler: number[
   return { degerler: g.filter((m) => TR_GUN.format(new Date(m.ms)) === gun).map((m) => m.kapanis), sonZaman: son.ms }
 }
 
+/** Kaydın GERÇEK yazılma anı (`created_at`), İstanbul saatiyle "22 Ara 09:47"; yoksa ya da bozuksa null. */
+export function kayitAniMetni(r: MakroKayit | null | undefined): string | null {
+  const t = typeof r?.created_at === 'string' ? Date.parse(r.created_at) : Number.NaN
+  return Number.isFinite(t) ? trSaatMetni(t) : null
+}
+
 /** Dolar/Brent: Dolar ya da Brent'i dolu son kaydın değerleri ve GERÇEK kayıt zamanı (`created_at`); yoksa zaman null. */
 export function kayitZamani(gecmis: readonly MakroKayit[]): { usdtry: number | null; brent: number | null; zaman: string | null } {
   const sirali = [...gecmis].sort((a, b) => a.snapshot_date.localeCompare(b.snapshot_date))
@@ -95,8 +117,7 @@ export function kayitZamani(gecmis: readonly MakroKayit[]): { usdtry: number | n
     const usdtry = sonlu(r.usdtry) ? r.usdtry : null
     const brent = sonlu(r.brent) ? r.brent : null
     if (usdtry === null && brent === null) continue
-    const t = typeof r.created_at === 'string' ? Date.parse(r.created_at) : Number.NaN
-    return { usdtry, brent, zaman: Number.isFinite(t) ? trSaatMetni(t) : null }
+    return { usdtry, brent, zaman: kayitAniMetni(r) }
   }
   return { usdtry: null, brent: null, zaman: null }
 }

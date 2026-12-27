@@ -47,7 +47,7 @@ function xu100GunIci() {
 function makroGecmis() {
   return haftaIciGunler('2026-12-22', 29).map((tarih, i) => ({
     snapshot_date: tarih,
-    created_at: `${tarih}T06:03:00Z`,
+    created_at: `${tarih}T06:47:00Z`, // canlıdaki yazım saati (≈ 06:47 UTC, 2026-12 SELECT)
     usdtry: r2(50.2 + i * 0.043),
     brent: r2(84 + 4.7 * Math.sin(i / 4) + i * 0.12),
     gold: r2(4400 - i * 3.1 + 22 * Math.sin(i / 3)),
@@ -70,7 +70,12 @@ const makroGuncel = {
     eem: { price: 44.3, changePercent: -0.2, name: 'EEM' },
     dxy: { price: 100.4, changePercent: 0.1, name: 'DXY' },
   },
-  turkey: { policyRate: { value: 38 }, inflation: { value: 31.2 }, cds5y: { value: 262 }, bond10y: { value: 27.4 } },
+  turkey: {
+    policyRate: { value: 38, source: 'TradingEconomics (scrape)', updatedAt: '2026-12-22T15:50:00Z' },
+    inflation: { value: 31.2, source: 'TradingEconomics (scrape)', updatedAt: '2026-12-22T15:50:00Z' },
+    cds5y: { value: 262, source: 'USD/TRY volatility proxy', updatedAt: '2026-12-22T15:50:00Z' },
+    bond10y: { value: 27.4, source: 'doviz.com (scrape)', updatedAt: '2026-12-22T15:50:00Z' },
+  },
   fetchedAt: '2026-12-22T15:50:00Z',
 };
 
