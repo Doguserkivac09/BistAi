@@ -1,5 +1,5 @@
 {
- "aciklama": "K1 öncesi taban (docs/specs/2026-12-27-tasarim-k1.md kabul 1). Faz 1a ilk commitinden, değişiklik öncesi üretildi; ELLE DEĞİŞTİRİLMEZ.",
+ "aciklama": "K1 öncesi taban (docs/specs/2026-12-27-tasarim-k1.md kabul 1); 829dfee ağacından, değişiklik öncesi üretildi. ELLE DEĞİŞTİRİLMEZ. Yeniden üretim: scripts/k1-taban-uret.ts başındaki komut. Eski ad temizliğinde (envanter) yalnız kaldırılan adların satırları silinir; başka satır eklenmez/değişmez.",
  "root": {
   "--background": "#0a0a0f",
   "--surface": "#12121a",

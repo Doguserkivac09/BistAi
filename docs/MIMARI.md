@@ -45,7 +45,7 @@ doğrulanır; aşağıdaki ilkeler denetçinin ölçütleridir:
 - **Tema:** renkler token sınıflarıyla (`ink`, `onink`, `page`, `panel`, `fill`, `hairline`, `t2-t4`,
   `up`, `down`, `ai`…; açık/koyu CSS değişkeni `app/globals.css`). Kalıcı koyu kart → `bg-surface-dark`.
   Sayılar `font-mono`. **`up`/`down`/`ai` sabit hex kalır** (değişkene çevrilirse `bg-down/15` gibi
-  opaklık sınıfları üretilmez — giriş hata kutusu dahil 15 dosya). K1'e geçmemiş ekranlar bu deseni sürdürür.
+  opaklık sınıfları üretilmez — giriş hata kutusu dahil, opaklık sınıfı kullanan bütün dosyalar bozulur). K1'e geçmemiş ekranlar bu deseni sürdürür.
 - **K1 tasarım dili** (`docs/specs/2026-12-27-tasarim-k1.md`, faz faz): K1'e geçen dosya
   `lib/k1-dosyalar.ts` listesine girer ve **yalnız `k1-*` token'larını** kullanır (`k1-zemin`, `k1-ink`,
   `k1-govde`, `k1-t2`, `k1-cizgi`, `k1-fill`, `k1-iz`, `k1-up`/`k1-up-metin`, `k1-down`/`k1-down-metin`,
