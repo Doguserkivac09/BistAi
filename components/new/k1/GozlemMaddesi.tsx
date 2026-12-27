@@ -43,16 +43,14 @@ export function GozlemMaddesi({
         )
       )}
       <h3>
-        {href && (dis || icYol) ? (
-          dis ? (
-            <a href={href} target="_blank" rel="noopener noreferrer nofollow" className="hover:underline">
-              {baslikEl}
-            </a>
-          ) : (
-            <Link href={icYol ?? '/'} className="hover:underline">
-              {baslikEl}
-            </Link>
-          )
+        {href && dis ? (
+          <a href={href} target="_blank" rel="noopener noreferrer nofollow" className="hover:underline">
+            {baslikEl}
+          </a>
+        ) : icYol ? (
+          <Link href={icYol} className="hover:underline">
+            {baslikEl}
+          </Link>
         ) : (
           baslikEl
         )}

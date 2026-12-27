@@ -16,10 +16,9 @@ import React, { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
 import {
-  aralikOzeti, endeksOzeti, endeksTazeligi, gunIciDilim, gunlukDilim, kayitAniMetni, kayitZamani, piyasaOzetGirdisi, trSaatMetni,
+  aralikOzeti, endeksOzeti, endeksTazeligi, gunIciDilim, gunlukDilim, kayitAniMetni, kayitZamani, piyasaOzetGirdisi, trSaatMetni, endeksOlcekMetni,
 } from '../piyasa/endeks'
 import { GOSTERGE_ETIKETI, turkiyeGostergesi } from '../piyasa/turkiye-gosterge'
-import { endeksOlcekMetni } from '../piyasa/endeks'
 import { piyasaOzetCumlesi } from '../ozet-cumlesi/piyasa'
 import { kapanisDurumu, sonIslemGunu } from '../portfoy-ozet'
 import { ilkSonYuzde, varliklarGorunumu, type MakroKayit } from '../piyasa/buyuk-resim'

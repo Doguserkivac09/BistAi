@@ -114,7 +114,6 @@ export function trSaatMetni(ms: number): string {
   return TR_SAAT.format(new Date(ms))
 }
 
-/** 1G: gün içi mumlardan yalnız son TSİ gününe ait olanlar ve son mumun zamanı (ms). */
 /** Son TR gününün gün içi kapanışları; `gun` o gün (YYYY-MM-DD, Europe/Istanbul). */
 export function gunIciDilim(mumlar: readonly OHLCVCandle[]): { degerler: number[]; sonZaman: number | null; gun: string | null } {
   const g = mumlar
