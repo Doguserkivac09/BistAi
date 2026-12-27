@@ -1,0 +1,50 @@
+import Link from 'next/link';
+import { KonuEtiketi } from './KonuEtiketi';
+
+/**
+ * Gözlem / haber maddesi: konu etiketi, Fraunces 18px başlık, kaynak ve tarih meta satırı.
+ * Serif yalnız burada ve BuyukRakam'da (spec "Tipografi"). Başlık ölçülen olguyu yazar.
+ */
+export function GozlemMaddesi({
+  etiket,
+  baslik,
+  meta,
+  href,
+}: {
+  /** Konu, ör. "THYAO · İşlem hacmi". */
+  etiket?: string;
+  baslik: string;
+  /** Kaynak, tarih, kıyas; " · " ile birleşir. Boş parçalar atlanır. */
+  meta?: readonly (string | null | undefined)[];
+  /** Dış bağlantı ise yeni sekmede açılır. */
+  href?: string;
+}) {
+  const metaMetni = (meta ?? []).filter(Boolean).join(' · ');
+  const dis = !!href && /^https?:\/\//.test(href);
+  const baslikEl = <span className="font-k1-serif text-[18px] leading-[1.35] text-k1-ink">{baslik}</span>;
+  return (
+    <article className="border-b border-k1-cizgi py-4">
+      {etiket && (
+        <div className="mb-1.5">
+          <KonuEtiketi>{etiket}</KonuEtiketi>
+        </div>
+      )}
+      <h3>
+        {href ? (
+          dis ? (
+            <a href={href} target="_blank" rel="noopener noreferrer" className="hover:underline">
+              {baslikEl}
+            </a>
+          ) : (
+            <Link href={href} className="hover:underline">
+              {baslikEl}
+            </Link>
+          )
+        ) : (
+          baslikEl
+        )}
+      </h3>
+      {metaMetni && <p className="mt-1 text-[13px] leading-[1.5] text-k1-t2">{metaMetni}</p>}
+    </article>
+  );
+}

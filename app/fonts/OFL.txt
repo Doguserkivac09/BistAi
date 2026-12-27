@@ -1,6 +1,12 @@
 Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
 Copyright 2019 The Manrope Project Authors (https://github.com/googlefonts/manrope)
 Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
+Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter) — Inter Display, Rasmus Andersson
+Copyright 2018 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces) — Fraunces, Undercase Type
+
+inter-display-700.woff2: rsms/inter v4.1 sürümü web/InterDisplay-Bold.woff2, Latin + Latin-ext alt kümesi (fontTools).
+fraunces-400.woff2: @fontsource-variable/fraunces 6.0.1 (google/fonts) latin + latin-ext opsz dosyaları, wght=400 ve
+opsz=72 statik örneği, iki alt küme tek dosyada birleştirildi (fontTools). Değiştirilmiş sürümlerdir; OFL 1.1 geçerlidir.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
