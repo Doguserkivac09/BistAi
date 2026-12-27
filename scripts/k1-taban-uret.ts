@@ -4,7 +4,7 @@
  * sınıflar ve opaklık sınıflarının bildirimleri. Normalde YENİDEN ÜRETİLMEZ; ayrıştırıcı
  * (lib/__tests__/yardimci/k1-css.ts) değişirse K1 öncesi ağaçtan, değişiklik yapmadan çalıştırılır:
  *
- *   T=$(mktemp -d) && git archive 829dfee app components tailwind.config.js | tar -x -C "$T" \
+ *   T=$(mktemp -d) && git archive 272bcfa app components tailwind.config.js | tar -x -C "$T" \
  *     && ln -s "$PWD/node_modules" "$T/node_modules" \
  *     && W=$PWD && (cd "$T" && "$W/node_modules/.bin/tsx" "$W/scripts/k1-taban-uret.ts" "$W/lib/__tests__/fixtures/k1-taban.json")
  *
@@ -14,7 +14,7 @@ import { writeFileSync } from 'node:fs'
 import { degiskenBlogu, globalsCss, tailwindDerle } from '../lib/__tests__/yardimci/k1-css'
 
 const ACIKLAMA =
-  'K1 öncesi taban (docs/specs/2026-12-27-tasarim-k1.md kabul 1); 829dfee ağacından, değişiklik öncesi üretildi. ' +
+  'K1 öncesi taban (docs/specs/2026-12-27-tasarim-k1.md kabul 1); 272bcfa ağacından, değişiklik öncesi üretildi. ' +
   'ELLE DEĞİŞTİRİLMEZ. Yeniden üretim: scripts/k1-taban-uret.ts başındaki komut. ' +
   'Eski ad temizliğinde (envanter) yalnız kaldırılan adların satırları silinir; başka satır eklenmez/değişmez.'
 
