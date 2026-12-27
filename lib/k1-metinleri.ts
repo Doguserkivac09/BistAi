@@ -9,7 +9,7 @@ export const K1_METINLERI = {
   fonlar: {
     ust: 'Fonlar',
     baslik: 'Fonlar',
-    ozet: 'Her fonun getirisi ve aynı dönemdeki en sert düşüşü yan yana yazılır; dönem, fon motorunun ölçtüğü işlem günü sayısıdır.',
+    ozet: 'Getiri ve en sert düşüş, her fonun yanında yazan son N işlem günü için hesaplanır.',
     /** Liste başlığı sıralamayı tarafsızca anlatır (İ4); "en çok değer kazananlar" kullanılmaz. */
     siralamaRiskAyarli: 'Getiri ve oynaklığa birlikte bakan risk-ayarlı sıra',
     siralamaGetiri: 'Getiriye göre sıra (risk-ayarlı ölçüm bu listede yok)',
@@ -23,9 +23,22 @@ export const K1_METINLERI = {
   },
   asistan: {
     ust: 'AI Asistan',
-    /** Kaynak vaadi yok: `/api/chat` kaynak döndürmüyor. */
-    baslik: 'Sor, verilerle anlatalım; yorum değil',
-    /** Görsel 08'deki sorular; yönlendiren eski "hangi hisselere dikkat etmeliyim?" yerine. */
-    oneriler: ['Piyasada bugün ne oldu?', 'Portföyümün sektör dağılımı', 'F/K nedir?', 'Fed kararı ne dedi?'],
+    /**
+     * Kaynak vaadi yok (`/api/chat` kaynak döndürmüyor). "yorum değil" de denmez: sistem talimatı
+     * bugün "aksiyon odaklı" yanıt istiyor (app/api/chat/route.ts); talimat hizası Faz 7'de.
+     */
+    baslik: 'Sor, elimizdeki verilerle anlatmaya çalışalım',
+    altSatir: 'Yanıtlar hata içerebilir; yatırım tavsiyesi değildir.',
+    /**
+     * Yalnız /api/chat bağlamının karşıladığı sorular (route.ts buildMacroContext: USD/TRY, TCMB
+     * faizi, TÜFE, VIX, Brent, altın; buildPortfolioSummary: sembol, lot, alış fiyatı) ve genel
+     * kavram soruları. Görsel 08'deki "bugün ne oldu", "Fed kararı", "sektör dağılımı" verisiz.
+     */
+    oneriler: [
+      'F/K nedir?',
+      'Portföyümdeki hisselerin maliyete göre ağırlıkları',
+      'Dolar kuru ve TCMB faizi kaç?',
+      'Volatilite ne demek?',
+    ],
   },
 } as const
