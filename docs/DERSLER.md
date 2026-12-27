@@ -87,6 +87,10 @@
 - **D34 — Saat payına dayanan "bayat" uyarısı önbellek süresiyle birlikte tasarlanır.** Ekran "beklenen kayıt
   gelmedi" derken veri CDN'den geliyorsa pay ≥ cron kayması + `s-maxage` + `stale-while-revalidate` olmalı; yoksa
   DB'de duran kayıt için yanlış uyarı çıkar. (Piyasa Faz 1b `kayitYasi`, 2026-12-22 veri denetimi)
+- **D35 — "Seans kapalı" ile "kapanış oturdu" aynı şey değildir.** 18:10'da seans kapanır ama kapanış fiyatı
+  ~18:45'e kadar kesinleşmez. "Kapattı" gibi kapanış iddiası yazan metin `borsaDurumu().acik` yerine
+  `kapanisDurumu(an) === 'kapali'` ve "son mum = son işlem günü" ile kapılanır; arada "kapanış henüz kesinleşmedi"
+  yazılır. Tarih girdisi biçimce doğrulanır, geçersizse metin fırlatmaz. (K1 Faz 1a özet cümlesi, 2026-12-27 veri denetimi)
 
 ## İstatistik
 
