@@ -143,7 +143,8 @@ for (const g of GENISLIKLER) {
         await goruntu(page, `karsilama-${g.ad}-${tema}`);
       });
 
-      // Kabuk (Faz 1a'da font değişkenleri sarmalayıcısı eklenir; görünüm değişmemeli).
+      // Kabuk. Faz 1a'da görünüm değişmedi; Faz 1b'de kabuk K1'e geçti ve bu referans bilinçli
+      // olarak yenilendi (yeni kabuk = yeni beklenen). Sonraki fazlarda yine eşik 0.
       // Yardım statik içerikli; saat sabitlenir (borsa durumu çipi belirlenimci olsun).
       test(`uygulama kabuğu (yardım) — ${tema}`, async ({ page }) => {
         await page.clock.setFixedTime(new Date('2026-12-26T12:00:00+03:00'));

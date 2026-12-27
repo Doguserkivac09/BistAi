@@ -19,6 +19,7 @@ import { join } from 'node:path'
 import ts from 'typescript'
 
 import { MAINTENANCE, MAINTENANCE_BODY, AI_PORTFOY_BAKIM_BODY } from '../maintenance'
+import { dahaMenusu } from '../alt-menu'
 
 const KOK = process.cwd()
 const oku = (yol: string) => readFileSync(join(KOK, yol), 'utf8')
@@ -248,8 +249,17 @@ describe('AI Portföyleri — nav ve Bugün girişleri yalnız bayrak KAPALIYKEN
     for (const d of dugumler) beklenen(sf, d, KAPALIYKEN)
   }
 
-  it('AppShell: sidebar ve Diğer penceresindeki /ai-portfoyler linkleri', () => {
-    kontrol('components/new/AppShell.tsx', (t) => t === '/ai-portfoyler', 2)
+  // K1 Faz 1b: kabuğun menüleri ayrı dosyalara indi. Masaüstü kenar çubuğu bayrağı burada okur;
+  // mobil "Daha" listesi lib/alt-menu.ts `dahaMenusu(bakim)` (bayrak parametreyle gelir; iki yönü
+  // alt-menu.test.ts ve k1-kabuk.test.ts davranışsal olarak sınar). AppShell'de link kalmadı.
+  it('Kenar çubuğu: /ai-portfoyler linki; AppShell ve Daha listesinde bayraksız link yok', () => {
+    kontrol('components/new/k1/KenarCubugu.tsx', (t) => t === '/ai-portfoyler', 1)
+    assert.ok(!oku('components/new/AppShell.tsx').includes('/ai-portfoyler'))
+    assert.ok(!oku('components/new/k1/DahaPenceresi.tsx').includes('/ai-portfoyler'))
+    const satirlar = (b: boolean) =>
+      dahaMenusu({ viop: true, firsatlar: true, aiPortfoyler: b }).flatMap((g) => g.satirlar).map((s) => s.href)
+    assert.ok(!satirlar(true).includes('/ai-portfoyler'))
+    assert.ok(satirlar(false).includes('/ai-portfoyler'))
   })
 
   it('eski NavbarClient: /ai-portfoyler ve /haftalik-secimler linkleri', () => {

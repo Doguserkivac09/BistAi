@@ -58,7 +58,10 @@ doğrulanır; aşağıdaki ilkeler denetçinin ölçütleridir:
   bileşenler `components/new/k1/*` (kutusuz liste, özet kutucuğu, sekme çubuğu…); saf yardımcılar
   `lib/k1-bicim.ts`, `lib/grafik/yol.ts`, `lib/alt-menu.ts`, özet cümleleri `lib/ozet-cumlesi/*` (kural
   tabanlı, LLM yok), sabit metinler `lib/k1-metinleri.ts`. **Kabuk ile ekran ayrımı:** kabuk (AppShell)
-  Faz 1b'de, her ekran kendi fazında geçer; geçmemiş ekran dosyası o PR'da değişmez. Eski adlar bütün
+  Faz 1b'de geçti (`k1/KenarCubugu`, `k1/AltMenu`, `k1/DahaPenceresi`, `k1/BorsaDurumu`); içerik alanı
+  geçiş dönemince `components/new/EskiEkranZemini.tsx` ile eski zeminde kalır — K1 ekranı kendi kökünde
+  `bg-k1-zemin text-k1-ink` verir ve okuma sütununu kendisi sınırlar (`max-w-[760px]`). Her ekran kendi
+  fazında geçer; geçmemiş ekran dosyası o PR'da değişmez. Eski adlar bütün
   ekranlar geçince ayrı temizlik işiyle kalkar. Giriş/kayıt/karşılama kapsam dışı; görünümleri
   `e2e/k1-gorsel.spec.ts` ile eşik 0 korunur.
 - **Ağır hesap → cron precompute → `ai_cache` tek satır** (migration gerektirmez); route istek anında

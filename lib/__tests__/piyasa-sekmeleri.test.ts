@@ -10,6 +10,7 @@ import React, { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
 import { PIYASA_SEKMELERI, piyasaSekmesiCoz } from '../piyasa-sekmeleri'
+import { dahaMenusu } from '../alt-menu'
 import { PiyasaSekmeleri } from '../../components/new/PiyasaSekmeleri'
 
 ;(globalThis as { React?: typeof React }).React = React
@@ -85,8 +86,12 @@ describe('sektör niyetli bağlantılar (kabul 2)', () => {
     assert.ok(k.includes('<Baglanti href="/makro?tab=sektorler">Sektör analizi →</Baglanti>'))
     assert.ok(!k.includes('<Baglanti href="/makro">'))
   })
-  it('AppShell "Sektör Analizi" ve Sektör detayı Geri → ?tab=sektorler', () => {
-    assert.ok(oku('components/new/AppShell.tsx').includes("{ href: '/makro?tab=sektorler', label: 'Sektör Analizi'"))
+  // K1 Faz 1b: eski "Diğer" penceresi (Sektör Analizi düğmesi) kalktı; spec'teki "Daha" listesinde
+  // sektör girişi yok (Piyasa sekmesinden erişilir). Kenar çubuğu da sektöre ayrı bağlantı vermez.
+  it('Daha listesinde ve kenar çubuğunda sektör girişi yok; Sektör detayı Geri → ?tab=sektorler', () => {
+    const satirlar = dahaMenusu({ viop: false, firsatlar: false, aiPortfoyler: false }).flatMap((g) => g.satirlar)
+    assert.deepEqual(satirlar.filter((s) => /sektör/i.test(s.label) || s.href.includes('sektor')), [])
+    assert.ok(!/sektor/i.test(oku('components/new/k1/KenarCubugu.tsx').replace(/\/\/.*$/gm, '')))
     assert.ok(/<Link href="\/makro\?tab=sektorler" aria-label="Geri"/.test(oku('components/new/SektorDetayScreen.tsx')))
   })
   it('genel "Piyasa" notu: büyük resim · emtia · sektör · gündem', () => {
