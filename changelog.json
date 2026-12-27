@@ -8,19 +8,23 @@
       "items": [
         {
           "category": "iyilestirme",
-          "text": "Bugün sayfası yeni sade görünüme geçti: tek sütun, kutusuz listeler. Sayfa günün özet cümlesiyle açılıyor; sırasıyla portföyün, takip listen, gözlemler, piyasada bugün (hacmi olağandışı artanlar, en çok işlem görenler, sektörler, gündemden iki başlık) ve yaklaşan bilançolar geliyor. Her listede ilk üç satır ve tamamına giden bağlantı var."
+          "text": "Bugün sayfası yeni sade görünüme geçti: tek sütun, kutusuz listeler. Sırasıyla portföyün, takip listen, gözlemler, piyasada bugün (hacmi olağan dışı artanlar, en çok işlem görenler, sektörler, gündemden iki başlık) ve yaklaşan bilançolar geliyor. Listeler ilk üç satırla kısa tutuldu; takip listesi, sektörler ve gündem için tamamına giden bağlantı var."
         },
         {
           "category": "iyilestirme",
-          "text": "\"Hacmi olağandışı artanlar\" listesi artık gerçekten hacme göre sıralanıyor: son hacmi son 5 günün ortalamasının en az 2,5 katı olan likit hisseler, yükselen de düşen de. Önceki \"ivme kazananlar\" listesi günün en çok yükselenleriydi."
+          "text": "Sayfayı açan özet cümle verinin hangi ana ait olduğunu söylüyor: seans içindeyse \"seans içinde … (gecikmeli)\", seans bitip kapanış henüz kesinleşmediyse bunu, kapanmış günde de günün tarihini yazıyor. Sayfanın üstünde verinin günü, hafta sonu ya da açılış öncesinde son işlem günü olarak görünüyor."
         },
         {
           "category": "iyilestirme",
-          "text": "Portföy kartındaki günlük değişim, Portföy sayfasıyla aynı hesaptan geliyor ve hangi güne ait olduğunu yazıyor (seans içinde \"bugün, gecikmeli\", değilse son işlem günü). Fiyatı alınamayan pozisyon varsa kaç pozisyondan hesaplandığı yazılıyor."
+          "text": "\"Hacmi olağan dışı artanlar\" listesi hacme göre sıralanıyor: son hacmi önceki 5 günün ortalamasının en az 2,5 katı olan likit hisseler, yükselen de düşen de. Önceki \"ivme kazananlar\" listesi günün en çok yükselenleriydi. Tarama seans içindeyse günün hacmi henüz tamamlanmadığı için bu not düşülüyor. Ortalama hesabında tatil günü tekrarları ve yarım günler artık sayılmıyor."
+        },
+        {
+          "category": "iyilestirme",
+          "text": "Portföy kartındaki günlük değişim, Portföy sayfasıyla aynı hesaptan geliyor; fiyatın kaynağı ve zamanı, hangi güne ait olduğu, bayat fiyat sayısı ve fiyatı alınamayan pozisyon varsa kaç pozisyondan hesaplandığı yazıyor. Sektörlerde en yüksek iki ve en düşük sektör birlikte gösteriliyor."
         },
         {
           "category": "duzeltme",
-          "text": "Takip listesindeki renkli \"akıllı para\" noktası kaldırıldı; ölçülmüş bir başarı kaydı olmayan sinyali renkle ima ediyordu. Takip listesinde artık son 20 işlem gününün çizgisi var."
+          "text": "Takip listesindeki renkli \"akıllı para\" noktası kaldırıldı; ölçülmüş bir başarı kaydı olmayan sinyali renkle ima ediyordu. Takip listesinde artık son 20 işlem gününün çizgisi var. Gözlem cümleleri ölçülen değeri yazıyor (ör. \"Son 5 günün ortalamasının 2,9 katı hacimle %4,6 düştü\")."
         }
       ]
     },

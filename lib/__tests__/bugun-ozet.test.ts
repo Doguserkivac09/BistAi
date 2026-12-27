@@ -1,9 +1,14 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  buildHighlights, buildOzet, buildSummary, buildEarnings, likitEvren, borsaDurumu,
+  buildHighlights, buildOzet, buildEarnings, likitEvren, borsaDurumu,
   MIN_TL_HACIM, type ScanRow,
 } from '../bugun-ozet';
+import { buildSummary, type OzetZamani } from '../ozet-cumlesi/bugun';
+
+// K1 Faz 2 (dürüstlük D35): özet cümleleri zaman bağlamıyla kurulur; kapanmış gün örneği.
+const Z: OzetZamani = { veriGunu: '2026-09-16', taramaDurumu: 'kapali', taramaSaati: null, kapanis: 'kapali', sonIslemGunu: '2026-09-16' };
+const E = (chg: number) => ({ chg, tarih: '2026-09-16' });
 
 function r(over: Partial<ScanRow> & { sembol: string }): ScanRow {
   return {
@@ -74,10 +79,8 @@ describe('buildOzet', () => {
     assert.equal(o.traded[0]!.sym, 'BUYUK');
   });
 
-  it('ivme kazananlar yalnız yükselenlerden oluşur', () => {
-    const o = buildOzet([r({ sembol: 'UP', changePercent: 3 }), r({ sembol: 'DN', changePercent: -3 })]);
-    assert.deepEqual(o.movers.map((m) => m.sym), ['UP']);
-  });
+  // K1 Faz 2 (mimari M7): "ivme kazananlar" (movers) hiçbir ekranda okunmuyordu, kaldırıldı;
+  // yerini yön bağımsız `hacimliler` aldı (bugun-k1.test.ts, bugun-k1-duzelt.test.ts).
 });
 
 describe('buildSummary', () => {
@@ -86,13 +89,13 @@ describe('buildSummary', () => {
       ...['A', 'B', 'C'].map((s) => r({ sembol: s, sector: 'banka', changePercent: 2 })),
       ...['D', 'E', 'F'].map((s) => r({ sembol: s, sector: 'kimya', changePercent: -2 })),
     ];
-    const s = buildSummary(buildOzet(rows), 0.87)!;
-    assert.match(s, /BIST 100 %0,9 yükselişte/);
+    const s = buildSummary(buildOzet(rows), E(0.87), Z)!;
+    assert.match(s, /BIST 100 son işlem gününde \(16 Eyl\) %0,9 yükseldi/);
     assert.doesNotMatch(s, /AI|risk iştahı|rüzgar/i);
   });
 
   it('veri yoksa null döner, cümle uydurmaz', () => {
-    assert.equal(buildSummary(buildOzet([]), null), null);
+    assert.equal(buildSummary(buildOzet([]), null, Z), null);
   });
 });
 
@@ -138,7 +141,7 @@ describe('veri hatası koruması (canlıda GMSTR +%1.090)', () => {
       r({ sembol: 'BOZUK', changePercent: 1090, relVol5: 9 }),
       ...['A', 'B', 'C'].map((s) => r({ sembol: s, changePercent: 1 })),
     ]);
-    assert.ok(!o.movers.some((m) => m.sym === 'BOZUK'));
+    assert.ok(!o.hacimliler.some((m) => m.sym === 'BOZUK'));
     assert.ok(!o.highlights.some((h) => h.sym === 'BOZUK'));
     assert.equal(o.breadth.total, 3);
   });
@@ -158,8 +161,8 @@ describe('buildSummary — yön dili', () => {
       ...['A', 'B', 'C'].map((x) => r({ sembol: x, sector: 'banka', changePercent: -1 })),
       ...['D', 'E', 'F'].map((x) => r({ sembol: x, sector: 'kimya', changePercent: -5 })),
     ];
-    const s = buildSummary(buildOzet(rows), -2.4)!;
-    assert.match(s, /Tüm sektörler ekside; en az düşen/);
+    const s = buildSummary(buildOzet(rows), E(-2.4), Z)!;
+    assert.match(s, /Tüm sektörler eksideydi; en az düşen/);
     assert.doesNotMatch(s, /en iyi|en güçlü/);
   });
 });

@@ -11,15 +11,16 @@
  */
 
 import {
-  portfoyOzeti, oncekiIslemGunu, gunAy, gunlukDegisimEtiketi, seansIci,
+  portfoyOzeti, gunAy, gunlukDegisim, gunlukDegisimEtiketi, fiyatDurumu, fiyatYasiSatiri, bayatSayisi, trGun,
 } from '@/lib/portfoy-ozet'
+import type { SektorGunluk } from '@/lib/bugun-ozet'
+import { taramaDurumu } from '@/lib/bugun/zaman'
 import { kanonikSembol, type KapanisNoktasi } from '@/lib/toplu-kapanis'
 import { sayiMetni } from '@/lib/k1-bicim'
 
 type Seriler = Record<string, readonly KapanisNoktasi[]>
 
 const TR_MS = 3 * 3600_000
-const trGun = (an: Date) => new Date(an.getTime() + TR_MS).toISOString().slice(0, 10)
 const AY_ADI = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık']
 
 // ── Başlık ────────────────────────────────────────────────────────────────
@@ -33,9 +34,30 @@ export function bugunUstSatiri(simdi: Date, durumEtiketi: string | null, eskiGun
   return parcalar.join(' · ')
 }
 
-/** Taramanın günü bugün (TSİ) değilse o gün; aksi halde null. */
-export function eskiVeriGunu(taramaGunu: string | null, simdi: Date): string | null {
-  return taramaGunu && taramaGunu !== trGun(simdi) ? taramaGunu : null
+/** Verinin günü (son mum, D37) bugün (TSİ) değilse o gün; aksi halde null. */
+export function eskiVeriGunu(veriGunu: string | null, simdi: Date): string | null {
+  return veriGunu && veriGunu !== trGun(simdi) ? veriGunu : null
+}
+
+/**
+ * "Piyasada bugün" bölüm notu — taramanın anı ve verinin günü (İ2, D35, D37):
+ * seans içi → "seans içi tarama 14:05, gecikmeli"; seans sonu → "…; kapanış kesinleşmedi";
+ * kapanmış gün bugünse "gün sonu, 22 Ara", değilse "son işlem günü, 25 Ara". Bilinmiyorsa null.
+ */
+export function taramaNotu(asOf: string | null, veriGunu: string | null, an: Date): string | null {
+  if (!asOf || !veriGunu || !Number.isFinite(Date.parse(asOf))) return null
+  const d = taramaDurumu(asOf, veriGunu)
+  if (d === 'seans') {
+    const t = new Date(Date.parse(asOf) + TR_MS)
+    return `seans içi tarama ${String(t.getUTCHours()).padStart(2, '0')}:${String(t.getUTCMinutes()).padStart(2, '0')}, gecikmeli`
+  }
+  if (d === 'seans_sonu') return 'seans sonu taraması; kapanış kesinleşmedi'
+  return veriGunu === trGun(an) ? `gün sonu, ${gunAy(veriGunu)}` : `son işlem günü, ${gunAy(veriGunu)}`
+}
+
+/** Sektörler: en yüksek 2 + en düşük 1 (düşüş gününde tek taraflı görüntü olmasın); ≤ 3 sektörde hepsi. */
+export function sektorSecimi<T extends SektorGunluk>(sektorler: readonly T[]): T[] {
+  return sektorler.length <= 3 ? [...sektorler] : [sektorler[0]!, sektorler[1]!, sektorler[sektorler.length - 1]!]
 }
 
 /**
@@ -64,9 +86,16 @@ export interface BugunPortfoyKarti {
   eksik: string[]
   enCokArtan: { sym: string; pct: number } | null
   enCokDusen: { sym: string; pct: number } | null
+  /** Portföy ekranıyla aynı satır (`fiyatYasiSatiri`): kaynak + seans durumu + zaman. */
+  fiyatYasi: string | null
+  /** Son fiyatı beklenen son işlem gününden eski sembol sayısı (`bayatSayisi`). */
+  bayat: number
 }
 
-export function bugunPortfoyKarti(pozisyonlar: readonly BugunPozisyon[], seriler: Seriler, alindi: string): BugunPortfoyKarti | null {
+export interface BugunFiyat { seriler: Seriler; sonTarih: Record<string, string>; alindi: string }
+
+export function bugunPortfoyKarti(pozisyonlar: readonly BugunPozisyon[], fiyat: BugunFiyat): BugunPortfoyKarti | null {
+  const { seriler, alindi } = fiyat
   if (pozisyonlar.length === 0) return null
   const gruplar = new Map<string, { lot: number; maliyet: number }>()
   for (const p of pozisyonlar) {
@@ -81,14 +110,9 @@ export function bugunPortfoyKarti(pozisyonlar: readonly BugunPozisyon[], seriler
   // Sembol bazında günlük değişim: `portfoyOzeti.gunluk` ile aynı kapsam kuralı.
   const gunlukler: { sym: string; pct: number }[] = []
   if (ozet.gunluk) {
-    const ref = ozet.gunluk.tarih
-    const onceki = oncekiIslemGunu(ref)
     for (const sym of gruplar.keys()) {
-      const s = seriler[sym]
-      if (!s || s.length < 2) continue
-      const son = s[s.length - 1]!, prev = s[s.length - 2]!
-      if (son.tarih !== ref || prev.tarih !== onceki || !(prev.kapanis > 0)) continue
-      gunlukler.push({ sym, pct: ((son.kapanis - prev.kapanis) / prev.kapanis) * 100 })
+      const d = seriler[sym] ? gunlukDegisim(seriler[sym]!, ozet.gunluk.tarih) : null
+      if (d) gunlukler.push({ sym, pct: d.pct })
     }
   }
   const sirali = gunlukler.sort((a, b) => b.pct - a.pct || a.sym.localeCompare(b.sym))
@@ -106,6 +130,8 @@ export function bugunPortfoyKarti(pozisyonlar: readonly BugunPozisyon[], seriler
     eksik: ozet.eksik,
     enCokArtan,
     enCokDusen,
+    fiyatYasi: fiyatYasiSatiri(alindi, ozet.egri.at(-1)?.tarih ?? null),
+    bayat: bayatSayisi(fiyat.sonTarih, [...gruplar.keys()], alindi),
   }
 }
 
@@ -124,18 +150,18 @@ export interface TakipSatiri {
 
 export const TAKIP_SPARK_GUN = 20
 
-export function takipSatirlari(semboller: readonly string[], seriler: Seriler, an: Date, adet = 3): TakipSatiri[] {
+/** `alindi`: fiyatların sunucuda alındığı an (`/api/ohlcv/toplu`); etiket `fiyatDurumu` ile (Portföy ile aynı). */
+export function takipSatirlari(semboller: readonly string[], seriler: Seriler, alindi: string, adet = 3): TakipSatiri[] {
   return semboller.slice(0, adet).map((ham) => {
     const sym = kanonikSembol(ham)
     const s = seriler[sym]
     if (!s || s.length === 0) return { sym, fiyat: null, chg: null, spark: [], aciklama: 'fiyat alınamadı' }
     const son = s[s.length - 1]!
-    const prev = s.length >= 2 ? s[s.length - 2]! : null
-    const chg = prev && prev.tarih === oncekiIslemGunu(son.tarih) && prev.kapanis > 0
-      ? ((son.kapanis - prev.kapanis) / prev.kapanis) * 100
-      : null
-    const aciklama = son.tarih === trGun(an) && seansIci(an) ? 'seans içi, gecikmeli' : `kapanış ${gunAy(son.tarih)}`
-    return { sym, fiyat: son.kapanis, chg, spark: s.slice(-TAKIP_SPARK_GUN).map((p) => p.kapanis), aciklama }
+    const durum = fiyatDurumu(alindi, son.tarih)
+    const aciklama = durum === 'seans' ? 'seans içi, gecikmeli'
+      : durum === 'seans_sonu' ? 'kapanış henüz kesinleşmedi'
+        : `kapanış ${gunAy(son.tarih)}`
+    return { sym, fiyat: son.kapanis, chg: gunlukDegisim(s)?.pct ?? null, spark: s.slice(-TAKIP_SPARK_GUN).map((p) => p.kapanis), aciklama }
   })
 }
 

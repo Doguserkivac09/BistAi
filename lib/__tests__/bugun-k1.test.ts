@@ -14,7 +14,8 @@ import { join } from 'node:path'
 import React, { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
-import { buildOzet, buildSummary, summaryParcalari, ESIK, type ScanRow } from '../bugun-ozet'
+import { buildOzet, ESIK, type ScanRow } from '../bugun-ozet'
+import { buildSummary, summaryParcalari, type OzetZamani } from '../ozet-cumlesi/bugun'
 import {
   bugunPortfoyKarti, takipSatirlari, goreceZaman, gundemSec, hacimKatiMetni, tlHacimMetni,
   bugunUstSatiri, baslikVeOzet, eskiVeriGunu,
@@ -51,12 +52,19 @@ function seri(son: string, kapanislar: number[]): KapanisNoktasi[] {
   return kapanislar.map((kapanis, i) => ({ tarih: gunler[i]!, kapanis }))
 }
 
+const Z: OzetZamani = { veriGunu: '2026-12-22', taramaDurumu: 'kapali', taramaSaati: null, kapanis: 'kapali', sonIslemGunu: '2026-12-22' }
+const E = (chg: number) => ({ chg, tarih: '2026-12-22' })
+/** bugunPortfoyKarti girdisi (sonTarih seriden). */
+const F = (seriler: Record<string, KapanisNoktasi[]>, alindi: string) => ({
+  seriler, alindi, sonTarih: Object.fromEntries(Object.entries(seriler).map(([k, v]) => [k, v.at(-1)!.tarih])),
+})
+
 // 22 Ara 2026 Salı 19:00 TSİ — kapanış oturmuş; 23 Ara 14:00 seans içi; 27 Ara Pazar.
 const KAPANIS_SONRASI = new Date('2026-12-22T19:00:00+03:00')
 const SEANS_ICI = new Date('2026-12-23T14:00:00+03:00')
 const PAZAR = new Date('2026-12-27T11:00:00+03:00')
 
-describe('bugun-ozet: hacmi olağandışı artanlar (relVol5)', () => {
+describe('bugun-ozet: hacmi olağan dışı artanlar (relVol5)', () => {
   it('5 günlük ortalamaya göre hacim katına göre sıralanır; fiyat yönünden bağımsız', () => {
     const o = buildOzet([
       r({ sembol: 'A', relVol5: 3.4, changePercent: 4.1 }),
@@ -67,7 +75,7 @@ describe('bugun-ozet: hacmi olağandışı artanlar (relVol5)', () => {
     assert.deepEqual(o.hacimliler.map((x) => x.sym), ['C', 'A', 'B'])
     assert.equal(o.hacimliler[2]!.chg, -2.6)
   })
-  it(`eşik ${ESIK.hacimKati} kat; altı "olağandışı" sayılmaz, relVol5 bilinmeyen girmez`, () => {
+  it(`eşik ${ESIK.hacimKati} kat; altı "olağan dışı" sayılmaz, relVol5 bilinmeyen girmez`, () => {
     const o = buildOzet([r({ sembol: 'A', relVol5: ESIK.hacimKati - 0.01 }), r({ sembol: 'B', relVol5: null })])
     assert.equal(o.hacimliler.length, 0)
   })
@@ -84,13 +92,13 @@ describe('bugun-ozet: summaryParcalari', () => {
   it('buildSummary parçaların birleşimi; parçalar ayrı cümle', () => {
     const rows = Array.from({ length: 60 }, (_, i) => r({ sembol: `S${i}`, changePercent: i % 3 === 0 ? -1 : 1, sector: ['banka', 'holding', 'enerji'][i % 3]! }))
     const o = buildOzet(rows)
-    const p = summaryParcalari(o, 0.8)
+    const p = summaryParcalari(o, E(0.8), Z)
     assert.ok(p.length >= 2)
-    assert.equal(p.join(' '), buildSummary(o, 0.8))
+    assert.equal(p.join(' '), buildSummary(o, E(0.8), Z))
     assert.match(p[0]!, /^BIST 100/)
   })
   it('veri yoksa boş dizi', () => {
-    assert.deepEqual(summaryParcalari(buildOzet([]), null), [])
+    assert.deepEqual(summaryParcalari(buildOzet([]), null, Z), [])
   })
 })
 
@@ -132,7 +140,7 @@ describe('Portföyün kartı (bugunPortfoyKarti)', () => {
       { sembol: 'THYAO.IS', miktar: 10, alis_fiyati: 260 },
       { sembol: 'ASELS', miktar: 100, alis_fiyati: 50 },
       { sembol: 'GARAN', miktar: 50, alis_fiyati: 100 },
-    ], seriler, alindi)!
+    ], F(seriler, alindi))!
     assert.equal(k.deger, 20 * 305 + 100 * 69.3 + 50 * 140.56)
     const prev = 20 * 300 + 100 * 70 + 50 * 140
     assert.ok(Math.abs(k.gunluk!.kar - (k.deger - prev)) < 1e-6)
@@ -146,34 +154,34 @@ describe('Portföyün kartı (bugunPortfoyKarti)', () => {
     assert.equal(k.gunluk!.kapsam, 3)
   })
   it('seans içinde bugünün mumu → "bugün, gecikmeli"', () => {
-    const k = bugunPortfoyKarti([{ sembol: 'THYAO', miktar: 1 }], { THYAO: seri('2026-12-23', [300, 303]) }, SEANS_ICI.toISOString())!
+    const k = bugunPortfoyKarti([{ sembol: 'THYAO', miktar: 1 }], F({ THYAO: seri('2026-12-23', [300, 303]) }, SEANS_ICI.toISOString()))!
     assert.equal(k.gunluk!.etiket, 'bugün, gecikmeli')
   })
   it('önceki kapanışı olmayan sembol günlük değişimi şişirmez (kapsam dışı kalır)', () => {
     const k = bugunPortfoyKarti([
       { sembol: 'THYAO', miktar: 10 },
       { sembol: 'YENI', miktar: 1000 },
-    ], { THYAO: seri('2026-12-22', [300, 303]), YENI: seri('2026-12-22', [50]) }, alindi)!
+    ], F({ THYAO: seri('2026-12-22', [300, 303]), YENI: seri('2026-12-22', [50]) }, alindi))!
     assert.ok(Math.abs(k.gunluk!.pct - 1) < 1e-9)
     assert.equal(k.gunluk!.kapsam, 1)
     assert.equal(k.fiyatliPozisyon, 2)
   })
   it('fiyatı alınamayan pozisyon değere girmez, eksik listesinde', () => {
-    const k = bugunPortfoyKarti([{ sembol: 'THYAO', miktar: 10 }, { sembol: 'YOK', miktar: 5 }], { THYAO: seri('2026-12-22', [300, 303]) }, alindi)!
+    const k = bugunPortfoyKarti([{ sembol: 'THYAO', miktar: 10 }, { sembol: 'YOK', miktar: 5 }], F({ THYAO: seri('2026-12-22', [300, 303]) }, alindi))!
     assert.equal(k.deger, 3030)
     assert.deepEqual(k.eksik, ['YOK'])
   })
   it('tek pozisyonda en çok artan/düşen gösterilmez; hepsi artıdaysa "düşen" yok', () => {
-    const tek = bugunPortfoyKarti([{ sembol: 'THYAO', miktar: 10 }], { THYAO: seri('2026-12-22', [300, 303]) }, alindi)!
+    const tek = bugunPortfoyKarti([{ sembol: 'THYAO', miktar: 10 }], F({ THYAO: seri('2026-12-22', [300, 303]) }, alindi))!
     assert.equal(tek.enCokArtan, null)
     assert.equal(tek.enCokDusen, null)
-    const art = bugunPortfoyKarti([{ sembol: 'THYAO', miktar: 1 }, { sembol: 'GARAN', miktar: 1 }], { THYAO: seri('2026-12-22', [300, 303]), GARAN: seri('2026-12-22', [100, 100.5]) }, alindi)!
+    const art = bugunPortfoyKarti([{ sembol: 'THYAO', miktar: 1 }, { sembol: 'GARAN', miktar: 1 }], F({ THYAO: seri('2026-12-22', [300, 303]), GARAN: seri('2026-12-22', [100, 100.5]) }, alindi))!
     assert.equal(art.enCokArtan!.sym, 'THYAO')
     assert.equal(art.enCokDusen, null)
   })
   it('pozisyon yoksa null; hiç fiyat yoksa değer null', () => {
-    assert.equal(bugunPortfoyKarti([], {}, alindi), null)
-    const k = bugunPortfoyKarti([{ sembol: 'THYAO', miktar: 1 }], {}, alindi)!
+    assert.equal(bugunPortfoyKarti([], F({}, alindi)), null)
+    const k = bugunPortfoyKarti([{ sembol: 'THYAO', miktar: 1 }], F({}, alindi))!
     assert.equal(k.deger, null)
     assert.equal(k.gunluk, null)
   })
@@ -182,7 +190,7 @@ describe('Portföyün kartı (bugunPortfoyKarti)', () => {
 describe('Takip listen satırları (takipSatirlari)', () => {
   const s = { THYAO: seri('2026-12-22', Array.from({ length: 25 }, (_, i) => 280 + i)), ASELS: seri('2026-12-22', [70, 69]) }
   it('ilk 3 sembol, sıra korunur; fiyat son kapanış, sparkline son 20 kapanış', () => {
-    const t = takipSatirlari(['THYAO', 'ASELS', 'GARAN', 'AKBNK'], s, KAPANIS_SONRASI)
+    const t = takipSatirlari(['THYAO', 'ASELS', 'GARAN', 'AKBNK'], s, KAPANIS_SONRASI.toISOString())
     assert.deepEqual(t.map((x) => x.sym), ['THYAO', 'ASELS', 'GARAN'])
     assert.equal(t[0]!.fiyat, 304)
     assert.equal(t[0]!.spark.length, 20)
@@ -190,17 +198,17 @@ describe('Takip listen satırları (takipSatirlari)', () => {
     assert.equal(t[0]!.aciklama, 'kapanış 22 Ara')
   })
   it('fiyatı alınamayan sembol: fiyat ve değişim null, açıklama dürüst', () => {
-    const t = takipSatirlari(['GARAN'], s, KAPANIS_SONRASI)
+    const t = takipSatirlari(['GARAN'], s, KAPANIS_SONRASI.toISOString())
     assert.equal(t[0]!.fiyat, null)
     assert.equal(t[0]!.chg, null)
     assert.equal(t[0]!.aciklama, 'fiyat alınamadı')
   })
   it('son iki kapanış ardışık işlem günü değilse değişim yok', () => {
-    const t = takipSatirlari(['X'], { X: [{ tarih: '2026-12-15', kapanis: 10 }, { tarih: '2026-12-22', kapanis: 11 }] }, KAPANIS_SONRASI)
+    const t = takipSatirlari(['X'], { X: [{ tarih: '2026-12-15', kapanis: 10 }, { tarih: '2026-12-22', kapanis: 11 }] }, KAPANIS_SONRASI.toISOString())
     assert.equal(t[0]!.chg, null)
   })
   it('seans içinde bugünün mumu → "seans içi, gecikmeli"', () => {
-    const t = takipSatirlari(['X'], { X: seri('2026-12-23', [10, 11]) }, SEANS_ICI)
+    const t = takipSatirlari(['X'], { X: seri('2026-12-23', [10, 11]) }, SEANS_ICI.toISOString())
     assert.equal(t[0]!.aciklama, 'seans içi, gecikmeli')
   })
 })
@@ -240,8 +248,7 @@ describe('bölümler: hata ≠ boş (render)', () => {
 
   it('Portföyün: hata metni; dolu kartta değer, değişim etiketi ve not', () => {
     assert.match(html(createElement(PortfoyBolumu, { durum: 'hata', kart: null })), /şu an alınamadı/)
-    const k = bugunPortfoyKarti([{ sembol: 'THYAO', miktar: 10 }, { sembol: 'ASELS', miktar: 10 }],
-      { THYAO: seri('2026-12-22', [300, 303]), ASELS: seri('2026-12-22', [70, 69]) }, KAPANIS_SONRASI.toISOString())
+    const k = bugunPortfoyKarti([{ sembol: 'THYAO', miktar: 10 }, { sembol: 'ASELS', miktar: 10 }], F({ THYAO: seri('2026-12-22', [300, 303]), ASELS: seri('2026-12-22', [70, 69]) }, KAPANIS_SONRASI.toISOString()))
     const t = html(createElement(PortfoyBolumu, { durum: 'hazir', kart: k }))
     assert.match(t, /Toplam değer/)
     assert.match(t, /3\.720 ₺/)
@@ -251,13 +258,13 @@ describe('bölümler: hata ≠ boş (render)', () => {
     assert.ok(t.includes(K1_METINLERI.bugun.portfoyNotu))
   })
   it('Portföyün: eksik fiyatta n/N pozisyon yazar', () => {
-    const k = bugunPortfoyKarti([{ sembol: 'THYAO', miktar: 10 }, { sembol: 'YOK', miktar: 1 }], { THYAO: seri('2026-12-22', [300, 303]) }, KAPANIS_SONRASI.toISOString())
+    const k = bugunPortfoyKarti([{ sembol: 'THYAO', miktar: 10 }, { sembol: 'YOK', miktar: 1 }], F({ THYAO: seri('2026-12-22', [300, 303]) }, KAPANIS_SONRASI.toISOString()))
     assert.match(html(createElement(PortfoyBolumu, { durum: 'hazir', kart: k })), /1\/2 pozisyon/)
   })
   it('Takip listen: hata, boş ve "Tümü" bağlantısı', () => {
     assert.match(html(createElement(TakipBolumu, { durum: 'hata', satirlar: [], toplam: 0 })), /şu an alınamadı/)
     assert.match(html(createElement(TakipBolumu, { durum: 'hazir', satirlar: [], toplam: 0 })), /Takip listen boş/)
-    const satirlar = takipSatirlari(['THYAO'], { THYAO: seri('2026-12-22', [300, 303]) }, KAPANIS_SONRASI)
+    const satirlar = takipSatirlari(['THYAO'], { THYAO: seri('2026-12-22', [300, 303]) }, KAPANIS_SONRASI.toISOString())
     const h = renderToStaticMarkup(createElement(TakipBolumu, { durum: 'hazir', satirlar, toplam: 7 }))
     assert.match(h, /href="\/portfolyo\?tab=takip"/)
     assert.match(metin(h), /Tümü \(7\)/)
@@ -288,7 +295,7 @@ describe('bölümler: hata ≠ boş (render)', () => {
       haberler: [{ baslik: 'Brent haftalık kayıpla kapandı', link: 'https://example.com/a', tarih: '2026-12-22T17:00:00+03:00', kaynak: 'Reuters' }],
       an: KAPANIS_SONRASI,
     }))
-    assert.match(dolu, /Hacmi olağandışı artanlar/)
+    assert.match(dolu, /Hacmi olağan dışı artanlar/)
     assert.match(dolu, /3,4×/)
     assert.ok(dolu.includes(K1_METINLERI.bugun.hacimNotu))
     assert.match(dolu, /14,2 mr ₺/)

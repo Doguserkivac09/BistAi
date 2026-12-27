@@ -40,14 +40,14 @@ const SERILER: Record<string, { tarih: string; kapanis: number }[]> = {
 };
 
 const bugun = {
-  asOf: '2026-12-22T15:30:00Z',
+  asOf: '2026-12-22T15:50:00Z',
+  veriGunu: '2026-12-22',
   highlights: [
     { sym: 'KONTR', what: 'Hacim', note: 'Son 5 günün ortalamasının 3,4 katı hacim', chg: 4.1 },
-    { sym: 'TUPRS', what: 'Zirve', note: '52 haftanın en yüksek seviyesinde işlem görüyor', chg: 1.4 },
-    { sym: 'SASA', what: 'Düşüş', note: 'Ortalamanın üzerinde hacimle geri çekiliyor', chg: -4.6 },
+    { sym: 'TUPRS', what: 'Zirve', note: "52 haftanın zirvesine %0,5'ten yakın", chg: 1.4 },
+    { sym: 'SASA', what: 'Düşüş', note: 'Son 5 günün ortalamasının 2,0 katı hacimle %4,6 düştü', chg: -4.6 },
     { sym: 'EREGL', what: 'Sert hareket', note: 'Gün içinde %7,2 yükseldi', chg: 7.2 },
   ],
-  movers: [],
   hacimliler: [
     { sym: 'KONTR', chg: 4.1, relVol5: 3.4 },
     { sym: 'SASA', chg: -4.6, relVol5: 2.9 },
@@ -64,16 +64,16 @@ const bugun = {
     { id: 'holding', name: 'Holding', chg: 0.6, n: 9 },
     { id: 'enerji', name: 'Enerji', chg: -0.8, n: 8 },
   ],
-  breadth: { up: 310, down: 190, flat: 20, total: 520 },
-  summary: "BIST 100 %0,8 yükselişte. Hisselerin %60'ı artıda. Bankacılık en güçlü, Enerji en zayıf sektör.",
-  summaryParts: ['BIST 100 %0,8 yükselişte.', "Hisselerin %60'ı artıda.", 'Bankacılık en güçlü, Enerji en zayıf sektör.'],
+  summary: "BIST 100 son işlem gününde (22 Ara) %0,8 yükseldi. 22 Ara işlem gününde hisselerin %60'ı artıda kapandı. En güçlü sektör Bankacılık, en zayıfı Enerji oldu.",
+  summaryParts: [
+    'BIST 100 son işlem gününde (22 Ara) %0,8 yükseldi.',
+    "22 Ara işlem gününde hisselerin %60'ı artıda kapandı.",
+    'En güçlü sektör Bankacılık, en zayıfı Enerji oldu.',
+  ],
   earnings: [
     { sym: 'TUPRS', ts: Date.parse('2027-01-08T00:00:00Z'), date: '8 Oca', note: 'Tahmini tarih' },
     { sym: 'FROTO', ts: Date.parse('2027-01-14T00:00:00Z'), date: '14 Oca', note: 'Tahmini tarih' },
   ],
-  taramaGunu: '2026-12-22',
-  index: { bist100: null, bist30: null },
-  fx: [],
 };
 
 const bugunBos = { ...bugun, highlights: [], hacimliler: [], traded: [], sectors: [], earnings: [], summary: null, summaryParts: [] };

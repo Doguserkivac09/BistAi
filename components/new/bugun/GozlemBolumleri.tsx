@@ -37,13 +37,14 @@ export function GozlemlerBolumu({ durum, gozlemler }: { durum: SeritDurumu; gozl
   );
 }
 
-export function BilancolarBolumu({ durum, bilancolar }: { durum: SeritDurumu; bilancolar: readonly YaklasanBilanco[] }) {
+/** `bilancolar === null`: bilanço verisi okunamadı (hata); `[]`: ufukta tahmini tarih yok. */
+export function BilancolarBolumu({ durum, bilancolar }: { durum: SeritDurumu; bilancolar: readonly YaklasanBilanco[] | null }) {
   return (
     <section aria-labelledby="bugun-bilancolar">
       <BolumBasligi id="bugun-bilancolar" not="tahmini tarih">Yaklaşan bilançolar</BolumBasligi>
       {durum === 'yukleniyor' ? (
         <Iskelet yukseklik={120} />
-      ) : durum === 'hata' ? (
+      ) : durum === 'hata' || bilancolar == null ? (
         <HataMetni>Bilanço tarihleri şu an alınamadı.</HataMetni>
       ) : bilancolar.length === 0 ? (
         <BosMetni>Önümüzdeki 45 günde tahmini bilanço tarihi olan hisse yok.</BosMetni>

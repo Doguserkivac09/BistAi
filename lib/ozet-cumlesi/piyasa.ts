@@ -51,10 +51,28 @@ function gecerliGun(s: string | null | undefined): s is string {
   return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === s
 }
 
-type Degisim = { oran: string; yon: 'artis' | 'dusus' } | { oran: null; yon: 'yok' }
+/**
+ * Kapanış iddiası kapısı — TEK KAYNAK (Piyasa ve Bugün özet cümleleri, D35):
+ *  - `eski`: son mum son işlem gününe ait değil ya da tarih geçersiz → "son kayıt <tarih>"
+ *  - `seans` / `seans_sonu`: verinin günü son işlem günü ama kapanış oturmadı
+ *  - `kapandi`: kapanış kesin ve son mum son işlem gününün → "kapattı" denebilir
+ */
+export function kapanisKapisi(
+  kapanis: KapanisDurumu,
+  asOfDate: string | null,
+  sonIslemGunu: string | null,
+): 'eski' | 'seans' | 'seans_sonu' | 'kapandi' {
+  const guncel = gecerliGun(asOfDate) && gecerliGun(sonIslemGunu) && asOfDate === sonIslemGunu
+  if (!guncel) return 'eski'
+  if (kapanis === 'seans') return 'seans'
+  if (kapanis === 'seans_sonu') return 'seans_sonu'
+  return 'kapandi'
+}
+
+export type Degisim = { oran: string; yon: 'artis' | 'dusus' } | { oran: null; yon: 'yok' }
 
 /** Bir ondalığa yuvarlanmış değişim; görünen değer 0 ise `yok`; eksik → null. */
-function degisimIfadesi(chg: number | null): Degisim | null {
+export function degisimIfadesi(chg: number | null): Degisim | null {
   if (!sonlu(chg)) return null
   const r = Math.round(chg * 10) / 10
   if (r === 0) return { oran: null, yon: 'yok' }
@@ -75,17 +93,16 @@ function endeksCumlesi(g: PiyasaOzetGirdisi): string | null {
   if (!sonlu(g.bist100)) return null
   const deger = sayiMetni(g.bist100, 0)
   const d = degisimIfadesi(g.chg)
-  const tarihGecerli = gecerliGun(g.asOfDate)
-  const guncel = tarihGecerli && gecerliGun(g.sonIslemGunu) && g.asOfDate === g.sonIslemGunu
+  const kapi = kapanisKapisi(g.kapanis, g.asOfDate, g.sonIslemGunu)
 
-  if (!guncel) {
-    const tarih = tarihGecerli ? `son kayıt ${kisaTarih(g.asOfDate as string)}` : 'son kayıt tarihi bilinmiyor'
+  if (kapi === 'eski') {
+    const tarih = gecerliGun(g.asOfDate) ? `son kayıt ${kisaTarih(g.asOfDate)}` : 'son kayıt tarihi bilinmiyor'
     return `BIST 100: ${deger} (${tarih}${d ? `; günlük değişim ${d.yon === 'yok' ? 'yok' : ad(d)}` : ''}).`
   }
-  if (g.kapanis === 'seans') {
+  if (kapi === 'seans') {
     return `BIST 100 seans içinde ${deger} seviyesine geldi (${d ? `${ad(d)}; ` : ''}gecikmeli veri).`
   }
-  if (g.kapanis === 'seans_sonu') {
+  if (kapi === 'seans_sonu') {
     return `BIST 100 seans sonunda ${deger} seviyesinde${d ? ` (${ad(d)})` : ''}; kapanış henüz kesinleşmedi.`
   }
   const gun = kisaTarih(g.asOfDate as string)

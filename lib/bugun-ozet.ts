@@ -74,16 +74,16 @@ export interface SektorGunluk { id: string; name: string; chg: number; n: number
 
 export interface BugunOzet {
   highlights: Gozlem[];
-  movers: SatirHacim[];
   /**
-   * Hacmi olağandışı artanlar: son hacim ÷ son 5 günün ortalaması ≥ `ESIK.hacimKati`, kata göre
-   * azalan. Fiyat yönünden bağımsız (düşenler de girer) — yüksek hacim yön bilgisi değildir.
+   * Hacmi olağan dışı artanlar: son hacim ÷ son 5 günün ortalaması ≥ `ESIK.hacimKati`, kata göre
+   * azalan (eşitlikte sembol). Fiyat yönünden bağımsız (düşenler de girer) — yüksek hacim yön bilgisi
+   * değildir. Önceki 5 günün ortalama TL hacmi de likitlik tabanını aşmalı (küçük taban katı listeyi
+   * domine etmesin).
    */
   hacimliler: SatirHacim[];
   traded: SatirIslem[];
   sectors: SektorGunluk[];
   breadth: { up: number; down: number; flat: number; total: number };
-  universe: number;
 }
 
 const tr1 = (v: number) => v.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -122,19 +122,21 @@ export function buildHighlights(rows: ScanRow[], limit = 5): Gozlem[] {
     if (r.pct52wHigh != null && r.pct52wHigh >= ESIK.zirveYakin) {
       adaylar.push({
         sym: r.sembol, what: 'Zirve', chg, guc: 100 + (r.pct52wHigh ?? 0),
-        note: '52 haftanın en yüksek seviyesinde işlem görüyor',
+        note: `52 haftanın zirvesine %${tr1(Math.abs(ESIK.zirveYakin))}'ten yakın`,
       });
     }
     if (chg >= ESIK.sertYukselis) {
       adaylar.push({
         sym: r.sembol, what: 'Sert hareket', chg, guc: chg,
-        note: chg >= ESIK.tavanYakin ? 'Günlük fiyat sınırına (tavan) yakın' : `Gün içinde %${tr1(chg)} yükseldi`,
+        note: chg >= ESIK.tavanYakin
+          ? `Gün içinde %${tr1(chg)} yükseldi; günlük fiyat sınırına (tavan) yakın`
+          : `Gün içinde %${tr1(chg)} yükseldi`,
       });
     }
     if (chg <= ESIK.hacimliDusus && r.relVol5 != null && r.relVol5 >= ESIK.hacimliDususKat) {
       adaylar.push({
         sym: r.sembol, what: 'Düşüş', chg, guc: -chg,
-        note: 'Ortalamanın üzerinde hacimle geri çekiliyor',
+        note: `Son 5 günün ortalamasının ${tr1(r.relVol5)} katı hacimle %${tr1(-chg)} düştü`,
       });
     }
   }
@@ -162,15 +164,10 @@ export function buildHighlights(rows: ScanRow[], limit = 5): Gozlem[] {
 export function buildOzet(rows: ScanRow[]): BugunOzet {
   const evren = likitEvren(rows);
 
-  const movers = [...evren]
-    .filter((r) => r.changePercent! > 0)
-    .sort((a, b) => b.changePercent! - a.changePercent!)
-    .slice(0, 5)
-    .map((r) => ({ sym: r.sembol, chg: r.changePercent!, relVol5: r.relVol5 }));
-
   const hacimliler = evren
     .filter((r) => r.relVol5 != null && Number.isFinite(r.relVol5) && r.relVol5 >= ESIK.hacimKati)
-    .sort((a, b) => b.relVol5! - a.relVol5!)
+    .filter((r) => tlHacim(r) / r.relVol5! >= MIN_TL_HACIM)
+    .sort((a, b) => b.relVol5! - a.relVol5! || a.sembol.localeCompare(b.sembol))
     .slice(0, 5)
     .map((r) => ({ sym: r.sembol, chg: r.changePercent!, relVol5: r.relVol5 }));
 
@@ -208,56 +205,13 @@ export function buildOzet(rows: ScanRow[]): BugunOzet {
     total: tum.length,
   };
 
-  return { highlights: buildHighlights(rows), movers, hacimliler, traded, sectors, breadth, universe: evren.length };
+  return { highlights: buildHighlights(rows), hacimliler, traded, sectors, breadth };
 }
 
-/**
- * Günün özeti — yalnız ÖLÇÜLEN olguları cümleye çevirir.
- *
- * ⚠️ "AI" etiketi TAŞIMAZ. Handoff kartı "✦ AI · Bugünün özeti" diyor ama bu metin
- * bir dil modelinden gelmiyor; kural-tabanlı bir cümle kurucuya "AI" demek
- * kullanıcıyı yanıltır. Eski ekranda aynı yanlış vardı ("AI yalnızca özetler").
- * Risk iştahı / rüzgâr gibi YORUM da yapılmaz — handoff bu üçlüyü kaldırdı.
- */
-export function buildSummary(
-  o: BugunOzet,
-  bist100Chg: number | null,
-): string | null {
-  const parcalar = summaryParcalari(o, bist100Chg);
-  return parcalar.length ? parcalar.join(' ') : null;
-}
+// Günün özeti cümleleri (`buildSummary`, `summaryParcalari`): `lib/ozet-cumlesi/bugun.ts`.
 
-/**
- * `buildSummary`'nin cümleleri ayrı ayrı (K1 Bugün: ilk cümle başlık, kalanı özet satırı).
- * Veri yoksa boş dizi; cümle uydurulmaz.
- */
-export function summaryParcalari(o: BugunOzet, bist100Chg: number | null): string[] {
-  const parcalar: string[] = [];
-  if (bist100Chg != null) {
-    parcalar.push(
-      Math.abs(bist100Chg) < 0.1
-        ? 'BIST 100 yatay seyrediyor.'
-        : `BIST 100 %${tr1(Math.abs(bist100Chg))} ${bist100Chg > 0 ? 'yükselişte' : 'düşüşte'}.`,
-    );
-  }
-  if (o.breadth.total >= 50) {
-    const oran = Math.round((o.breadth.up / o.breadth.total) * 100);
-    parcalar.push(`Hisselerin %${oran}'i artıda.`);
-  }
-  if (o.sectors.length >= 2) {
-    const en = o.sectors[0]!, son = o.sectors[o.sectors.length - 1]!;
-    // Yön diline dikkat: tüm sektörler düşerken "en iyi performans" demek,
-    // canlıda −%1,5'lik bir sektörü olumlu gösteriyordu.
-    if (en.chg > 0 && son.chg < 0) {
-      parcalar.push(`${en.name} en güçlü, ${son.name} en zayıf sektör.`);
-    } else if (en.chg <= 0) {
-      parcalar.push(`Tüm sektörler ekside; en az düşen ${en.name}, en sert düşen ${son.name}.`);
-    } else {
-      parcalar.push(`Tüm sektörler artıda; en güçlüsü ${en.name}.`);
-    }
-  }
-  return parcalar;
-}
+// Verinin günü ve tarama durumu: `lib/bugun/zaman.ts` (istemci paketini küçük tutmak için ayrı; D37).
+export { veriGunuBul, taramaDurumu } from './bugun/zaman';
 
 // ── Yaklaşan bilançolar ─────────────────────────────────────────────────────
 

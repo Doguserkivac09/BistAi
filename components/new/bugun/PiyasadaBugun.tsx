@@ -4,32 +4,39 @@ import { GozlemMaddesi } from '@/components/new/k1/GozlemMaddesi';
 import { SatirListe, Satir } from '@/components/new/k1/SatirListe';
 import { K1_METINLERI } from '@/lib/k1-metinleri';
 import { ESIK, type SatirHacim, type SatirIslem, type SektorGunluk } from '@/lib/bugun-ozet';
-import { goreceZaman, gundemSec, hacimKatiMetni, tlHacimMetni } from '@/lib/bugun/gorunum';
+import type { KapanisDurumu } from '@/lib/ozet-cumlesi/piyasa';
+import { goreceZaman, gundemSec, hacimKatiMetni, sektorSecimi, tlHacimMetni } from '@/lib/bugun/gorunum';
 import { sayiMetni } from '@/lib/k1-bicim';
 import type { HaberItem } from '@/app/api/haber/route';
 import type { SeritDurumu } from '@/lib/piyasa/tipler';
 import { AltBaslik, BosMetni, HataMetni, Iskelet, ListeNotu, TumuBaglantisi } from './ortak';
 
 /**
- * Bugün · "Piyasada bugün": (a) hacmi olağandışı artanlar (son hacim ÷ son 5 günün ortalaması,
+ * Bugün · "Piyasada bugün": (a) hacmi olağan dışı artanlar (son hacim ÷ önceki 5 günün ortalaması,
  * `relVol5` ≥ eşik; fiyat yönünden bağımsız), (b) en çok işlem görenler (TL hacim), (c) sektörler
- * (likit üyelerin günlük değişim ORTANCASI; çubuk mavi, kullanıcı kararı 1), (d) gündemden 2 başlık.
- * Her listede ilk 3 ve "Tümü →" (kullanıcı kararı 2, C seçeneği). Veri `/api/bugun` taraması + `/api/haber`.
+ * (likit üyelerin günlük değişim ORTANCASI; en yüksek 2 + en düşük 1; çubuk mavi, kullanıcı kararı 1),
+ * (d) gündemden 2 başlık. Listeler kısa (kullanıcı kararı 2, C seçeneği); hedef sayfası olan sektörler
+ * ve gündemde "Tümü →". Tarama seans içindeyse son günün hacmi kısmidir (D38): not eklenir, boş
+ * metin "şimdilik" der. `hacimliler === null` = eski/eksik yanıt → hata metni (boş sayılmaz).
  */
 export function PiyasadaBugun({
-  durum, hacimliler, traded, sectors, haberDurumu, haberler, an, tazelik = null,
+  durum, hacimliler, traded, sectors, haberDurumu, haberler, an, tazelik = null, tarama = 'kapali',
 }: {
   durum: SeritDurumu;
-  hacimliler: readonly SatirHacim[];
+  /** null: yanıtta alan yok (eski/eksik yanıt) — boş değil, hata. */
+  hacimliler: readonly SatirHacim[] | null;
   traded: readonly SatirIslem[];
   sectors: readonly SektorGunluk[];
   haberDurumu: SeritDurumu;
   haberler: readonly HaberItem[];
   an: Date;
-  /** Taramanın zamanı, ör. "tarama 22 Ara 18:30". */
+  /** Bölüm notu, `taramaNotu` (ör. "gün sonu, 22 Ara"). */
   tazelik?: string | null;
+  /** Taramanın anındaki kapanış durumu (`taramaDurumu`); seans içi = kısmi gün hacmi. */
+  tarama?: KapanisDurumu;
 }) {
-  const sektor3 = sectors.slice(0, 3);
+  const kismi = tarama === 'seans';
+  const sektor3 = sektorSecimi(sectors);
   const olcek = Math.max(0.1, ...sektor3.map((s) => Math.abs(s.chg)));
   const gundem = gundemSec(haberler, an);
 
@@ -37,27 +44,35 @@ export function PiyasadaBugun({
     <section aria-labelledby="bugun-piyasa">
       <BolumBasligi id="bugun-piyasa" not={tazelik}>Piyasada bugün</BolumBasligi>
 
-      <AltBaslik not="5 günlük ortalamaya göre">Hacmi olağandışı artanlar</AltBaslik>
+      <AltBaslik not="5 günlük ortalamaya göre">Hacmi olağan dışı artanlar</AltBaslik>
       {durum === 'yukleniyor' ? (
         <Iskelet yukseklik={150} />
       ) : durum === 'hata' ? (
         <HataMetni>Piyasa taraması şu an alınamadı.</HataMetni>
+      ) : hacimliler == null ? (
+        <HataMetni>Hacim listesi şu an alınamadı.</HataMetni>
       ) : hacimliler.length === 0 ? (
-        <BosMetni>Bugün hacmi son 5 günün ortalamasının {sayiMetni(ESIK.hacimKati, 1)} katını aşan likit hisse yok.</BosMetni>
+        <BosMetni>
+          {kismi ? 'Şimdilik' : 'Bu taramada'} hacmi son 5 günün ortalamasının {sayiMetni(ESIK.hacimKati, 1)} katını aşan likit hisse yok
+          {kismi ? ` (${K1_METINLERI.bugun.kismiGunNotu}).` : '.'}
+        </BosMetni>
       ) : (
         <>
-          <SatirListe etiket="Hacmi olağandışı artanlar">
+          <SatirListe etiket="Hacmi olağan dışı artanlar">
             {hacimliler.slice(0, 3).map((h) => (
               <Satir key={h.sym} ad={h.sym} aciklama="hacim / 5 günlük ortalama" href={`/hisse/${h.sym}`} deger={hacimKatiMetni(h.relVol5)} degisim={h.chg} renkli />
             ))}
           </SatirListe>
-          <ListeNotu>{K1_METINLERI.bugun.hacimNotu}</ListeNotu>
+          <ListeNotu>
+            {K1_METINLERI.bugun.hacimNotu}
+            {kismi && ` Not: ${K1_METINLERI.bugun.kismiGunNotu}.`}
+          </ListeNotu>
         </>
       )}
 
       {durum !== 'hata' && (
         <>
-          <AltBaslik not="TL hacim">En çok işlem görenler</AltBaslik>
+          <AltBaslik not={kismi ? 'TL hacim, kısmi gün' : 'TL hacim'}>En çok işlem görenler</AltBaslik>
           {durum === 'yukleniyor' ? (
             <Iskelet yukseklik={150} />
           ) : traded.length === 0 ? (
@@ -70,7 +85,7 @@ export function PiyasadaBugun({
             </SatirListe>
           )}
 
-          <AltBaslik not="ortanca değişim">Sektörler bugün</AltBaslik>
+          <AltBaslik not="ortanca değişim">Sektörler</AltBaslik>
           {durum === 'yukleniyor' ? (
             <Iskelet yukseklik={110} />
           ) : sektor3.length === 0 ? (
@@ -82,7 +97,9 @@ export function PiyasadaBugun({
                   <CubukSatir key={s.id} ad={s.name} alt={`${s.n} likit hisse`} deger={s.chg} olcek={olcek} tur="notr" />
                 ))}
               </div>
-              <ListeNotu>En yüksek 3 sektör; değer, sektördeki likit hisselerin günlük değişiminin ortancası.</ListeNotu>
+              <ListeNotu>
+                {sektor3.length === 3 && sectors.length > 3 ? 'En yüksek 2 ve en düşük sektör' : 'Sektörler'}; değer, sektördeki likit hisselerin günlük değişiminin ortancası.
+              </ListeNotu>
             </>
           )}
           <TumuBaglantisi href="/makro?tab=sektorler">Tüm sektörler</TumuBaglantisi>

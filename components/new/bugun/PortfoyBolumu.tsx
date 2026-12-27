@@ -12,7 +12,8 @@ import { HataMetni } from './ortak';
  * Bugün · "Portföyün" (yalnız oturumlu ve pozisyonu olan kullanıcıda; ekran karar verir).
  * Değer ve günlük değişim ortak `portfoyOzeti` hesabından (`lib/bugun/gorunum.ts`). Değişim
  * etiketi veri gününden türetilir ("bugün, gecikmeli" / "son işlem günü (22 Ara)", İ2); fiyatı
- * alınamayan pozisyon varsa "n/N pozisyon" yazılır (İ3). Renk yalnız gerçekleşmiş fiyat değişiminde.
+ * alınamayan pozisyon varsa "n/N pozisyon" yazılır (İ3). Fiyat yaşı satırı ve bayat sayısı Portföy ekranıyla
+ * aynı fonksiyonlardan (`fiyatYasiSatiri`, `bayatSayisi`). Renk yalnız gerçekleşmiş fiyat değişiminde.
  */
 const tl = (v: number) => `${sayiMetni(v, 0)} ₺`;
 const isaretliTl = (v: number) => `${v > 0 ? '+' : v < 0 ? '-' : ''}${sayiMetni(Math.abs(v), 0)} ₺`;
@@ -31,12 +32,15 @@ function Hisse({ etiket, h }: { etiket: string; h: { sym: string; pct: number } 
 
 export function PortfoyBolumu({ durum, kart }: { durum: 'hata' | 'hazir'; kart: BugunPortfoyKarti | null }) {
   const g = kart?.gunluk ?? null;
-  const kapsamNotu =
-    kart && kart.deger != null && kart.fiyatliPozisyon < kart.toplamPozisyon
-      ? `Değer ${kart.fiyatliPozisyon}/${kart.toplamPozisyon} pozisyondan; fiyatı alınamayan: ${kart.eksik.join(', ')}.`
-      : null;
-  const gunlukKapsamNotu =
-    kart && g && g.kapsam < kart.fiyatliPozisyon ? `Günlük değişim ${g.kapsam}/${kart.toplamPozisyon} pozisyondan.` : null;
+  // Tek payda: sembol bazında toplam pozisyon (İ3).
+  const N = kart?.toplamPozisyon ?? 0;
+  const kapsam: string[] = [];
+  if (kart && kart.deger != null && kart.fiyatliPozisyon < N) kapsam.push(`değer ${kart.fiyatliPozisyon}/${N}`);
+  if (kart && g && g.kapsam < N) kapsam.push(`günlük değişim ${g.kapsam}/${N}`);
+  const kapsamNotu = kapsam.length
+    ? `Hesap: ${kapsam.join(', ')} pozisyondan${kart!.eksik.length ? `; fiyatı alınamayan: ${kart!.eksik.join(', ')}` : ''}.`
+    : null;
+  const bayatNotu = kart && kart.bayat > 0 ? `${kart.bayat} pozisyonun fiyatı bayat (son işlem gününden eski).` : null;
 
   return (
     <section aria-labelledby="bugun-portfoy">
@@ -48,7 +52,7 @@ export function PortfoyBolumu({ durum, kart }: { durum: 'hata' | 'hazir'; kart: 
       ) : (
         <>
           <div className="mt-3 rounded-[14px] border border-k1-cizgi px-5 py-4">
-            <BuyukRakam etiket="Toplam değer" deger={tl(kart.deger)} renkli />
+            <BuyukRakam etiket="Toplam değer" deger={tl(kart.deger)} renkli={false} aciklama={kart.fiyatYasi ?? undefined} />
             {g ? (
               <p className="mt-1 text-[15px] font-semibold">
                 <Degisim deger={g.pct} renkli /> <span className="text-k1-t2">·</span>{' '}
@@ -68,7 +72,7 @@ export function PortfoyBolumu({ durum, kart }: { durum: 'hata' | 'hazir'; kart: 
           <p className="pt-2 text-[13px] leading-[1.5] text-k1-t2">
             {K1_METINLERI.bugun.portfoyNotu}
             {kapsamNotu && ` ${kapsamNotu}`}
-            {gunlukKapsamNotu && ` ${gunlukKapsamNotu}`}
+            {bayatNotu && ` ${bayatNotu}`}
           </p>
         </>
       )}

@@ -22,11 +22,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Gozlem, SatirHacim, SatirIslem, SektorGunluk, YaklasanBilanco } from '@/lib/bugun-ozet';
 import { borsaDurumu } from '@/lib/bugun-ozet';
+import { taramaDurumu } from '@/lib/bugun/zaman';
 import type { HaberItem } from '@/app/api/haber/route';
 import type { SeritDurumu } from '@/lib/piyasa/tipler';
 import { topluKapanisGetir, type TopluKapanisSonucu } from '@/lib/toplu-kapanis';
 import {
-  baslikVeOzet, bugunPortfoyKarti, bugunUstSatiri, eskiVeriGunu, takipSatirlari, type BugunPozisyon,
+  baslikVeOzet, bugunPortfoyKarti, bugunUstSatiri, eskiVeriGunu, takipSatirlari, taramaNotu, type BugunPozisyon,
 } from '@/lib/bugun/gorunum';
 import { K1_METINLERI } from '@/lib/k1-metinleri';
 import YasalFeragat from '@/components/new/YasalFeragat';
@@ -38,15 +39,16 @@ import { PiyasadaBugun } from './bugun/PiyasadaBugun';
 
 interface BugunResp {
   asOf: string | null;
+  /** Taramadaki verinin günü (son mum; YYYY-MM-DD, İstanbul) — tarama günü değil (D37). */
+  veriGunu: string | null;
   highlights: Gozlem[];
   hacimliler?: SatirHacim[];
   traded: SatirIslem[];
   sectors: SektorGunluk[];
   summary: string | null;
   summaryParts?: string[];
-  earnings: YaklasanBilanco[];
-  /** Taramanın ait olduğu işlem günü (YYYY-MM-DD, İstanbul) */
-  taramaGunu: string | null;
+  /** null: bilanço verisi okunamadı (hata ≠ boş). */
+  earnings: YaklasanBilanco[] | null;
 }
 
 /** Kişisel uç durumu: 'yok' = oturum yok (401) → blok gizli. */
@@ -70,12 +72,6 @@ async function kisiselGetir<T>(url: string): Promise<T[] | null> {
 
 const kayit = (uc: string) => (e: unknown) =>
   console.error(`[bugun] ${uc} okunamadı`, e instanceof Error ? e.message : 'bilinmeyen');
-
-function taramaZamani(asOf: string | null): string | null {
-  if (!asOf || !Number.isFinite(Date.parse(asOf))) return null;
-  const z = new Date(asOf).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-  return `tarama ${z}`;
-}
 
 export function BugunScreen() {
   // Tarih, borsa durumu ve göreli zamanlar bu ana göre; yalnız istemcide (hydration uyuşmazlığı olmasın).
@@ -115,15 +111,15 @@ export function BugunScreen() {
 
   const veri = ozet.veri;
   const { baslik, ozet: ozetCumlesi } = baslikVeOzet(veri?.summaryParts, veri?.summary ?? null);
-  const ust = an ? bugunUstSatiri(an, borsaDurumu(an).etiket, eskiVeriGunu(veri?.taramaGunu ?? null, an)) : 'Bugün';
+  const ust = an ? bugunUstSatiri(an, borsaDurumu(an).etiket, eskiVeriGunu(veri?.veriGunu ?? null, an)) : 'Bugün';
 
   const kart = useMemo(
-    () => (fiyat && portfoy.liste.length > 0 ? bugunPortfoyKarti(portfoy.liste, fiyat.seriler, fiyat.alindi) : null),
+    () => (fiyat && portfoy.liste.length > 0 ? bugunPortfoyKarti(portfoy.liste, fiyat) : null),
     [fiyat, portfoy.liste],
   );
   const takipSatir = useMemo(
-    () => (fiyat && an ? takipSatirlari(takip.liste, fiyat.seriler, an) : []),
-    [fiyat, an, takip.liste],
+    () => (fiyat ? takipSatirlari(takip.liste, fiyat.seriler, fiyat.alindi) : []),
+    [fiyat, takip.liste],
   );
   const portfoyGoster = portfoy.durum === 'hata' || (portfoy.durum === 'hazir' && portfoy.liste.length > 0 && fiyat != null);
   const takipHazir = takip.durum === 'hazir' && (takip.liste.length === 0 || fiyat != null);
@@ -142,16 +138,17 @@ export function BugunScreen() {
 
       <PiyasadaBugun
         durum={ozet.durum}
-        hacimliler={veri?.hacimliler ?? []}
+        hacimliler={veri ? (veri.hacimliler ?? null) : []}
         traded={veri?.traded ?? []}
         sectors={veri?.sectors ?? []}
         haberDurumu={an ? haber.durum : 'yukleniyor'}
         haberler={haber.liste}
         an={an ?? new Date(0)}
-        tazelik={taramaZamani(veri?.asOf ?? null)}
+        tazelik={an ? taramaNotu(veri?.asOf ?? null, veri?.veriGunu ?? null, an) : null}
+        tarama={taramaDurumu(veri?.asOf ?? null, veri?.veriGunu ?? null)}
       />
 
-      <BilancolarBolumu durum={ozet.durum} bilancolar={veri?.earnings ?? []} />
+      <BilancolarBolumu durum={ozet.durum} bilancolar={veri ? (veri.earnings ?? null) : []} />
 
       <YasalFeragat gorunum="k1" className="mt-10 border-t border-k1-cizgi pt-5" />
     </div>

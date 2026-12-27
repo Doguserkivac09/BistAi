@@ -90,13 +90,12 @@ export function portfoyOzeti(
   let gunluk: PortfoyOzeti['gunluk'] = null;
   if (fiyatli.length > 0) {
     const ref = fiyatli.map((p) => sonKapanis(p.sembol).tarih).sort().at(-1)!;
-    const oncekiGun = oncekiIslemGunu(ref);
     let cur = 0, prev = 0, kapsam = 0;
     for (const p of fiyatli) {
-      const s = seri(p.sembol)!;
-      if (s.length < 2 || s[s.length - 1]!.tarih !== ref || s[s.length - 2]!.tarih !== oncekiGun) continue;
-      cur += p.lot * s[s.length - 1]!.kapanis;
-      prev += p.lot * s[s.length - 2]!.kapanis;
+      const d = gunlukDegisim(seri(p.sembol)!, ref);
+      if (!d) continue;
+      cur += p.lot * d.son.kapanis;
+      prev += p.lot * d.onceki.kapanis;
       kapsam++;
     }
     if (kapsam > 0 && prev > 0) gunluk = { kar: cur - prev, pct: ((cur - prev) / prev) * 100, kapsam, tarih: ref };
@@ -171,7 +170,8 @@ const TR_MS = 3 * 3600_000;
 function trAn(d: Date): Date {
   return new Date(d.getTime() + TR_MS);
 }
-function trGun(d: Date): string {
+/** Türkiye saatiyle gün (YYYY-MM-DD; sabit UTC+3). */
+export function trGun(d: Date): string {
   return trAn(d).toISOString().slice(0, 10);
 }
 function trDakika(d: Date): number {
@@ -181,7 +181,7 @@ function trDakika(d: Date): number {
 function gunEkle(gun: string, n: number): string {
   return new Date(Date.parse(gun + 'T12:00:00Z') + n * 86_400_000).toISOString().slice(0, 10);
 }
-function islemGunuMu(gun: string): boolean {
+export function islemGunuMu(gun: string): boolean {
   const g = new Date(gun + 'T12:00:00Z').getUTCDay();
   return g !== 0 && g !== 6 && !trTatilMi(gun);
 }
@@ -190,6 +190,22 @@ export function oncekiIslemGunu(gun: string): string {
   let g = gunEkle(gun, -1);
   for (let i = 0; i < 20 && !islemGunuMu(g); i++) g = gunEkle(g, -1);
   return g;
+}
+
+/**
+ * Bir sembolün son işlem günü değişimi — TEK KAYNAK (Portföy, Bugün portföy kartı, Bugün takip listesi).
+ * Son iki kapanış ardışık işlem günüyse (tatil takvimiyle, D36) ve `ref` verildiyse son kapanış o günse;
+ * aksi hâlde null. Önceki kapanış ≤ 0 ise null.
+ */
+export function gunlukDegisim(
+  seri: readonly KapanisNoktasi[],
+  ref?: string,
+): { son: KapanisNoktasi; onceki: KapanisNoktasi; pct: number } | null {
+  if (seri.length < 2) return null;
+  const son = seri[seri.length - 1]!, onceki = seri[seri.length - 2]!;
+  if (ref !== undefined && son.tarih !== ref) return null;
+  if (onceki.tarih !== oncekiIslemGunu(son.tarih) || !(onceki.kapanis > 0)) return null;
+  return { son, onceki, pct: ((son.kapanis - onceki.kapanis) / onceki.kapanis) * 100 };
 }
 
 /** "19 Ara" */
@@ -251,14 +267,24 @@ function saatDakika(an: Date): string {
  * Değer kartındaki tek satır: kaynak + seans + zaman. Referans tarih bugün değilse (ör. 10:00–10:30,
  * bugünün mumu henüz yok) seans dışı biçim; seans bitip kapanış oturana kadar "henüz kesinleşmedi".
  */
+/**
+ * Fiyatın `alindi` anındaki durumu — TEK KAYNAK (değer kartı satırı, Bugün takip listesi etiketi):
+ * referans gün bugünse seans içi / seans sonu (kapanış oturmadı), aksi hâlde kapanış. Zaman çözülemezse null.
+ */
+export function fiyatDurumu(alindi: string, referansTarih: string): 'seans' | 'seans_sonu' | 'kapanis' | null {
+  const an = anCoz(alindi);
+  if (!an) return null;
+  if (referansTarih !== trGun(an)) return 'kapanis';
+  const d = kapanisDurumu(an);
+  return d === 'kapali' ? 'kapanis' : d;
+}
+
 export function fiyatYasiSatiri(alindi: string, referansTarih: string | null): string | null {
   const an = anCoz(alindi);
   if (!an || !referansTarih) return null;
-  const durum = kapanisDurumu(an);
-  if (referansTarih === trGun(an) && durum === 'seans') return `Yahoo · seans içi, gecikmeli · ${saatDakika(an)} itibarıyla`;
-  if (referansTarih === trGun(an) && durum === 'seans_sonu') {
-    return `Yahoo · seans sonu, kapanış henüz kesinleşmedi · ${saatDakika(an)} itibarıyla`;
-  }
+  const durum = fiyatDurumu(alindi, referansTarih);
+  if (durum === 'seans') return `Yahoo · seans içi, gecikmeli · ${saatDakika(an)} itibarıyla`;
+  if (durum === 'seans_sonu') return `Yahoo · seans sonu, kapanış henüz kesinleşmedi · ${saatDakika(an)} itibarıyla`;
   return `Yahoo · kapanış · ${gunAyHafta(referansTarih)}`;
 }
 
