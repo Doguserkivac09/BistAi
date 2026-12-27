@@ -9,15 +9,15 @@ export const metadata: Metadata = {
 
 /**
  * PiyasaScreen sekmeyi `useSearchParams` ile URL'den türetir (spec 2026-12-22-piyasa-buyuk-resim Faz 1b B1). Suspense
- * sarmalı statik kabuğu korur (sayfa dinamikleşmez); istemci adresi okuyana kadar iskelet görünür.
+ * sarmalı statik kabuğu korur (sayfa dinamikleşmez); istemci adresi okuyana kadar iskelet görünür (K1, Faz 1c).
  */
 function PiyasaIskelet() {
   return (
-    <div className="px-6 py-5 lg:px-7 lg:py-[22px]">
-      <h1 className="text-[25px] font-extrabold tracking-[-0.03em] text-ink lg:text-[27px]">Piyasa</h1>
-      <div className="mt-3.5 h-[46px] animate-pulse rounded-[10px] bg-fill" />
-      <div className="mt-4 flex flex-col gap-3.5">
-        {[0, 1, 2].map((i) => <div key={i} className="ie-glass h-[160px] animate-pulse rounded-[16px]" />)}
+    <div className="mx-auto w-full max-w-[760px] px-5 pb-10">
+      <h1 className="pb-2 pt-6 font-k1-baslik text-[29px] font-bold leading-[1.15] tracking-[-0.8px] text-k1-ink">Piyasa</h1>
+      <div className="h-[38px] border-b border-k1-cizgi" />
+      <div className="mt-6 flex flex-col gap-4">
+        {[0, 1, 2].map((i) => <div key={i} className="h-[120px] animate-pulse rounded-[14px] bg-k1-fill" />)}
       </div>
     </div>
   );

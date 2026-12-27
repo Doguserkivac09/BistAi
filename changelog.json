@@ -2,6 +2,29 @@
   "stage": "Pre-Alpha",
   "versions": [
     {
+      "version": "0.6.2",
+      "date": "2026-12-27",
+      "type": "patch",
+      "items": [
+        {
+          "category": "iyilestirme",
+          "text": "Piyasa sayfası yeni sade görünüme geçti: kutular kalktı, bölümler ince çizgilerle ayrılıyor, içerik tek sütunda. Büyük resim sekmesi BIST 100'ün son değeri ve grafiğiyle açılıyor (1 gün, 1 hafta, 1 ay, 3 ay, 1 yıl); grafiğin altında kaynak ve son verinin tarihi yazıyor, seans içindeyse \"gecikmeli\" ekleniyor."
+        },
+        {
+          "category": "iyilestirme",
+          "text": "Sayfanın başında tek cümlelik özet var: BIST 100'ün son işlem gününü nasıl kapattığı ve dolar ile Brent'in son kayıt saati. Son veri o günün değilse \"kapattı\" yerine son kaydın tarihi yazılıyor."
+        },
+        {
+          "category": "iyilestirme",
+          "text": "Renk yalnız gerçekleşmiş fiyat değişiminde kullanılıyor (artış yeşil, düşüş kırmızı) ve işaret her zaman yazılıyor; sektör çubukları ve konu etiketleri tek renk."
+        },
+        {
+          "category": "duzeltme",
+          "text": "Emtia ve döviz sekmesinde kaynağa ulaşılamadığında devreye giren sabit yedek değerler artık gösterilmiyor; yerine \"veri yok\" yazıyor. CDS kutucuğundaki sayı gerçek CDS değil, kur oynaklığından türetilmiş bir tahmindi; kaldırıldı (ücretsiz CDS kaynağı yok). TCMB faizi ve enflasyonun altında kaynağı ve ne zaman alındığı yazıyor."
+        }
+      ]
+    },
+    {
       "version": "0.6.1",
       "date": "2026-12-27",
       "type": "patch",

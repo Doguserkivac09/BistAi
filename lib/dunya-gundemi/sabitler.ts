@@ -1,8 +1,5 @@
 /** İstemci bileşenlerinin de içe aktarabildiği sabitler (node modülü bağımlılığı yok). */
 
-/** Ekranda listelenen resmi açıklamaların geriye dönük gün sayısı. */
-export const RESMI_GUN = 7
-
 /**
  * Resmi kayıtların ayrı okumasının geriye dönük penceresi (gün): Emtia kartı haberleri ve Dünya listeleri (`gundem`) bu
  * okumadan seçilir. Resmi kayıt 365 gün saklanır (spec 2026-12-22-piyasa-buyuk-resim B3a, kullanıcı kararı 2026-12-22);

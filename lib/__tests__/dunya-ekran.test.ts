@@ -7,13 +7,14 @@ import assert from 'node:assert/strict'
 import React, { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
-import { ResmiAciklamalar } from '../../components/new/dunya/ResmiAciklamalar'
+import { GozlemMaddesi } from '../../components/new/k1/GozlemMaddesi'
+import { DunyaListeleri } from '../../components/new/dunya/DunyaListeleri'
+import { okumaYaniti } from '../dunya-gundemi/okuma'
 import { NasilCalisir } from '../../components/new/dunya/NasilCalisir'
 import { DurumSatiri } from '../../components/new/dunya/DurumSatiri'
 import { hikayeDurumu, KAPSAM_NOTU, TURK_BASINI_NOTU } from '../../components/new/dunya/metinler'
 import { PiyasaSekmeleri } from '../../components/new/PiyasaSekmeleri'
 import type { DunyaOkumaYaniti, DunyaSayaclari } from '../dunya-gundemi/okuma'
-import { RESMI_GUN } from '../dunya-gundemi/sabitler'
 
 // tsx klasik JSX dönüşümü kullanır (tsconfig jsx: preserve); bileşenler global React bekler.
 ;(globalThis as { React?: typeof React }).React = React
@@ -26,37 +27,19 @@ const yanit = (o: Partial<DunyaOkumaYaniti> = {}): DunyaOkumaYaniti => ({
 })
 const metin = (html: string) => html.replace(/<[^>]+>/g, '')
 
-describe('ResmiAciklamalar', () => {
-  it('resmi başlık tırnak içinde ve "resmi kurum yayını · EN" etiketiyle; https link rel korumalı', () => {
-    const html = renderToStaticMarkup(createElement(ResmiAciklamalar, { veriVar: true, liste: [{ id: 'a', kaynak: 'Fed', url: 'https://www.federalreserve.gov/a.htm', baslik: 'Federal Reserve Board announces X', zaman: '2026-12-17T20:30:00.000Z', olay_turu: 'diger', konular: [] }] }))
+// ResmiAciklamalar (7 günlük liste) Faz 1c'de ölü kod olarak silindi; Dünya listelerinde resmi başlık satırı
+// K1 GozlemMaddesi ile çizilir (DunyaListeleri: tırnaklı başlık, güvenli link). Davranış burada korunur.
+describe('Resmi başlık satırı (GozlemMaddesi)', () => {
+  it('https link rel korumalı, yeni sekmede', () => {
+    const html = renderToStaticMarkup(createElement(GozlemMaddesi, { baslik: '“Federal Reserve Board announces X”', href: 'https://www.federalreserve.gov/a.htm' }))
     assert.match(html, /“Federal Reserve Board announces X”/)
-    assert.match(html, /resmi kurum yayını · EN/)
-    assert.ok(!html.includes('resmi açıklama · EN'))
     assert.match(html, /rel="noopener noreferrer nofollow"/)
   })
-  it('URL\'si güvenli olmayan öğe linksiz gösterilir; metin kaçışlanır', () => {
-    const html = renderToStaticMarkup(createElement(ResmiAciklamalar, { veriVar: true, liste: [{ id: 'a', kaynak: 'ECB', url: null, baslik: '<img src=x onerror=alert(1)>', zaman: '2026-12-17T20:30:00.000Z', olay_turu: 'diger', konular: [] }] }))
+  it('URL\'si olmayan öğe linksiz gösterilir; metin kaçışlanır', () => {
+    const html = renderToStaticMarkup(createElement(GozlemMaddesi, { baslik: '<img src=x onerror=alert(1)>' }))
     assert.ok(!html.includes('<a '))
     assert.ok(!html.includes('<img'))
     assert.ok(html.includes('&lt;img'))
-  })
-  it('"Son N gün" RESMI_GUN sabitinden (M4); veri varken boş liste "veri yok" der (İ3)', () => {
-    const html = renderToStaticMarkup(createElement(ResmiAciklamalar, { veriVar: true, liste: [] }))
-    assert.match(metin(html), new RegExp(`Son ${RESMI_GUN} gün ·`))
-    assert.match(metin(html), new RegExp(`Son ${RESMI_GUN} günde kayıtlı resmi kurum yayını yok \\(veri yok\\)`))
-  })
-  it('2: kaynak bayat ve liste boşsa son başarılı güncelleme tarihi söylenir', () => {
-    const t = metin(renderToStaticMarkup(createElement(ResmiAciklamalar, { veriVar: true, liste: [], sonGuncelleme: '2026-12-10T11:02:00.000Z', bayat: true })))
-    assert.match(t, /Son başarılı güncelleme 10 Ara 14:02; o tarihten sonra veri toplanmadı\./)
-    assert.ok(!t.includes('kayıtlı resmi kurum yayını yok'))
-  })
-  it('3: bölüm başlığı "Resmi kurum yayınları"', () => {
-    assert.match(renderToStaticMarkup(createElement(ResmiAciklamalar, { veriVar: true, liste: [] })), /<h2[^>]*>Resmi kurum yayınları<\/h2>/)
-  })
-  it('D3: hiç başarılı toplama yokken boş liste yerine "henüz veri toplanmadı"', () => {
-    const t = metin(renderToStaticMarkup(createElement(ResmiAciklamalar, { veriVar: false, liste: [] })))
-    assert.match(t, /Henüz veri toplanmadı; resmi kurum yayınları ilk güncellemeden sonra görünür/)
-    assert.ok(!t.includes('kayıtlı resmi kurum yayını yok'))
   })
 })
 
@@ -205,5 +188,17 @@ describe('PiyasaSekmeleri (M3)', () => {
     const html = renderToStaticMarkup(createElement(PiyasaSekmeleri, { aktif: 'emtia', onSec: () => {} }))
     assert.equal((html.match(/<button/g) ?? []).length, 4)
     assert.ok(html.includes('href="/makro/dunya"'))
+  })
+})
+
+describe('DunyaListeleri durumları', () => {
+  const gundem = okumaYaniti([], new Date('2026-12-20T12:00:00Z'), { sonVeriliKosu: null, ilkKosuBaslangic: null, kartSatirlari: [] }).gundem
+  it('veriVar:false → "Henüz veri toplanmadı…"', () => {
+    const t = metin(renderToStaticMarkup(createElement(DunyaListeleri, { durum: 'hazir', gundem, gorunum: 'tam', veriVar: false })))
+    assert.match(t, /Henüz veri toplanmadı; resmi kurum yayınları ilk güncellemeden sonra görünür\./)
+  })
+  it('bayat:true → başlıkta "(bayat)"', () => {
+    const t = metin(renderToStaticMarkup(createElement(DunyaListeleri, { durum: 'hazir', gundem, gorunum: 'tam', bayat: true })))
+    assert.match(t, /Resmi kurum yayınları \(bayat\)/)
   })
 })

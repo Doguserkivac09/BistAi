@@ -4,13 +4,13 @@
  * Dünya Gündemi (spec docs/specs/2026-12-20-dunya-gundemi.md, Faz 1a) — Piyasa hub'ının "Dünya" sekmesi.
  * Faz 1a: yalnız resmi akış listesi + parça bazlı tazelik + iki sabit not + "Nasıl çalışır" sayaçları. AI yok,
  * hikâye yok. Piyasa Faz 1b (spec 2026-12-22-piyasa-buyuk-resim B2(b)): 7 günlük düz liste yerine iki liste (yayın türüne
- * göre, konuya göre), pencere okunan en eski kayıttan. Veri: /api/dunya-gundemi (çerezsiz anon okuma; yayıncı başlıkları API'de de yok).
+ * göre, konuya göre), pencere okunan en eski kayıttan. K1 görünümü: ortak `PiyasaCercevesi` (docs/specs/2026-12-27-tasarim-k1.md Faz 1c). Veri: /api/dunya-gundemi (çerezsiz anon okuma; yayıncı başlıkları API'de de yok).
  */
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import YasalFeragat from './YasalFeragat';
-import { PiyasaSekmeleri } from './PiyasaSekmeleri';
+import { BolumBasligi } from './k1/BolumBasligi';
+import { PiyasaCercevesi } from './piyasa/PiyasaCercevesi';
 import { DunyaListeleri } from './dunya/DunyaListeleri';
 import { NasilCalisir } from './dunya/NasilCalisir';
 import { DurumSatiri } from './dunya/DurumSatiri';
@@ -19,12 +19,14 @@ import type { DunyaOkumaYaniti } from '@/lib/dunya-gundemi/okuma';
 
 function Not({ children }: { children: React.ReactNode }) {
   return (
-    <p className="mt-2 flex gap-2 rounded-[12px] border border-hairline bg-fill px-3 py-2 text-[12.5px] leading-[1.5] text-t2">
+    <p className="mt-3 flex gap-2 text-[14px] leading-[1.55] text-k1-t2">
       <span aria-hidden>ⓘ</span>
       <span>{children}</span>
     </p>
   );
 }
+
+const BAGLANTI = 'font-medium text-k1-ink underline underline-offset-2';
 
 export function DunyaGundemiScreen() {
   const [veri, setVeri] = useState<DunyaOkumaYaniti | null>(null);
@@ -48,26 +50,23 @@ export function DunyaGundemiScreen() {
   }, []);
 
   return (
-    <div className="relative min-h-full px-6 py-5 lg:px-7 lg:py-[22px]">
-      <h1 className="text-[25px] font-extrabold tracking-[-0.03em] text-ink lg:text-[27px]">Piyasa</h1>
-      <PiyasaSekmeleri aktif="dunya" />
-
-      <div className="mt-4 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-[19px] font-extrabold text-ink">Dünya Gündemi</h2>
-        <span className="text-[12px] font-medium text-t3">günde 3 kez güncellenir</span>
+    <PiyasaCercevesi aktif="dunya">
+      <div className="flex items-baseline justify-between gap-3">
+        <BolumBasligi>Dünya Gündemi</BolumBasligi>
+        <span className="shrink-0 text-[13px] text-k1-t2">günde 3 kez güncellenir</span>
       </div>
-      <p className="mt-1 text-[12.5px] leading-[1.5] text-t2">{KAPSAM_NOTU}</p>
+      <p className="text-[15px] leading-[1.55] text-k1-govde">{KAPSAM_NOTU}</p>
 
-      <div className="mt-1.5 text-[12.5px] text-t2">
+      <div className="mt-2 text-[14px] leading-[1.55] text-k1-t2">
         <DurumSatiri veri={veri} hata={hata} yukleniyor={yukleniyor} />
       </div>
 
       <Not>
         Bu sayfa yalnız dünya gündemini izler; BIST&apos;in başlıca sürücüleri olan TCMB kararları, iç siyaset ve ülke
-        risk primi burada yok. <Link href="/makro?tab=gundem" className="font-semibold text-ink underline-offset-2 hover:underline">→ Gündem sekmesi</Link>
+        risk primi burada yok. <Link href="/makro?tab=gundem" className={BAGLANTI}>→ Gündem sekmesi</Link>
       </Not>
       <Not>
-        {TURK_BASINI_NOTU} <Link href="/makro?tab=gundem" className="font-semibold text-ink underline-offset-2 hover:underline">→ Gündem sekmesi</Link>
+        {TURK_BASINI_NOTU} <Link href="/makro?tab=gundem" className={BAGLANTI}>→ Gündem sekmesi</Link>
       </Not>
 
       {!yukleniyor && !hata && veri && (
@@ -76,15 +75,13 @@ export function DunyaGundemiScreen() {
 
       <NasilCalisir sayaclar={veri?.sayaclar ?? null} olcum={veri?.olcum ?? null} />
 
-      <YasalFeragat className="mt-5" />
-
-      <p className="mt-4 text-[11.5px] text-t3">
+      <p className="mt-4 text-[13px] text-k1-t2">
         Veri:{' '}
         <a href="https://www.gdeltproject.org/" target="_blank" rel="noopener noreferrer nofollow" className="underline-offset-2 hover:underline">
           GDELT Project (gdeltproject.org ↗)
         </a>{' '}
         · Fed · ECB · Avrupa Komisyonu · ABD EIA
       </p>
-    </div>
+    </PiyasaCercevesi>
   );
 }

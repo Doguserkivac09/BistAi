@@ -91,6 +91,10 @@
   ~18:45'e kadar kesinleşmez. "Kapattı" gibi kapanış iddiası yazan metin `borsaDurumu().acik` yerine
   `kapanisDurumu(an) === 'kapali'` ve "son mum = son işlem günü" ile kapılanır; arada "kapanış henüz kesinleşmedi"
   yazılır. Tarih girdisi biçimce doğrulanır, geçersizse metin fırlatmaz. (K1 Faz 1a özet cümlesi, 2026-12-27 veri denetimi)
+- **D36 — Bir aralığın değişimi, aynı ekrandaki referans değişimle aynı tabanı kullanır.** Ya aynı taban ya da
+  tabanı etikette söyler; uçlar kapanışlardan alınıyorsa "kapanış" denir. Günlük değişim, önceki mumun gerçekten
+  önceki işlem günü olduğu (tatil takvimiyle) doğrulanarak hesaplanır; aynı tarihli mumlar tekilleştirilir.
+  (K1 Faz 1c Piyasa: 1G ölçek yüzdesi ilk 15 dk mumundan, başlık önceki kapanıştan; 2026-12-27 veri denetimi)
 
 ## İstatistik
 

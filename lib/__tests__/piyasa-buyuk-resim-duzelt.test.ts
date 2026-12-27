@@ -13,10 +13,10 @@ import { renderToStaticMarkup } from 'react-dom/server'
 
 import { okumaYaniti, kartHaberleri, type HaberSatiri, type ResmiAciklama } from '../dunya-gundemi/okuma'
 import { KART_HABER_GUN, KART_HABER_SATIR, KART_ILGILI_GUN } from '../dunya-gundemi/sabitler'
-import { konuBaglantisi } from '../dunya-gundemi/konu-kart'
+import { KONU_NOTU, konuBaglantisi } from '../dunya-gundemi/konu-kart'
 import { konular } from '../dunya-gundemi/olay-turu'
 import { fiyatDurumu } from '../piyasa/fiyat-durumu'
-import { ResmiAciklamalar } from '../../components/new/dunya/ResmiAciklamalar'
+import { konuRozetleri } from '../../components/new/dunya/KonuRozetleri'
 import { IlgiliResmiHaber } from '../../components/new/piyasa/IlgiliResmiHaber'
 
 ;(globalThis as { React?: typeof React }).React = React
@@ -140,19 +140,18 @@ describe('3–6', () => {
     assert.equal(konuBaglantisi('fed'), null)
     assert.equal(konuBaglantisi('tahvil_dolar'), null)
     assert.equal(konuBaglantisi('altin'), '/makro?tab=emtia')
-    const html = renderToStaticMarkup(createElement(ResmiAciklamalar, { veriVar: true, liste: [{
+    const html = renderToStaticMarkup(createElement(React.Fragment, null, konuRozetleri({
       id: '1', kaynak: 'Fed', url: null, baslik: 'X', zaman: saatOnce(1), olay_turu: 'karar', konular: ['fed'],
-    }] }))
+    })))
+    assert.match(html, /Konu: Fed/)
     assert.ok(!/href="[^"]*"[^>]*>Konu: Fed/.test(html))
   })
   it('4: "Federal Open Market Committee" fed konusu alır (FOMC tutanağı)', () => {
     assert.deepEqual(konular('fed', 'Minutes of the Federal Open Market Committee, October 28-29, 2026'), ['fed'])
   })
-  it('5: rozet listesinin altında "konu eşleşmesi; fiyat etkisi ölçülmedi"', () => {
-    const t = metin(renderToStaticMarkup(createElement(ResmiAciklamalar, { veriVar: true, liste: [{
-      id: '1', kaynak: 'ABD EIA', url: null, baslik: 'Diesel', zaman: saatOnce(1), olay_turu: 'veri', konular: ['petrol'],
-    }] })))
-    assert.match(t, /konu eşleşmesi; fiyat etkisi ölçülmedi/)
+  it('5: rozetli listede "konu eşleşmesi; fiyat etkisi ölçülmedi" (Dünya › Konuya göre)', () => {
+    assert.equal(KONU_NOTU, 'konu eşleşmesi; fiyat etkisi ölçülmedi')
+    assert.ok(readFileSync(join(KOK, 'components/new/dunya/DunyaListeleri.tsx'), 'utf8').includes('{KONU_NOTU}'))
   })
   it('6: PiyasaScreen ulaşılmaz bestSector.reasoning dalını içermez', () => {
     const k = piyasaAilesi()

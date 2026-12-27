@@ -29,6 +29,24 @@ export const K1_DOSYALAR: readonly string[] = [
   'components/new/k1/BorsaDurumu.tsx',
   'components/new/k1/DahaPenceresi.tsx',
   'components/new/k1/KenarCubugu.tsx',
+  // Faz 1c — Piyasa (/makro bütün sekmeleri ve /makro/dunya)
+  'app/(uygulama)/makro/page.tsx',
+  'components/new/PiyasaScreen.tsx',
+  'components/new/PiyasaSekmeleri.tsx',
+  'components/new/DunyaGundemiScreen.tsx',
+  'components/new/piyasa/PiyasaCercevesi.tsx',
+  'components/new/piyasa/BuyukResim.tsx',
+  'components/new/piyasa/BistEndeksi.tsx',
+  'components/new/piyasa/VarliklarSeridi.tsx',
+  'components/new/piyasa/SektorSeridi.tsx',
+  'components/new/piyasa/EmtiaSekmesi.tsx',
+  'components/new/piyasa/SektorlerSekmesi.tsx',
+  'components/new/piyasa/GundemSekmesi.tsx',
+  'components/new/piyasa/IlgiliResmiHaber.tsx',
+  'components/new/dunya/DunyaListeleri.tsx',
+  'components/new/dunya/KonuRozetleri.tsx',
+  'components/new/dunya/DurumSatiri.tsx',
+  'components/new/dunya/NasilCalisir.tsx',
 ]
 
 /** Eski renk adları (tailwind.config.js) — sınıf önekiyle birlikte aranır. */

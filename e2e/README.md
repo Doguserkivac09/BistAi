@@ -64,6 +64,11 @@ eski ve yeni derlemeyle kıyaslandı (`/yardim`, `/fonlar`, `/sohbet`, `/makro`;
 fark). 1440'ta kenar çubuğu geometrisi değiştiği için içerik alanının genişliği farklıdır; orada
 kanıt, geçmemiş ekran dosyalarında `git diff`'in boş olmasıdır (spec kabul 11).
 
+**Faz 1c (Piyasa K1'e geçti):** `piyasa-*` referansları bu fazda üretildi (Büyük resim, Emtia & Döviz, Sektörler,
+Gündem, Dünya; bir de bütün Piyasa uçları 500 dönerken). Uç yanıtları `e2e/yardimci/piyasa-ornek.ts`'teki **örnek**
+değerlere `page.route` ile bağlanır, saat 22 Ara 2026 19:00 TSİ'ye sabitlenir. Giriş/kayıt/karşılama ve yardım
+referansları değişmedi (eşik 0).
+
 ## CI/CD
 
 GitHub Actions için `.github/workflows/e2e.yml`:
