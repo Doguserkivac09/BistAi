@@ -16,7 +16,7 @@
  */
 
 import { SECTORS, type SectorId } from './sectors';
-import { getBISTMarketStatus } from './time-align';
+import { getBISTMarketStatus, trYarimGunMu } from './time-align';
 
 export interface ScanRow {
   sembol: string;
@@ -54,7 +54,6 @@ export const ESIK = {
   hacimKati: 2.5,
   zirveYakin: -0.5,
   sertYukselis: 7,
-  tavanYakin: 9.5,
   hacimliDusus: -4,
   hacimliDususKat: 1.5,
 } as const;
@@ -128,9 +127,7 @@ export function buildHighlights(rows: ScanRow[], limit = 5): Gozlem[] {
     if (chg >= ESIK.sertYukselis) {
       adaylar.push({
         sym: r.sembol, what: 'Sert hareket', chg, guc: chg,
-        note: chg >= ESIK.tavanYakin
-          ? `Gün içinde %${tr1(chg)} yükseldi; günlük fiyat sınırına (tavan) yakın`
-          : `Gün içinde %${tr1(chg)} yükseldi`,
+        note: `Gün içinde %${tr1(chg)} yükseldi`,
       });
     }
     if (chg <= ESIK.hacimliDusus && r.relVol5 != null && r.relVol5 >= ESIK.hacimliDususKat) {
@@ -177,7 +174,7 @@ export function buildOzet(rows: ScanRow[]): BugunOzet {
     .map((r) => ({ sym: r.sembol, chg: r.changePercent!, tlHacim: tlHacim(r) }));
 
   // Sektörün GÜNLÜK performansı: likit üyelerin değişim MEDYANI.
-  // Ortalama değil: tek bir uç hareket (veri hatası filtresinden kaçan bir tavan
+  // Ortalama değil: tek bir uç hareket (veri hatası filtresinden kaçan bir fiyat limiti
   // serisi bile) küçük sektörü tek başına sürükler. 3'ten az üyeli sektör
   // gösterilmez — tek hissenin hareketi "sektör" değildir.
   const grup = new Map<string, number[]>();
@@ -208,10 +205,22 @@ export function buildOzet(rows: ScanRow[]): BugunOzet {
   return { highlights: buildHighlights(rows), hacimliler, traded, sectors, breadth };
 }
 
+/**
+ * Hacim katının bu taramada ölçülüp ölçülemediği (D38): verinin günü yarım gün (arife) ise kat
+ * hesaplanmaz (`yarim_gun`); likit evrende hiçbir hissede `relVol5` yoksa `olculemedi`. Bu durumlarda
+ * ekran "yok" demez — boş liste ölçümün sonucu değildir.
+ */
+export type HacimOlcumu = 'olculdu' | 'yarim_gun' | 'olculemedi';
+
+export function hacimOlcumu(rows: ScanRow[], veriGunu: string | null): HacimOlcumu {
+  if (veriGunu && trYarimGunMu(veriGunu)) return 'yarim_gun';
+  return likitEvren(rows).some((r) => r.relVol5 != null && Number.isFinite(r.relVol5)) ? 'olculdu' : 'olculemedi';
+}
+
 // Günün özeti cümleleri (`buildSummary`, `summaryParcalari`): `lib/ozet-cumlesi/bugun.ts`.
 
 // Verinin günü ve tarama durumu: `lib/bugun/zaman.ts` (istemci paketini küçük tutmak için ayrı; D37).
-export { veriGunuBul, taramaDurumu } from './bugun/zaman';
+export { veriGunuBul, taramaDurumu, type TemsilciMum } from './bugun/zaman';
 
 // ── Yaklaşan bilançolar ─────────────────────────────────────────────────────
 

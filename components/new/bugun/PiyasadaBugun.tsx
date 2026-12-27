@@ -3,7 +3,7 @@ import { CubukSatir } from '@/components/new/k1/CubukSatir';
 import { GozlemMaddesi } from '@/components/new/k1/GozlemMaddesi';
 import { SatirListe, Satir } from '@/components/new/k1/SatirListe';
 import { K1_METINLERI } from '@/lib/k1-metinleri';
-import { ESIK, type SatirHacim, type SatirIslem, type SektorGunluk } from '@/lib/bugun-ozet';
+import { ESIK, type HacimOlcumu, type SatirHacim, type SatirIslem, type SektorGunluk } from '@/lib/bugun-ozet';
 import type { KapanisDurumu } from '@/lib/ozet-cumlesi/piyasa';
 import { goreceZaman, gundemSec, hacimKatiMetni, sektorSecimi, tlHacimMetni } from '@/lib/bugun/gorunum';
 import { sayiMetni } from '@/lib/k1-bicim';
@@ -20,11 +20,13 @@ import { AltBaslik, BosMetni, HataMetni, Iskelet, ListeNotu, TumuBaglantisi } fr
  * metin "şimdilik" der. `hacimliler === null` = eski/eksik yanıt → hata metni (boş sayılmaz).
  */
 export function PiyasadaBugun({
-  durum, hacimliler, traded, sectors, haberDurumu, haberler, an, tazelik = null, tarama = 'kapali',
+  durum, hacimliler, hacimOlcumu = 'olculdu', traded, sectors, haberDurumu, haberler, an, tazelik = null, tarama = 'kapali',
 }: {
   durum: SeritDurumu;
   /** null: yanıtta alan yok (eski/eksik yanıt) — boş değil, hata. */
   hacimliler: readonly SatirHacim[] | null;
+  /** D38: yarım gün ya da ölçülemeyen kat — boş liste "yok" demek değildir. */
+  hacimOlcumu?: HacimOlcumu;
   traded: readonly SatirIslem[];
   sectors: readonly SektorGunluk[];
   haberDurumu: SeritDurumu;
@@ -51,6 +53,8 @@ export function PiyasadaBugun({
         <HataMetni>Piyasa taraması şu an alınamadı.</HataMetni>
       ) : hacimliler == null ? (
         <HataMetni>Hacim listesi şu an alınamadı.</HataMetni>
+      ) : hacimOlcumu !== 'olculdu' ? (
+        <BosMetni>{K1_METINLERI.bugun.hacimOlculemedi[hacimOlcumu]}</BosMetni>
       ) : hacimliler.length === 0 ? (
         <BosMetni>
           {kismi ? 'Şimdilik' : 'Bu taramada'} hacmi son 5 günün ortalamasının {sayiMetni(ESIK.hacimKati, 1)} katını aşan likit hisse yok

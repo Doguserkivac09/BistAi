@@ -264,10 +264,6 @@ function saatDakika(an: Date): string {
 }
 
 /**
- * Değer kartındaki tek satır: kaynak + seans + zaman. Referans tarih bugün değilse (ör. 10:00–10:30,
- * bugünün mumu henüz yok) seans dışı biçim; seans bitip kapanış oturana kadar "henüz kesinleşmedi".
- */
-/**
  * Fiyatın `alindi` anındaki durumu — TEK KAYNAK (değer kartı satırı, Bugün takip listesi etiketi):
  * referans gün bugünse seans içi / seans sonu (kapanış oturmadı), aksi hâlde kapanış. Zaman çözülemezse null.
  */
@@ -279,6 +275,10 @@ export function fiyatDurumu(alindi: string, referansTarih: string): 'seans' | 's
   return d === 'kapali' ? 'kapanis' : d;
 }
 
+/**
+ * Değer kartındaki tek satır: kaynak + seans + zaman. Referans tarih bugün değilse (ör. 10:00–10:30,
+ * bugünün mumu henüz yok) seans dışı biçim; seans bitip kapanış oturana kadar "henüz kesinleşmedi".
+ */
 export function fiyatYasiSatiri(alindi: string, referansTarih: string | null): string | null {
   const an = anCoz(alindi);
   if (!an || !referansTarih) return null;

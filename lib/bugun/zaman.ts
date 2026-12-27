@@ -8,14 +8,28 @@ import type { KapanisDurumu } from '@/lib/ozet-cumlesi/piyasa'
 
 const ACILIS_DK = 10 * 60
 
+/** Aynı tarama turu: `?part=1|2` aynı anda koşar (dakikalar); turlar arası ≥ 4,5 saat (vercel.json). */
+const AYNI_KOSU_MS = 30 * 60_000
+
+/** Temsilci sembolün (`/api/bugun`, THYAO) son mumu ve satırının tarama anı. */
+export interface TemsilciMum { tarih: string | null; hacim: number | null; scannedAt: string | null }
+
 /**
- * Taramadaki verinin günü: son mumun tarihi (`YYYY-MM-DD`) varsa o; yoksa tarama anından — işlem
- * gününde açılıştan (10:00 TSİ) sonraysa o gün, değilse önceki işlem günü. "Tarama günü" verinin
- * günü değildir: Pazartesi 07:30 taraması Cuma'nın verisidir.
+ * Taramadaki verinin günü (D37). Temsilci kaydın son mumu YALNIZ şu üçü birlikte doğruysa kabul edilir:
+ *  - satır en son tarama turundan (`scannedAt` ile `asOf` arası ≤ 30 dk; eski turdan kalmış satır bayattır),
+ *  - mumun tarihi işlem günü (`islemGunuMu`; Yahoo tatil gününe tekrar mum yazar),
+ *  - mumun hacmi > 0.
+ * Aksi hâlde tarama anından: işlem gününde açılıştan (10:00 TSİ) sonraysa o gün, değilse önceki
+ * işlem günü ("Pazartesi 07:30 taraması Cuma'nın verisidir").
  */
-export function veriGunuBul(sonMumTarihi: string | null, asOf: string | null): string | null {
-  if (typeof sonMumTarihi === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(sonMumTarihi)) return sonMumTarihi
+export function veriGunuBul(temsilci: TemsilciMum | null, asOf: string | null): string | null {
   const t = asOf ? Date.parse(asOf) : NaN
+  if (temsilci && typeof temsilci.tarih === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(temsilci.tarih)) {
+    const st = temsilci.scannedAt ? Date.parse(temsilci.scannedAt) : NaN
+    const ayniKosu = Number.isFinite(st) && Number.isFinite(t) && Math.abs(t - st) <= AYNI_KOSU_MS
+    const hacimli = typeof temsilci.hacim === 'number' && temsilci.hacim > 0
+    if (ayniKosu && hacimli && islemGunuMu(temsilci.tarih)) return temsilci.tarih
+  }
   if (!Number.isFinite(t)) return null
   const an = new Date(t)
   const gun = trGun(an)

@@ -98,8 +98,9 @@ describe('kapanisKapisi (Faz 1c kapısı tek kaynak, M1)', () => {
 })
 
 describe('verinin günü ≠ taramanın günü (D37)', () => {
-  it('son mum tarihi varsa o', () => {
-    assert.equal(veriGunuBul('2026-12-25', '2026-12-28T04:30:00Z'), '2026-12-25')
+  // Tur 2 (B1): temsilci kayıt aynı koşudan, işlem günü ve hacimli olmalı (bugun-k1-tur2.test.ts).
+  it('son mum tarihi (aynı koşu, hacimli) varsa o', () => {
+    assert.equal(veriGunuBul({ tarih: '2026-12-25', hacim: 1e6, scannedAt: '2026-12-28T04:31:00Z' }, '2026-12-28T04:30:00Z'), '2026-12-25')
   })
   it('Pazartesi 07:30 taraması → veriler Cuma', () => {
     assert.equal(veriGunuBul(null, '2026-12-28T04:30:00Z'), '2026-12-25')
@@ -108,7 +109,7 @@ describe('verinin günü ≠ taramanın günü (D37)', () => {
     assert.equal(veriGunuBul(null, '2026-12-22T11:00:00Z'), '2026-12-22')
     assert.equal(veriGunuBul(null, '2026-12-27T09:00:00Z'), '2026-12-25')
     assert.equal(veriGunuBul(null, null), null)
-    assert.equal(veriGunuBul('bozuk', null), null)
+    assert.equal(veriGunuBul({ tarih: 'bozuk', hacim: 1, scannedAt: null }, null), null)
   })
   it('taramaDurumu: taramanın anındaki kapanış durumu; verinin gününde değilse kapalı', () => {
     assert.equal(taramaDurumu('2026-12-22T11:00:00Z', '2026-12-22'), 'seans')
@@ -241,7 +242,8 @@ describe('/api/bugun yanıtı (M4, M7)', () => {
   it('tarama hatası 5xx; bilanço okunamazsa earnings null', () => {
     assert.match(t, /scan\.error/)
     assert.match(t, /status: 50[0-9]/)
-    assert.match(t, /earnings: fund\?\.items \? buildEarnings\(fund\.items\) : null/)
+    // Tur 2 (M4): okuma sonucu ayrılıyor (fundamentalsOku) — hata → null, kayıt yok → [].
+    assert.match(t, /earnings: fund\.durum === 'hazir' \? buildEarnings\(fund\.veri\.items \?\? \{\}\) : fund\.durum === 'yok' \? \[\] : null/)
   })
   it('yanıtta veriGunu (taramaGunu değil)', () => {
     assert.match(t, /veriGunu/)

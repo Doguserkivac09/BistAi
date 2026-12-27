@@ -97,8 +97,10 @@
   (K1 Faz 1c Piyasa: 1G ölçek yüzdesi ilk 15 dk mumundan, başlık önceki kapanıştan; 2026-12-27 veri denetimi)
 - **D37 — Tarama günü ≠ verinin günü.** Pazartesi 07:30'da koşan tarama Cuma'nın mumlarını taşır; hafta sonu ve
   açılış öncesi taramalar da önceki işlem gününündür. Ekran "veriler X" ve özet cümlesi tarih iddiasını taramanın
-  zaman damgasından değil son mumun tarihinden (yoksa açılış kapısıyla `oncekiIslemGunu`'dan) kurar.
-  (K1 Faz 2 Bugün: `taramaGunu` `scanned_at`'ten türetiliyordu; 2026-12-27 veri denetimi)
+  zaman damgasından değil son mumun tarihinden (yoksa açılış kapısıyla `oncekiIslemGunu`'dan) kurar. Temsilci
+  kayıt yalnız aynı koşudansa (satırın `scanned_at`'i en son tarama turuyla aynı), mumun tarihi işlem günüyse ve
+  hacmi > 0 ise kabul edilir; eski turdan kalmış satır ya da tatil tekrarı mumu verinin gününü belirlemez.
+  (K1 Faz 2 Bugün: `taramaGunu` `scanned_at`'ten türetiliyordu; 2026-12-27 veri denetimi, tur 2)
 - **D38 — Kısmi gün değeri tam gün ortalamasıyla kıyaslanmaz; kısmi veriyle "yok" denmez.** Seans içi taramada son
   günün hacmi birikmektedir; önceki tam günlerin ortalamasına bölünen kat gün sonunda değişir. Ekran bunu söyler ve
   boş listede kesin "yok" yerine "şimdilik" der. Aynı nedenle yarım günler ve hacimsiz tatil tekrarı mumları ortalama

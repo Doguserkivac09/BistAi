@@ -101,9 +101,15 @@ export function summaryParcalari(
     const en = o.sectors[0]!, son = o.sectors[o.sectors.length - 1]!;
     // Yön diline dikkat: tüm sektörler düşerken "en iyi performans" demek,
     // canlıda −%1,5'lik bir sektörü olumlu gösteriyordu.
-    if (en.chg < 0) {
+    // Görünen (bir ondalık) değere göre: "+0,0%" yazan sektör artıda sayılmaz.
+    const ust = Math.round(en.chg * 10) / 10, alt = Math.round(son.chg * 10) / 10;
+    if (ust < 0) {
       parcalar.push(`Tüm sektörler eksideydi; en az düşen ${en.name}, en sert düşen ${son.name} oldu.`);
-    } else if (son.chg > 0) {
+    } else if (ust === 0 && alt === 0) {
+      parcalar.push('Sektör ortancaları değişmedi.');
+    } else if (ust === 0) {
+      parcalar.push(`Artıda sektör yoktu; en az düşen ${en.name}, en sert düşen ${son.name} oldu.`);
+    } else if (alt > 0) {
       parcalar.push(`Tüm sektörler artıdaydı; en güçlüsü ${en.name} oldu.`);
     } else {
       parcalar.push(`En güçlü sektör ${en.name}, en zayıfı ${son.name} oldu.`);

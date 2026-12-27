@@ -20,7 +20,7 @@
  */
 
 import { useEffect, useMemo, useState } from 'react';
-import type { Gozlem, SatirHacim, SatirIslem, SektorGunluk, YaklasanBilanco } from '@/lib/bugun-ozet';
+import type { Gozlem, HacimOlcumu, SatirHacim, SatirIslem, SektorGunluk, YaklasanBilanco } from '@/lib/bugun-ozet';
 import { borsaDurumu } from '@/lib/bugun-ozet';
 import { taramaDurumu } from '@/lib/bugun/zaman';
 import type { HaberItem } from '@/app/api/haber/route';
@@ -49,6 +49,9 @@ interface BugunResp {
   summaryParts?: string[];
   /** null: bilanço verisi okunamadı (hata ≠ boş). */
   earnings: YaklasanBilanco[] | null;
+  earningsDurum?: 'hazir' | 'hazirlanmadi' | 'hata';
+  /** D38: yarım gün / ölçülemeyen hacim katı. */
+  hacimOlcumu?: HacimOlcumu;
 }
 
 /** Kişisel uç durumu: 'yok' = oturum yok (401) → blok gizli. */
@@ -121,6 +124,8 @@ export function BugunScreen() {
     () => (fiyat ? takipSatirlari(takip.liste, fiyat.seriler, fiyat.alindi) : []),
     [fiyat, takip.liste],
   );
+  const notu = an ? taramaNotu(veri?.asOf ?? null, veri?.veriGunu ?? null, an) : null;
+  const tarama = taramaDurumu(veri?.asOf ?? null, veri?.veriGunu ?? null);
   const portfoyGoster = portfoy.durum === 'hata' || (portfoy.durum === 'hazir' && portfoy.liste.length > 0 && fiyat != null);
   const takipHazir = takip.durum === 'hazir' && (takip.liste.length === 0 || fiyat != null);
 
@@ -134,7 +139,13 @@ export function BugunScreen() {
         <TakipBolumu durum={takip.durum === 'hata' ? 'hata' : 'hazir'} satirlar={takipSatir} toplam={takip.liste.length} />
       )}
 
-      <GozlemlerBolumu durum={ozet.durum} gozlemler={veri?.highlights ?? []} />
+      <GozlemlerBolumu
+        durum={ozet.durum}
+        gozlemler={veri?.highlights ?? []}
+        tazelik={notu}
+        tarama={tarama}
+        hacimOlcumu={veri?.hacimOlcumu ?? 'olculdu'}
+      />
 
       <PiyasadaBugun
         durum={ozet.durum}
@@ -144,11 +155,12 @@ export function BugunScreen() {
         haberDurumu={an ? haber.durum : 'yukleniyor'}
         haberler={haber.liste}
         an={an ?? new Date(0)}
-        tazelik={an ? taramaNotu(veri?.asOf ?? null, veri?.veriGunu ?? null, an) : null}
-        tarama={taramaDurumu(veri?.asOf ?? null, veri?.veriGunu ?? null)}
+        hacimOlcumu={veri?.hacimOlcumu ?? 'olculdu'}
+        tazelik={notu}
+        tarama={tarama}
       />
 
-      <BilancolarBolumu durum={ozet.durum} bilancolar={veri ? (veri.earnings ?? null) : []} />
+      <BilancolarBolumu durum={ozet.durum} bilancolar={veri ? (veri.earnings ?? null) : []} bilancoDurum={veri?.earningsDurum ?? 'hazir'} />
 
       <YasalFeragat gorunum="k1" className="mt-10 border-t border-k1-cizgi pt-5" />
     </div>

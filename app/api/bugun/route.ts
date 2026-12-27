@@ -8,8 +8,9 @@
  * Okunmayan alanlar (döviz/altın, BIST 30, endeks serisi) 2026-12 denetiminde kaldırıldı (M7).
  * Kişisel bloklar (portföy, takip listesi) oturum gerektirdiği için AYRI kalır.
  *
- * Hata ≠ boş (M4): tarama okunamazsa 503; bilanço verisi okunamazsa `earnings: null`, gerçekten
- * yoksa `[]`.
+ * Hata ≠ boş (M4): tarama okunamazsa 503; bilanço verisi okunamazsa `earnings: null` +
+ * `earningsDurum: 'hata'`, kayıt yok/süresi dolmuşsa `[]` + `'hazirlanmadi'`. `hacimOlcumu` yarım gün
+ * ya da ölçülemeyen hacim katını boş listeden ayırır (D38).
  *
  * ⚠️ HÜKÜM ÜRETMEZ — bkz. `lib/bugun-ozet.ts` başlığı.
  *
@@ -21,11 +22,11 @@
 
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
-import { buildOzet, buildEarnings, veriGunuBul, taramaDurumu, type ScanRow } from '@/lib/bugun-ozet';
+import { buildOzet, buildEarnings, veriGunuBul, taramaDurumu, hacimOlcumu, type ScanRow, type TemsilciMum } from '@/lib/bugun-ozet';
 import { summaryParcalari } from '@/lib/ozet-cumlesi/bugun';
 import { kapanisDurumu, sonIslemGunu } from '@/lib/portfoy-ozet';
 import { fetchCommodityQuote } from '@/lib/commodity';
-import { getStoredFundamentals } from '@/lib/firsatlar-fundamentals-runner';
+import { fundamentalsOku } from '@/lib/firsatlar-fundamentals-runner';
 
 export const dynamic = 'force-dynamic';
 
@@ -40,10 +41,15 @@ function createAdmin() {
   );
 }
 
-function sonMumTarihi(candles: unknown): string | null {
-  if (!Array.isArray(candles) || candles.length === 0) return null;
-  const d = (candles[candles.length - 1] as { date?: unknown })?.date;
-  return typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null;
+/** Temsilci satırın son mumu (tarih + hacim) ve tarama anı; `veriGunuBul` kabul koşullarını uygular. */
+function temsilciMum(satir: { candles_json?: unknown; scanned_at?: unknown } | undefined): TemsilciMum | null {
+  if (!satir || !Array.isArray(satir.candles_json) || satir.candles_json.length === 0) return null;
+  const son = satir.candles_json[satir.candles_json.length - 1] as { date?: unknown; volume?: unknown };
+  return {
+    tarih: typeof son?.date === 'string' ? son.date : null,
+    hacim: typeof son?.volume === 'number' ? son.volume : null,
+    scannedAt: typeof satir.scanned_at === 'string' ? satir.scanned_at : null,
+  };
 }
 
 export async function GET() {
@@ -54,12 +60,9 @@ export async function GET() {
       .select('sembol, change_percent, last_close, last_volume, rel_vol5, pct_from_52w_high, sector, scanned_at')
       .or('market.eq.BIST,market.is.null')
       .limit(2000),
-    sb.from('scan_cache').select('candles_json').eq('sembol', TEMSILCI).or('market.eq.BIST,market.is.null').limit(1),
+    sb.from('scan_cache').select('candles_json, scanned_at').eq('sembol', TEMSILCI).or('market.eq.BIST,market.is.null').limit(1),
     fetchCommodityQuote('XU100.IS', 'BIST 100', '').catch(() => null),
-    getStoredFundamentals(sb).catch((e: unknown) => {
-      console.error('[api/bugun] bilanço verisi okunamadı', e instanceof Error ? e.message : 'bilinmeyen');
-      return null;
-    }),
+    fundamentalsOku(sb),
   ]);
 
   if (scan.error) {
@@ -84,7 +87,7 @@ export async function GET() {
   const asOf = raw.reduce<string | null>((m, x) => (x.scanned_at && (!m || x.scanned_at > m) ? x.scanned_at : m), null);
   // Temsilci okunamazsa tarama anından türetilir (veriGunuBul); hata ekranı düşürmez.
   if (temsilci.error) console.error('[api/bugun] temsilci mum okunamadı', temsilci.error.message);
-  const veriGunu = veriGunuBul(sonMumTarihi((temsilci.data?.[0] as { candles_json?: unknown } | undefined)?.candles_json), asOf);
+  const veriGunu = veriGunuBul(temsilciMum(temsilci.data?.[0] as { candles_json?: unknown; scanned_at?: unknown } | undefined), asOf);
 
   const ozet = buildOzet(rows);
   const an = new Date();
@@ -109,11 +112,15 @@ export async function GET() {
       veriGunu,
       highlights: ozet.highlights,
       hacimliler: ozet.hacimliler,
+      // D38: yarım günde / relVol5 hiç yoksa liste boşluğu ölçüm sonucu değildir.
+      hacimOlcumu: hacimOlcumu(rows, veriGunu),
       traded: ozet.traded,
       sectors: ozet.sectors,
       summary: summaryParts.length ? summaryParts.join(' ') : null,
       summaryParts,
-      earnings: fund?.items ? buildEarnings(fund.items) : null,
+      // M4: okuma hatası → null + 'hata'; kayıt yok/süresi dolmuş → [] + 'hazirlanmadi'.
+      earnings: fund.durum === 'hazir' ? buildEarnings(fund.veri.items ?? {}) : fund.durum === 'yok' ? [] : null,
+      earningsDurum: fund.durum === 'hazir' ? 'hazir' : fund.durum === 'yok' ? 'hazirlanmadi' : 'hata',
     },
     { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=300' } },
   );

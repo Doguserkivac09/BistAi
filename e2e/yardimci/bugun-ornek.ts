@@ -42,6 +42,8 @@ const SERILER: Record<string, { tarih: string; kapanis: number }[]> = {
 const bugun = {
   asOf: '2026-12-22T15:50:00Z',
   veriGunu: '2026-12-22',
+  hacimOlcumu: 'olculdu',
+  earningsDurum: 'hazir',
   highlights: [
     { sym: 'KONTR', what: 'Hacim', note: 'Son 5 günün ortalamasının 3,4 katı hacim', chg: 4.1 },
     { sym: 'TUPRS', what: 'Zirve', note: "52 haftanın zirvesine %0,5'ten yakın", chg: 1.4 },
