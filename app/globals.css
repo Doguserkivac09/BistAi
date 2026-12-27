@@ -44,6 +44,44 @@
   --ai-panel-border: rgba(139, 143, 255, 0.24);
 }
 
+/* ── K1 tasarım dili (docs/specs/2026-12-27-tasarim-k1.md "Tasarım token'ları") ──
+   Yalnız `k1-` önekli YENİ adlar; yukarıdaki eski adlar ve değerleri aynen kalır (geçmemiş
+   ekranlar bugünkü gibi görünür). Kanal biçimi (R G B): Tailwind'de
+   `rgb(var(--k1-x) / <alpha-value>)` → opaklık sınıfları çalışır (`bg-k1-up/[.07]`).
+   Kontrast `lib/__tests__/k1-kontrast.test.ts` bu bloklardan ayrıştırılarak sınanır.
+   Ton: kullanıcı kararı 3 (gri #6B717B, küçük yazı yeşili #087F57, kırmızısı #CC3D31). */
+:root {
+  --k1-zemin: 255 255 255;       /* #FFFFFF sayfa (kart yüzeyi yok) */
+  --k1-ink: 20 22 26;            /* #14161A başlık ve değer */
+  --k1-govde: 62 67 75;          /* #3E434B gövde metni */
+  --k1-t2: 107 113 123;          /* #6B717B ikincil metin */
+  --k1-cizgi: 237 238 240;       /* #EDEEF0 satır ayırıcı */
+  --k1-fill: 246 247 248;        /* #F6F7F8 özet kutucuğu */
+  --k1-iz: 244 245 246;          /* #F4F5F6 çubuk izi */
+  --k1-up: 14 159 110;           /* #0E9F6E grafik, çubuk, ≥ 18px rakam */
+  --k1-up-metin: 8 127 87;       /* #087F57 < 18px yeşil yazı */
+  --k1-down: 224 71 59;          /* #E0473B grafik, çubuk, ≥ 18px rakam */
+  --k1-down-metin: 204 61 49;    /* #CC3D31 < 18px kırmızı yazı */
+  --k1-bilgi: 47 91 183;         /* #2F5BB7 etiket hapı, dağılım çubuğu */
+  --k1-bilgi-zemin: 232 238 249; /* #E8EEF9 */
+}
+
+.dark {
+  --k1-zemin: 15 17 21;          /* #0F1115 */
+  --k1-ink: 236 238 241;         /* #ECEEF1 */
+  --k1-govde: 201 205 211;       /* #C9CDD3 */
+  --k1-t2: 154 161 172;          /* #9AA1AC */
+  --k1-cizgi: 35 38 45;          /* #23262D */
+  --k1-fill: 24 27 32;           /* #181B20 */
+  --k1-iz: 31 34 40;             /* #1F2228 */
+  --k1-up: 52 195 143;           /* #34C38F */
+  --k1-up-metin: 52 195 143;     /* #34C38F */
+  --k1-down: 255 107 94;         /* #FF6B5E */
+  --k1-down-metin: 255 107 94;   /* #FF6B5E */
+  --k1-bilgi: 138 168 240;       /* #8AA8F0 */
+  --k1-bilgi-zemin: 28 36 51;    /* #1C2433 */
+}
+
 /* Tema geçişini yumuşat (renk sıçraması olmasın) */
 .theme-transition,
 .theme-transition * {

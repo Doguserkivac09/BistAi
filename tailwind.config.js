@@ -44,6 +44,22 @@ module.exports = {
         // Kalıcı koyu yüzey — karanlık temada da koyu kalır (Portföy değer kartı,
         // Sektör momentum, Yardım destek kartı gibi "koyu feature" kartları).
         'surface-dark': '#16181d',
+        // ── K1 (docs/specs/2026-12-27-tasarim-k1.md) — yalnız YENİ adlar, kanal biçimi ──
+        // Eski adlar (up/down/ai sabit hex, ink/page/panel…) değişmez; K1 ekranları yalnız
+        // bunları kullanır (lib/k1-dosyalar.ts). Değerler app/globals.css `--k1-*`.
+        'k1-zemin': 'rgb(var(--k1-zemin) / <alpha-value>)',
+        'k1-ink': 'rgb(var(--k1-ink) / <alpha-value>)',
+        'k1-govde': 'rgb(var(--k1-govde) / <alpha-value>)',
+        'k1-t2': 'rgb(var(--k1-t2) / <alpha-value>)',
+        'k1-cizgi': 'rgb(var(--k1-cizgi) / <alpha-value>)',
+        'k1-fill': 'rgb(var(--k1-fill) / <alpha-value>)',
+        'k1-iz': 'rgb(var(--k1-iz) / <alpha-value>)',
+        'k1-up': 'rgb(var(--k1-up) / <alpha-value>)',
+        'k1-up-metin': 'rgb(var(--k1-up-metin) / <alpha-value>)',
+        'k1-down': 'rgb(var(--k1-down) / <alpha-value>)',
+        'k1-down-metin': 'rgb(var(--k1-down-metin) / <alpha-value>)',
+        'k1-bilgi': 'rgb(var(--k1-bilgi) / <alpha-value>)',
+        'k1-bilgi-zemin': 'rgb(var(--k1-bilgi-zemin) / <alpha-value>)',
       },
       borderRadius: {
         card: '12px',
@@ -52,6 +68,11 @@ module.exports = {
         sans: ['var(--font-inter)', 'system-ui', 'sans-serif'],
         manrope: ['var(--font-manrope)', 'system-ui', 'sans-serif'],
         mono: ['var(--font-jetbrains)', 'ui-monospace', 'monospace'],
+        // K1: rakamlar Inter + `tabular-nums`; başlık Inter Display 700; serif Fraunces 400
+        // yalnız BuyukRakam ve GozlemMaddesi başlığında. Değişkenler app/(uygulama)/layout.tsx.
+        'k1-rakam': ['var(--font-inter)', 'system-ui', 'sans-serif'],
+        'k1-baslik': ['var(--font-k1-display)', 'var(--font-inter)', 'system-ui', 'sans-serif'],
+        'k1-serif': ['var(--font-k1-serif)', 'Georgia', 'serif'],
       },
     },
   },

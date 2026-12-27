@@ -44,7 +44,23 @@ doğrulanır; aşağıdaki ilkeler denetçinin ölçütleridir:
   (`*.dc.html` yalnız görsel referans, port edilmez).
 - **Tema:** renkler token sınıflarıyla (`ink`, `onink`, `page`, `panel`, `fill`, `hairline`, `t2-t4`,
   `up`, `down`, `ai`…; açık/koyu CSS değişkeni `app/globals.css`). Kalıcı koyu kart → `bg-surface-dark`.
-  Sayılar `font-mono`.
+  Sayılar `font-mono`. **`up`/`down`/`ai` sabit hex kalır** (değişkene çevrilirse `bg-down/15` gibi
+  opaklık sınıfları üretilmez — giriş hata kutusu dahil, opaklık sınıfı kullanan bütün dosyalar bozulur). K1'e geçmemiş ekranlar bu deseni sürdürür.
+- **K1 tasarım dili** (`docs/specs/2026-12-27-tasarim-k1.md`, faz faz): K1'e geçen dosya
+  `lib/k1-dosyalar.ts` listesine girer ve **yalnız `k1-*` token'larını** kullanır (`k1-zemin`, `k1-ink`,
+  `k1-govde`, `k1-t2`, `k1-cizgi`, `k1-fill`, `k1-iz`, `k1-up`/`k1-up-metin`, `k1-down`/`k1-down-metin`,
+  `k1-bilgi`/`k1-bilgi-zemin`). Değerler `app/globals.css` `--k1-*` (kanal biçimi `R G B`; Tailwind
+  `rgb(var(--k1-x) / <alpha-value>)` → `bg-k1-up/[.07]` çalışır). Bu dosyalarda sabit hex, `ie-glass*`,
+  `ie-ambient`, `font-mono` ve eski renk adları yok (`lib/__tests__/k1-token.test.ts`). Sayılar
+  `font-k1-rakam tabular-nums`; başlık `font-k1-baslik` (Inter Display 700); serif `font-k1-serif`
+  (Fraunces) **yalnız** `BuyukRakam` ve `GozlemMaddesi`'nde. < 18px yeşil/kırmızı yazı `*-metin` tonuyla.
+  Renk yalnız gerçekleşmiş fiyat değişiminde; işaret (+/-) her zaman metinde (`Degisim`). Ortak
+  bileşenler `components/new/k1/*` (kutusuz liste, özet kutucuğu, sekme çubuğu…); saf yardımcılar
+  `lib/k1-bicim.ts`, `lib/grafik/yol.ts`, `lib/alt-menu.ts`, özet cümleleri `lib/ozet-cumlesi/*` (kural
+  tabanlı, LLM yok), sabit metinler `lib/k1-metinleri.ts`. **Kabuk ile ekran ayrımı:** kabuk (AppShell)
+  Faz 1b'de, her ekran kendi fazında geçer; geçmemiş ekran dosyası o PR'da değişmez. Eski adlar bütün
+  ekranlar geçince ayrı temizlik işiyle kalkar. Giriş/kayıt/karşılama kapsam dışı; görünümleri
+  `e2e/k1-gorsel.spec.ts` ile eşik 0 korunur.
 - **Ağır hesap → cron precompute → `ai_cache` tek satır** (migration gerektirmez); route istek anında
   dış kaynağa fan-out yapmaz. Uzun cron'lar `?part=1|2` ile bölünür, `maxDuration` açık yazılır.
 - **Market filtresi:** BIST sorgularında `market.eq.BIST,market.is.null` (US sızıntısı dersi, `docs/DERSLER.md`). ABD kodu 2026-12'de silindi, DB'deki eski ABD satırları duruyor; filtre kalır.
