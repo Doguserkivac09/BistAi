@@ -5,7 +5,7 @@
  * ekranlarda bugünkü eski zemin (`EskiEkranZemini`, kabul 11). Ekran kendi fazında K1'e geçince
  * adresi buraya eklenir. Saf; istemci güvenli.
  */
-const K1_EKRANLARI: readonly string[] = ['/makro', '/makro/dunya']
+const K1_EKRANLARI: readonly string[] = ['/makro', '/makro/dunya', '/bugun']
 
 export function k1EkraniMi(yol: string): boolean {
   return K1_EKRANLARI.includes(yol)

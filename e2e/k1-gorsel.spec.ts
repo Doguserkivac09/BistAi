@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { ORNEK_AN, piyasaUclariniBagla } from './yardimci/piyasa-ornek';
+import { bugunUclariniBagla } from './yardimci/bugun-ornek';
 
 /**
  * K1 görsel kıyas — kabul 1 ve 12 (docs/specs/2026-12-27-tasarim-k1.md).
@@ -15,6 +16,9 @@ import { ORNEK_AN, piyasaUclariniBagla } from './yardimci/piyasa-ornek';
  * Faz 1c: Piyasa (/makro bütün sekmeleri ve /makro/dunya) K1'e geçti; referansları bu fazda üretildi (yeni ekran =
  * yeni beklenen). Uç yanıtları `e2e/yardimci/piyasa-ornek.ts`'teki ÖRNEK değerlere bağlanır (gerçek veri değil),
  * saat sabitlenir; bir de bütün Piyasa uçları 500 dönerken (okuma hatası) çekilir.
+ *
+ * Faz 2: Bugün (/bugun, oturumlu — sahte Auth çereziyle) K1'e geçti; referanslar bu fazda üretildi. Örnek yanıtlar
+ * `e2e/yardimci/bugun-ornek.ts`: dolu (portföy + takip), boş (portföy/takip/tarama boş) ve bütün uçlar 500.
  */
 
 const GENISLIKLER = [
@@ -189,6 +193,26 @@ for (const g of GENISLIKLER) {
         await oturmasiniBekle(page);
         await goruntu(page, `piyasa-buyuk-hata-${g.ad}-${tema}`);
       });
+
+      // Faz 2 — Bugün (oturumlu). Örnek yanıtlar + sabit saat (22 Ara 19:00 TSİ).
+      for (const [ad, durum, bekle] of [
+        ['bugun', 'dolu', 'Portföyün'],
+        ['bugun-bos', 'bos', 'Takip listen boş.'],
+        ['bugun-hata', 'hata', 'Gözlemler şu an alınamadı.'],
+      ] as const) {
+        test(`${ad} — ${tema}`, async ({ page, context }) => {
+          await page.clock.setFixedTime(ORNEK_AN);
+          await temaKur(page, tema);
+          await context.addCookies([sahteOturumCerezi()]);
+          await bugunUclariniBagla(page, durum);
+          await page.goto('/bugun');
+          await expect(page).toHaveURL(/\/bugun$/);
+          await expect(page.getByText(bekle, { exact: true }).first()).toBeVisible();
+          await oturmasiniBekle(page);
+          await expect(page.locator('.animate-pulse')).toHaveCount(0);
+          await goruntu(page, `${ad}-${g.ad}-${tema}`);
+        });
+      }
     }
   });
 }

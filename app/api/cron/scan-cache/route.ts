@@ -19,6 +19,7 @@ import { getSectorId } from '@/lib/sectors';
 import { BIST_SYMBOLS } from '@/types';
 import type { OHLCVCandle } from '@/types';
 import { bistGuard } from '@/lib/bist-guard';
+import { goreliHacim5 } from '@/lib/goreli-hacim';
 
 // 619 BIST sembolü taranır — Vercel default (~15s) yetmiyordu, fonksiyon
 // hiçbir şey yazamadan kesiliyordu. 5 dk limit (Vercel Pro) ile tüm evren taranır.
@@ -193,14 +194,9 @@ export async function GET(request: NextRequest) {
         if (min52 > 0) pct52Low  = parseFloat((((lastCloseCandle - min52) / min52) * 100).toFixed(2));
       }
 
-      // Relative Volume (5g) — son hacim / 5 günlük ortalama (son hariç)
-      let relVol5: number | null = null;
-      if (candles.length >= 6) {
-        const lastVol = candles[candles.length - 1]?.volume ?? 0;
-        const prev5 = candles.slice(-6, -1);
-        const avg5 = prev5.reduce((s, c) => s + c.volume, 0) / prev5.length;
-        if (avg5 > 0) relVol5 = parseFloat((lastVol / avg5).toFixed(2));
-      }
+      // Relative Volume (5g) — son hacim / önceki 5 geçerli günün ortalaması (hacimsiz tatil
+      // tekrarı ve yarım günler ayıklanır; yetersizse null). lib/goreli-hacim.ts
+      const relVol5 = goreliHacim5(candles);
 
       rows.push({
         sembol,

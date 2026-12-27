@@ -4,8 +4,8 @@
  * Uygulama kabuğu — K1 dili (docs/specs/2026-12-27-tasarim-k1.md Faz 1b).
  *
  * Masaüstü: solda kenar çubuğu (`k1/KenarCubugu`, zemin + sağda ince çizgi) ve üst bar
- * (sembol arama + borsa durumu). Bugün ekranında üst bar YOK — ekran kendi başlığını ve
- * aramasını taşır.
+ * (sembol arama + borsa durumu). K1 Faz 2'den beri Bugün dahil her ekranda (Bugün eskiden kendi
+ * aramasını taşıyordu).
  *
  * Mobil: beş sekmeli alt menü `Bugün · Piyasa · Portföy · Asistan · Daha` (`k1/AltMenu`);
  * "Daha" alttan kutusuz gruplu bir liste açar (`k1/DahaPenceresi`). Sekme ve liste kuralları
@@ -66,9 +66,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     setDahaAcik(false);
   }, [yol]);
 
-  // Bugün ekranı kendi başlığını ve aramasını taşır (v3).
-  const bugun = yol === '/bugun';
-
   return (
     <SayfaGecisiSaglayici>
       <div data-testid="app-shell" data-baglanma={baglanma} className="min-h-screen bg-k1-zemin font-manrope text-k1-ink">
@@ -78,23 +75,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <KenarCubugu pathname={yol} />
 
           <div className="flex min-h-screen min-w-0 flex-1 flex-col">
-            {/* Üst bar (masaüstü) — Bugün dışındaki sayfalarda hızlı sembol arama */}
-            {!bugun && (
-              <div className="hidden h-[64px] items-center justify-between border-b border-k1-cizgi bg-k1-zemin px-7 lg:flex">
-                <SymbolSearch className="w-[320px]" />
-                <BorsaDurumu />
-              </div>
-            )}
+            {/* Üst bar (masaüstü) — hızlı sembol arama + borsa durumu */}
+            <div className="hidden h-[64px] items-center justify-between border-b border-k1-cizgi bg-k1-zemin px-7 lg:flex">
+              <SymbolSearch className="w-[320px]" />
+              <BorsaDurumu />
+            </div>
 
-            {/* Mobil üst bar (logo + borsa durumu) — Bugün kendi başlığını taşır */}
-            {!bugun && (
-              <div className="flex h-[56px] items-center justify-between border-b border-k1-cizgi bg-k1-zemin px-5 lg:hidden">
-                <Link href="/bugun" className="flex items-center">
-                  <Wordmark size={16} markSize={26} />
-                </Link>
-                <BorsaDurumu />
-              </div>
-            )}
+            {/* Mobil üst bar (logo + borsa durumu) */}
+            <div className="flex h-[56px] items-center justify-between border-b border-k1-cizgi bg-k1-zemin px-5 lg:hidden">
+              <Link href="/bugun" className="flex items-center">
+                <Wordmark size={16} markSize={26} />
+              </Link>
+              <BorsaDurumu />
+            </div>
 
             {/* İçerik — mobilde sabit alt menünün altında kalmasın */}
             <EskiEkranZemini k1={k1EkraniMi(yol)} className="flex-1 pb-28 lg:pb-0">{children}</EskiEkranZemini>

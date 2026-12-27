@@ -21,6 +21,25 @@ export const K1_METINLERI = {
     /** Değişim sütunu günlük değişimdir (kapsam dışı: 20 gün). */
     degisimSutunu: 'bugün',
   },
+  bugun: {
+    /** Başlığın altında: bu sayfadaki her satır ölçülen olgu (İ1, İ7). */
+    gozlemCercevesi: 'Aşağıdakiler gözlemdir: ne olduğunu ve neyle kıyaslandığını yazar, yön tahmini yapmaz.',
+    /** Kıyas tabanı açık: bugünkü/son fiyat ↔ önceki işlem günü kapanışı; maliyet bazlı K/Z başka yerde. */
+    portfoyNotu: 'Değişim, son fiyatın önceki işlem günü kapanışına göre farkı; maliyetine göre kâr/zarar Portföy sekmesinde.',
+    hacimNotu: 'Yüksek hacim yalnız ilginin arttığını gösterir; fiyatın yönü hakkında bilgi vermez.',
+    /** D38: seans içi taramada son günün hacmi kısmi; tam gün ortalamasıyla kat gün sonunda değişir. */
+    kismiGunNotu: 'seans içi tarama, kısmi gün hacmi; kat gün sonunda değişir',
+    /** D38: hacim katı hesaplanamadığında "yok" yerine nedeni (`hacimOlcumu`). */
+    hacimOlculemedi: {
+      yarim_gun: 'Yarım işlem gününde hacim katı hesaplanmaz.',
+      olculemedi: 'Bu taramada hacim katı ölçülemedi.',
+    },
+    /** Bilanço listesi kaydı yok ya da süresi dolmuş (okuma hatası değil). */
+    bilancoHazirlanmadi: 'Bilanço tarihleri listesi henüz hazırlanmadı.',
+    /** İ3: bilanço tarihleri Yahoo tahmini (`lib/bugun-ozet.ts` buildEarnings). */
+    bilancoNotu: 'Tarihler Yahoo Finance tahminidir; kesin tarih şirketin KAP duyurusudur.',
+    gundemEtkisi: 'fiyat etkisi ölçülmedi',
+  },
   asistan: {
     ust: 'AI Asistan',
     /**

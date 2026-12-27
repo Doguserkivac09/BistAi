@@ -149,17 +149,37 @@ export async function storeFundamentals(
   )
 }
 
-export async function getStoredFundamentals(sb: SupabaseClient): Promise<FundamentalsStore | null> {
+/**
+ * Saklanan temel veriyi okur ve sonucu ayırır (M4): `hata` (okuma/ayrıştırma hatası), `yok` (kayıt yok
+ * ya da süresi dolmuş — henüz hazırlanmadı), `hazir`. Bugün ekranı "alınamadı" ile "hazırlanmadı"yı ayırır.
+ */
+export type FundamentalsOkuma =
+  | { durum: 'hazir'; veri: FundamentalsStore }
+  | { durum: 'yok' }
+  | { durum: 'hata' }
+
+export async function fundamentalsOku(sb: SupabaseClient): Promise<FundamentalsOkuma> {
   try {
-    const { data } = await sb
+    const { data, error } = await sb
       .from('ai_cache')
       .select('explanation')
       .eq('cache_key', CACHE_KEY)
       .gt('expires_at', new Date().toISOString())
       .maybeSingle()
-    if (!data?.explanation) return null
-    return JSON.parse(data.explanation as string) as FundamentalsStore
-  } catch {
-    return null
+    if (error) {
+      console.error('[fundamentals] ai_cache okunamadı', error.message)
+      return { durum: 'hata' }
+    }
+    if (!data?.explanation) return { durum: 'yok' }
+    return { durum: 'hazir', veri: JSON.parse(data.explanation as string) as FundamentalsStore }
+  } catch (e) {
+    console.error('[fundamentals] kayıt okunamadı', e instanceof Error ? e.message : 'bilinmeyen')
+    return { durum: 'hata' }
   }
+}
+
+/** Eski arayüz (Fırsatlar, cron): hata ve kayıt yok ikisi de null. */
+export async function getStoredFundamentals(sb: SupabaseClient): Promise<FundamentalsStore | null> {
+  const o = await fundamentalsOku(sb)
+  return o.durum === 'hazir' ? o.veri : null
 }
