@@ -5,7 +5,7 @@ import { ilkSonYuzde, sonGunler, type MakroAlan, type MakroKayit } from '@/lib/p
 import type { MacroResp, Quote, SeritDurumu } from '@/lib/piyasa/tipler';
 import { degisimMetni, degisimYonu, sayiMetni } from '@/lib/k1-bicim';
 import { veriYasiMetni } from '@/lib/zaman-metni';
-import { GOSTERGE_ETIKETI, turkiyeGostergesi } from '@/lib/piyasa/turkiye-gosterge';
+import { CDS_KUTUCUGU, GOSTERGE_ETIKETI, turkiyeGostergesi } from '@/lib/piyasa/turkiye-gosterge';
 import { BolumBasligi } from '@/components/new/k1/BolumBasligi';
 import { Degisim } from '@/components/new/k1/Degisim';
 import { OzetIzgara, OzetKutucuk } from '@/components/new/k1/OzetKutucuk';
@@ -18,7 +18,7 @@ import { IlgiliResmiHaber, type IlgiliHaberDurumu } from './IlgiliResmiHaber';
  * (`?history`) ayrı yüklenir, biri hata verince diğeri görünür. "Son 20 gün" süzmesi sunucu kesimiyle aynı çapada
  * (`sonGunler`, D3). Kutusuz liste: her satırda ad, kendi kayıt serisine göre durum, son 20 günün çizgisi, canlı fiyat
  * ve günlük değişim (renk yalnız bu gerçekleşmiş fiyat değişiminde, işaretle; kullanıcı kararı 1). Çizginin rengi
- * çizginin kendi yönünden. Makro göstergelerde sabit yedek değer gösterilmez, CDS "tahmini" etiketli
+ * çizginin kendi yönünden. Makro göstergelerde sabit yedek değer gösterilmez, CDS değeri hiç gösterilmez
  * (`lib/piyasa/turkiye-gosterge.ts`, dürüstlük envanteri #6).
  *
  * Dürüstlük notu: /api/macro'da EUR/TRY ve Bitcoin YOK (gerçek kaynak yok, uydurma veri yasak) — mevcut 6 gerçek
@@ -127,10 +127,12 @@ export function EmtiaSekmesi({ makro, makroDurumu, gecmis, gecmisDurumu, dunya, 
         <OzetIzgara className="mt-2">{[0, 1, 2, 3].map((i) => <div key={i} className="h-[76px] animate-pulse rounded-[14px] bg-k1-fill" />)}</OzetIzgara>
       ) : (
         <OzetIzgara className="mt-2">
-          {(['faiz', 'enflasyon', 'cds'] as const).map((tur) => {
-            const g = turkiyeGostergesi(tur === 'faiz' ? tr?.policyRate : tur === 'enflasyon' ? tr?.inflation : tr?.cds5y, tur);
+          {(['faiz', 'enflasyon'] as const).map((tur) => {
+            const g = turkiyeGostergesi(tur === 'faiz' ? tr?.policyRate : tr?.inflation, tur);
             return <OzetKutucuk key={tur} etiket={GOSTERGE_ETIKETI[tur]} deger={g.deger} alt={g.alt ?? undefined} />;
           })}
+          {/* CDS: ücretsiz kaynak yok; API'deki USD/TRY oynaklığı türetmesi burada okunmaz (borsa müdürü kararı). */}
+          <OzetKutucuk etiket={CDS_KUTUCUGU.etiket} deger={null} alt={CDS_KUTUCUGU.alt} />
           <OzetKutucuk etiket="DXY" deger={ind.dxy?.price != null ? fmtNum(ind.dxy.price, 1) : null} alt={makroYasi ? `Yahoo Finance · ${makroYasi}` : 'Yahoo Finance'} />
         </OzetIzgara>
       )}

@@ -18,7 +18,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import {
   aralikOzeti, endeksOzeti, endeksTazeligi, gunIciDilim, gunlukDilim, kayitAniMetni, kayitZamani, piyasaOzetGirdisi, trSaatMetni, endeksOlcekMetni,
 } from '../piyasa/endeks'
-import { GOSTERGE_ETIKETI, turkiyeGostergesi } from '../piyasa/turkiye-gosterge'
+import { CDS_KUTUCUGU, GOSTERGE_ETIKETI, turkiyeGostergesi } from '../piyasa/turkiye-gosterge'
 import { piyasaOzetCumlesi } from '../ozet-cumlesi/piyasa'
 import { kapanisDurumu, sonIslemGunu } from '../portfoy-ozet'
 import { ilkSonYuzde, varliklarGorunumu, type MakroKayit } from '../piyasa/buyuk-resim'
@@ -335,12 +335,11 @@ describe('D1–D2: sparkline rengi çizginin kendi yönünden; faiz ve VIX renks
 describe('D4: Türkiye göstergeleri — yedek değer yok, CDS tahmini, kaynak ve alınma anı', () => {
   it('sabit yedek kaynak → veri yok', () => {
     for (const source of ['hardcoded-fallback', 'tuik-hardcoded-fallback', 'proxy-estimate', 'proxy-error-fallback']) {
-      assert.equal(turkiyeGostergesi({ value: 40, source, updatedAt: '2026-12-22T15:00:00Z' }, source.startsWith('proxy') ? 'cds' : 'faiz').deger, null, source)
+      assert.equal(turkiyeGostergesi({ value: 40, source, updatedAt: '2026-12-22T15:00:00Z' }, 'faiz').deger, null, source)
     }
   })
-  it('CDS: etiket "tahmini", alt satır gerçek CDS değil', () => {
-    assert.equal(GOSTERGE_ETIKETI.cds, 'CDS 5Y (tahmini)')
-    assert.deepEqual(turkiyeGostergesi({ value: 312.4, source: 'USD/TRY volatility proxy' }, 'cds'), { deger: '312', alt: 'USD/TRY oynaklığından türetilmiş, gerçek CDS değil' })
+  it('CDS kutucuğu sabit: "CDS 5Y", değer yok, "ücretsiz kaynak yok" (borsa müdürü kararı)', () => {
+    assert.deepEqual(CDS_KUTUCUGU, { etiket: 'CDS 5Y', alt: 'ücretsiz kaynak yok' })
   })
   it('faiz ve enflasyon: kaynak + alınma anı', () => {
     assert.deepEqual(turkiyeGostergesi({ value: 38, source: 'TradingEconomics (scrape)', updatedAt: '2026-12-22T15:50:00Z' }, 'faiz'), { deger: '%38', alt: 'TradingEconomics · son açıklanan değer · alındı 22 Ara 18:50' })
@@ -349,12 +348,14 @@ describe('D4: Türkiye göstergeleri — yedek değer yok, CDS tahmini, kaynak v
   it('macro-service aynı kalıbı kullanır (tek kaynak)', () => {
     assert.ok(oku('lib/macro-service.ts').includes("import { YEDEK_KAYNAK } from '@/lib/piyasa/turkiye-gosterge'"))
   })
-  it('Emtia render: CDS tahmini ve yedek faiz "veri yok"', () => {
+  it('Emtia render: proxy CDS 312 gelse de sayı yok; yedek faiz "veri yok"', () => {
     const t = metin(renderToStaticMarkup(createElement(EmtiaSekmesi, {
       makro: { turkey: { policyRate: { value: 40, source: 'hardcoded-fallback' }, cds5y: { value: 312, source: 'USD/TRY volatility proxy' }, inflation: null, bond10y: null } },
       makroDurumu: 'hazir', gecmis: [], gecmisDurumu: 'hazir', dunya: null, dunyaDurumu: 'hazir', simdi: KAPANIS_SONRASI,
     })))
-    assert.match(t, /CDS 5Y \(tahmini\)312USD\/TRY oynaklığından türetilmiş, gerçek CDS değil/)
+    assert.match(t, /CDS 5Yveri yokücretsiz kaynak yok/)
+    assert.ok(!t.includes('312'))
+    assert.ok(!/tahmini|gerçek CDS değil/.test(t))
     assert.match(t, /TCMB Faiziveri yok/)
     assert.ok(!t.includes('%40'))
   })
@@ -445,11 +446,11 @@ describe('T2-1/2: 1G ölçek yüzdesi başlıktaki değişimle aynı taban', () 
   })
 })
 
-describe('T2-3: CDS proxy tabanı', () => {
-  it('<= 280 → veri yok (alt sınıra kırpılmış, ölçüm değil)', () => {
-    assert.equal(turkiyeGostergesi({ value: 280, source: 'USD/TRY volatility proxy' }, 'cds').deger, null)
-    assert.equal(turkiyeGostergesi({ value: 262, source: 'USD/TRY volatility proxy' }, 'cds').deger, null)
-    assert.equal(turkiyeGostergesi({ value: 281, source: 'USD/TRY volatility proxy' }, 'cds').deger, '281')
+describe('T2-3: CDS proxy değeri ekranda okunmaz', () => {
+  it('turkiye-gosterge cds türü, taban ve "tahmini" metinleri yok; EmtiaSekmesi cds5y okumaz', () => {
+    const k = oku('lib/piyasa/turkiye-gosterge.ts')
+    for (const y of ['CDS_TABANI', 'tahmini', 'gerçek CDS değil', "'cds'"]) assert.ok(!k.includes(y), y)
+    assert.ok(!oku('components/new/piyasa/EmtiaSekmesi.tsx').includes('cds5y'))
   })
 })
 
