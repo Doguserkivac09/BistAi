@@ -8,14 +8,14 @@ import { DURUM_METNI, tarihSaat } from './bicim';
 import { hikayeDurumu, SAYAC_YOK } from './metinler';
 
 export function DurumSatiri({ veri, hata, yukleniyor }: { veri: DunyaOkumaYaniti | null; hata: boolean; yukleniyor: boolean }) {
-  if (yukleniyor) return <span className="text-t3">Yükleniyor…</span>;
+  if (yukleniyor) return <span className="text-k1-t2">Yükleniyor…</span>;
   if (hata || !veri) return <span>🔴 Veri şu an okunamadı (veri yok).</span>;
   const k = veri.tazelik.kaynaklar;
   return (
     <span>
       {k.zaman ? (
         <>
-          Kaynaklar: <span className="font-mono">{tarihSaat(k.zaman)}</span>
+          Kaynaklar: <span className="tabular-nums">{tarihSaat(k.zaman)}</span>
           {k.bayat ? ' (bayat)' : ''}
         </>
       ) : (
@@ -25,11 +25,11 @@ export function DurumSatiri({ veri, hata, yukleniyor }: { veri: DunyaOkumaYaniti
       {hikayeDurumu(veri.olcum)}
       {veri.sayaclar === null && <> · {SAYAC_YOK}</>}
       {veri.uyarilar.length > 0 && (
-        <span className="ml-1.5 text-warn">
+        <span className="ml-1.5 font-semibold text-k1-ink">
           🟡 {veri.uyarilar.map((u) => `${u.kaynak}: ${DURUM_METNI[u.kod] ?? DURUM_METNI.bilinmeyen}`).join(' · ')}
         </span>
       )}
-      {k.sonKosuBasarisiz && <span className="ml-1.5 text-warn">🟡 son güncelleme denemesi başarısız</span>}
+      {k.sonKosuBasarisiz && <span className="ml-1.5 font-semibold text-k1-ink">🟡 son güncelleme denemesi başarısız</span>}
     </span>
   );
 }

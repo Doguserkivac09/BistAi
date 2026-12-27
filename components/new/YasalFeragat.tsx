@@ -2,8 +2,29 @@
 // Footer'daki global uyarıya ek olarak, kullanıcının skor/sinyal görüp aksiyon aldığı
 // noktada görünür. Emir dili nötrleştirmesiyle (getDecisionTr vb.) aynı yasal hedef:
 // analiz ≠ yatırım tavsiyesi. Tek kaynak — metni burada değiştir, her ekran güncellenir.
+// `gorunum="k1"`: K1'e geçmiş ekranlarda kutusuz, yalnız k1-* token'larıyla (docs/specs/2026-12-27-tasarim-k1.md İ8).
+// Varsayılan görünüm geçmemiş ekranlar için değişmeden kalır.
 
-export default function YasalFeragat({ className = '' }: { className?: string }) {
+function Metin({ vurgu }: { vurgu: string }) {
+  return (
+    <>
+      <span className={`font-bold ${vurgu}`}>Yatırım tavsiyesi değildir.</span>{' '}
+      Bu sayfadaki skorlar, sinyaller ve analizler yalnızca bilgilendirme amaçlıdır;
+      alım-satım önerisi veya kesinlik içermez. Yatırım kararları{' '}
+      <span className="font-semibold">kişisel sorumluluğunuzdadır</span> ve geçmiş
+      performans gelecek getiriyi garanti etmez.
+    </>
+  );
+}
+
+export default function YasalFeragat({ className = '', gorunum }: { className?: string; gorunum?: 'k1' }) {
+  if (gorunum === 'k1') {
+    return (
+      <p role="note" className={`text-[13px] leading-[1.55] text-k1-t2 ${className}`}>
+        <Metin vurgu="text-k1-govde" />
+      </p>
+    );
+  }
   return (
     <div
       role="note"
@@ -11,11 +32,7 @@ export default function YasalFeragat({ className = '' }: { className?: string })
     >
       <span aria-hidden className="mt-[1px] text-[15px] leading-none">⚠️</span>
       <p className="text-[12.5px] leading-relaxed text-t2">
-        <span className="font-bold text-ink">Yatırım tavsiyesi değildir.</span>{' '}
-        Bu sayfadaki skorlar, sinyaller ve analizler yalnızca bilgilendirme amaçlıdır;
-        alım-satım önerisi veya kesinlik içermez. Yatırım kararları{' '}
-        <span className="font-semibold">kişisel sorumluluğunuzdadır</span> ve geçmiş
-        performans gelecek getiriyi garanti etmez.
+        <Metin vurgu="text-ink" />
       </p>
     </div>
   );

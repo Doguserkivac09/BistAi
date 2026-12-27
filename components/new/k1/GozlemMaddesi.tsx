@@ -7,12 +7,15 @@ import { KonuEtiketi } from './KonuEtiketi';
  */
 export function GozlemMaddesi({
   etiket,
+  etiketler,
   baslik,
   meta,
   href,
 }: {
   /** Konu, ör. "THYAO · İşlem hacmi". */
   etiket?: string;
+  /** Birden çok ya da bağlantılı konu etiketi (`KonuEtiketi` öğeleri); verilirse `etiket` yerine çizilir. */
+  etiketler?: React.ReactNode;
   baslik: string;
   /** Kaynak, tarih, kıyas; " · " ile birleşir. Boş parçalar atlanır. */
   meta?: readonly (string | null | undefined)[];
@@ -24,15 +27,19 @@ export function GozlemMaddesi({
   const baslikEl = <span className="font-k1-serif text-[18px] leading-[1.35] text-k1-ink">{baslik}</span>;
   return (
     <article className="border-b border-k1-cizgi py-4">
-      {etiket && (
-        <div className="mb-1.5">
-          <KonuEtiketi>{etiket}</KonuEtiketi>
-        </div>
+      {etiketler ? (
+        <div className="mb-1.5 flex flex-wrap gap-1.5">{etiketler}</div>
+      ) : (
+        etiket && (
+          <div className="mb-1.5">
+            <KonuEtiketi>{etiket}</KonuEtiketi>
+          </div>
+        )
       )}
       <h3>
         {href ? (
           dis ? (
-            <a href={href} target="_blank" rel="noopener noreferrer" className="hover:underline">
+            <a href={href} target="_blank" rel="noopener noreferrer nofollow" className="hover:underline">
               {baslikEl}
             </a>
           ) : (

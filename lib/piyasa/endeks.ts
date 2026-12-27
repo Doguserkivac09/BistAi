@@ -1,0 +1,136 @@
+/**
+ * Piyasa › BIST 100 büyük rakamı, grafiği ve özet cümlenin girdileri (docs/specs/2026-12-27-tasarim-k1.md Faz 1c).
+ *
+ * Kaynak `/api/ohlcv?symbol=XU100` (Yahoo, günlük mumlar; 1G için `tf=15m`). D8 (XU100 bayatlığı): değer, günlük
+ * değişim ve tarih SON MUMUN kendisinden alınır — `regularMarketPrice`/`changePercent` gibi quote alanları ara sıra
+ * bayat döner, kullanılmaz. Kapanış durumu ve son işlem günü `lib/portfoy-ozet.ts`'ten (tatil takvimi dahil).
+ *
+ * Dolar/Brent özet cümleye yalnız `macro_snapshots` kaydının GERÇEK zamanıyla (`created_at`) girer; zaman yoksa
+ * cümleye girmez (sabit saat uydurulmaz). Saf; istemci bileşenleri içe aktarır.
+ */
+import type { OHLCVCandle } from '@/types'
+import type { PiyasaOzetGirdisi } from '@/lib/ozet-cumlesi/piyasa'
+import { kapanisDurumu, sonIslemGunu } from '@/lib/portfoy-ozet'
+import { kisaTarih, type MakroKayit } from '@/lib/piyasa/buyuk-resim'
+
+export type EndeksAraligi = '1G' | '1H' | '1A' | '3A' | '1Y'
+
+/** Grafik aralıkları; hepsi `/api/ohlcv`'nin gerçekten verdiği pencereler (günlük ≤ 365 gün, gün içi 15 dk). */
+export const ENDEKS_ARALIKLARI: readonly { key: EndeksAraligi; label: string; ad: string }[] = [
+  { key: '1G', label: '1G', ad: 'son işlem günü, 15 dakikalık' },
+  { key: '1H', label: '1H', ad: 'son 1 hafta' },
+  { key: '1A', label: '1A', ad: 'son 1 ay' },
+  { key: '3A', label: '3A', ad: 'son 3 ay' },
+  { key: '1Y', label: '1Y', ad: 'son 1 yıl' },
+]
+
+const TAKVIM_GUNU: Record<Exclude<EndeksAraligi, '1G'>, number> = { '1H': 7, '1A': 30, '3A': 91, '1Y': 365 }
+const GUN_MS = 86_400_000
+
+export interface EndeksOzeti {
+  deger: number | null
+  /** Son mumun önceki muma göre yüzde değişimi. */
+  chg: number | null
+  /** Son mumun tarihi, `YYYY-MM-DD`. */
+  asOfDate: string | null
+}
+
+function gecerliGun(s: unknown): s is string {
+  if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false
+  const d = new Date(`${s}T00:00:00Z`)
+  return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === s
+}
+
+const sonlu = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
+
+/** Yalnız günlük (tarih metinli), kapanışı sonlu mumlar; tarihe göre sıralı. */
+function gunlukMumlar(mumlar: readonly OHLCVCandle[]): { tarih: string; kapanis: number }[] {
+  return mumlar
+    .flatMap((m) => (gecerliGun(m.date) && sonlu(m.close) ? [{ tarih: m.date, kapanis: m.close }] : []))
+    .sort((a, b) => a.tarih.localeCompare(b.tarih))
+}
+
+export function endeksOzeti(mumlar: readonly OHLCVCandle[]): EndeksOzeti {
+  const g = gunlukMumlar(mumlar)
+  const son = g[g.length - 1]
+  if (!son) return { deger: null, chg: null, asOfDate: null }
+  const onceki = g[g.length - 2]
+  const chg = onceki && onceki.kapanis > 0 ? ((son.kapanis - onceki.kapanis) / onceki.kapanis) * 100 : null
+  return { deger: son.kapanis, chg, asOfDate: son.tarih }
+}
+
+/** Son mumdan geriye N takvim günü (son gün dahil) içindeki kapanışlar. */
+export function gunlukDilim(mumlar: readonly OHLCVCandle[], aralik: Exclude<EndeksAraligi, '1G'>): number[] {
+  const g = gunlukMumlar(mumlar)
+  const son = g[g.length - 1]
+  if (!son) return []
+  const kesim = new Date(Date.parse(`${son.tarih}T00:00:00Z`) - TAKVIM_GUNU[aralik] * GUN_MS).toISOString().slice(0, 10)
+  return g.filter((m) => m.tarih >= kesim).map((m) => m.kapanis)
+}
+
+const TR_GUN = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit' })
+const TR_SAAT = new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+
+/** "22 Ara 18:10" (İstanbul saati). */
+export function trSaatMetni(ms: number): string {
+  return TR_SAAT.format(new Date(ms))
+}
+
+/** 1G: gün içi mumlardan yalnız son TSİ gününe ait olanlar ve son mumun zamanı (ms). */
+export function gunIciDilim(mumlar: readonly OHLCVCandle[]): { degerler: number[]; sonZaman: number | null } {
+  const g = mumlar
+    .flatMap((m) => (sonlu(m.date) && sonlu(m.close) ? [{ ms: m.date * 1000, kapanis: m.close }] : []))
+    .sort((a, b) => a.ms - b.ms)
+  const son = g[g.length - 1]
+  if (!son) return { degerler: [], sonZaman: null }
+  const gun = TR_GUN.format(new Date(son.ms))
+  return { degerler: g.filter((m) => TR_GUN.format(new Date(m.ms)) === gun).map((m) => m.kapanis), sonZaman: son.ms }
+}
+
+/** Dolar/Brent: Dolar ya da Brent'i dolu son kaydın değerleri ve GERÇEK kayıt zamanı (`created_at`); yoksa zaman null. */
+export function kayitZamani(gecmis: readonly MakroKayit[]): { usdtry: number | null; brent: number | null; zaman: string | null } {
+  const sirali = [...gecmis].sort((a, b) => a.snapshot_date.localeCompare(b.snapshot_date))
+  for (let i = sirali.length - 1; i >= 0; i--) {
+    const r = sirali[i]!
+    const usdtry = sonlu(r.usdtry) ? r.usdtry : null
+    const brent = sonlu(r.brent) ? r.brent : null
+    if (usdtry === null && brent === null) continue
+    const t = typeof r.created_at === 'string' ? Date.parse(r.created_at) : Number.NaN
+    return { usdtry, brent, zaman: Number.isFinite(t) ? trSaatMetni(t) : null }
+  }
+  return { usdtry: null, brent: null, zaman: null }
+}
+
+/** Özet cümlenin bütün girdileri gerçek kaynaklardan (`lib/ozet-cumlesi/piyasa.ts`). */
+export function piyasaOzetGirdisi({ mumlar, gecmis, an }: {
+  mumlar: readonly OHLCVCandle[]
+  gecmis: readonly MakroKayit[]
+  an: Date
+}): PiyasaOzetGirdisi {
+  const e = endeksOzeti(mumlar)
+  const k = kayitZamani(gecmis)
+  return {
+    bist100: e.deger,
+    chg: e.chg,
+    kapanis: kapanisDurumu(an),
+    asOfDate: e.asOfDate,
+    sonIslemGunu: sonIslemGunu(an),
+    usdtry: k.usdtry,
+    brent: k.brent,
+    kurZamani: k.zaman,
+  }
+}
+
+/**
+ * Başlıktaki tazelik (İ2): "gün sonu" yalnız kapanış oturduysa ve son mum son işlem gününe aitse; seans içinde
+ * "gecikmeli"; son mum eskiyse "son kayıt <tarih>". Tarih yoksa null.
+ */
+export function endeksTazeligi(asOfDate: string | null, an: Date): string | null {
+  if (!gecerliGun(asOfDate)) return null
+  const tarih = kisaTarih(asOfDate)
+  if (asOfDate !== sonIslemGunu(an)) return `son kayıt ${tarih}`
+  const d = kapanisDurumu(an)
+  if (d === 'seans') return `${tarih} · seans içi, gecikmeli`
+  if (d === 'seans_sonu') return `${tarih} · kapanış kesinleşmedi`
+  return `${tarih} · gün sonu`
+}

@@ -34,25 +34,25 @@ export function IlgiliResmiHaber({
   simdi?: number;
 }) {
   return (
-    <div className="mt-2.5 border-t border-hairline pt-2">
-      <div className="text-[11px] font-bold text-t3">
+    <div className="mt-2 pb-1">
+      <div className="text-[13px] font-semibold text-k1-govde">
         İlgili resmi haber{bayat && durum === 'hazir' ? ' (bayat)' : ''}
       </div>
-      <div className="text-[10px] font-medium text-t4">{KONU_NOTU}</div>
+      <div className="text-[12px] text-k1-t2">{KONU_NOTU}</div>
       {durum === 'yukleniyor' ? (
-        <div className="mt-1 h-[14px] w-2/3 animate-pulse rounded bg-fill" />
+        <div className="mt-1 h-[14px] w-2/3 animate-pulse rounded bg-k1-fill" />
       ) : durum === 'hata' ? (
-        <p className="mt-0.5 text-[11px] font-medium text-t3">Resmi kurum yayınları şu an alınamadı.</p>
+        <p className="mt-0.5 text-[13px] font-medium text-k1-t2">Resmi kurum yayınları şu an alınamadı.</p>
       ) : haberler.length === 0 ? (
-        <p className="mt-0.5 text-[11px] font-medium text-t3">{bosMetin(enEski, sinir)}</p>
+        <p className="mt-0.5 text-[13px] font-medium text-k1-t2">{bosMetin(enEski, sinir)}</p>
       ) : (
         <ul className="mt-1 flex flex-col gap-1">
           {haberler.map((r) => {
             const gun = gunOnce(r.zaman, simdi);
             return (
-              <li key={r.id} className="flex gap-2 text-[11px] leading-[1.4]">
-                <span className="w-[44px] shrink-0 font-mono text-t3">{tarihGun(r.zaman)}</span>
-                <span className="min-w-0 text-t2">
+              <li key={r.id} className="flex gap-2 text-[13px] leading-[1.4]">
+                <span className="w-[48px] shrink-0 tabular-nums text-k1-t2">{tarihGun(r.zaman)}</span>
+                <span className="min-w-0 text-k1-govde">
                   <span className="font-semibold">{r.kaynak}</span>
                   {' · '}
                   {r.url ? (
@@ -62,7 +62,7 @@ export function IlgiliResmiHaber({
                   ) : (
                     <span>“{r.baslik}”</span>
                   )}
-                  {gun !== null && <span className="font-mono text-t3"> · {gun} gün önce</span>}
+                  {gun !== null && <span className="tabular-nums text-k1-t2"> · {gun} gün önce</span>}
                 </span>
               </li>
             );

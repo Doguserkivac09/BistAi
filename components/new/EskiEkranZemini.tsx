@@ -8,9 +8,11 @@
  * ekranlar kendi fazlarında geçene kadar bugünkü gibi görünmeli. Bu yüzden eski adlar yalnız
  * bu dosyada, içerik alanını saran `<main>`'de durur.
  *
- * K1'e geçmiş bir ekran kendi kökünde `bg-k1-zemin text-k1-ink` verir ve bu zemini örter.
+ * K1'e geçmiş ekranlarda (`k1` = `lib/k1-ekranlar.ts` `k1EkraniMi`, Faz 1c'den) içerik alanı K1
+ * zeminini alır; alt boşluk dahil bütün alan K1 renginde kalır.
  * Bütün ekranlar geçince bu dosya silinir (envanter: eski token adlarının kaldırılması).
  */
-export function EskiEkranZemini({ children, className = '' }: { children: React.ReactNode; className?: string }) {
-  return <main className={`bg-page font-manrope text-ink ${className}`}>{children}</main>;
+export function EskiEkranZemini({ children, className = '', k1 = false }: { children: React.ReactNode; className?: string; k1?: boolean }) {
+  const zemin = k1 ? 'bg-k1-zemin font-sans text-k1-ink' : 'bg-page font-manrope text-ink';
+  return <main className={`${zemin} ${className}`}>{children}</main>;
 }

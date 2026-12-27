@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { ORNEK_AN, piyasaUclariniBagla } from './yardimci/piyasa-ornek';
 
 /**
  * K1 görsel kıyas — kabul 1 ve 12 (docs/specs/2026-12-27-tasarim-k1.md).
@@ -10,6 +11,10 @@ import { test, expect, type Page } from '@playwright/test';
  * Oturum ve giriş hatası gerçek hesap olmadan, yerel sahte Auth sunucusuyla
  * (`e2e/yardimci/sahte-auth.mjs`) belirlenimci üretilir. Çalıştırma: `e2e/README.md`
  * "K1 görsel kıyas".
+ *
+ * Faz 1c: Piyasa (/makro bütün sekmeleri ve /makro/dunya) K1'e geçti; referansları bu fazda üretildi (yeni ekran =
+ * yeni beklenen). Uç yanıtları `e2e/yardimci/piyasa-ornek.ts`'teki ÖRNEK değerlere bağlanır (gerçek veri değil),
+ * saat sabitlenir; bir de bütün Piyasa uçları 500 dönerken (okuma hatası) çekilir.
  */
 
 const GENISLIKLER = [
@@ -153,6 +158,36 @@ for (const g of GENISLIKLER) {
         await expect(page.getByTestId('app-shell')).toHaveCount(1);
         await oturmasiniBekle(page);
         await goruntu(page, `yardim-${g.ad}-${tema}`);
+      });
+
+      // Faz 1c — Piyasa. Örnek yanıtlar + sabit saat (22 Ara 19:00 TSİ, kapanış oturmuş).
+      for (const [ad, yol] of [
+        ['buyuk', '/makro'],
+        ['emtia', '/makro?tab=emtia'],
+        ['sektorler', '/makro?tab=sektorler'],
+        ['gundem', '/makro?tab=gundem'],
+        ['dunya', '/makro/dunya'],
+      ] as const) {
+        test(`piyasa ${ad} — ${tema}`, async ({ page }) => {
+          await page.clock.setFixedTime(ORNEK_AN);
+          await temaKur(page, tema);
+          await piyasaUclariniBagla(page, 'dolu');
+          await page.goto(yol);
+          await expect(page.getByRole('heading', { level: 1, name: 'Piyasa' })).toBeVisible();
+          await oturmasiniBekle(page);
+          await expect(page.locator('.animate-pulse')).toHaveCount(0);
+          await goruntu(page, `piyasa-${ad}-${g.ad}-${tema}`);
+        });
+      }
+
+      test(`piyasa büyük resim, uçlar okunamadı — ${tema}`, async ({ page }) => {
+        await page.clock.setFixedTime(ORNEK_AN);
+        await temaKur(page, tema);
+        await piyasaUclariniBagla(page, 'hata');
+        await page.goto('/makro');
+        await expect(page.getByText('BIST 100 verisi şu an alınamadı.')).toBeVisible();
+        await oturmasiniBekle(page);
+        await goruntu(page, `piyasa-buyuk-hata-${g.ad}-${tema}`);
       });
     }
   });

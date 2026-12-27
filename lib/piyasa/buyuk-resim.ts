@@ -11,7 +11,8 @@
 import { veriYasiMetni } from '@/lib/zaman-metni'
 
 export type MakroAlan = 'gold' | 'silver' | 'brent' | 'usdtry' | 'bist100' | 'eem' | 'dxy' | 'us10y' | 'vix'
-export type MakroKayit = { snapshot_date: string } & Partial<Record<MakroAlan, number | null>>
+/** `created_at`: kaydın gerçek yazılma anı (ISO; `/api/macro?history` döndürür). */
+export type MakroKayit = { snapshot_date: string; created_at?: string | null } & Partial<Record<MakroAlan, number | null>>
 
 export interface Nokta { tarih: string; deger: number }
 
@@ -21,6 +22,8 @@ export interface VarlikOzeti {
   yirmiOnce: Nokta | null
   /** Göstergenin boş olmayan kayıt sayısı. */
   n: number
+  /** Son en çok 21 dolu kaydın değerleri (sparkline; "20 kayıt önce" penceresi). */
+  seri: number[]
 }
 
 /** "20 kayıt önce" için gereken en az dolu kayıt. */
@@ -34,6 +37,7 @@ function ozetle(noktalar: readonly Nokta[]): VarlikOzeti {
     onceki: n >= 2 ? noktalar[n - 2]! : null,
     yirmiOnce: n > YIRMI_KAYIT ? noktalar[n - 1 - YIRMI_KAYIT]! : null,
     n,
+    seri: noktalar.slice(-(YIRMI_KAYIT + 1)).map((x) => x.deger),
   }
 }
 
@@ -148,6 +152,11 @@ export interface VarlikSatirGorunumu {
   degerNotu: string | null
   /** Önceki kayda göre; gösterilmeyecekse null. */
   onceki: string | null
+  /** `onceki`nin sayısal hâli (yüzde ya da baz puan, `birim`); metin değilse ya da yoksa null. */
+  oncekiDeger: number | null
+  birim: '%' | 'bp'
+  /** Sparkline değerleri (son en çok 21 dolu kayıt); şüpheli faizde boş. */
+  seri: number[]
   /** 20 kayıt önceye göre ya da "yetersiz kayıt (n)"; gösterilmeyecekse null. */
   yirmi: string | null
   /** Satırın tarihleri şerit başlığındaki ortak tarihten farklıysa "son 22 Kas · 20 kayıt önce 1 Kas". */
@@ -162,14 +171,22 @@ export interface VarliklarGorunumu {
   satirlar: VarlikSatirGorunumu[]
 }
 
-function degisim(alan: SatirAlani, ref: Nokta | null, son: Nokta | null): string | null {
+/** Sayısal değişim: ABD 10Y baz puan, diğerleri yüzde; şüpheli faiz → 'supheli'; hesaplanamazsa null. */
+function degisimSayi(alan: SatirAlani, ref: Nokta | null, son: Nokta | null): number | 'supheli' | null {
   if (!ref || !son) return null
   if (alan === 'us10y') {
-    if (!us10yGecerli(ref.deger) || !us10yGecerli(son.deger)) return 'veri hatası şüphesi'
-    return bpMetni((son.deger - ref.deger) * 100)
+    if (!us10yGecerli(ref.deger) || !us10yGecerli(son.deger)) return 'supheli'
+    return (son.deger - ref.deger) * 100
   }
   if (ref.deger === 0) return null
-  return yuzdeMetni(((son.deger - ref.deger) / ref.deger) * 100)
+  return ((son.deger - ref.deger) / ref.deger) * 100
+}
+
+function degisim(alan: SatirAlani, ref: Nokta | null, son: Nokta | null): string | null {
+  const v = degisimSayi(alan, ref, son)
+  if (v === null) return null
+  if (v === 'supheli') return 'veri hatası şüphesi'
+  return alan === 'us10y' ? bpMetni(v) : yuzdeMetni(v)
 }
 
 /** En sık görülen değer; eşitlikte daha yeni tarih. */
@@ -190,14 +207,17 @@ export function varliklarGorunumu(satirlar: readonly MakroKayit[]): VarliklarGor
   const yirmiOnce = cogunluk(ozetler.flatMap((x) => (x.o.yirmiOnce ? [x.o.yirmiOnce.tarih] : [])))
 
   const gorunum = ozetler.map(({ alan, etiket, degerNotu, o }): VarlikSatirGorunumu => {
-    if (!o.son) return { alan, etiket, deger: 'veri yok', sayi: false, degerNotu: null, onceki: null, yirmi: null, tarihNotu: null }
+    const birim: '%' | 'bp' = alan === 'us10y' ? 'bp' : '%'
+    const bos = { oncekiDeger: null, birim, seri: [] as number[] }
+    if (!o.son) return { alan, etiket, deger: 'veri yok', sayi: false, degerNotu: null, onceki: null, yirmi: null, tarihNotu: null, ...bos }
     const farkli = o.son.tarih !== son || (o.yirmiOnce !== null && o.yirmiOnce.tarih !== yirmiOnce)
     const tarihNotu = farkli
       ? `son ${kisaTarih(o.son.tarih)}${o.yirmiOnce ? ` · 20 kayıt önce ${kisaTarih(o.yirmiOnce.tarih)}` : ''}`
       : null
     if (alan === 'us10y' && !us10yGecerli(o.son.deger)) {
-      return { alan, etiket, deger: 'veri hatası şüphesi', sayi: false, degerNotu: null, onceki: null, yirmi: null, tarihNotu }
+      return { alan, etiket, deger: 'veri hatası şüphesi', sayi: false, degerNotu: null, onceki: null, yirmi: null, tarihNotu, ...bos }
     }
+    const oncekiSayi = degisimSayi(alan, o.onceki, o.son)
     return {
       alan,
       etiket,
@@ -205,6 +225,9 @@ export function varliklarGorunumu(satirlar: readonly MakroKayit[]): VarliklarGor
       sayi: alan !== 'xu100usd',
       degerNotu,
       onceki: degisim(alan, o.onceki, o.son),
+      oncekiDeger: typeof oncekiSayi === 'number' ? oncekiSayi : null,
+      birim,
+      seri: alan === 'us10y' && !o.seri.every(us10yGecerli) ? [] : o.seri,
       yirmi: o.yirmiOnce ? degisim(alan, o.yirmiOnce, o.son) : `yetersiz kayıt (${o.n})`,
       tarihNotu,
     }

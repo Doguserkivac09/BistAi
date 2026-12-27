@@ -11,7 +11,8 @@
  * "Daha" alttan kutusuz gruplu bir liste açar (`k1/DahaPenceresi`). Sekme ve liste kuralları
  * tek kaynakta: `lib/alt-menu.ts`.
  *
- * İçerik alanı: K1'e geçmemiş ekranlar bugünkü zeminde kalır (`EskiEkranZemini`, geçiş dönemi).
+ * İçerik alanı: K1'e geçmemiş ekranlar bugünkü zeminde kalır (`EskiEkranZemini`, geçiş dönemi);
+ * K1'e geçmiş ekranlarda (`lib/k1-ekranlar.ts`) K1 zemini.
  *
  * Kalıcı kabuk (docs/specs/2026-12-20-sayfa-gecisi.md): `app/(uygulama)/layout.tsx` kabuğu
  * BİR KEZ sarar; sayfa geçişinde menü/üst bar yerinde kalır, yalnız içerik değişir.
@@ -27,6 +28,7 @@ import { SymbolSearch } from '@/components/new/SymbolSearch';
 import { MisafirSeridi } from '@/components/new/MisafirSeridi';
 import { SayfaGecisiSaglayici } from '@/components/new/SayfaGecisi';
 import { EskiEkranZemini } from '@/components/new/EskiEkranZemini';
+import { k1EkraniMi } from '@/lib/k1-ekranlar';
 import { AltMenu } from '@/components/new/k1/AltMenu';
 import { DahaPenceresi } from '@/components/new/k1/DahaPenceresi';
 import { KenarCubugu } from '@/components/new/k1/KenarCubugu';
@@ -95,7 +97,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             )}
 
             {/* İçerik — mobilde sabit alt menünün altında kalmasın */}
-            <EskiEkranZemini className="flex-1 pb-28 lg:pb-0">{children}</EskiEkranZemini>
+            <EskiEkranZemini k1={k1EkraniMi(yol)} className="flex-1 pb-28 lg:pb-0">{children}</EskiEkranZemini>
           </div>
         </div>
 
