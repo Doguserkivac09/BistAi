@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { guvenliIcYol } from '@/lib/auth/guvenli-yol';
 import { KonuEtiketi } from './KonuEtiketi';
 
 /**
@@ -20,14 +21,15 @@ export function GozlemMaddesi({
   /** Kaynak, tarih, kıyas; " · " ile birleşir. Boş parçalar atlanır. */
   meta?: readonly (string | null | undefined)[];
   /**
-   * İç yol (`/` ile başlar, `//` ile değil) → `Link`; `http(s)://` → yeni sekmede dış bağlantı; başka her şey
+   * İç yol (`guvenliIcYol` kabul ederse; dönen yol kullanılır) → `Link`; `http(s)://` → yeni sekmede dış bağlantı; başka her şey
    * (`javascript:`, `data:`, `//host` …) bağlantısız düz metin.
    */
   href?: string;
 }) {
   const metaMetni = (meta ?? []).filter(Boolean).join(' · ');
   const dis = !!href && /^https?:\/\//i.test(href);
-  const ic = !!href && href.startsWith('/') && !href.startsWith('//');
+  // İç yol: açık yönlendirme korumasıyla aynı kural (G10; `/\\evil.com`, kontrol karakteri, `//host` düşer).
+  const icYol = !dis && href ? guvenliIcYol(href, null) : null;
   const baslikEl = <span className="font-k1-serif text-[18px] leading-[1.35] text-k1-ink">{baslik}</span>;
   return (
     <article className="border-b border-k1-cizgi py-4">
@@ -41,13 +43,13 @@ export function GozlemMaddesi({
         )
       )}
       <h3>
-        {href && (dis || ic) ? (
+        {href && (dis || icYol) ? (
           dis ? (
             <a href={href} target="_blank" rel="noopener noreferrer nofollow" className="hover:underline">
               {baslikEl}
             </a>
           ) : (
-            <Link href={href} className="hover:underline">
+            <Link href={icYol ?? '/'} className="hover:underline">
               {baslikEl}
             </Link>
           )

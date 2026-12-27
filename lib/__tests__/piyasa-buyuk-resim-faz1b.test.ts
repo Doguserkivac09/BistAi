@@ -103,7 +103,7 @@ describe('kabul 4: gösterge başına referans (D4)', () => {
     // Faz 1c denetçi düzeltmesi 5: kayıt saati created_at'ten; burada yok → saatsiz ifade.
     assert.match(t, /Günlük kayıt · son kayıt 22 Kas, günlük sabah kaydı/)
     assert.match(t, /Yahoo Finance/)
-    assert.match(t, /Kayıt her iş günü sabah bir kez alınır; saati yukarıda, son kaydın yanında yazar\. BIST 100, ABD 10Y ve VIX o anda önceki kapanıştır; Brent, altın, DXY ve USD\/TRY kayıt anındaki işlem fiyatıdır\./)
+    assert.match(t, /Kayıt hafta içi her sabah bir kez alınır; saati biliniyorsa yukarıda son kaydın yanında yazar\. BIST 100, ABD 10Y ve VIX o anda önceki kapanıştır; Brent, altın, DXY ve USD\/TRY kayıt anındaki işlem fiyatıdır\./)
     assert.match(t, /Endeks önceki kapanış, kur ertesi sabahki kayıt anında; ikisi aynı anın fiyatı değildir\. BIST tatilinde ve hafta sonundan sonra değişimin bir kısmı yalnız kurdan gelir\./)
     assert.match(t, /yakın vade kontrat/)
     assert.match(t, /önceki kapanış/)

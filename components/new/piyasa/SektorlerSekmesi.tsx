@@ -55,7 +55,7 @@ export function SektorlerSekmesi({ sektorDurumu, sektorler, asOf, moversDurumu, 
         ? { label: '20 günde düşen sektörler', text: names(flow.dusen, 2) }
         : null,
       lider
-        ? { label: 'Güç skoru en yüksek sektörde 20 günde en çok yükselen', text: `${bestSector.shortName}: ${lider.symbol} ${degisimMetni(lider.perf20d)}` }
+        ? { label: 'Güç skoru en yüksek sektörün temsilci hisseleri içinde 20 günde en çok yükselen', text: `${bestSector.shortName}: ${lider.symbol} ${degisimMetni(lider.perf20d)}` }
         : null,
     ].filter((x): x is { label: string; text: string } => x !== null),
     sonuc: 'Bu özet yalnız fiyat hareketini betimler; sektörlere giren ya da çıkan para ölçülmedi.',

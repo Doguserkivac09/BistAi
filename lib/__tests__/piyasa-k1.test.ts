@@ -19,9 +19,11 @@ import {
   aralikOzeti, endeksOzeti, endeksTazeligi, gunIciDilim, gunlukDilim, kayitAniMetni, kayitZamani, piyasaOzetGirdisi, trSaatMetni,
 } from '../piyasa/endeks'
 import { GOSTERGE_ETIKETI, turkiyeGostergesi } from '../piyasa/turkiye-gosterge'
+import { endeksOlcekMetni } from '../piyasa/endeks'
 import { piyasaOzetCumlesi } from '../ozet-cumlesi/piyasa'
 import { kapanisDurumu, sonIslemGunu } from '../portfoy-ozet'
-import { varliklarGorunumu, type MakroKayit } from '../piyasa/buyuk-resim'
+import { ilkSonYuzde, varliklarGorunumu, type MakroKayit } from '../piyasa/buyuk-resim'
+import { degisimMetni } from '../k1-bicim'
 import { k1EkraniMi } from '../k1-ekranlar'
 import { K1_DOSYALAR } from '../k1-dosyalar'
 import type { OHLCVCandle } from '../../types'
@@ -161,7 +163,7 @@ describe('grafik dilimleri', () => {
     const r = gunIciDilim([mum(d('2026-12-19T14:00:00Z'), 1), mum(d('2026-12-22T07:00:00Z'), 2), mum(d('2026-12-22T14:45:00Z'), 3)])
     assert.deepEqual(r.degerler, [2, 3])
     assert.equal(r.sonZaman, Date.parse('2026-12-22T14:45:00Z'))
-    assert.deepEqual(gunIciDilim([]), { degerler: [], sonZaman: null })
+    assert.deepEqual(gunIciDilim([]), { degerler: [], sonZaman: null, gun: null })
   })
 })
 
@@ -300,12 +302,12 @@ describe('D6: chg yalnız ardışık işlem günlerinde; çift tarih tekilleşir
 
 describe('D3: alan grafiğinin ölçek satırı', () => {
   it('aralık değişimi, en düşük, en yüksek', () => {
-    assert.equal(aralikOzeti([10800, 10790, 11098], '1H'), '1H: +2,8% · en düşük 10.790 · en yüksek 11.098')
+    assert.equal(aralikOzeti([10800, 10790, 11098], '1H'), '1H: +2,8% · en düşük kapanış 10.790 · en yüksek kapanış 11.098')
     assert.equal(aralikOzeti([1], '1H'), null)
   })
   it('BistEndeksi grafiğin altında yazar', () => {
     const t = metin(renderToStaticMarkup(createElement(BistEndeksi, { durum: 'hazir', mumlar: GUNLUK, an: KAPANIS_SONRASI })))
-    assert.match(t, /1H: \+1,8% · en düşük 10\.900 · en yüksek 11\.098/)
+    assert.match(t, /1H: \+1,8% · en düşük kapanış 10\.900 · en yüksek kapanış 11\.098/)
   })
 })
 
@@ -339,21 +341,21 @@ describe('D4: Türkiye göstergeleri — yedek değer yok, CDS tahmini, kaynak v
   })
   it('CDS: etiket "tahmini", alt satır gerçek CDS değil', () => {
     assert.equal(GOSTERGE_ETIKETI.cds, 'CDS 5Y (tahmini)')
-    assert.deepEqual(turkiyeGostergesi({ value: 262.4, source: 'USD/TRY volatility proxy' }, 'cds'), { deger: '262', alt: 'USD/TRY oynaklığından türetilmiş, gerçek CDS değil' })
+    assert.deepEqual(turkiyeGostergesi({ value: 312.4, source: 'USD/TRY volatility proxy' }, 'cds'), { deger: '312', alt: 'USD/TRY oynaklığından türetilmiş, gerçek CDS değil' })
   })
   it('faiz ve enflasyon: kaynak + alınma anı', () => {
-    assert.deepEqual(turkiyeGostergesi({ value: 38, source: 'TradingEconomics (scrape)', updatedAt: '2026-12-22T15:50:00Z' }, 'faiz'), { deger: '%38', alt: 'TradingEconomics · alındı 22 Ara 18:50' })
-    assert.deepEqual(turkiyeGostergesi({ value: 31.23, source: 'TCMB EVDS', updatedAt: null }, 'enflasyon'), { deger: '%31,2', alt: 'TCMB EVDS' })
+    assert.deepEqual(turkiyeGostergesi({ value: 38, source: 'TradingEconomics (scrape)', updatedAt: '2026-12-22T15:50:00Z' }, 'faiz'), { deger: '%38', alt: 'TradingEconomics · son açıklanan değer · alındı 22 Ara 18:50' })
+    assert.deepEqual(turkiyeGostergesi({ value: 31.23, source: 'TCMB EVDS', updatedAt: null }, 'enflasyon'), { deger: '%31,2', alt: 'TCMB EVDS · son açıklanan değer' })
   })
   it('macro-service aynı kalıbı kullanır (tek kaynak)', () => {
     assert.ok(oku('lib/macro-service.ts').includes("import { YEDEK_KAYNAK } from '@/lib/piyasa/turkiye-gosterge'"))
   })
   it('Emtia render: CDS tahmini ve yedek faiz "veri yok"', () => {
     const t = metin(renderToStaticMarkup(createElement(EmtiaSekmesi, {
-      makro: { turkey: { policyRate: { value: 40, source: 'hardcoded-fallback' }, cds5y: { value: 262, source: 'USD/TRY volatility proxy' }, inflation: null, bond10y: null } },
+      makro: { turkey: { policyRate: { value: 40, source: 'hardcoded-fallback' }, cds5y: { value: 312, source: 'USD/TRY volatility proxy' }, inflation: null, bond10y: null } },
       makroDurumu: 'hazir', gecmis: [], gecmisDurumu: 'hazir', dunya: null, dunyaDurumu: 'hazir', simdi: KAPANIS_SONRASI,
     })))
-    assert.match(t, /CDS 5Y \(tahmini\)262USD\/TRY oynaklığından türetilmiş, gerçek CDS değil/)
+    assert.match(t, /CDS 5Y \(tahmini\)312USD\/TRY oynaklığından türetilmiş, gerçek CDS değil/)
     assert.match(t, /TCMB Faiziveri yok/)
     assert.ok(!t.includes('%40'))
   })
@@ -382,7 +384,7 @@ describe('D5: Varlıklar kayıt saati gerçek kayıt anından', () => {
 describe('D11: GozlemMaddesi yalnız güvenli bağlantı çizer', () => {
   const r = (href: string) => renderToStaticMarkup(createElement(GozlemMaddesi, { baslik: 'B', href }))
   it('javascript: ve //host bağlantı üretmez; data: da', () => {
-    for (const h of ['javascript:alert(1)', '//evil.com/x', 'data:text/html,x', 'JAVASCRIPT:alert(1)']) {
+    for (const h of ['javascript:alert(1)', '//evil.com/x', 'data:text/html,x', 'JAVASCRIPT:alert(1)', '/\\evil.com', '/\t/evil.com']) {
       assert.ok(!/<a\s/.test(r(h)), h)
     }
   })
@@ -406,7 +408,7 @@ describe('D8–D10: Sektörler ve Gündem metinleri', () => {
     const k = oku('components/new/piyasa/SektorlerSekmesi.tsx')
     assert.ok(k.includes('Sektör · 20 günde en çok yükselen'))
     assert.ok(k.includes('Alt satırdaki hisse: sektörün temsilci hisseleri içinde 20 günlük getirisi en yüksek olan.'))
-    assert.ok(k.includes("'Güç skoru en yüksek sektörde 20 günde en çok yükselen'"))
+    assert.ok(k.includes("'Güç skoru en yüksek sektörün temsilci hisseleri içinde 20 günde en çok yükselen'"))
     assert.ok(!k.includes('fmtPct'))
   })
   it('Gündem başlıkları tırnak içinde', () => {
@@ -420,5 +422,86 @@ describe('D8–D10: Sektörler ve Gündem metinleri', () => {
 describe('D7: RESMI_GUN sabiti de kalktı (tek kullanıcısı ResmiAciklamalar idi)', () => {
   it('sabitler.ts RESMI_GUN dışa aktarmaz', () => {
     assert.ok(!oku('lib/dunya-gundemi/sabitler.ts').includes('RESMI_GUN'))
+  })
+})
+
+// ── Faz 1c tur 2 ─────────────────────────────────────────────────────────
+
+describe('T2-1/2: 1G ölçek yüzdesi başlıktaki değişimle aynı taban', () => {
+  const ozet = endeksOzeti(GUNLUK) // 11010 → 11098, 22 Ara
+  it('gün içi dilim aynı günse yüzde = ozet.chg', () => {
+    const m = endeksOlcekMetni({ aralik: '1G', degerler: [11050, 10990, 11098], gun: '2026-12-22', ozet })
+    assert.equal(m, `1G: ${degisimMetni(ozet.chg)} · en düşük 10.990 · en yüksek 11.098`)
+    assert.ok(!m!.includes(degisimMetni(ilkSonYuzde([11050, 10990, 11098]))))
+  })
+  it('gün farklıysa ya da chg null ise yüzde yok, yalnız uçlar', () => {
+    assert.equal(endeksOlcekMetni({ aralik: '1G', degerler: [11050, 11098], gun: '2026-12-21', ozet }), '1G: en düşük 11.050 · en yüksek 11.098')
+    assert.equal(endeksOlcekMetni({ aralik: '1G', degerler: [11050, 11098], gun: '2026-12-22', ozet: { ...ozet, chg: null } }), '1G: en düşük 11.050 · en yüksek 11.098')
+  })
+  it('günlük aralıkta uçlar "kapanış"', () => {
+    assert.equal(endeksOlcekMetni({ aralik: '1H', degerler: [10900, 11098], gun: null, ozet }), '1H: +1,8% · en düşük kapanış 10.900 · en yüksek kapanış 11.098')
+  })
+  it('gunIciDilim son TR gününü döndürür', () => {
+    assert.equal(gunIciDilim([mum(Date.parse('2026-12-22T07:00:00Z') / 1000, 2)]).gun, '2026-12-22')
+  })
+})
+
+describe('T2-3: CDS proxy tabanı', () => {
+  it('<= 280 → veri yok (alt sınıra kırpılmış, ölçüm değil)', () => {
+    assert.equal(turkiyeGostergesi({ value: 280, source: 'USD/TRY volatility proxy' }, 'cds').deger, null)
+    assert.equal(turkiyeGostergesi({ value: 262, source: 'USD/TRY volatility proxy' }, 'cds').deger, null)
+    assert.equal(turkiyeGostergesi({ value: 281, source: 'USD/TRY volatility proxy' }, 'cds').deger, '281')
+  })
+})
+
+describe('T2-4: çizgi ve değişim açıklaması bir kez', () => {
+  it('Emtia başlık altında', () => {
+    const t = metin(renderToStaticMarkup(createElement(EmtiaSekmesi, {
+      makro: { fetchedAt: '2026-12-22T15:50:00Z' } as never, makroDurumu: 'hazir', gecmis: [], gecmisDurumu: 'hazir', dunya: null, dunyaDurumu: 'hazir', simdi: KAPANIS_SONRASI,
+    })))
+    assert.equal(t.split('Çizgi: son 20 günün günlük kaydı, rengi bu dönemdeki yön. Sağdaki değişim: günlük.').length, 2)
+  })
+  it('Varlıklar tek satır, eski cümle tekrarlanmaz', () => {
+    const t = metin(renderToStaticMarkup(createElement(VarliklarSeridi, { durum: 'hazir', satirlar: [gecmisSatir('2026-12-19'), gecmisSatir('2026-12-22')], simdi: KAPANIS_SONRASI.getTime() })))
+    assert.equal(t.split('Çizgi: son 20 kayıt; sağdaki değişim önceki kayda göre.').length, 2)
+    assert.ok(!t.includes('Sağdaki değişim önceki kayda göre.'))
+    assert.match(t, /Kayıt hafta içi her sabah bir kez alınır; saati biliniyorsa yukarıda son kaydın yanında yazar\./)
+  })
+})
+
+describe('T2-5: GozlemMaddesi guvenliIcYol kullanır', () => {
+  it('kaynakta guvenliIcYol(href, null)', () => {
+    assert.ok(oku('components/new/k1/GozlemMaddesi.tsx').includes('guvenliIcYol(href, null)'))
+  })
+})
+
+describe('T2-7/8/10/12', () => {
+  it('turkiye-gosterge kendi saat biçimini kurmaz (trSaatMetni)', () => {
+    const k = oku('lib/piyasa/turkiye-gosterge.ts')
+    assert.ok(k.includes('trSaatMetni'))
+    assert.ok(!k.includes('Intl.DateTimeFormat'))
+  })
+  it('BistEndeksi: chg null iken açıklama değişimin neden yazılmadığını söyler', () => {
+    const t = metin(renderToStaticMarkup(createElement(BistEndeksi, { durum: 'hazir', mumlar: [mum('2026-12-17', 100), mum('2026-12-22', 11098)], an: KAPANIS_SONRASI })))
+    assert.match(t, /Endeks puanı; önceki işlem gününün kaydı eksik, değişim yazılmadı/)
+  })
+  it('DXY alt satırı yaşla', () => {
+    const t = metin(renderToStaticMarkup(createElement(EmtiaSekmesi, {
+      makro: { fetchedAt: new Date(KAPANIS_SONRASI.getTime() - 10 * 60_000).toISOString(), indicators: { dxy: { price: 100.4 } } } as never,
+      makroDurumu: 'hazir', gecmis: [], gecmisDurumu: 'hazir', dunya: null, dunyaDurumu: 'hazir', simdi: KAPANIS_SONRASI,
+    })))
+    assert.match(t, /DXY100,4Yahoo Finance · 10 dk önce/)
+  })
+})
+
+describe('T2: endeksOzeti tatil köprüleri (time-align takvimi)', () => {
+  it('28 Eki (yarım gün) → 30 Eki: 29 Ekim tatil, ardışık', () => {
+    assert.notEqual(endeksOzeti([mum('2026-10-28', 100), mum('2026-10-30', 101)]).chg, null)
+  })
+  it('26 May → 1 Haz: Kurban Bayramı tatili, ardışık', () => {
+    assert.notEqual(endeksOzeti([mum('2026-05-26', 100), mum('2026-06-01', 101)]).chg, null)
+  })
+  it('27 Eki → 30 Eki: 28 Ekim işlem günü eksik → null', () => {
+    assert.equal(endeksOzeti([mum('2026-10-27', 100), mum('2026-10-30', 101)]).chg, null)
   })
 })

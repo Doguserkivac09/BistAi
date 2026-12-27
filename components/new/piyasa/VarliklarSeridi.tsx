@@ -15,7 +15,7 @@ import type { SeritDurumu } from '@/lib/piyasa/tipler';
  * "1g/20g" yerine kayıt sayısı ve tarihler yazılır. Son kaydın yaşı ve bayat işareti istemcide `simdi`'den.
  */
 const DIPNOT =
-  'Kayıt her iş günü sabah bir kez alınır; saati yukarıda, son kaydın yanında yazar. BIST 100, ABD 10Y ve VIX o anda önceki kapanıştır; Brent, altın, DXY ve USD/TRY kayıt anındaki işlem fiyatıdır.';
+  'Kayıt hafta içi her sabah bir kez alınır; saati biliniyorsa yukarıda son kaydın yanında yazar. BIST 100, ABD 10Y ve VIX o anda önceki kapanıştır; Brent, altın, DXY ve USD/TRY kayıt anındaki işlem fiyatıdır.';
 const USD_DIPNOT =
   'BIST 100 (USD bazlı): Endeks önceki kapanış, kur ertesi sabahki kayıt anında; ikisi aynı anın fiyatı değildir. BIST tatilinde ve hafta sonundan sonra değişimin bir kısmı yalnız kurdan gelir.';
 /** Fiyat olmayan göstergeler (faiz, oynaklık endeksi): değişim işaretle yazılır ama yön rengi almaz (kullanıcı kararı 1). */
@@ -78,7 +78,7 @@ export function VarliklarSeridi({ durum, satirlar, simdi = Date.now() }: { durum
         <p className="mt-3 text-[15px] text-k1-t2">Günlük kayıt yok (veri yok).</p>
       ) : (
         <>
-          <p className="mt-1 text-[13px] text-k1-t2">Sağdaki değişim önceki kayda göre.</p>
+          <p className="mt-1 text-[13px] text-k1-t2">Çizgi: son 20 kayıt; sağdaki değişim önceki kayda göre.</p>
           <ul className="mt-1 divide-y divide-k1-cizgi border-b border-k1-cizgi">
             {g.satirlar.map((r) => <Satir key={r.alan} r={r} />)}
           </ul>

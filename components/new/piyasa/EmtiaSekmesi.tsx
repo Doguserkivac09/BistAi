@@ -64,6 +64,7 @@ export function EmtiaSekmesi({ makro, makroDurumu, gecmis, gecmisDurumu, dunya, 
           Fiyatlar · hesaplandı <span className="tabular-nums">{makroYasi}</span> · gecikmeli olabilir
         </p>
       )}
+      <p className="text-[13px] text-k1-t2">Çizgi: son 20 günün günlük kaydı, rengi bu dönemdeki yön. Sağdaki değişim: günlük.</p>
       {ikisiYukleniyor ? (
         <div className="mt-3 flex flex-col gap-3">{[...Array(6)].map((_, i) => <div key={i} className="h-[64px] animate-pulse rounded-[10px] bg-k1-fill" />)}</div>
       ) : (
@@ -130,7 +131,7 @@ export function EmtiaSekmesi({ makro, makroDurumu, gecmis, gecmisDurumu, dunya, 
             const g = turkiyeGostergesi(tur === 'faiz' ? tr?.policyRate : tur === 'enflasyon' ? tr?.inflation : tr?.cds5y, tur);
             return <OzetKutucuk key={tur} etiket={GOSTERGE_ETIKETI[tur]} deger={g.deger} alt={g.alt ?? undefined} />;
           })}
-          <OzetKutucuk etiket="DXY" deger={ind.dxy?.price != null ? fmtNum(ind.dxy.price, 1) : null} alt="Yahoo Finance" />
+          <OzetKutucuk etiket="DXY" deger={ind.dxy?.price != null ? fmtNum(ind.dxy.price, 1) : null} alt={makroYasi ? `Yahoo Finance · ${makroYasi}` : 'Yahoo Finance'} />
         </OzetIzgara>
       )}
     </div>

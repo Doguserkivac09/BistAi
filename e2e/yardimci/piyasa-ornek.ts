@@ -73,7 +73,7 @@ const makroGuncel = {
   turkey: {
     policyRate: { value: 38, source: 'TradingEconomics (scrape)', updatedAt: '2026-12-22T15:50:00Z' },
     inflation: { value: 31.2, source: 'TradingEconomics (scrape)', updatedAt: '2026-12-22T15:50:00Z' },
-    cds5y: { value: 262, source: 'USD/TRY volatility proxy', updatedAt: '2026-12-22T15:50:00Z' },
+    cds5y: { value: 312, source: 'USD/TRY volatility proxy', updatedAt: '2026-12-22T15:50:00Z' },
     bond10y: { value: 27.4, source: 'doviz.com (scrape)', updatedAt: '2026-12-22T15:50:00Z' },
   },
   fetchedAt: '2026-12-22T15:50:00Z',

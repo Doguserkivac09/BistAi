@@ -8,7 +8,7 @@ import { BuyukRakam } from '@/components/new/k1/BuyukRakam';
 import { degisimYonu, sayiMetni } from '@/lib/k1-bicim';
 import { ilkSonYuzde, kisaTarih } from '@/lib/piyasa/buyuk-resim';
 import {
-  ENDEKS_ARALIKLARI, aralikOzeti, endeksOzeti, gunIciDilim, gunlukDilim, trSaatMetni, type EndeksAraligi,
+  ENDEKS_ARALIKLARI, endeksOlcekMetni, endeksOzeti, gunIciDilim, gunlukDilim, trSaatMetni, type EndeksAraligi,
 } from '@/lib/piyasa/endeks';
 import { kapanisDurumu } from '@/lib/portfoy-ozet';
 import type { SeritDurumu } from '@/lib/piyasa/tipler';
@@ -62,7 +62,7 @@ export function BistEndeksi({ durum, mumlar, an }: { durum: SeritDurumu; mumlar:
     ? gi?.sonZaman != null ? trSaatMetni(gi.sonZaman) : null
     : ozet.asOfDate ? kisaTarih(ozet.asOfDate) : null;
   const ad = ENDEKS_ARALIKLARI.find((a) => a.key === aralik)?.ad ?? '';
-  const olcek = aralikOzeti(degerler, aralik);
+  const olcek = endeksOlcekMetni({ aralik, degerler, gun: gi?.gun ?? null, ozet });
 
   return (
     <section aria-label="BIST 100" className="pt-6">
@@ -71,7 +71,9 @@ export function BistEndeksi({ durum, mumlar, an }: { durum: SeritDurumu; mumlar:
         deger={ozet.deger !== null ? sayiMetni(ozet.deger, 0) : null}
         degisim={ozet.chg}
         renkli
-        aciklama="Endeks puanı; değişim önceki işlem gününün kapanışına göre"
+        aciklama={ozet.deger !== null && ozet.chg === null
+          ? 'Endeks puanı; önceki işlem gününün kaydı eksik, değişim yazılmadı'
+          : 'Endeks puanı; değişim önceki işlem gününün kapanışına göre'}
       />
       <div className="mt-4">
         {aralik === '1G' && gunIci?.durum === 'yukleniyor' ? (

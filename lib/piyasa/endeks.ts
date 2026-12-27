@@ -68,11 +68,33 @@ export function endeksOzeti(mumlar: readonly OHLCVCandle[]): EndeksOzeti {
   return { deger: son.kapanis, chg, asOfDate: son.tarih }
 }
 
-/** Grafiğin altındaki ölçek satırı: "1H: +2,7% · en düşük 10.790 · en yüksek 11.098"; 2 değerden azsa null. */
-export function aralikOzeti(degerler: readonly number[], etiket: string): string | null {
+/**
+ * Grafiğin altındaki ölçek satırı: "1H: +2,7% · en düşük kapanış 10.790 · en yüksek kapanış 11.098"; 2 değerden
+ * azsa null. `yuzde` verilmezse serinin ilk → son değişimi; `null` verilirse yüzde yazılmaz (yalnız uçlar).
+ * `uc` uçların neyden alındığını söyler (günlük seride kapanış).
+ */
+export function aralikOzeti(degerler: readonly number[], etiket: string, yuzde?: number | null, uc = 'kapanış'): string | null {
   const v = degerler.filter(sonlu)
   if (v.length < 2) return null
-  return `${etiket}: ${degisimMetni(ilkSonYuzde(v))} · en düşük ${sayiMetni(Math.min(...v), 0)} · en yüksek ${sayiMetni(Math.max(...v), 0)}`
+  const y = yuzde === undefined ? ilkSonYuzde(v) : yuzde
+  const ek = uc ? ` ${uc}` : ''
+  return [
+    `${etiket}:`,
+    y === null ? null : `${degisimMetni(y)} ·`,
+    `en düşük${ek} ${sayiMetni(Math.min(...v), 0)} · en yüksek${ek} ${sayiMetni(Math.max(...v), 0)}`,
+  ].filter(Boolean).join(' ')
+}
+
+/**
+ * BIST 100 grafiğinin ölçek satırı. Günlük aralıklarda yüzde seçili aralığın ilk → son kapanışı, uçlar kapanış.
+ * 1G'de yüzde başlıktaki değişimle AYNI tabandan (önceki işlem gününün kapanışı, `ozet.chg`): ilk 15 dk mumunun
+ * kapanışı taban olsaydı başlıkla çelişirdi (D36). Gün içi dilim `ozet.asOfDate`'ten farklı günse ya da `chg` yoksa
+ * yüzde yazılmaz, yalnız uçlar (15 dk mum kapanışları; "kapanış" denmez, gün kapanışı sanılmasın).
+ */
+export function endeksOlcekMetni(g: { aralik: EndeksAraligi; degerler: readonly number[]; gun: string | null; ozet: EndeksOzeti }): string | null {
+  if (g.aralik !== '1G') return aralikOzeti(g.degerler, g.aralik)
+  const ayniGun = g.gun !== null && g.gun === g.ozet.asOfDate
+  return aralikOzeti(g.degerler, '1G', ayniGun ? g.ozet.chg : null, '')
 }
 
 /** Son mumdan geriye N takvim günü (son gün dahil) içindeki kapanışlar. */
@@ -93,14 +115,15 @@ export function trSaatMetni(ms: number): string {
 }
 
 /** 1G: gün içi mumlardan yalnız son TSİ gününe ait olanlar ve son mumun zamanı (ms). */
-export function gunIciDilim(mumlar: readonly OHLCVCandle[]): { degerler: number[]; sonZaman: number | null } {
+/** Son TR gününün gün içi kapanışları; `gun` o gün (YYYY-MM-DD, Europe/Istanbul). */
+export function gunIciDilim(mumlar: readonly OHLCVCandle[]): { degerler: number[]; sonZaman: number | null; gun: string | null } {
   const g = mumlar
     .flatMap((m) => (sonlu(m.date) && sonlu(m.close) ? [{ ms: m.date * 1000, kapanis: m.close }] : []))
     .sort((a, b) => a.ms - b.ms)
   const son = g[g.length - 1]
-  if (!son) return { degerler: [], sonZaman: null }
+  if (!son) return { degerler: [], sonZaman: null, gun: null }
   const gun = TR_GUN.format(new Date(son.ms))
-  return { degerler: g.filter((m) => TR_GUN.format(new Date(m.ms)) === gun).map((m) => m.kapanis), sonZaman: son.ms }
+  return { degerler: g.filter((m) => TR_GUN.format(new Date(m.ms)) === gun).map((m) => m.kapanis), sonZaman: son.ms, gun }
 }
 
 /** Kaydın GERÇEK yazılma anı (`created_at`), İstanbul saatiyle "22 Ara 09:47"; yoksa ya da bozuksa null. */

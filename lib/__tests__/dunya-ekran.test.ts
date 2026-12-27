@@ -8,6 +8,8 @@ import React, { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
 import { GozlemMaddesi } from '../../components/new/k1/GozlemMaddesi'
+import { DunyaListeleri } from '../../components/new/dunya/DunyaListeleri'
+import { okumaYaniti } from '../dunya-gundemi/okuma'
 import { NasilCalisir } from '../../components/new/dunya/NasilCalisir'
 import { DurumSatiri } from '../../components/new/dunya/DurumSatiri'
 import { hikayeDurumu, KAPSAM_NOTU, TURK_BASINI_NOTU } from '../../components/new/dunya/metinler'
@@ -186,5 +188,17 @@ describe('PiyasaSekmeleri (M3)', () => {
     const html = renderToStaticMarkup(createElement(PiyasaSekmeleri, { aktif: 'emtia', onSec: () => {} }))
     assert.equal((html.match(/<button/g) ?? []).length, 4)
     assert.ok(html.includes('href="/makro/dunya"'))
+  })
+})
+
+describe('DunyaListeleri durumları', () => {
+  const gundem = okumaYaniti([], new Date('2026-12-20T12:00:00Z'), { sonVeriliKosu: null, ilkKosuBaslangic: null, kartSatirlari: [] }).gundem
+  it('veriVar:false → "Henüz veri toplanmadı…"', () => {
+    const t = metin(renderToStaticMarkup(createElement(DunyaListeleri, { durum: 'hazir', gundem, gorunum: 'tam', veriVar: false })))
+    assert.match(t, /Henüz veri toplanmadı; resmi kurum yayınları ilk güncellemeden sonra görünür\./)
+  })
+  it('bayat:true → başlıkta "(bayat)"', () => {
+    const t = metin(renderToStaticMarkup(createElement(DunyaListeleri, { durum: 'hazir', gundem, gorunum: 'tam', bayat: true })))
+    assert.match(t, /Resmi kurum yayınları \(bayat\)/)
   })
 })
