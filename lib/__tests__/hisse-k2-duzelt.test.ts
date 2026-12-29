@@ -194,9 +194,9 @@ describe('6–7 — finansal etiketler ve tek çeyrek net kâr', () => {
     assert.ok(Math.abs(d.ceyreklik!.oran! - (138 - 110) / 110) < 1e-9)
   })
   it('taban ≤ 0 ya da |değişim| > %500 → yüzde yok; olgu cümlesi', () => {
-    assert.deepEqual(karDegisimi(10, -5, 'x'), { oran: null, olgu: 'zarardan kâra geçti', tabanEtiket: 'x' })
-    assert.deepEqual(karDegisimi(-5, 10, 'x'), { oran: null, olgu: 'kârdan zarara geçti', tabanEtiket: 'x' })
-    assert.deepEqual(karDegisimi(-5, -3, 'x'), { oran: null, olgu: 'iki dönemde de zarar', tabanEtiket: 'x' })
+    assert.deepEqual(karDegisimi(10, -5, 'x'), { oran: null, olgu: 'zarardan-kara', tabanEtiket: 'x' })
+    assert.deepEqual(karDegisimi(-5, 10, 'x'), { oran: null, olgu: 'kardan-zarara', tabanEtiket: 'x' })
+    assert.deepEqual(karDegisimi(-5, -3, 'x'), { oran: null, olgu: 'iki-donem-zarar', tabanEtiket: 'x' })
     assert.deepEqual(karDegisimi(700, 100, 'x'), { oran: null, olgu: null, tabanEtiket: 'x' })
     assert.equal(karDegisimi(5, 0, 'x')!.oran, null)
     assert.equal(karDegisimi(null, 1, 'x'), null)
@@ -230,7 +230,7 @@ describe('6–7 — finansal etiketler ve tek çeyrek net kâr', () => {
   })
   it('özet kâr cümlesi çeyrek etiketiyle ve "nominal"; olgu cümlesi; yüzdesiz durumda cümle düşer', () => {
     assert.equal(hisseOzeti({ kar: { etiket: '2026/3. çeyrek', yillik: { oran: 0.38, olgu: null, tabanEtiket: '2025/3. çeyrek' } } })[0], '2026/3. çeyrekte net kâr, geçen yılın aynı çeyreğine göre %38 arttı (nominal).')
-    assert.equal(hisseOzeti({ kar: { etiket: '2026/3. çeyrek', yillik: { oran: null, olgu: 'zarardan kâra geçti', tabanEtiket: '2025/3. çeyrek' } } })[0], '2026/3. çeyrekte net kâr, geçen yılın aynı çeyreğine göre zarardan kâra geçti.')
+    assert.equal(hisseOzeti({ kar: { etiket: '2026/3. çeyrek', yillik: { oran: null, olgu: 'zarardan-kara', tabanEtiket: '2025/3. çeyrek' } } })[0], '2026/3. çeyrekte net kâr, geçen yılın aynı çeyreğindeki zarardan kâra döndü.')
     assert.deepEqual(hisseOzeti({ kar: { etiket: '2026/3. çeyrek', yillik: { oran: null, olgu: null, tabanEtiket: '2025/3. çeyrek' } } }), [])
   })
 })
@@ -263,8 +263,9 @@ describe('11 — Haberler sekmesi', () => {
     assert.match(metin(ciz(createElement(HaberlerGorunum, { sembol: 'THYAO', haber: { durum: 'hata', liste: [] }, kap: { durum: 'tamam', liste: [] } }))), new RegExp(HABER_ALINAMADI))
     assert.match(metin(ciz(createElement(HaberlerGorunum, { sembol: 'THYAO', haber: { durum: 'tamam', liste: [] }, kap: { durum: 'tamam', liste: [] } }))), /THYAO için güncel haber bulunamadı/)
   })
-  it('KAP notu yalnız KAP verisi boşken; KAP doluysa duyurular', () => {
-    const bos = metin(ciz(createElement(HaberlerGorunum, { sembol: 'THYAO', haber, kap: { durum: 'tamam', liste: [] } })))
+  it('KAP notu yalnız KAP okunamadığında; KAP doluysa duyurular', () => {
+    // Son tur: okunamadı ("şu an alınamıyor") ile boş ("bulunamadı") ayrıldı (hisse-k2-son.test.ts).
+    const bos = metin(ciz(createElement(HaberlerGorunum, { sembol: 'THYAO', haber, kap: { durum: 'hata', liste: [] } })))
     assert.ok(bos.includes(KAP_NOTU))
     assert.match(bos, /Örnek başlık/)
     const dolu = metin(ciz(createElement(HaberlerGorunum, {

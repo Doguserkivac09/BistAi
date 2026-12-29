@@ -5,7 +5,7 @@
  * kıyas yok). Tutarlar nominal TL (enflasyon arındırması yok).
  *
  * Yüzde yalnız taban > 0 ve |değişim| ≤ %500 iken yazılır; taban zarar ya da sıfırsa yüzde anlamsızdır →
- * olgu cümlesi ("zarardan kâra geçti" vb.) ya da hiçbir şey. Saf; istemci güvenli.
+ * olgu (kod) ve ona ait AYRI cümle kalıbı (`karOlguCumlesi`, `karOlguKisa`) ya da hiçbir şey. Saf; istemci güvenli.
  */
 
 export interface CeyrekKar {
@@ -13,11 +13,13 @@ export interface CeyrekKar {
   netIncome: number | null
 }
 
+/** Yüzde yazılamadığında olgu. */
+export type KarOlgusu = 'zarardan-kara' | 'kardan-zarara' | 'iki-donem-zarar' | 'zarar-sifirlandi' | 'sifirdan-zarara'
+
 export interface KarDegisimi {
   /** Oran (0.38 = %38); yazılamıyorsa null. */
   oran: number | null
-  /** Yüzde yazılamadığında olgu: "zarardan kâra geçti", "kârdan zarara geçti", "iki dönemde de zarar". */
-  olgu: string | null
+  olgu: KarOlgusu | null
   /** Kıyaslanan çeyrek, ör. "2025/3. çeyrek". */
   tabanEtiket: string
 }
@@ -46,14 +48,34 @@ export function ceyrekEtiketi(label: string): string {
 
 export function karDegisimi(son: number | null | undefined, taban: number | null | undefined, tabanEtiket: string): KarDegisimi | null {
   if (!sonlu(son) || !sonlu(taban)) return null
-  if (taban > 0 && son >= 0) {
+  const olgu = (o: KarOlgusu | null): KarDegisimi => ({ oran: null, olgu: o, tabanEtiket })
+  if (taban > 0) {
+    if (son < 0) return olgu('kardan-zarara')
     const oran = (son - taban) / taban
     return { oran: Math.abs(oran) > ESIK ? null : oran, olgu: null, tabanEtiket }
   }
-  if (taban > 0 && son < 0) return { oran: null, olgu: 'kârdan zarara geçti', tabanEtiket }
-  if (taban < 0 && son > 0) return { oran: null, olgu: 'zarardan kâra geçti', tabanEtiket }
-  if (taban < 0 && son < 0) return { oran: null, olgu: 'iki dönemde de zarar', tabanEtiket }
-  return { oran: null, olgu: null, tabanEtiket }
+  if (taban < 0) return olgu(son > 0 ? 'zarardan-kara' : son < 0 ? 'iki-donem-zarar' : 'zarar-sifirlandi')
+  return olgu(son < 0 ? 'sifirdan-zarara' : null) // taban 0
+}
+
+/** Kıyas dönemi: yıllık → "geçen yılın aynı çeyreği", çeyreklik → "önceki çeyrek". */
+type Kiyas = 'yillik' | 'ceyreklik'
+
+/** Özet cümlesi; her olgunun kendi kalıbı (D39 sonrası: "… göre iki dönemde de zarar" gibi bozuk birleşim yok). */
+export function karOlguCumlesi(o: KarOlgusu, etiket: string, kiyas: Kiyas = 'yillik'): string {
+  const [ad, adda] = kiyas === 'yillik' ? ['geçen yılın aynı çeyreğindeki', 'geçen yılın aynı çeyreğinde'] : ['önceki çeyrekteki', 'önceki çeyrekte']
+  switch (o) {
+    case 'zarardan-kara': return `${etiket}te net kâr, ${ad} zarardan kâra döndü.`
+    case 'kardan-zarara': return `${etiket}te net kâr, ${ad} kârdan zarara döndü.`
+    case 'iki-donem-zarar': return `${etiket}te ve ${adda} net zarar var.`
+    case 'zarar-sifirlandi': return `${etiket}te net kâr sıfır; ${adda} net zarar vardı.`
+    case 'sifirdan-zarara': return `${etiket}te net zarar var; ${adda} net kâr sıfırdı.`
+  }
+}
+
+/** Tablo hücresi için kısa olgu. */
+export function karOlguKisa(o: KarOlgusu): string {
+  return { 'zarardan-kara': 'zarardan kâra', 'kardan-zarara': 'kârdan zarara', 'iki-donem-zarar': 'iki dönemde zarar', 'zarar-sifirlandi': 'zarardan sıfıra', 'sifirdan-zarara': 'sıfırdan zarara' }[o]
 }
 
 export function netKarDegisimleri(seri: readonly CeyrekKar[] | null | undefined): NetKarDegisimleri | null {

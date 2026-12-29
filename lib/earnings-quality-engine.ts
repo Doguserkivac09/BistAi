@@ -142,13 +142,17 @@ export function computeEarningsQuality(
   // kârı bu tabloda güvenilmez → verdict "gerçek" verilmez, uyarı basılır.
   const marginImplausible = operatingMargin != null && operatingMargin > 1.0;
 
-  // YoY (aynı çeyrek, 1 yıl önce) — faaliyet kaldıracı
+  // YoY (aynı çeyrek, 1 yıl önce) — faaliyet kaldıracı. Geçen yılın çeyreği yıl+çeyrek eşleşmesiyle bulunur,
+  // sıra numarasıyla DEĞİL: arada eksik çeyrek varsa "sondan 5." başka bir çeyrektir (D40).
   let ebitYoY: number | null = null, revenueYoY: number | null = null, operatingLeverage: number | null = null;
-  const yoyIdx = quarters.length - 5;
-  if (yoyIdx >= 0) {
-    const prev = quarters[yoyIdx]!;
+  const prevYear = quarters.find((x) => x.year === latest.year - 1 && x.quarter === latest.quarter);
+  if (prevYear) {
+    const prev = prevYear;
     const pRev = n(prev.fields.revenue), pEbit = n(prev.fields.operatingProfit);
-    revenueYoY = pRev && pRev !== 0 ? ((n(latest.fields.revenue) ?? 0) - pRev) / Math.abs(pRev) : null;
+    const cRev = n(latest.fields.revenue);
+    // Taban ≤ 0 ya da |değişim| > %500 → yüzde anlamsız (K2 Hisse Detay "Hasılat yıllık değişim").
+    const ry = pRev != null && pRev > 0 && cRev != null ? (cRev - pRev) / pRev : null;
+    revenueYoY = ry != null && Math.abs(ry) <= 5 ? ry : null;
     ebitYoY = pEbit && pEbit !== 0 ? ((n(latest.fields.operatingProfit) ?? 0) - pEbit) / Math.abs(pEbit) : null;
     operatingLeverage = revenueYoY != null && revenueYoY !== 0 && ebitYoY != null ? ebitYoY / revenueYoY : null;
   }
@@ -164,8 +168,8 @@ export function computeEarningsQuality(
 
   // 2/3) Alacak & stok YoY (snapshot, aynı çeyrek 1 yıl önce)
   let receivablesYoY: number | null = null, inventoryYoY: number | null = null;
-  if (yoyIdx >= 0) {
-    const py = quarters[yoyIdx]!.fields;
+  if (prevYear) {
+    const py = prevYear.fields;
     const pRecv = n(py.tradeReceivables), pInv = n(py.inventory);
     const cRecv = n(bs0.tradeReceivables), cInv = n(bs0.inventory);
     receivablesYoY = pRecv && pRecv > 0 && cRecv != null ? (cRecv - pRecv) / pRecv : null;

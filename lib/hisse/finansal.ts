@@ -12,7 +12,7 @@
 import type { YahooFundamentals } from '@/lib/yahoo-fundamentals'
 import { sayiMetni } from '@/lib/k1-bicim'
 import { buyukSayi, oranYuzde, yuzdeIsaretli, VERI_YOK } from '@/lib/hisse/bicim'
-import { ceyrekEtiketi, netKarDegisimleri, type CeyrekKar, type KarDegisimi } from '@/lib/hisse/ceyrek-kar'
+import { ceyrekEtiketi, karOlguKisa, netKarDegisimleri, type CeyrekKar, type KarDegisimi } from '@/lib/hisse/ceyrek-kar'
 import { panelYanitiOku } from '@/lib/panel-yaniti'
 import { LISTE_DISI_METNI } from '@/lib/sembol-evreni'
 
@@ -107,7 +107,7 @@ function durumlu(durum: OkumaDurumu, deger: number | null | undefined, bicim: (v
 function degisimDegeri(d: KarDegisimi | null): string {
   if (!d) return VERI_YOK
   if (d.oran != null) return oranYuzde(d.oran)
-  return d.olgu ?? 'yüzde hesaplanmadı'
+  return d.olgu ? karOlguKisa(d.olgu) : 'yüzde hesaplanmadı'
 }
 
 function uyariMetni(durum: OkumaDurumu): string | undefined {

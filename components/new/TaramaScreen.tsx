@@ -154,7 +154,7 @@ export function TaramaScreen() {
       <div>
         <div className="mb-2.5 flex items-center justify-between">
           <span className="text-[13px] font-bold text-ink">Teknik eşleşme puanı (kural tabanlı)</span>
-          <span className="font-mono text-[12px] font-semibold text-ai">≥ {scoreMin}</span>
+          <span className="font-mono text-[12px] font-semibold text-t2">≥ {scoreMin}</span>
         </div>
         <Slider value={scoreMin} min={0} max={90} color="#6b6ff5" fillFromRight onChange={setScoreMin} />
       </div>
@@ -190,10 +190,16 @@ export function TaramaScreen() {
         {fmtPct(r.changePercent)}
       </span>
       <span className="flex flex-[1.6] items-center gap-2.5 pl-4 lg:pl-5">
-        <span className="h-[7px] flex-1 overflow-hidden rounded-[4px] bg-hairline">
-          <span className="block h-full rounded-[4px] bg-ai" style={{ width: `${r.confluenceScore ?? 0}%` }} />
-        </span>
-        <span className="w-[26px] font-mono text-[13px] font-bold text-ink">{r.confluenceScore ?? '—'}</span>
+        {r.confluenceScore == null ? (
+          <span className="font-mono text-[13px] font-semibold text-t3">—</span>
+        ) : (
+          <>
+            <span className="h-[7px] flex-1 overflow-hidden rounded-[4px] bg-hairline">
+              <span className="block h-full rounded-[4px] bg-t3" style={{ width: `${r.confluenceScore}%` }} />
+            </span>
+            <span className="w-[26px] font-mono text-[13px] font-bold text-ink">{r.confluenceScore}</span>
+          </>
+        )}
       </span>
     </Link>
   );

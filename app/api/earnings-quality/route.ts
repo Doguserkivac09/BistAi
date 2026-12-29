@@ -49,7 +49,7 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    // 2) İş Yatırım — geniş pencere (raporlama gecikmesi için 10 çeyrek iste)
+    // 2) İş Yatırım — son 8 çeyrek (raporlama gecikmesi payı; yıllık kıyas için en az 5 gerekir)
     const now = new Date();
     const m = now.getUTCMonth();
     const nowQ = (m < 3 ? 1 : m < 6 ? 2 : m < 9 ? 3 : 4) as 1 | 2 | 3 | 4;

@@ -9,7 +9,7 @@
 
 import { sayiMetni } from '@/lib/k1-bicim'
 import { gunAy } from '@/lib/portfoy-ozet'
-import type { KarDegisimi } from '@/lib/hisse/ceyrek-kar'
+import { karOlguCumlesi, type KarDegisimi } from '@/lib/hisse/ceyrek-kar'
 import { fiyatAdi, type FiyatDurumu } from '@/lib/hisse/gunluk'
 import type { PeerDurumu } from '@/lib/hisse/bicim'
 
@@ -56,7 +56,7 @@ export interface OzetGirdisi {
 const sonlu = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
 
 /** |x| ≥ 10 → tam sayı, değilse tek ondalık: 38 → "38", 1.82 → "1,8". */
-function oranMetni(v: number): string {
+function buyuklukMetni(v: number): string {
   const a = Math.abs(v)
   return sayiMetni(a, a >= 10 ? 0 : 1)
 }
@@ -90,16 +90,16 @@ export function enYakinSeviye(seviyeler: readonly number[], fiyat: number | null
 function karCumlesi(k: OzetGirdisi['kar']): string | null {
   const y = k?.yillik
   if (!k || !y) return null
+  if (y.oran == null) return y.olgu ? karOlguCumlesi(y.olgu, k.etiket, 'yillik') : null
   const bas = `${k.etiket}te net kâr, geçen yılın aynı çeyreğine göre`
-  if (y.oran == null) return y.olgu ? `${bas} ${y.olgu}.` : null
   const pct = y.oran * 100
   if (Math.abs(pct) < 0.5) return `${bas} hemen hemen aynı kaldı (nominal).`
-  return `${bas} %${oranMetni(pct)} ${pct > 0 ? 'arttı' : 'azaldı'} (nominal).`
+  return `${bas} %${buyuklukMetni(pct)} ${pct > 0 ? 'arttı' : 'azaldı'} (nominal).`
 }
 
 function fiyatEki(chg: number): string {
   if (Math.abs(chg) < 0.05) return 'fiyat aynı gün yatay kaldı'
-  return `fiyat aynı gün %${oranMetni(chg)} ${chg > 0 ? 'yükseldi' : 'geriledi'}`
+  return `fiyat aynı gün %${buyuklukMetni(chg)} ${chg > 0 ? 'yükseldi' : 'geriledi'}`
 }
 
 /** Hacim + fiyat aynı güne denk gelir (ilişki). Hacim katı yoksa yazılmaz: fiyat değişimi başlıkta zaten var. */
@@ -116,7 +116,7 @@ function seviyeCumlesi(s: OzetGirdisi['seviye'], d: FiyatDurumu = 'kapanis'): st
   const ad = fiyatAdi(d)
   if (Math.abs(s.uzaklikPct) < 0.05) return `${ad}, son 3 ayda fiyatın sık döndüğü ${seviye} seviyesinde (geçmiş seviye).`
   // uzaklikPct > 0: seviye fiyatın üstünde → fiyat seviyenin altında.
-  return `${ad}, son 3 ayda fiyatın sık döndüğü ${seviye} seviyesinin (geçmiş seviye) %${oranMetni(s.uzaklikPct)} ${s.uzaklikPct > 0 ? 'altında' : 'üstünde'}.`
+  return `${ad}, son 3 ayda fiyatın sık döndüğü ${seviye} seviyesinin (geçmiş seviye) %${buyuklukMetni(s.uzaklikPct)} ${s.uzaklikPct > 0 ? 'altında' : 'üstünde'}.`
 }
 
 /** Özette yalnız en az 2 kez dönülmüş geçmiş seviyeler (tek dokunuş tesadüf olabilir); en yakını %5 içinde. */

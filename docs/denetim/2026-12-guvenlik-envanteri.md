@@ -226,3 +226,13 @@ Ayrıca Supabase `get_advisors(security)`.
 `profiles`, `reports`, `signal_performance`. 3. explain/sectors/tarama önbellek zehirlenmesi + tüm AI çağrıları bütçeye.
 4. Rate-limit IP kaynağı + paylaşılan depo. 5. Next yükseltmesi (ayrı spec). 6. Başlıklar, open-redirect, sır yoksa
 kapalı uçlar, hata mesajları.
+
+
+### K2 Hisse Detay son turundan notlar (2026-12-29)
+
+| Konu | Durum | Öneri |
+|---|---|---|
+| `/api/haber` haber bağlantıları RSS'ten geliyor ve K2 Haberler sekmesi `href` olarak basıyor; şema filtresi yok (`javascript:` gibi bir bağlantı teorik olarak geçebilir) | açık | uçta `link` için `^https?://` filtresi (uymayan satır düşer) + test |
+| `/api/kap` hata yanıtında ham `err.message` dönüyor (`app/api/kap/route.ts` catch) ve `sembol` girdisini evrene karşı doğrulamıyor | açık | sabit hata metni (G4) + `bistSembolu` doğrulaması (M5/G5 deseni; evren dışında 400 `evren_disi`) |
+| `/api/earnings-quality` yanıtına İş Yatırım tek çeyrek net kâr rakamları (`quarterlyNetIncome`) eklendi — ham tablo değil ama tablo satırına yakın türetilmiş değer | soru → borsa müdürü | İş Yatırım verisinin lisans/kullanım koşulu bu biçimde sunuma izin veriyor mu (route başlığı "türetilmiş analiz döner, ham tablo DEĞİL" diyor) |
+| Aynı seride TMS-29 (enflasyon muhasebesi) öncesi ve sonrası çeyrekler farklı birim/ölçüde olabilir; yıllık değişim karışık birimden hesaplanabilir | soru → istatistik denetçisi | kıyaslanan iki çeyreğin aynı raporlama esasında olduğu doğrulanmalı; değilse değişim yazılmaz ya da etiketlenir |

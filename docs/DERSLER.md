@@ -111,6 +111,11 @@
   Ayrı zamanlı bir alanın (önbellekli piyasa değeri) altına günün fiyat değişimi yazılmaz. Tatil tekrarı mumu ve
   yarım gün için ortak kural yeniden yazılmaz, paylaşılan yardımcı kullanılır (`mumlardanKapanis`, `goreliHacim5`;
   D36–D38 tekrarı). (K2 Hisse Detay istatistik kutusu, 2026-12-29 veri + dürüstlük denetimi)
+- **D40 — "Geçen yılın aynı çeyreği" sıra numarasıyla değil, yıl + çeyrek eşleşmesiyle bulunur.** Çeyrek serisinde
+  bir dönem eksikse (açıklanmamış, pencere dışı, standalone hesaplanamadı) "sondan 5. eleman" başka bir çeyrektir ve
+  yıllık değişim sessizce yanlış olur. Etiket/alan eşleşmesi yoksa değişim yazılmaz; taban ≤ 0 ya da |değişim| > %500
+  ise yüzde yerine olgu cümlesi (her olgunun kendi kalıbı) ya da hiçbir şey. (K2 Hisse Detay Finansal,
+  `lib/earnings-quality-engine.ts` `revenueYoY`, `lib/hisse/ceyrek-kar.ts`; 2026-12-29 veri denetimi)
 
 ## İstatistik
 
