@@ -105,6 +105,20 @@
   günün hacmi birikmektedir; önceki tam günlerin ortalamasına bölünen kat gün sonunda değişir. Ekran bunu söyler ve
   boş listede kesin "yok" yerine "şimdilik" der. Aynı nedenle yarım günler ve hacimsiz tatil tekrarı mumları ortalama
   tabanından ayıklanır. (K1 Faz 2 Bugün "hacmi olağan dışı artanlar", `lib/goreli-hacim.ts`; 2026-12-27 veri denetimi)
+- **D39 — Yüzde biçimleyicisine `Math.abs` verilmez; ok, renk ve işaret aynı değerden gelir.** `▼` oku işaretli
+  değerden, yüzde metni `Math.abs`'ten kurulunca düşüşte "▼ +%1,82" çıkar. Ok/renk tek yardımcıdan
+  (`lib/hisse/bicim.ts` `yonOku`/`yonSinifi`), metin işaretli değerle (`yuzdeIsaretli(v)`), test negatif değeri dener.
+  Ayrı zamanlı bir alanın (önbellekli piyasa değeri) altına günün fiyat değişimi yazılmaz. Tatil tekrarı mumu ve
+  yarım gün için ortak kural yeniden yazılmaz, paylaşılan yardımcı kullanılır (`mumlardanKapanis`, `goreliHacim5`;
+  D36–D38 tekrarı). (K2 Hisse Detay istatistik kutusu, 2026-12-29 veri + dürüstlük denetimi)
+- **D40 — "Geçen yılın aynı çeyreği" sıra numarasıyla değil, yıl + çeyrek eşleşmesiyle bulunur.** Çeyrek serisinde
+  bir dönem eksikse (açıklanmamış, pencere dışı, standalone hesaplanamadı) "sondan 5. eleman" başka bir çeyrektir ve
+  yıllık değişim sessizce yanlış olur. Etiket/alan eşleşmesi yoksa değişim yazılmaz; taban ≤ 0 ya da |değişim| > %500
+  ise yüzde yerine olgu cümlesi (her olgunun kendi kalıbı) ya da hiçbir şey. (K2 Hisse Detay Finansal,
+  `lib/earnings-quality-engine.ts` `revenueYoY`, `lib/hisse/ceyrek-kar.ts`; 2026-12-29 veri denetimi)
+  Aynı eşleşme `ebitYoY`, alacak/stok değişimlerini ve dolayısıyla kâr kalitesi skorunu da etkiler. **Gösterim eşiği
+  hesap girdisine konmaz:** "|değişim| > %500 → yazılmaz" kuralı yalnız ekranda (`hasilatYoYGosterim`); motor ham değeri
+  bayrak/skor için korur, yoksa uç durumda uyarı sessizce kaybolur (D5/D6 "sessiz boş" türü).
 
 ## İstatistik
 

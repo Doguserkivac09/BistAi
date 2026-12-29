@@ -22,7 +22,7 @@ interface ApiResp {
 // ── Verdict stilleri (görev matrisi: tepki × yaş) ──
 const VERDICT: Record<PricedVerdict, { emoji: string; label: string; cls: string; aciklama: string }> = {
   'fiyatlanıyor':      { emoji: '🔵', label: 'Fiyatlanıyor',      cls: 'border-sky-500/40 bg-sky-500/10 text-sky-300',         aciklama: 'Taze haber + hareket başladı — fiyatlanma sürüyor.' },
-  'henüz-fiyatlanmadı':{ emoji: '🟢', label: 'Henüz fiyatlanmadı', cls: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300', aciklama: 'Taze haber, henüz anlamlı hareket yok — tepki bekleniyor.' },
+  'henüz-fiyatlanmadı':{ emoji: '◌',  label: 'Taze haber',        cls: 'border-border bg-white/5 text-text-muted',             aciklama: 'Taze haber; henüz anlamlı fiyat hareketi ölçülmedi.' },
   'fiyatlandı':        { emoji: '🔴', label: 'Fiyatlandı',        cls: 'border-red-500/40 bg-red-500/10 text-red-300',         aciklama: 'Haber üzerinden zaman geçti + anlamlı hareket oldu — piyasa tepkisini büyük ölçüde verdi.' },
   'tepkisiz':          { emoji: '⚪', label: 'Tepkisiz',          cls: 'border-border bg-white/5 text-text-muted',             aciklama: 'Zaman geçti ama anlamlı hareket olmadı — etkisiz/önemsiz kaldı.' },
   'ölçülemedi':        { emoji: '◌',  label: 'Ölçülemedi',        cls: 'border-border bg-white/5 text-text-muted',             aciklama: 'Haber fiyat penceresi dışında — etki ölçülemedi.' },
@@ -86,8 +86,8 @@ export default function HaberEtkisi({ sembol }: { sembol: string }) {
               <span className="font-semibold text-text-primary">{data?.last7dCount ?? 0}</span> önemli haber
             </span>
             {(data?.unpricedCount ?? 0) > 0 && (
-              <span className="text-emerald-400 font-medium">
-                🟢 {data!.unpricedCount} tanesi henüz fiyatlanmadı
+              <span className="text-text-secondary font-medium">
+                {data!.unpricedCount} tanesi taze; henüz anlamlı fiyat hareketi ölçülmedi
               </span>
             )}
             <span className="text-text-muted ml-auto flex items-center gap-2">
@@ -206,8 +206,8 @@ function HaberSatiri({ n }: { n: NewsImpact }) {
         <p className="mt-1.5 text-[11px] text-text-secondary flex items-start gap-1">
           <span className="text-sky-400/80">✦</span>
           {n.aiDuygu && (
-            <span className={`font-medium ${n.aiDuygu === 'pozitif' ? 'text-emerald-400' : n.aiDuygu === 'negatif' ? 'text-red-400' : 'text-text-muted'}`}>
-              {n.aiDuygu === 'pozitif' ? 'Olumlu' : n.aiDuygu === 'negatif' ? 'Olumsuz' : 'Nötr'}:
+            <span className="font-medium text-text-muted" title="Başlığın tonu Claude ile tahmin edildi; doğruluğu ölçülmedi">
+              AI tahmini · {n.aiDuygu === 'pozitif' ? 'olumlu ton' : n.aiDuygu === 'negatif' ? 'olumsuz ton' : 'nötr ton'}:
             </span>
           )}
           <span className="flex-1">{n.aiNot}</span>

@@ -11,19 +11,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const sembol = (params.sembol ?? '').toUpperCase();
   return {
     title: `${sembol} Hisse Analizi`,
-    description: `${sembol} hissesi için teknik analiz, grafik, EMA, RSI ve AI destekli sinyal açıklamaları.`,
+    description: `${sembol} hissesi için fiyat grafiği, finansal veriler, teknik göstergeler ve haberler.`,
     openGraph: {
       title: `${sembol} — Investable Edge Hisse Analizi`,
-      description: `${sembol} teknik analiz sinyalleri ve yapay zeka açıklamaları.`,
+      description: `${sembol} fiyat grafiği, finansal veriler ve teknik göstergeler.`,
     },
     alternates: { canonical: `/hisse/${sembol}` },
   };
 }
 
-// Yeni tasarım v2 (açık/karanlık, liquid glass, SEKMELİ) — HisseDetayScreen tek
-// başına 4 sekmeyi yönetir: Genel (yeni hero — mum grafik, S/R, AI sinyal) +
-// Teknik/Temel/Haberler (eski HisseDetailClient'in ilgili sekmesi, controlledTab
-// ile, DEĞİŞMEDEN) — fonksiyon envanteri korunur, yalnız kabuk sekmeli hale geldi.
+// K2 (docs/specs/2026-12-29-k2-hisse-detay.md): HisseDetayScreen başlığı ve 5 sekmeyi (Genel · Finansal ·
+// Takas · Teknik · Haberler) yönetir; Haberler yalnız haber + KAP uçlarını okuyan HaberlerSekmesi (eski istemci gömülmez).
 export default async function HisseDetailPage({ params }: PageProps) {
   const rawSembol = params.sembol;
   const sembol = (typeof rawSembol === 'string' ? rawSembol : '').toUpperCase();

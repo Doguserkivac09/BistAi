@@ -6,15 +6,19 @@
 
 import { MAINTENANCE } from '@/lib/maintenance'
 
-export type AltMenuSekme = 'bugun' | 'piyasa' | 'portfoy' | 'asistan' | 'daha'
+export type AltMenuSekme = 'bugun' | 'piyasa' | 'kesfet' | 'portfoy' | 'daha'
 
-/** Sekme sırası ve adresleri. "Daha" bir sayfa değil, pencere açar (`href: null`). */
+/**
+ * Sekme sırası ve adresleri. "Daha Fazla" bir sayfa değil, pencere açar (`href: null`).
+ * K2 (docs/specs/2026-12-29-k2-hisse-detay.md "G"): etiketler referanstaki gibi `Ana Sayfa · Piyasalar ·
+ * Keşfet · Portföy · Daha Fazla`; Keşfet = hisse tarama. AI Asistan "Daha Fazla" penceresine taşındı.
+ */
 export const ALT_MENU: readonly { key: AltMenuSekme; label: string; href: string | null }[] = [
-  { key: 'bugun', label: 'Bugün', href: '/bugun' },
-  { key: 'piyasa', label: 'Piyasa', href: '/makro' },
+  { key: 'bugun', label: 'Ana Sayfa', href: '/bugun' },
+  { key: 'piyasa', label: 'Piyasalar', href: '/makro' },
+  { key: 'kesfet', label: 'Keşfet', href: '/tarama' },
   { key: 'portfoy', label: 'Portföy', href: '/portfolyo' },
-  { key: 'asistan', label: 'Asistan', href: '/sohbet' },
-  { key: 'daha', label: 'Daha', href: null },
+  { key: 'daha', label: 'Daha Fazla', href: null },
 ]
 
 /** `yol` öneki kendisi ya da alt yolu mu (segment sınırı: `/bugunler` ≠ `/bugun`). */
@@ -26,11 +30,11 @@ const KURALLAR: readonly { sekme: AltMenuSekme; kendisi?: string[]; altlari?: st
   { sekme: 'bugun', kendisi: ['/bugun'] },
   // Hisse ve sektör detayı Piyasa'nın altında (görsel 03 ve 07).
   { sekme: 'piyasa', kendisi: ['/makro'], altlari: ['/hisse', '/sektorler'] },
+  { sekme: 'kesfet', kendisi: ['/tarama'] },
   { sekme: 'portfoy', kendisi: ['/portfolyo'] },
-  { sekme: 'asistan', kendisi: ['/sohbet'] },
   {
     sekme: 'daha',
-    kendisi: ['/fonlar', '/tarama', '/bilanco-tarama', '/profil', '/yardim', '/firsatlar', '/gecmis-firsatlar', '/viop', '/ai-portfoyler'],
+    kendisi: ['/sohbet', '/fonlar', '/bilanco-tarama', '/profil', '/yardim', '/firsatlar', '/gecmis-firsatlar', '/viop', '/ai-portfoyler'],
   },
 ]
 
@@ -66,8 +70,8 @@ export function dahaMenusu(bakim: BakimBayraklari = MAINTENANCE): DahaGrubu[] {
   const firsatlar: DahaSatiri = { href: '/firsatlar', label: 'Fırsatlar' }
   const viop: DahaSatiri = { href: '/viop', label: 'VIOP' }
   const analiz: DahaSatiri[] = [
+    { href: '/sohbet', label: 'AI Asistan' },
     { href: '/fonlar', label: 'Fonlar' },
-    { href: '/tarama', label: 'Hisse tarama' },
     { href: '/bilanco-tarama', label: 'Bilanço kalitesi' },
   ]
   const kisisel: DahaSatiri[] = [

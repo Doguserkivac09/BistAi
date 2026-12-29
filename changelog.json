@@ -2,6 +2,37 @@
   "stage": "Pre-Alpha",
   "versions": [
     {
+      "version": "0.6.4",
+      "date": "2026-12-29",
+      "type": "patch",
+      "items": [
+        {
+          "category": "iyilestirme",
+          "text": "Hisse detay sayfası yeni koyu görünüme geçti. Üstte şirket, fiyat, günlük değişim ve BIST 100'ün günlük değişimi; altında fiyat grafiği (1 gün, 1 hafta, 1 ay, 3 ay, 1 yıl, tümü) ve hacim ile piyasa değeri var. Fiyatın kaynağı ve hangi güne ait olduğu yazıyor; seans sürerken \"kapanış\" yerine \"son fiyat\" deniyor. Hacmin 5 günlük ortalamaya göre katı tatil ve yarım günler ayıklanarak hesaplanıyor. İşlem adedi verisi alınamadığı için \"veri yok\" görünüyor."
+        },
+        {
+          "category": "iyilestirme",
+          "text": "Sayfa beş sekmeye ayrıldı: Genel, Finansal (net kâr, satışlar, nakit akışı; son çeyrek net kârın geçen yılın aynı çeyreğine göre değişimi İş Yatırım'ın kümülatif tablolarından türetilerek, çeyrek adıyla ve nominal olarak; yıllık değişimlerin yanında son açıklanan yıllık TÜFE kaynağı ve tarihiyle yazıyor, alınamadığında bunu söylüyor; bulunamayan kalem \"veri yok\" yazar), Takas (lisanslı veri olmadığı için şimdilik gösterilemiyor), Teknik (son 3 ayda fiyatın sık döndüğü geçmiş seviyeler ve EMA 20, RSI, MACD'nin ham değerleri) ve Haberler (hisse haberleri; KAP açıklamaları alınamadığında bu yazıyor). Sektör ortancası yalnız en az 5 emsal şirket varken ve şirket sayısıyla gösteriliyor."
+        },
+        {
+          "category": "iyilestirme",
+          "text": "\"BISTAI Hisse Özeti\" kartı verileri birkaç cümlede bir araya getiriyor: son çeyrek net kârın geçen yılın aynı çeyreğine göre nominal değişimi (yanında yıllık TÜFE), son günün hacmi ile 5 günlük ortalama, fiyata en yakın geçmiş seviye, 52 haftalık aralıktaki yer ve F/K'nın sektör ortancasıyla kıyası. Özet kurallarla yazılıyor, al/sat önerisi değil; veri alınamadığında bunu söylüyor."
+        },
+        {
+          "category": "duzeltme",
+          "text": "Hisse detaydan ölçülmüş bir başarı kaydı olmayan hükümler kaldırıldı: \"AI Sinyal\" kartı (güven yüzdesi ve hedef fiyatla), \"en güvenilir sinyal\" rozeti, \"ÇOK GÜÇLÜ\", zaman dilimlerinde \"Pozitif/Zayıf\", temel puanda \"GÜÇLÜ AL\" ve yeşil \"ucuz\", mum renginden hesaplanan \"%X alıcı\" oranı."
+        },
+        {
+          "category": "iyilestirme",
+          "text": "Telefonda alt menü Ana Sayfa, Piyasalar, Keşfet (hisse tarama), Portföy ve Daha Fazla oldu. AI Asistan \"Daha Fazla\" penceresine taşındı."
+        },
+        {
+          "category": "duzeltme",
+          "text": "Tarama ekranındaki \"AI skoru\" adı \"Teknik eşleşme puanı (kural tabanlı)\" oldu: puan teknik sinyallerin örtüşmesinden hesaplanıyor, yapay zekâ değil. Haber etkisi kutusunda \"henüz fiyatlanmadı, tepki bekleniyor\" yerine \"taze haber; henüz anlamlı fiyat hareketi ölçülmedi\" yazıyor; yapay zekânın haber tonu tahmini \"AI tahmini\" diye belirtiliyor."
+        }
+      ]
+    },
+    {
       "version": "0.6.3",
       "date": "2026-12-27",
       "type": "patch",

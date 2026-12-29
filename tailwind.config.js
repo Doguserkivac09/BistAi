@@ -7,6 +7,8 @@ module.exports = {
     path.join(__dirname, 'pages/**/*.{js,ts,jsx,tsx,mdx}'),
     path.join(__dirname, 'components/**/*.{js,ts,jsx,tsx,mdx}'),
     path.join(__dirname, 'app/**/*.{js,ts,jsx,tsx,mdx}'),
+    // K2 yön rengi sınıfları tek kaynakta (lib/hisse/bicim.ts yonSinifi); JIT bunları görmeli.
+    path.join(__dirname, 'lib/hisse/**/*.ts'),
   ],
   theme: {
     extend: {
@@ -60,6 +62,29 @@ module.exports = {
         'k1-down-metin': 'rgb(var(--k1-down-metin) / <alpha-value>)',
         'k1-bilgi': 'rgb(var(--k1-bilgi) / <alpha-value>)',
         'k1-bilgi-zemin': 'rgb(var(--k1-bilgi-zemin) / <alpha-value>)',
+        // ── K2 (docs/specs/2026-12-29-k2-hisse-detay.md) — yalnız `.k2` kapsamında tanımlı (app/globals.css) ──
+        'k2-zemin': 'rgb(var(--k2-zemin) / <alpha-value>)',
+        'k2-isik': 'rgb(var(--k2-isik) / <alpha-value>)',
+        'k2-kart': 'rgb(var(--k2-kart) / <alpha-value>)',
+        'k2-kenar': 'rgb(var(--k2-kenar) / <alpha-value>)',
+        'k2-cizgi': 'rgb(var(--k2-cizgi) / <alpha-value>)',
+        'k2-ink': 'rgb(var(--k2-ink) / <alpha-value>)',
+        'k2-t2': 'rgb(var(--k2-t2) / <alpha-value>)',
+        'k2-t3': 'rgb(var(--k2-t3) / <alpha-value>)',
+        'k2-vurgu': 'rgb(var(--k2-vurgu) / <alpha-value>)',
+        'k2-vurgu-acik': 'rgb(var(--k2-vurgu-acik) / <alpha-value>)',
+        'k2-hap': 'rgb(var(--k2-hap) / <alpha-value>)',
+        'k2-hap-kenar': 'rgb(var(--k2-hap-kenar) / <alpha-value>)',
+        'k2-aralik': 'rgb(var(--k2-aralik) / <alpha-value>)',
+        'k2-yesil': 'rgb(var(--k2-yesil) / <alpha-value>)',
+        'k2-camgobegi': 'rgb(var(--k2-camgobegi) / <alpha-value>)',
+        'k2-kirmizi': 'rgb(var(--k2-kirmizi) / <alpha-value>)',
+        'k2-balon': 'rgb(var(--k2-balon) / <alpha-value>)',
+        'k2-mor': 'rgb(var(--k2-mor) / <alpha-value>)',
+        'k2-mor-koyu': 'rgb(var(--k2-mor-koyu) / <alpha-value>)',
+        'k2-mor-kenar': 'rgb(var(--k2-mor-kenar) / <alpha-value>)',
+        'k2-yildiz': 'rgb(var(--k2-yildiz) / <alpha-value>)',
+        'k2-logo': 'rgb(var(--k2-logo) / <alpha-value>)',
       },
       borderRadius: {
         card: '12px',

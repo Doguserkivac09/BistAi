@@ -2,14 +2,16 @@
 
 /**
  * "Tarama" ekranı (design_handoff_kalan_ekranlar) — hi-fi, açık tema.
- * Basit filtre kurucu: Yön segmenti + RSI slider + AI skoru slider (mürdüm)
- * + yüksek hacim toggle → canlı eşleşme sayısı + AI skor barlı sonuç listesi.
+ * Basit filtre kurucu: Yön segmenti + RSI slider + teknik eşleşme puanı slider (mürdüm)
+ * + yüksek hacim toggle → canlı eşleşme sayısı + puan barlı sonuç listesi. Puan `scan_cache.confluence_score`:
+ * kural tabanlı teknik eşleşme, AI değil (dürüstlük envanteri /tarama İ6).
  * Veri: mevcut /api/screener (scan_cache). Eski gelişmiş tarama git geçmişinde.
  * Masaüstü: sol 300px filtre paneli + sağda sonuç tablosu.
  */
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import YasalFeragat from '@/components/new/YasalFeragat';
 
 interface ScreenerRow {
   sembol: string;
@@ -148,11 +150,11 @@ export function TaramaScreen() {
         <Slider value={rsiMax} min={20} max={90} color="#16181d" onChange={setRsiMax} />
       </div>
 
-      {/* AI skoru */}
+      {/* Teknik eşleşme puanı */}
       <div>
         <div className="mb-2.5 flex items-center justify-between">
-          <span className="text-[13px] font-bold text-ink">AI skoru</span>
-          <span className="font-mono text-[12px] font-semibold text-ai">≥ {scoreMin}</span>
+          <span className="text-[13px] font-bold text-ink">Teknik eşleşme puanı (kural tabanlı)</span>
+          <span className="font-mono text-[12px] font-semibold text-t2">≥ {scoreMin}</span>
         </div>
         <Slider value={scoreMin} min={0} max={90} color="#6b6ff5" fillFromRight onChange={setScoreMin} />
       </div>
@@ -188,10 +190,16 @@ export function TaramaScreen() {
         {fmtPct(r.changePercent)}
       </span>
       <span className="flex flex-[1.6] items-center gap-2.5 pl-4 lg:pl-5">
-        <span className="h-[7px] flex-1 overflow-hidden rounded-[4px] bg-hairline">
-          <span className="block h-full rounded-[4px] bg-ai" style={{ width: `${r.confluenceScore ?? 0}%` }} />
-        </span>
-        <span className="w-[26px] font-mono text-[13px] font-bold text-ink">{r.confluenceScore ?? '—'}</span>
+        {r.confluenceScore == null ? (
+          <span className="font-mono text-[13px] font-semibold text-t3">—</span>
+        ) : (
+          <>
+            <span className="h-[7px] flex-1 overflow-hidden rounded-[4px] bg-hairline">
+              <span className="block h-full rounded-[4px] bg-t3" style={{ width: `${r.confluenceScore}%` }} />
+            </span>
+            <span className="w-[26px] font-mono text-[13px] font-bold text-ink">{r.confluenceScore}</span>
+          </>
+        )}
       </span>
     </Link>
   );
@@ -236,7 +244,7 @@ export function TaramaScreen() {
           <span className="ml-3 flex-[2]">Sembol</span>
           <span className="flex-1 text-right">Fiyat</span>
           <span className="flex-1 text-right">Değişim</span>
-          <span className="flex-[1.6] pl-5">AI skoru</span>
+          <span className="flex-[1.6] pl-5">Teknik eşleşme puanı (kural tabanlı)</span>
         </div>
 
         {/* Liste: mobilde önizleme(5) + genişlet; masaüstünde tamamı */}
@@ -264,8 +272,9 @@ export function TaramaScreen() {
         )}
 
         <p className="mt-5 text-[11px] font-medium text-t4">
-          AI skoru = teknik confluence (0-100). Sonuçlar günde 3 kez taranan scan-cache&apos;ten gelir. Yatırım tavsiyesi değildir.
+          Teknik eşleşme puanı (kural tabanlı) = teknik sinyallerin aynı yönde örtüşme derecesi (0-100); yapay zekâ değildir ve geçmiş başarısı ölçülmedi. Sonuçlar günde 3 kez taranan scan-cache&apos;ten gelir.
         </p>
+        <YasalFeragat className="mt-4" />
       </div>
     </div>
   );

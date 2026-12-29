@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { ORNEK_AN, piyasaUclariniBagla } from './yardimci/piyasa-ornek';
 import { bugunUclariniBagla } from './yardimci/bugun-ornek';
+import { HISSE_AN, hisseUclariniBagla } from './yardimci/hisse-ornek';
 
 /**
  * K1 görsel kıyas — kabul 1 ve 12 (docs/specs/2026-12-27-tasarim-k1.md).
@@ -19,6 +20,12 @@ import { bugunUclariniBagla } from './yardimci/bugun-ornek';
  *
  * Faz 2: Bugün (/bugun, oturumlu — sahte Auth çereziyle) K1'e geçti; referanslar bu fazda üretildi. Örnek yanıtlar
  * `e2e/yardimci/bugun-ornek.ts`: dolu (portföy + takip), boş (portföy/takip/tarama boş) ve bütün uçlar 500.
+ *
+ * K2 (docs/specs/2026-12-29-k2-hisse-detay.md): Hisse Detay (/hisse/THYAO, oturumlu) K2 diline geçti; referanslar bu
+ * PR'da üretildi. Ekran referans gereği koyu (açık temada da aynı); 1440'ta kenar çubuğu temaya uyar. Örnek yanıtlar
+ * `e2e/yardimci/hisse-ornek.ts`: Genel, Finansal, Teknik (dolu) ve bütün uçlar 500. Alt menü etiketleri K2'de
+ * değiştiği için (Ana Sayfa · Piyasalar · Keşfet · Portföy · Daha Fazla) 390 px referanslarının alt menü şeridi
+ * bilinçli olarak yenilendi; içerik alanı aynı.
  */
 
 const GENISLIKLER = [
@@ -210,6 +217,30 @@ for (const g of GENISLIKLER) {
           await expect(page.getByText(bekle, { exact: true }).first()).toBeVisible();
           await oturmasiniBekle(page);
           await expect(page.locator('.animate-pulse')).toHaveCount(0);
+          await goruntu(page, `${ad}-${g.ad}-${tema}`);
+        });
+      }
+
+      // K2 — Hisse Detay (oturumlu). Örnek yanıtlar + sabit saat (29 Ara 19:00 TSİ).
+      for (const [ad, sekme, durum, bekle] of [
+        ['hisse', 'Genel', 'dolu', 'BISTAI Hisse Özeti'],
+        ['hisse-finansal', 'Finansal', 'dolu', 'Net kâr'],
+        ['hisse-teknik', 'Teknik', 'dolu', 'Göstergeler'],
+        ['hisse-hata', 'Genel', 'hata', 'Grafik verisi şu an alınamadı.'],
+      ] as const) {
+        test(`${ad} — ${tema}`, async ({ page, context }) => {
+          await page.clock.setFixedTime(HISSE_AN);
+          await temaKur(page, tema);
+          await context.addCookies([sahteOturumCerezi()]);
+          await hisseUclariniBagla(page, durum);
+          await page.goto('/hisse/THYAO');
+          await expect(page).toHaveURL(/\/hisse\/THYAO$/);
+          if (sekme !== 'Genel') await page.getByRole('button', { name: sekme, exact: true }).click();
+          await expect(page.getByText(bekle, { exact: true }).first()).toBeVisible();
+          await oturmasiniBekle(page);
+          await expect(page.locator('.animate-pulse')).toHaveCount(0);
+          // Sekme tıklaması belgeyi kaydırmış olabilir; sabit alt menü tam sayfa görüntüde hep aynı yerde kalsın.
+          await page.evaluate(() => window.scrollTo(0, 0));
           await goruntu(page, `${ad}-${g.ad}-${tema}`);
         });
       }

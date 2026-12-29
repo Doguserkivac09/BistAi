@@ -3,6 +3,7 @@
 // noktada görünür. Emir dili nötrleştirmesiyle (getDecisionTr vb.) aynı yasal hedef:
 // analiz ≠ yatırım tavsiyesi. Tek kaynak — metni burada değiştir, her ekran güncellenir.
 // `gorunum="k1"`: K1'e geçmiş ekranlarda kutusuz, yalnız k1-* token'larıyla (docs/specs/2026-12-27-tasarim-k1.md İ8).
+// `gorunum="k2"`: K2 ekranında (Hisse Detay) aynı metin, yalnız k2-* token'larıyla (docs/specs/2026-12-29-k2-hisse-detay.md).
 // Varsayılan görünüm geçmemiş ekranlar için değişmeden kalır.
 
 function Metin({ vurgu }: { vurgu: string }) {
@@ -17,7 +18,14 @@ function Metin({ vurgu }: { vurgu: string }) {
   );
 }
 
-export default function YasalFeragat({ className = '', gorunum }: { className?: string; gorunum?: 'k1' }) {
+export default function YasalFeragat({ className = '', gorunum }: { className?: string; gorunum?: 'k1' | 'k2' }) {
+  if (gorunum === 'k2') {
+    return (
+      <p role="note" className={`text-[12px] leading-[1.55] text-k2-t3 ${className}`}>
+        <Metin vurgu="text-k2-t2" />
+      </p>
+    );
+  }
   if (gorunum === 'k1') {
     return (
       <p role="note" className={`text-[13px] leading-[1.55] text-k1-t2 ${className}`}>

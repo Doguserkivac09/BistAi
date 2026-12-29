@@ -1,5 +1,6 @@
 /**
- * K1 mobil alt menü (docs/specs/2026-12-27-tasarim-k1.md "AltMenu", kabul 5).
+ * K1 mobil alt menü (docs/specs/2026-12-27-tasarim-k1.md "AltMenu", kabul 5). Etiketler K2'de referanstaki
+ * gibi değişti (docs/specs/2026-12-29-k2-hisse-detay.md "G"): Ana Sayfa · Piyasalar · Keşfet · Portföy · Daha Fazla.
  * Çalıştır: npm test
  */
 
@@ -16,10 +17,10 @@ describe('altMenuEtkin', () => {
     ['/hisse/THYAO', 'piyasa'],
     ['/sektorler/banka', 'piyasa'],
     ['/portfolyo', 'portfoy'],
-    ['/sohbet', 'asistan'],
+    ['/sohbet', 'daha'],
     ['/fonlar', 'daha'],
     ['/fonlar/IPB', 'daha'],
-    ['/tarama', 'daha'],
+    ['/tarama', 'kesfet'],
     ['/bilanco-tarama', 'daha'],
     ['/profil', 'daha'],
     ['/yardim', 'daha'],
@@ -47,11 +48,11 @@ describe('ALT_MENU', () => {
     assert.deepEqual(
       ALT_MENU.map((s) => [s.key, s.label, s.href]),
       [
-        ['bugun', 'Bugün', '/bugun'],
-        ['piyasa', 'Piyasa', '/makro'],
+        ['bugun', 'Ana Sayfa', '/bugun'],
+        ['piyasa', 'Piyasalar', '/makro'],
+        ['kesfet', 'Keşfet', '/tarama'],
         ['portfoy', 'Portföy', '/portfolyo'],
-        ['asistan', 'Asistan', '/sohbet'],
-        ['daha', 'Daha', null],
+        ['daha', 'Daha Fazla', null],
       ],
     )
   })
@@ -62,7 +63,7 @@ describe('dahaMenusu', () => {
   it('gruplar: Analiz, Kişisel, Bakımda (bakım bayrakları açıkken)', () => {
     const g = dahaMenusu({ viop: true, firsatlar: true, aiPortfoyler: true })
     assert.deepEqual(g.map((x) => x.baslik), ['Analiz', 'Kişisel', 'Bakımda'])
-    assert.deepEqual(g[0].satirlar.map((s) => s.label), ['Fonlar', 'Hisse tarama', 'Bilanço kalitesi'])
+    assert.deepEqual(g[0].satirlar.map((s) => s.label), ['AI Asistan', 'Fonlar', 'Bilanço kalitesi'])
     assert.deepEqual(g[1].satirlar.map((s) => s.label), ['Alarmlar', 'Profil', 'Yardım'])
   })
   it('viop=true → VIOP satırında "bakımda"', () => {

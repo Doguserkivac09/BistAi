@@ -7,9 +7,13 @@
  * (sembol arama + borsa durumu). K1 Faz 2'den beri Bugün dahil her ekranda (Bugün eskiden kendi
  * aramasını taşıyordu).
  *
- * Mobil: beş sekmeli alt menü `Bugün · Piyasa · Portföy · Asistan · Daha` (`k1/AltMenu`);
- * "Daha" alttan kutusuz gruplu bir liste açar (`k1/DahaPenceresi`). Sekme ve liste kuralları
+ * Mobil: beş sekmeli alt menü `Ana Sayfa · Piyasalar · Keşfet · Portföy · Daha Fazla` (`k1/AltMenu`);
+ * "Daha Fazla" alttan kutusuz gruplu bir liste açar (`k1/DahaPenceresi`). Sekme ve liste kuralları
  * tek kaynakta: `lib/alt-menu.ts`.
+ *
+ * K2 (docs/specs/2026-12-29-k2-hisse-detay.md): hisse rotasında (`lib/k2.ts` `k2EkraniMi`) mobil üst bar
+ * gizlenir (ekranın kendi geri/yıldız/paylaş satırı var, referanstaki gibi), alt menü ikonlu K2 görünümde,
+ * içerik zemini K2. Diğer ekranlar değişmez.
  *
  * İçerik alanı: K1'e geçmemiş ekranlar bugünkü zeminde kalır (`EskiEkranZemini`, geçiş dönemi);
  * K1'e geçmiş ekranlarda (`lib/k1-ekranlar.ts`) K1 zemini.
@@ -29,6 +33,7 @@ import { MisafirSeridi } from '@/components/new/MisafirSeridi';
 import { SayfaGecisiSaglayici } from '@/components/new/SayfaGecisi';
 import { EskiEkranZemini } from '@/components/new/EskiEkranZemini';
 import { k1EkraniMi } from '@/lib/k1-ekranlar';
+import { k2EkraniMi } from '@/lib/k2';
 import { AltMenu } from '@/components/new/k1/AltMenu';
 import { DahaPenceresi } from '@/components/new/k1/DahaPenceresi';
 import { KenarCubugu } from '@/components/new/k1/KenarCubugu';
@@ -56,6 +61,7 @@ function useBaglanmaSayaci(): number {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const baglanma = useBaglanmaSayaci();
   const yol = usePathname() ?? '';
+  const k2 = k2EkraniMi(yol);
   const [dahaAcik, setDahaAcik] = useState(false);
   // Sabit referans: pencerenin Escape/kaydırma kilidi efekti her boyamada yeniden kurulmasın.
   const kapat = useCallback(() => setDahaAcik(false), []);
@@ -82,7 +88,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
 
             {/* Mobil üst bar (logo + borsa durumu) */}
-            <div className="flex h-[56px] items-center justify-between border-b border-k1-cizgi bg-k1-zemin px-5 lg:hidden">
+            <div className={`${k2 ? 'hidden' : 'flex'} h-[56px] items-center justify-between border-b border-k1-cizgi bg-k1-zemin px-5 lg:hidden`}>
               <Link href="/bugun" className="flex items-center">
                 <Wordmark size={16} markSize={26} />
               </Link>
@@ -90,11 +96,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
 
             {/* İçerik — mobilde sabit alt menünün altında kalmasın */}
-            <EskiEkranZemini k1={k1EkraniMi(yol)} className="flex-1 pb-28 lg:pb-0">{children}</EskiEkranZemini>
+            <EskiEkranZemini k1={k1EkraniMi(yol)} k2={k2} className="flex-1 pb-28 lg:pb-0">{children}</EskiEkranZemini>
           </div>
         </div>
 
-        <AltMenu pathname={yol} dahaAcik={dahaAcik} onDaha={ac} />
+        <AltMenu pathname={yol} dahaAcik={dahaAcik} onDaha={ac} k2={k2} />
         <DahaPenceresi open={dahaAcik} onClose={kapat} />
       </div>
     </SayfaGecisiSaglayici>

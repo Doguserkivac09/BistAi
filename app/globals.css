@@ -82,6 +82,35 @@
   --k1-bilgi-zemin: 28 36 51;    /* #1C2433 */
 }
 
+/* ── K2 tasarım dili (docs/specs/2026-12-29-k2-hisse-detay.md "Palet", referans docs/tasarim/2026-12-k2/) ──
+   Yalnız `.k2` kapsamında (Hisse Detay ekranı ve hisse rotasında kabuğun alt menüsü/içerik zemini);
+   :root/.dark ve K1 değerleri değişmez. Referans koyu: açık/koyu temada aynı. Kanal biçimi (R G B).
+   Değerler referans görselden ölçüldü (390 px genişliğe ölçekli). Kontrast lib/__tests__/hisse-k2-ekran.test.ts. */
+.k2 {
+  --k2-zemin: 3 5 15;            /* #03050F siyah-lacivert sayfa */
+  --k2-isik: 18 44 120;          /* #122C78 sağ üst hafif ışık (yalnız zemin) */
+  --k2-kart: 7 12 30;            /* #070C1E istatistik kutusu, kartlar */
+  --k2-kenar: 26 33 64;          /* #1A2140 ince kart kenarı */
+  --k2-cizgi: 22 28 52;          /* #161C34 ayraç, ızgara */
+  --k2-ink: 238 241 248;         /* #EEF1F8 başlık, değer */
+  --k2-t2: 167 172 194;          /* #A7ACC2 ikincil metin, seçili olmayan sekme */
+  --k2-t3: 128 135 166;          /* #8087A6 dipnot */
+  --k2-vurgu: 47 107 255;        /* #2F6BFF elektrik mavisi */
+  --k2-vurgu-acik: 77 138 255;   /* #4D8AFF seçili alt menü */
+  --k2-hap: 9 20 60;             /* #09143C seçili sekme hapı */
+  --k2-hap-kenar: 43 82 190;     /* #2B52BE seçili sekme kenarı */
+  --k2-aralik: 17 52 160;        /* #1134A0 seçili aralık hapı */
+  --k2-yesil: 30 217 164;        /* #1ED9A4 grafik çizgisi, yükseliş */
+  --k2-camgobegi: 56 240 222;    /* #38F0DE grafik son noktası */
+  --k2-kirmizi: 255 92 108;      /* #FF5C6C düşüş */
+  --k2-balon: 15 23 48;          /* #0F1730 fiyat balonu */
+  --k2-mor: 44 26 134;           /* #2C1A86 özet kartı sol */
+  --k2-mor-koyu: 11 18 58;       /* #0B123A özet kartı sağ */
+  --k2-mor-kenar: 78 60 182;     /* #4E3CB6 özet kartı kenarı */
+  --k2-yildiz: 192 119 254;      /* #C077FE özet kartı yıldızı */
+  --k2-logo: 36 88 220;          /* #2458DC harfli logo dairesi (beyaz harf kontrastı ≥ 4,5) */
+}
+
 /* Tema geçişini yumuşat (renk sıçraması olmasın) */
 .theme-transition,
 .theme-transition * {
