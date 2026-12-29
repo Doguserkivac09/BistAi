@@ -5,7 +5,7 @@
  * iki uç okunur: `/api/haber?sembol=` (hisse haberleri) ve `/api/kap?sembol=` (KAP duyuruları). Üstte mevcut
  * "Haber fiyatlandı mı?" bileşeni (`components/HaberEtkisi`, kendi ucunu okur). Hata ≠ boş (M4): haber
  * isteği başarısızsa "Haberler şu an alınamadı"; boşsa "güncel haber bulunamadı". KAP bot korumalı olduğu
- * için çoğu zaman okunamaz: okunamadıysa KAP notu, okundu ama boşsa "KAP duyurusu bulunamadı", varsa duyurular.
+ * için çoğu zaman okunamaz ve lib/kap.ts hatayı 200 + [] olarak döndürür: boş liste de KAP notu gösterir, varsa duyurular.
  */
 
 import { useEffect, useState } from 'react';
@@ -17,7 +17,6 @@ import { Kart, KartBasligi, DurumKarti, Iskelet } from './ortak';
 
 export const KAP_NOTU = 'KAP açıklamaları şu an alınamıyor; aşağıda hisseyle ilgili haber akışı var.';
 export const HABER_ALINAMADI = 'Haberler şu an alınamadı.';
-export const KAP_YOK = 'KAP duyurusu bulunamadı.';
 
 /** `/api/haber` yanıt satırı (uçtaki `HaberItem` ile aynı alanlar). */
 interface HaberItem { baslik: string; link: string; tarih: string; kaynak: string }
@@ -71,8 +70,8 @@ function Satir({ href, baslik, alt }: { href: string; baslik: string; alt: strin
 export function HaberlerGorunum({ sembol, haber, kap }: { sembol: string; haber: Okuma<HaberItem>; kap: Okuma<KapDuyuru> }) {
   return (
     <div className="flex flex-col gap-3">
-      {kap.durum === 'hata' && <DurumKarti>{KAP_NOTU}</DurumKarti>}
-      {kap.durum === 'tamam' && kap.liste.length === 0 && <DurumKarti>{KAP_YOK}</DurumKarti>}
+      {/* lib/kap.ts hatayı 200 + [] olarak yutuyor (KAP bot korumalı): boş liste "duyuru yok" demek değil. */}
+      {(kap.durum === 'hata' || (kap.durum === 'tamam' && kap.liste.length === 0)) && <DurumKarti>{KAP_NOTU}</DurumKarti>}
       {kap.liste.length > 0 && (
         <Kart>
           <KartBasligi>KAP duyuruları</KartBasligi>

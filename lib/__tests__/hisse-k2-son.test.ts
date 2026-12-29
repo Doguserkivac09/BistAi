@@ -19,7 +19,7 @@ import { hisseOzeti } from '../hisse/ozet'
 import { karDegisimi, karOlguCumlesi, type KarOlgusu } from '../hisse/ceyrek-kar'
 import { computeEarningsQuality } from '../earnings-quality-engine'
 import type { IsyQuarter } from '../isyatirim-financials'
-import { HaberlerGorunum, KAP_NOTU, KAP_YOK } from '../../components/new/hisse/HaberlerSekmesi'
+import { HaberlerGorunum, KAP_NOTU } from '../../components/new/hisse/HaberlerSekmesi'
 
 ;(globalThis as { React?: typeof React }).React = React
 const oku = (y: string) => readFileSync(join(process.cwd(), y), 'utf8')
@@ -44,16 +44,14 @@ describe('1 — kâr olgu cümleleri', () => {
   })
 })
 
-describe('2 — KAP okunamadı ≠ boş', () => {
+describe('2 — KAP: kaynak hatayı 200+[] olarak yuttuğu için boş liste "yok" sayılmaz', () => {
   const haber = { durum: 'tamam' as const, liste: [] }
-  it('hata → "şu an alınamıyor"; boş → "bulunamadı"', () => {
-    const h = metin(renderToStaticMarkup(createElement(HaberlerGorunum, { sembol: 'THYAO', haber, kap: { durum: 'hata', liste: [] } })))
-    assert.ok(h.includes(KAP_NOTU))
-    assert.ok(!h.includes(KAP_YOK))
-    const b = metin(renderToStaticMarkup(createElement(HaberlerGorunum, { sembol: 'THYAO', haber, kap: { durum: 'tamam', liste: [] } })))
-    assert.ok(b.includes(KAP_YOK))
-    assert.ok(!b.includes(KAP_NOTU))
-    assert.equal(KAP_YOK, 'KAP duyurusu bulunamadı.')
+  it('hata da boş da → "şu an alınamıyor"; "bulunamadı" hiç yazılmaz (lib/kap.ts hata ≠ boş ayırana kadar)', () => {
+    for (const durum of ['hata', 'tamam'] as const) {
+      const h = metin(renderToStaticMarkup(createElement(HaberlerGorunum, { sembol: 'THYAO', haber, kap: { durum, liste: [] } })))
+      assert.ok(h.includes(KAP_NOTU), durum)
+      assert.ok(!/KAP duyurusu bulunamad/.test(h), durum)
+    }
   })
 })
 
