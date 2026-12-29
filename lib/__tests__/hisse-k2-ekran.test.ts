@@ -140,7 +140,7 @@ describe('Özet kartı', () => {
 describe('İstatistik kutusu', () => {
   it('üç sütun; işlem adedi "veri yok"; hacim yaklaşık', () => {
     const t = metin(ciz(createElement(IstatistikKutusu, { tlHacim: 6.8e9, hacimKati5: 1.8, piyasaDegeri: 432.1e9, seansSuruyor: false })))
-    assert.match(t, /Hacim ≈6,8 Mr ₺ 5 günlük ort\.nın 1,8 katı/)
+    assert.match(t, /Hacim ≈6,8 Mr ₺ 5 g\. ort\. ×1,8/)
     assert.match(t, /İşlem Adedi veri yok/)
     // DÜZELT 1: piyasa değerinin altında günlük değişim yazılmaz.
     assert.match(t, /Piyasa Değeri 432,1 Mr ₺$/)

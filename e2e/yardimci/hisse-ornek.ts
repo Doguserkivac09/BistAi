@@ -90,10 +90,9 @@ const mtf = {
 const kar = {
   applicable: true, sembol: 'THYAO', lastQuarter: '2026Q3', periodBasis: 'ttm', netIncome: 94.2e9,
   bridge: [{ key: 'revenue', label: 'Hasılat', amount: 812.4e9, pctOfRevenue: 100 }], revenueYoY: 0.21, fcfConversion: 1.35,
-  quarterlyNetIncome: [
-    { label: '2025Q2', netIncome: 18.1e9 }, { label: '2025Q3', netIncome: 26.0e9 }, { label: '2025Q4', netIncome: 21.4e9 },
-    { label: '2026Q1', netIncome: 12.2e9 }, { label: '2026Q2', netIncome: 24.7e9 }, { label: '2026Q3', netIncome: 35.9e9 },
-  ],
+  // Route yalnız son çeyrek özetini döner (ham seri dışa verilmez); TÜFE tarih + kaynakla.
+  quarterNetIncome: { label: '2026Q3', netIncome: 35.9e9, yoyBaseLabel: '2025Q3', yoyRatio: (35.9 - 26.0) / 26.0, yoyFact: null },
+  inflation: { yoy: 31.07, source: 'TradingEconomics', asOf: '2026-12-29', period: null },
 };
 
 const json = (route: Route, body: unknown, status = 200) =>

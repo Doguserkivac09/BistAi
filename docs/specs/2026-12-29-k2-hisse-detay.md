@@ -93,3 +93,19 @@ yükseliş + grafik), kırmızı düşüş, analiz kartı mor #3A2C8F→#1E1F5C.
 - Özet: seviye cümlesi yalnız ≥ 2 dönüşlü seviyelerden, "(geçmiş seviye)"; F/K cümlesi yalnız güvenilir emsalde;
   kaynak okunamadıysa "Özet için gereken veri şu an alınamadı."; başlıkta "kural tabanlı" rozeti.
 - Tarama "AI skoru" → "Teknik eşleşme puanı (kural tabanlı)" + feragat; HaberEtkisi "taze haber" nötr, "AI tahmini".
+
+### Borsa müdürü son DÜZELT turu (2026-12-29)
+
+- **TÜFE bağlamı (D10):** `/api/earnings-quality` yanıtına `inflation: { yoy, source, asOf, period }` (`lib/hisse/tufe.ts`
+  `tufeOlgusu`; `lib/turkey-macro.ts`'in sabit yedek değeri olgu sayılmaz → null). Özetin kâr cümlesi ve Finansal'ın
+  yıllık satır dipnotları nominal değişimin yanına "son açıklanan yıllık TÜFE %X — kaynak, gün itibarıyla" yazar
+  (kaynak ayı veriyorsa "Kas 2026"); okunamazsa "TÜFE şu an alınamadı". Reel yüzde hesaplanmaz (TMS-29 çift çevirme).
+  Sapma: TradingEconomics kazıması ayı vermiyor; ortak kazıyıcı değiştirilmedi, metin "aynı dönemde" yerine
+  "son açıklanan … itibarıyla" der (çeyrek dönemiyle aynı ay olduğu iddia edilmez).
+- **Çeyreklik değişim kaldırıldı:** önceki çeyreğe göre net kâr değişimi (TMS-29'da dönemler farklı tarihlerin TL'siyle)
+  hiçbir dalda yazılmaz; dipnot "İş Yatırım kümülatif tablolarından türetildi · nominal TL". Kullanıcının ilk
+  isteğindeki "net kârın çeyreklik değişimi" bu nedenle sunulmuyor.
+- **Veri minimizasyonu:** yanıt ham 8 çeyreklik seri yerine `quarterNetIncome: { label, netIncome, yoyBaseLabel,
+  yoyRatio, yoyFact }` döner (`ceyrekKarOzeti`, sunucuda). İstemci 3 günlük önbellekte kalan eski `quarterlyNetIncome`
+  kaydını da okur.
+- BIST 100 rozeti: endeks günü hissenin gününden farklıysa altında kısa tarih. Hacim katı "5 g. ort. ×1,8" (uzun hali `title`).

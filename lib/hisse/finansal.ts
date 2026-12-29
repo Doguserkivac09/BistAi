@@ -1,10 +1,12 @@
 /**
  * K2 Hisse Detay "Finansal" sekmesinin kart satırları (docs/specs/2026-12-29-k2-hisse-detay.md F).
  * Kaynaklar: `/api/earnings-quality` (İş Yatırım çeyreklik tablolarından son 12 ay net kâr, hasılat,
- * hasılat yıllık değişimi, faaliyet nakdi / net kâr ve tek çeyrek net kâr serisi `quarterlyNetIncome`),
+ * hasılat yıllık değişimi, faaliyet nakdi / net kâr, son çeyrek net kâr özeti `quarterNetIncome` ve yıllık TÜFE
+ * `inflation`),
  * `/api/bank-health` (bankada net kâr yıllık değişimi), `/api/fundamentals` (Yahoo: serbest nakit akışı;
- * net kâr değişimi yalnız İş Yatırım serisi yoksa, "çeyrek belirtilmiyor" etiketiyle). Net kâr değişimleri
- * tek çeyrek serisinden, çeyrek etiketiyle (`lib/hisse/ceyrek-kar.ts`); tutarlar nominal. Olmayan kalem
+ * net kâr değişimi yalnız İş Yatırım özeti yoksa, "çeyrek belirtilmiyor" etiketiyle). Net kâr yıllık değişimi
+ * çeyrek etiketiyle (`lib/hisse/ceyrek-kar.ts`); tutarlar nominal, yıllık satırların dipnotunda olgu olarak
+ * yıllık TÜFE (`lib/hisse/tufe.ts`; reel yüzde hesaplanmaz). Önceki çeyreğe göre değişim yazılmaz. Olmayan kalem
  * "veri yok"; okuma hatası "şu an alınamadı", evren dışı ortak liste dışı metni (M4, İ3; G5 korumaları
  * eski KarKalitesi kartından buraya taşındı). Değişimler renksiz (K1 kararı 1). Saf; istemci güvenli.
  */
@@ -12,7 +14,8 @@
 import type { YahooFundamentals } from '@/lib/yahoo-fundamentals'
 import { sayiMetni } from '@/lib/k1-bicim'
 import { buyukSayi, oranYuzde, yuzdeIsaretli, VERI_YOK } from '@/lib/hisse/bicim'
-import { ceyrekEtiketi, karOlguKisa, netKarDegisimleri, type CeyrekKar, type KarDegisimi } from '@/lib/hisse/ceyrek-kar'
+import { ceyrekEtiketi, ceyrekKarOzetiOku, karOlguKisa, type KarDegisimi, type NetKarDegisimleri } from '@/lib/hisse/ceyrek-kar'
+import { tufeEki, tufeOku, type TufeOlgusu } from '@/lib/hisse/tufe'
 import { panelYanitiOku } from '@/lib/panel-yaniti'
 import { LISTE_DISI_METNI } from '@/lib/sembol-evreni'
 
@@ -20,7 +23,7 @@ export { VERI_YOK }
 export const ALINAMADI = 'şu an alınamadı'
 export const BANKADA_YOK = 'bankada uygulanmaz'
 export const ISY_ALINAMADI = 'İş Yatırım çeyreklik tablo verisi şu an alınamadı.'
-const NOMINAL = 'İş Yatırım tek çeyrek tablosu · nominal TL'
+const NOMINAL = 'İş Yatırım kümülatif tablolarından türetildi · nominal TL'
 const YUKLENIYOR = '…'
 
 export type OkumaDurumu = 'yukleniyor' | 'tamam' | 'hata' | 'evren_disi'
@@ -35,8 +38,10 @@ export interface KarVerisi {
   hasilatYoY?: number | null
   /** Faaliyet nakdi / net kâr (kat). */
   fcfDonusum?: number | null
-  /** Tek çeyrek net kâr serisi (eskiden önbelleğe yazılmış yanıtta yok olabilir). */
-  ceyrekler?: CeyrekKar[]
+  /** Son çeyrek net kârı ve yıllık değişimi (yanıtta yoksa null/undefined). */
+  ceyrekKar?: NetKarDegisimleri | null
+  /** Yıllık TÜFE olgusu; okunamadıysa null. */
+  tufe?: TufeOlgusu | null
 }
 
 interface EqYaniti {
@@ -48,20 +53,19 @@ interface EqYaniti {
   bridge?: { key: string; amount: number }[]
   revenueYoY?: number | null
   fcfConversion?: number | null
+  quarterNetIncome?: unknown
+  /** Eski önbellek kaydı (2026-12-29 öncesi): ham tek çeyrek serisi. */
   quarterlyNetIncome?: unknown
+  inflation?: unknown
 }
 
-function ceyreklerMi(x: unknown): x is CeyrekKar[] {
-  return Array.isArray(x) && x.every((q) => q && typeof q.label === 'string' && (q.netIncome === null || typeof q.netIncome === 'number'))
-}
-
-/** `/api/earnings-quality` yanıtı → KarVerisi. `!r.ok` → hata; 400 evren_disi → evren_disi; `reason:'error'` → hata. */
 /** Ekranda yazılacak hasılat yıllık değişimi: |değişim| > %500 → yüzde anlamsız, yazılmaz (D7). Sınır
  *  yalnız gösterimde; motor ham değeri bayrak/skor için korur. */
 export function hasilatYoYGosterim(v: number | null | undefined): number | null {
   return typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= 5 ? v : null
 }
 
+/** `/api/earnings-quality` yanıtı → KarVerisi. `!r.ok` → hata; 400 evren_disi → evren_disi; `reason:'error'` → hata. */
 export async function karVerisiOku(r: Response): Promise<KarVerisi> {
   const d = await panelYanitiOku<EqYaniti>(r, (x): x is EqYaniti => !!x && typeof x === 'object' && 'applicable' in x)
   if (d.tur === 'evren_disi') return { durum: 'evren_disi' }
@@ -76,7 +80,8 @@ export async function karVerisiOku(r: Response): Promise<KarVerisi> {
     hasilat: v.bridge?.find((b) => b.key === 'revenue')?.amount ?? null,
     hasilatYoY: hasilatYoYGosterim(v.revenueYoY),
     fcfDonusum: v.fcfConversion ?? null,
-    ceyrekler: ceyreklerMi(v.quarterlyNetIncome) ? v.quarterlyNetIncome : undefined,
+    ceyrekKar: ceyrekKarOzetiOku(v.quarterNetIncome, v.quarterlyNetIncome),
+    tufe: tufeOku(v.inflation),
   }
 }
 
@@ -133,7 +138,9 @@ export function finansalKartlar({ kar, fund, banka }: {
   const donem = kar.donem === 'quarter' ? 'son çeyrek' : 'son 12 ay'
   const isy = banka ? 'İş Yatırım (banka tabloları)' : `İş Yatırım çeyreklik tabloları${kar.sonCeyrek ? `, son çeyrek ${ceyrekEtiketi(kar.sonCeyrek)}` : ''}`
 
-  const ceyrek = !banka && kar.durum === 'tamam' ? netKarDegisimleri(kar.ceyrekler) : null
+  const ceyrek = !banka && kar.durum === 'tamam' ? kar.ceyrekKar ?? null : null
+  // Yıllık nominal değişimin yanında olgu olarak yıllık TÜFE (D10); reel yüzde hesaplanmaz (TMS-29).
+  const tufe = kar.durum === 'tamam' ? ` · ${tufeEki(kar.tufe ?? null)}` : ''
   const netKar: FinansalSatir[] = [
     banka
       ? { etiket: 'Net kâr (son 12 ay)', deger: VERI_YOK }
@@ -142,22 +149,20 @@ export function finansalKartlar({ kar, fund, banka }: {
   if (ceyrek) {
     netKar.push(
       { etiket: `Net kâr (${ceyrek.etiket})`, deger: sonlu(ceyrek.netKar) ? tl(ceyrek.netKar) : VERI_YOK, dipnot: NOMINAL },
-      { etiket: `Yıllık değişim (${ceyrek.etiket}, geçen yılın aynı çeyreğine göre)`, deger: degisimDegeri(ceyrek.yillik), dipnot: NOMINAL },
-      { etiket: `Çeyreklik değişim (${ceyrek.etiket}, önceki çeyreğe göre)`, deger: degisimDegeri(ceyrek.ceyreklik), dipnot: NOMINAL },
+      { etiket: `Yıllık değişim (${ceyrek.etiket}, geçen yılın aynı çeyreğine göre)`, deger: degisimDegeri(ceyrek.yillik), dipnot: `${NOMINAL}${tufe}` },
     )
   } else if (!banka) {
     netKar.push(
       sonlu(fund?.earningsGrowth)
-        ? { etiket: 'Yıllık değişim (geçen yılın aynı dönemine göre)', deger: oranYuzde(fund!.earningsGrowth), dipnot: 'Yahoo, çeyrek belirtilmiyor · nominal' }
+        ? { etiket: 'Yıllık değişim (geçen yılın aynı dönemine göre)', deger: oranYuzde(fund!.earningsGrowth), dipnot: `Yahoo, çeyrek belirtilmiyor · nominal${tufe}` }
         : { etiket: 'Yıllık değişim (son çeyrek, geçen yılın aynı çeyreğine göre)', deger: kar.durum === 'tamam' ? VERI_YOK : durumlu(kar.durum, null, tl) },
-      { etiket: 'Çeyreklik değişim (son çeyrek, önceki çeyreğe göre)', deger: kar.durum === 'tamam' ? VERI_YOK : durumlu(kar.durum, null, tl) },
     )
   }
   if (banka) {
     netKar.push({
       etiket: 'Yıllık değişim (son 12 ay, bir yıl öncesine göre)',
       deger: durumlu(banka.durum, banka.netKarYoYPct, (v) => yuzdeIsaretli(v, 1)),
-      dipnot: banka.sonCeyrek ? `son çeyrek ${banka.sonCeyrek}` : undefined,
+      dipnot: `${banka.sonCeyrek ? `son çeyrek ${banka.sonCeyrek} · ` : ''}nominal${tufe}`,
     })
   }
 
@@ -166,8 +171,8 @@ export function finansalKartlar({ kar, fund, banka }: {
     : [
         { etiket: `Hasılat (${donem})`, deger: durumlu(kar.durum, kar.hasilat, tl) },
         sonlu(kar.hasilatYoY) || !sonlu(fund?.revenueGrowth)
-          ? { etiket: HASILAT_YOY, deger: durumlu(kar.durum, kar.hasilatYoY, oranYuzde), dipnot: 'nominal' }
-          : { etiket: HASILAT_YOY, deger: oranYuzde(fund!.revenueGrowth), dipnot: 'Yahoo Finance · nominal' },
+          ? { etiket: HASILAT_YOY, deger: durumlu(kar.durum, kar.hasilatYoY, oranYuzde), dipnot: `nominal${sonlu(kar.hasilatYoY) ? tufe : ''}` }
+          : { etiket: HASILAT_YOY, deger: oranYuzde(fund!.revenueGrowth), dipnot: `Yahoo Finance · nominal${tufe}` },
       ]
 
   const nakit: FinansalSatir[] = [

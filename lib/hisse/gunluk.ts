@@ -82,3 +82,8 @@ export function gunEtiketi(d: FiyatDurumu, tarih: string): string {
   if (d === 'seans_sonu') return `${gunAy(tarih)} · kapanış kesinleşmedi`
   return `${gunAy(tarih)} kapanışı`
 }
+
+/** BIST 100 rozeti: endeksin son günü hissenin son gününden farklıysa kısa tarih ("26 Ara"); değilse null. */
+export function endeksTarihNotu(endeksTarih: string | null | undefined, hisseTarih: string | null | undefined): string | null {
+  return endeksTarih && hisseTarih && endeksTarih !== hisseTarih ? gunAy(endeksTarih) : null
+}

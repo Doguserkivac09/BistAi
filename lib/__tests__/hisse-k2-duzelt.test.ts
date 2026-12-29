@@ -185,13 +185,13 @@ describe('6–7 — finansal etiketler ve tek çeyrek net kâr', () => {
     assert.equal(ceyrekEtiketi('2026Q3'), '2026/3. çeyrek')
     assert.equal(ceyrekEtiketi('bozuk'), 'bozuk')
   })
-  it('yıllık (aynı çeyrek geçen yıl) ve çeyreklik (önceki çeyrek) değişim', () => {
+  it('yıllık (aynı çeyrek geçen yıl) değişim; çeyreklik kıyas yok (borsa müdürü son tur 2)', () => {
     const d = netKarDegisimleri(seri)!
     assert.equal(d.etiket, '2026/3. çeyrek')
     assert.equal(d.netKar, 138)
     assert.ok(Math.abs(d.yillik!.oran! - 0.38) < 1e-9)
     assert.equal(d.yillik!.tabanEtiket, '2025/3. çeyrek')
-    assert.ok(Math.abs(d.ceyreklik!.oran! - (138 - 110) / 110) < 1e-9)
+    assert.ok(!('ceyreklik' in d))
   })
   it('taban ≤ 0 ya da |değişim| > %500 → yüzde yok; olgu cümlesi', () => {
     assert.deepEqual(karDegisimi(10, -5, 'x'), { oran: null, olgu: 'zarardan-kara', tabanEtiket: 'x' })
@@ -204,18 +204,15 @@ describe('6–7 — finansal etiketler ve tek çeyrek net kâr', () => {
   it('çeyrek eksikse ilgili değişim null (ardışık olmayan çeyrek kıyaslanmaz)', () => {
     const d = netKarDegisimleri([{ label: '2026Q1', netIncome: 80 }, { label: '2026Q3', netIncome: 138 }])!
     assert.equal(d.yillik, null)
-    assert.equal(d.ceyreklik, null)
   })
   it('kart: İş Yatırım tek çeyrek serisinden, çeyrek etiketli, "nominal"; Yahoo kullanılmaz', () => {
-    const k = finansalKartlar({ kar: { durum: 'tamam', ceyrekler: seri }, fund: { earningsGrowth: 0.99, revenueGrowth: null, freeCashflow: null } as never, banka: false })
+    const k = finansalKartlar({ kar: { durum: 'tamam', ceyrekKar: netKarDegisimleri(seri) }, fund: { earningsGrowth: 0.99, revenueGrowth: null, freeCashflow: null } as never, banka: false })
     const net = k.find((x) => x.baslik === 'Net kâr')!.satirlar
     const yillik = net.find((s) => /geçen yılın aynı çeyreğine/.test(s.etiket))!
     assert.equal(yillik.etiket, 'Yıllık değişim (2026/3. çeyrek, geçen yılın aynı çeyreğine göre)')
     assert.equal(yillik.deger, '+%38,0')
     assert.match(yillik.dipnot!, /nominal/)
-    const ceyrek = net.find((s) => /önceki çeyreğe göre/.test(s.etiket))!
-    assert.equal(ceyrek.etiket, 'Çeyreklik değişim (2026/3. çeyrek, önceki çeyreğe göre)')
-    assert.equal(ceyrek.deger, '+%25,5')
+    assert.ok(!net.some((s) => /önceki çeyreğe göre/.test(s.etiket)))
     assert.ok(!net.some((s) => s.deger === '+%99,0'))
   })
   it('İş Yatırım serisi yoksa Yahoo "çeyrek belirtilmiyor" etiketiyle', () => {
@@ -242,7 +239,8 @@ describe('10 — Kâr verisi okuyucu ve kart görünümü (G5 korumaları KarKal
     assert.equal((await karVerisiOku(new Response('{"applicable":false,"reason":"error"}', { status: 200 }))).durum, 'hata')
     const ok = await karVerisiOku(new Response(JSON.stringify({ applicable: true, netIncome: 5, quarterlyNetIncome: [{ label: '2026Q3', netIncome: 2 }] }), { status: 200 }))
     assert.equal(ok.durum, 'tamam')
-    assert.deepEqual(ok.ceyrekler, [{ label: '2026Q3', netIncome: 2 }])
+    // Eski önbellek kaydı (ham seri) hâlâ okunur → son çeyrek özeti.
+    assert.deepEqual(ok.ceyrekKar, { etiket: '2026/3. çeyrek', netKar: 2, yillik: null })
   })
   it('hata → "şu an alınamadı" (bulunamadı değil); evren dışı → ortak liste dışı metni', () => {
     const hata = metin(ciz(createElement(FinansalKartlarGorunum, { kartlar: finansalKartlar({ kar: { durum: 'hata' }, fund: null, banka: false }) })))
@@ -317,7 +315,7 @@ describe('12–16 — özet seviyesi, hacim satırı, rozet, emsal sırası', ()
   })
   it('hacim katı satırı açık yazılır; seans içinde "seans içi"', () => {
     const t = metin(ciz(createElement(IstatistikKutusu, { tlHacim: 6.8e9, hacimKati5: 1.8, piyasaDegeri: null, seansSuruyor: false })))
-    assert.match(t, /5 günlük ort\.nın 1,8 katı/)
+    assert.match(t, /5 g\. ort\. ×1,8/)
     const s = metin(ciz(createElement(IstatistikKutusu, { tlHacim: 2e9, hacimKati5: null, piyasaDegeri: null, seansSuruyor: true })))
     assert.match(s, /seans içi/)
   })

@@ -10,6 +10,7 @@
 import { sayiMetni } from '@/lib/k1-bicim'
 import { gunAy } from '@/lib/portfoy-ozet'
 import { karOlguCumlesi, type KarDegisimi } from '@/lib/hisse/ceyrek-kar'
+import { tufeEki, type TufeOlgusu } from '@/lib/hisse/tufe'
 import { fiyatAdi, type FiyatDurumu } from '@/lib/hisse/gunluk'
 import type { PeerDurumu } from '@/lib/hisse/bicim'
 
@@ -39,8 +40,9 @@ export function yasakIfade(metin: string): string | null {
 }
 
 export interface OzetGirdisi {
-  /** Son çeyrek (İş Yatırım tek çeyrek serisi) ve geçen yılın aynı çeyreğine göre değişimi; nominal. */
-  kar?: { etiket: string; yillik: KarDegisimi | null } | null
+  /** Son çeyrek (İş Yatırım tek çeyrek serisi) ve geçen yılın aynı çeyreğine göre değişimi; nominal.
+   *  `tufe`: yüzdenin yanına olgu olarak yıllık TÜFE (null → "TÜFE şu an alınamadı"; verilmezse yazılmaz). */
+  kar?: { etiket: string; yillik: KarDegisimi | null; tufe?: TufeOlgusu | null } | null
   /** Seans sürerken fiyat "kapanış" diye anılmaz. */
   fiyatDurumu?: FiyatDurumu
   /** Son işlem günü: fiyat değişimi (%), 5 günlük ortalamaya göre hacim katı, gün (YYYY-MM-DD). */
@@ -90,11 +92,13 @@ export function enYakinSeviye(seviyeler: readonly number[], fiyat: number | null
 function karCumlesi(k: OzetGirdisi['kar']): string | null {
   const y = k?.yillik
   if (!k || !y) return null
-  if (y.oran == null) return y.olgu ? karOlguCumlesi(y.olgu, k.etiket, 'yillik') : null
+  if (y.oran == null) return y.olgu ? karOlguCumlesi(y.olgu, k.etiket) : null
   const bas = `${k.etiket}te net kâr, geçen yılın aynı çeyreğine göre`
   const pct = y.oran * 100
-  if (Math.abs(pct) < 0.5) return `${bas} hemen hemen aynı kaldı (nominal).`
-  return `${bas} %${buyuklukMetni(pct)} ${pct > 0 ? 'arttı' : 'azaldı'} (nominal).`
+  // Reel yüzde hesaplanmaz (TMS-29 çift çevirme riski); TÜFE yalnız bağlam olarak yanında.
+  const not = k.tufe === undefined ? '(nominal)' : `(nominal; ${tufeEki(k.tufe)})`
+  if (Math.abs(pct) < 0.5) return `${bas} hemen hemen aynı kaldı ${not}.`
+  return `${bas} %${buyuklukMetni(pct)} ${pct > 0 ? 'arttı' : 'azaldı'} ${not}.`
 }
 
 function fiyatEki(chg: number): string {

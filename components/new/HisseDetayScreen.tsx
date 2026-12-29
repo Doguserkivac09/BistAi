@@ -31,10 +31,9 @@ import { panelYanitiOku, TEMEL_VERI_ALINAMADI } from '@/lib/panel-yaniti';
 import { fiyatYasiSatiri } from '@/lib/portfoy-ozet';
 import { endeksOzeti } from '@/lib/piyasa/endeks';
 import { grafikSerisi, HISSE_ARALIKLARI, type HisseAraligi } from '@/lib/hisse/aralik';
-import { gunlukOzet } from '@/lib/hisse/gunluk';
+import { endeksTarihNotu, gunlukOzet } from '@/lib/hisse/gunluk';
 import { gecmisSeviyeler } from '@/lib/hisse/teknik';
 import { hisseOzeti, ozetSeviyesi, fkGirdisi } from '@/lib/hisse/ozet';
-import { netKarDegisimleri } from '@/lib/hisse/ceyrek-kar';
 import { fiyatMetni, tlFarkMetni, yonOku, yonSinifi, yuzdeIsaretli } from '@/lib/hisse/bicim';
 import { useHisseVerisi } from '@/components/new/hisse/useHisseVerisi';
 import { HisseSekmeleri, type HisseSekmesi } from '@/components/new/hisse/HisseSekmeleri';
@@ -122,9 +121,11 @@ export function HisseDetayScreen({ sembol, isInWatchlist }: HisseDetayScreenProp
   // Verinin alındığı an: gecikme etiketi ve "seans sürüyor" kararı buna göre (sabit saat yazılmaz).
   const an = useMemo(() => new Date(), [gunluk]);
   const gun = useMemo(() => gunlukOzet(gunluk.mumlar, an), [gunluk.mumlar, an]);
-  const endeksDegisim = useMemo(() => endeksOzeti(endeks.mumlar).chg, [endeks.mumlar]);
+  const endeksOz = useMemo(() => endeksOzeti(endeks.mumlar), [endeks.mumlar]);
+  const endeksDegisim = endeksOz.chg;
   const seri = useMemo(() => grafikSerisi(grafikMum.mumlar, aralik), [grafikMum.mumlar, aralik]);
   const seviyeler = useMemo(() => gecmisSeviyeler(gunluk.mumlar).seviyeler, [gunluk.mumlar]);
+  const endeksTarihi = endeksTarihNotu(endeksOz.asOfDate, gun.tarih);
   const fiyatYasi = gun.tarih ? fiyatYasiSatiri(an.toISOString(), gun.tarih) : null;
   // 1G grafik rengi başlıktaki değişimle aynı tabandan: gün içi seri başlığın günüyse önceki işlem günü kapanışı.
   const grafikTaban = aralik === '1G' && seri.gun != null && seri.gun === gun.tarih ? gun.onceki : null;
@@ -143,7 +144,7 @@ export function HisseDetayScreen({ sembol, isInWatchlist }: HisseDetayScreenProp
     () =>
       hisseOzeti({
         // Kâr cümlesi yalnız İş Yatırım tek çeyrek serisinden (çeyrek etiketli); Yahoo'nun etiketsiz büyümesi kullanılmaz.
-        kar: (() => { const d = kar.durum === 'tamam' ? netKarDegisimleri(kar.ceyrekler) : null; return d ? { etiket: d.etiket, yillik: d.yillik } : null; })(),
+        kar: kar.durum === 'tamam' && kar.ceyrekKar ? { etiket: kar.ceyrekKar.etiket, yillik: kar.ceyrekKar.yillik, tufe: kar.tufe ?? null } : null,
         fiyatDurumu: gun.fiyatDurumu,
         gunluk: { chg: gun.chg, hacimKati5: gun.hacimKati5, tarih: gun.tarih },
         fiyat: gun.fiyat,
@@ -198,6 +199,8 @@ export function HisseDetayScreen({ sembol, isInWatchlist }: HisseDetayScreenProp
             <span className={`text-[12.5px] font-semibold leading-[1.25] tabular-nums ${yonSinifi(endeksDegisim)}`}>
               {endeks.durum === 'hata' ? 'alınamadı' : endeks.durum === 'yukleniyor' ? '…' : endeksDegisim == null ? 'veri yok' : yuzdeIsaretli(endeksDegisim)}
             </span>
+            {/* Endeks günü hissenin gününden farklıysa (ör. hisse bugün, endeks dün) tarih yazılır. */}
+            {endeksDegisim != null && endeksTarihi && <span className="text-[10.5px] leading-[1.2] tabular-nums text-k2-t3">{endeksTarihi}</span>}
           </div>
         </div>
 

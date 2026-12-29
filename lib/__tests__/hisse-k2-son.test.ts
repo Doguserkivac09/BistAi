@@ -33,10 +33,7 @@ describe('1 — kâr olgu cümleleri', () => {
     assert.equal(hisseOzeti({ kar: k(null, 'zarardan-kara') })[0], '2026/3. çeyrekte net kâr, geçen yılın aynı çeyreğindeki zarardan kâra döndü.')
     assert.equal(hisseOzeti({ kar: k(null, 'kardan-zarara') })[0], '2026/3. çeyrekte net kâr, geçen yılın aynı çeyreğindeki kârdan zarara döndü.')
   })
-  it('çeyreklik kalıplar "önceki çeyrek"', () => {
-    assert.equal(karOlguCumlesi('zarardan-kara', '2026/3. çeyrek', 'ceyreklik'), '2026/3. çeyrekte net kâr, önceki çeyrekteki zarardan kâra döndü.')
-    assert.equal(karOlguCumlesi('iki-donem-zarar', '2026/3. çeyrek', 'ceyreklik'), '2026/3. çeyrekte ve önceki çeyrekte net zarar var.')
-  })
+  // Çeyreklik ("önceki çeyrek") kalıpları kaldırıldı: borsa müdürü son tur 2 — önceki çeyreğe göre değişim yazılmaz.
   it('sıfır sınırları olguya düşer', () => {
     assert.equal(karDegisimi(0, -5, 'x')!.olgu, 'zarar-sifirlandi')
     assert.equal(karDegisimi(-5, 0, 'x')!.olgu, 'sifirdan-zarara')

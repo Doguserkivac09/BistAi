@@ -1,8 +1,11 @@
 /**
- * Tek çeyrek net kâr değişimleri (K2 DÜZELT 7). Kaynak: `/api/earnings-quality` yanıtındaki
- * `quarterlyNetIncome` — İş Yatırım kümülatif tablolarından `toStandaloneQuarters` ile türetilen tek çeyrek
- * net kâr serisi ("2026Q3"). Yıllık = aynı çeyrek geçen yıl; çeyreklik = hemen önceki çeyrek (ardışık değilse
- * kıyas yok). Tutarlar nominal TL (enflasyon arındırması yok).
+ * Son çeyrek net kârı ve geçen yılın aynı çeyreğine göre değişimi (K2 DÜZELT 7; borsa müdürü son tur 2–3).
+ * Seri: İş Yatırım kümülatif tablolarından `toStandaloneQuarters` ile türetilen tek çeyrek net kâr ("2026Q3").
+ * Sunucu (`/api/earnings-quality`) seriyi DIŞA VERMEZ; yalnız `ceyrekKarOzeti` çıktısını döner (veri
+ * minimizasyonu, `lib/isyatirim-financials.ts` lisans kuralı: ham tablo değil türetilmiş değer). İstemci
+ * `ceyrekKarOzetiOku` ile okur; 3 günlük önbellekte kalmış eski kayıt (`quarterlyNetIncome`) da okunur.
+ * Önceki çeyreğe göre değişim yok: TMS-29'da dönemler farklı tarihlerin TL'siyle, türetilmiş fark yanıltıcı.
+ * Tutarlar nominal TL (enflasyon arındırması yok).
  *
  * Yüzde yalnız taban > 0 ve |değişim| ≤ %500 iken yazılır; taban zarar ya da sıfırsa yüzde anlamsızdır →
  * olgu (kod) ve ona ait AYRI cümle kalıbı (`karOlguCumlesi`, `karOlguKisa`) ya da hiçbir şey. Saf; istemci güvenli.
@@ -29,7 +32,16 @@ export interface NetKarDegisimleri {
   etiket: string
   netKar: number | null
   yillik: KarDegisimi | null
-  ceyreklik: KarDegisimi | null
+}
+
+/** `/api/earnings-quality` yanıtındaki `quarterNetIncome` (etiketler ham "2026Q3"). */
+export interface CeyrekKarOzeti {
+  label: string
+  netIncome: number | null
+  yoyBaseLabel: string | null
+  /** Oran (0.38 = %38); yüzde yazılamıyorsa null. */
+  yoyRatio: number | null
+  yoyFact: KarOlgusu | null
 }
 
 const ESIK = 5 // |değişim| > %500 → yüzde yazılmaz
@@ -58,12 +70,9 @@ export function karDegisimi(son: number | null | undefined, taban: number | null
   return olgu(son < 0 ? 'sifirdan-zarara' : null) // taban 0
 }
 
-/** Kıyas dönemi: yıllık → "geçen yılın aynı çeyreği", çeyreklik → "önceki çeyrek". */
-type Kiyas = 'yillik' | 'ceyreklik'
-
-/** Özet cümlesi; her olgunun kendi kalıbı (D39 sonrası: "… göre iki dönemde de zarar" gibi bozuk birleşim yok). */
-export function karOlguCumlesi(o: KarOlgusu, etiket: string, kiyas: Kiyas = 'yillik'): string {
-  const [ad, adda] = kiyas === 'yillik' ? ['geçen yılın aynı çeyreğindeki', 'geçen yılın aynı çeyreğinde'] : ['önceki çeyrekteki', 'önceki çeyrekte']
+/** Özet cümlesi (geçen yılın aynı çeyreğine göre); her olgunun kendi kalıbı (D39 sonrası bozuk birleşim yok). */
+export function karOlguCumlesi(o: KarOlgusu, etiket: string): string {
+  const ad = 'geçen yılın aynı çeyreğindeki', adda = 'geçen yılın aynı çeyreğinde'
   switch (o) {
     case 'zarardan-kara': return `${etiket}te net kâr, ${ad} zarardan kâra döndü.`
     case 'kardan-zarara': return `${etiket}te net kâr, ${ad} kârdan zarara döndü.`
@@ -78,18 +87,49 @@ export function karOlguKisa(o: KarOlgusu): string {
   return { 'zarardan-kara': 'zarardan kâra', 'kardan-zarara': 'kârdan zarara', 'iki-donem-zarar': 'iki dönemde zarar', 'zarar-sifirlandi': 'zarardan sıfıra', 'sifirdan-zarara': 'sıfırdan zarara' }[o]
 }
 
-export function netKarDegisimleri(seri: readonly CeyrekKar[] | null | undefined): NetKarDegisimleri | null {
+/** Sunucu: tek çeyrek serisi → son çeyrek özeti; seri boşsa null. */
+export function ceyrekKarOzeti(seri: readonly CeyrekKar[] | null | undefined): CeyrekKarOzeti | null {
   const gecerli = (seri ?? []).filter((q) => coz(q.label) !== null)
   const son = gecerli[gecerli.length - 1]
   if (!son) return null
   const k = coz(son.label)!
-  const bul = (yil: number, c: number) => gecerli.find((q) => q.label === `${yil}Q${c}`)
-  const gecenYil = bul(k.yil - 1, k.c)
-  const onceki = k.c === 1 ? bul(k.yil - 1, 4) : bul(k.yil, k.c - 1)
+  const taban = gecerli.find((q) => q.label === `${k.yil - 1}Q${k.c}`)
+  const d = taban ? karDegisimi(son.netIncome, taban.netIncome, taban.label) : null
   return {
-    etiket: ceyrekEtiketi(son.label),
-    netKar: sonlu(son.netIncome) ? son.netIncome : null,
-    yillik: gecenYil ? karDegisimi(son.netIncome, gecenYil.netIncome, ceyrekEtiketi(gecenYil.label)) : null,
-    ceyreklik: onceki ? karDegisimi(son.netIncome, onceki.netIncome, ceyrekEtiketi(onceki.label)) : null,
+    label: son.label,
+    netIncome: sonlu(son.netIncome) ? son.netIncome : null,
+    yoyBaseLabel: taban?.label ?? null,
+    yoyRatio: d?.oran ?? null,
+    yoyFact: d?.olgu ?? null,
   }
+}
+
+const OLGULAR: readonly KarOlgusu[] = ['zarardan-kara', 'kardan-zarara', 'iki-donem-zarar', 'zarar-sifirlandi', 'sifirdan-zarara']
+
+function ozetMi(x: unknown): x is CeyrekKarOzeti {
+  if (!x || typeof x !== 'object') return false
+  const o = x as Record<string, unknown>
+  const sayiYaNull = (v: unknown) => v === null || sonlu(v)
+  return typeof o.label === 'string' && coz(o.label) !== null && sayiYaNull(o.netIncome) && sayiYaNull(o.yoyRatio)
+    && (o.yoyBaseLabel === null || (typeof o.yoyBaseLabel === 'string' && coz(o.yoyBaseLabel) !== null))
+    && (o.yoyFact === null || OLGULAR.includes(o.yoyFact as KarOlgusu))
+}
+
+function seriMi(x: unknown): x is CeyrekKar[] {
+  return Array.isArray(x) && x.every((q) => q && typeof q.label === 'string' && (q.netIncome === null || sonlu(q.netIncome)))
+}
+
+/** İstemci: yanıttaki `quarterNetIncome` (yeni) ya da `quarterlyNetIncome` (eski önbellek kaydı) → ekran değeri. */
+export function ceyrekKarOzetiOku(yeni: unknown, eski?: unknown): NetKarDegisimleri | null {
+  if (ozetMi(yeni)) {
+    const yillik = yeni.yoyBaseLabel
+      ? { oran: yeni.yoyRatio, olgu: yeni.yoyFact, tabanEtiket: ceyrekEtiketi(yeni.yoyBaseLabel) }
+      : null
+    return { etiket: ceyrekEtiketi(yeni.label), netKar: yeni.netIncome, yillik }
+  }
+  return yeni === undefined && seriMi(eski) ? netKarDegisimleri(eski) : null
+}
+
+export function netKarDegisimleri(seri: readonly CeyrekKar[] | null | undefined): NetKarDegisimleri | null {
+  return ceyrekKarOzetiOku(ceyrekKarOzeti(seri))
 }

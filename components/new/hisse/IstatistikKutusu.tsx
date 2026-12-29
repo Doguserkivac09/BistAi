@@ -1,6 +1,6 @@
 /**
  * K2 istatistik kutusu (referans 2. telefon "D"): üç sütun, ince ayraç — Hacim · İşlem Adedi · Piyasa Değeri.
- * Hacim = son günün lot × kapanış (yaklaşık, "≈"); altında 5 günlük ortalamaya göre katı (renksiz: fiyat
+ * Hacim = son günün lot × kapanış (yaklaşık, "≈"); altında 5 günlük ortalamaya göre katı, kısa "5 g. ort. ×1,8" (renksiz: fiyat
  * değişimi değil), seans sürerken "seans içi". İşlem adedi verisi kaynakta yok → "veri yok" (İ3). Piyasa
  * değeri Yahoo (ayrı zamanlı, önbellekli) — altına günlük fiyat değişimi YAZILMAZ (DÜZELT 1, D39).
  */
@@ -34,7 +34,7 @@ export function IstatistikKutusu({
   seansSuruyor: boolean;
 }) {
   const hacimAlt = hacimKati5 != null
-    ? <span className="text-k2-t2">5 günlük ort.nın<br />{sayiMetni(hacimKati5, 1)} katı</span>
+    ? <span className="whitespace-nowrap text-k2-t2" title={`5 günlük ortalamanın ${sayiMetni(hacimKati5, 1)} katı`}>5 g. ort. ×{sayiMetni(hacimKati5, 1)}</span>
     : seansSuruyor && tlHacim != null ? <span className="text-k2-t2">seans içi</span> : null;
   return (
     <div className="flex items-stretch rounded-[13px] border border-k2-kenar bg-k2-kart py-[9px]">

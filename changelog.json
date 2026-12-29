@@ -12,11 +12,11 @@
         },
         {
           "category": "iyilestirme",
-          "text": "Sayfa beş sekmeye ayrıldı: Genel, Finansal (net kâr, satışlar, nakit akışı; net kârın yıllık ve çeyreklik değişimi İş Yatırım'ın tek çeyrek tablosundan, çeyrek adıyla ve nominal olarak; bulunamayan kalem \"veri yok\" yazar), Takas (lisanslı veri olmadığı için şimdilik gösterilemiyor), Teknik (son 3 ayda fiyatın sık döndüğü geçmiş seviyeler ve EMA 20, RSI, MACD'nin ham değerleri) ve Haberler (hisse haberleri; KAP açıklamaları alınamadığında bu yazıyor). Sektör ortancası yalnız en az 5 emsal şirket varken ve şirket sayısıyla gösteriliyor."
+          "text": "Sayfa beş sekmeye ayrıldı: Genel, Finansal (net kâr, satışlar, nakit akışı; son çeyrek net kârın geçen yılın aynı çeyreğine göre değişimi İş Yatırım'ın kümülatif tablolarından türetilerek, çeyrek adıyla ve nominal olarak; yıllık değişimlerin yanında son açıklanan yıllık TÜFE kaynağı ve tarihiyle yazıyor, alınamadığında bunu söylüyor; bulunamayan kalem \"veri yok\" yazar), Takas (lisanslı veri olmadığı için şimdilik gösterilemiyor), Teknik (son 3 ayda fiyatın sık döndüğü geçmiş seviyeler ve EMA 20, RSI, MACD'nin ham değerleri) ve Haberler (hisse haberleri; KAP açıklamaları alınamadığında bu yazıyor). Sektör ortancası yalnız en az 5 emsal şirket varken ve şirket sayısıyla gösteriliyor."
         },
         {
           "category": "iyilestirme",
-          "text": "\"BISTAI Hisse Özeti\" kartı verileri birkaç cümlede bir araya getiriyor: son çeyrek net kârın geçen yılın aynı çeyreğine göre değişimi, son günün hacmi ile 5 günlük ortalama, fiyata en yakın geçmiş seviye, 52 haftalık aralıktaki yer ve F/K'nın sektör ortancasıyla kıyası. Özet kurallarla yazılıyor, al/sat önerisi değil; veri alınamadığında bunu söylüyor."
+          "text": "\"BISTAI Hisse Özeti\" kartı verileri birkaç cümlede bir araya getiriyor: son çeyrek net kârın geçen yılın aynı çeyreğine göre nominal değişimi (yanında yıllık TÜFE), son günün hacmi ile 5 günlük ortalama, fiyata en yakın geçmiş seviye, 52 haftalık aralıktaki yer ve F/K'nın sektör ortancasıyla kıyası. Özet kurallarla yazılıyor, al/sat önerisi değil; veri alınamadığında bunu söylüyor."
         },
         {
           "category": "duzeltme",

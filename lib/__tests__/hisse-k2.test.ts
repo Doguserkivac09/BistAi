@@ -253,12 +253,12 @@ describe('teknik — ham göstergeler ve geçmiş seviyeler', () => {
 })
 
 describe('finansal kartlar', () => {
-  it('veri yokken her kalem "veri yok"; çeyreklik değişim kaynağı yok', () => {
+  it('veri yokken her kalem "veri yok"; çeyreklik değişim satırı yok (borsa müdürü son tur 2)', () => {
     const k = finansalKartlar({ kar: { durum: 'tamam' }, fund: null, banka: false })
     const satirlar = k.flatMap((x) => x.satirlar)
-    assert.ok(satirlar.length >= 7)
+    assert.ok(satirlar.length >= 6)
     for (const s of satirlar) assert.equal(s.deger, VERI_YOK, s.etiket)
-    assert.ok(satirlar.some((s) => /önceki çeyreğe göre/.test(s.etiket)))
+    assert.ok(!satirlar.some((s) => /önceki çeyreğe göre/.test(s.etiket)))
   })
   it('okuma hatası ≠ boş: İş Yatırım kalemleri "şu an alınamadı"', () => {
     const k = finansalKartlar({ kar: { durum: 'hata' }, fund: null, banka: false })
