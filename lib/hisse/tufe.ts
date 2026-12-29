@@ -53,7 +53,7 @@ export function tufeOku(x: unknown): TufeOlgusu | null {
   return { yoy: t.yoy, source: t.source, asOf: t.asOf, period: t.period }
 }
 
-/** "son açıklanan yıllık TÜFE %31,1 — TradingEconomics, 29 Ara 2026'da okundu" (kaynak ayı vermiyor; tarih okunma günüdür) / "yıllık TÜFE %31,1 — Kas 2026, TCMB EVDS". */
+/** "son açıklanan yıllık TÜFE %31,1 — TradingEconomics, okunma: 29 Ara 2026" (kaynak ayı vermiyor; tarih okunma günüdür; ek yok → ünlü uyumu sorunu yok) / "yıllık TÜFE %31,1 — Kas 2026, TCMB EVDS". */
 export function tufeEki(t: TufeOlgusu | null): string {
   if (!t) return TUFE_ALINAMADI
   const deger = `yıllık TÜFE %${sayiMetni(t.yoy, 1)}`
@@ -61,5 +61,5 @@ export function tufeEki(t: TufeOlgusu | null): string {
     const ay = gunAy(`${t.period}-01`).replace(/^1 /, '')
     return `${deger} — ${ay} ${t.period.slice(0, 4)}, ${t.source}`
   }
-  return `son açıklanan ${deger} — ${t.source}, ${gunAy(t.asOf)} ${t.asOf.slice(0, 4)}'da okundu`
+  return `son açıklanan ${deger} — ${t.source}, okunma: ${gunAy(t.asOf)} ${t.asOf.slice(0, 4)}`
 }

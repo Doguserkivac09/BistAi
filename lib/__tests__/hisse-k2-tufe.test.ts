@@ -49,7 +49,7 @@ describe('1 — TÜFE olgusu', () => {
     assert.equal(tufeOku(undefined), null)
   })
   it('metin: dönem biliniyorsa ay, bilinmiyorsa "son açıklanan" + okunma tarihi; yoksa "alınamadı"', () => {
-    assert.equal(tufeEki(TE), "son açıklanan yıllık TÜFE %31,1 — TradingEconomics, 29 Ara 2026'da okundu")
+    assert.equal(tufeEki(TE), "son açıklanan yıllık TÜFE %31,1 — TradingEconomics, okunma: 29 Ara 2026")
     assert.equal(tufeEki(EVDS), 'yıllık TÜFE %31,1 — Kas 2026, TCMB EVDS')
     assert.equal(tufeEki(null), TUFE_ALINAMADI)
     assert.equal(TUFE_ALINAMADI, 'TÜFE şu an alınamadı')
@@ -57,7 +57,7 @@ describe('1 — TÜFE olgusu', () => {
   it('özet kâr cümlesi: yüzdenin yanında TÜFE; okunamazsa cümle düşmez, "alınamadı" yazar', () => {
     const y = { oran: 0.38, olgu: null, tabanEtiket: '2025/3. çeyrek' }
     assert.equal(hisseOzeti({ kar: { etiket: '2026/3. çeyrek', yillik: y, tufe: TE } })[0],
-      "2026/3. çeyrekte net kâr, geçen yılın aynı çeyreğine göre %38 arttı (nominal; son açıklanan yıllık TÜFE %31,1 — TradingEconomics, 29 Ara 2026'da okundu).")
+      "2026/3. çeyrekte net kâr, geçen yılın aynı çeyreğine göre %38 arttı (nominal; son açıklanan yıllık TÜFE %31,1 — TradingEconomics, okunma: 29 Ara 2026).")
     assert.equal(hisseOzeti({ kar: { etiket: '2026/3. çeyrek', yillik: y, tufe: null } })[0],
       '2026/3. çeyrekte net kâr, geçen yılın aynı çeyreğine göre %38 arttı (nominal; TÜFE şu an alınamadı).')
   })
@@ -65,7 +65,7 @@ describe('1 — TÜFE olgusu', () => {
     const ceyrekKar = netKarDegisimleri([{ label: '2025Q3', netIncome: 100 }, { label: '2026Q3', netIncome: 138 }])
     const k = finansalKartlar({ kar: { durum: 'tamam', ceyrekKar, hasilatYoY: 0.21, tufe: TE }, fund: null, banka: false })
     const yillik = k.find((x) => x.baslik === 'Net kâr')!.satirlar.find((s) => /^Yıllık değişim/.test(s.etiket))!
-    assert.match(yillik.dipnot!, /son açıklanan yıllık TÜFE %31,1 — TradingEconomics, 29 Ara 2026'da okundu$/)
+    assert.match(yillik.dipnot!, /son açıklanan yıllık TÜFE %31,1 — TradingEconomics, okunma: 29 Ara 2026$/)
     const has = k.find((x) => x.baslik === 'Satışlar')!.satirlar.find((s) => /yıllık değişim/.test(s.etiket))!
     assert.match(has.dipnot!, /nominal · son açıklanan yıllık TÜFE/)
     const yok = finansalKartlar({ kar: { durum: 'tamam', ceyrekKar, hasilatYoY: 0.21, tufe: null }, fund: null, banka: false })
