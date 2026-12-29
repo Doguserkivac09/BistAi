@@ -9,7 +9,7 @@ import { test, expect } from '@playwright/test';
  *  ✓ Fırsatlar sayfasından hisse detayına geçiş
  *  ✓ Hisse detay sayfası kritik bölümleri yüklenir
  *  ✓ Watchlist butonu çalışır
- *  ✓ Tab navigation çalışır (Teknik → AI → Temel)
+ *  ✓ Tab navigation çalışır (Genel → Finansal → Takas → Teknik → Haberler)
  *  ✓ Geri butonu referrer-aware çalışır
  */
 test.describe('Hisse İnceleme Akışı', () => {
@@ -97,27 +97,24 @@ test.describe('Hisse İnceleme Akışı', () => {
   });
 
   test('hisse detay tab navigasyonu çalışır', async ({ page }) => {
+    // K2 (docs/specs/2026-12-29-k2-hisse-detay.md): sekmeler Genel · Finansal · Takas · Teknik · Haberler.
     await page.goto('/hisse/GARAN');
     await page.waitForLoadState('networkidle', { timeout: 20_000 });
 
-    // Teknik tab aktif (default)
-    const teknikTab = page.getByRole('button', { name: /teknik/i });
-    await expect(teknikTab).toBeVisible({ timeout: 15_000 });
+    const sekme = (ad: string) =>
+      page.getByRole('navigation', { name: 'Hisse bölümleri' }).getByRole('button', { name: ad, exact: true });
 
-    // AI Analiz tab'ına geç
-    await page.getByRole('button', { name: /ai|yapay/i }).click();
-    await expect(page).toHaveURL(/tab=analiz/, { timeout: 5_000 }).catch(() => {
-      // URL persist yavaş olabilir, UI değişimi yeterli kanıt
-    });
+    // Genel aktif (varsayılan)
+    await expect(sekme('Genel')).toHaveAttribute('aria-pressed', 'true', { timeout: 15_000 });
 
-    // Temel Veriler tab'ına geç
-    await page.getByRole('button', { name: /temel/i }).click();
+    for (const ad of ['Finansal', 'Takas', 'Teknik', 'Haberler']) {
+      await sekme(ad).click();
+      await expect(sekme(ad)).toHaveAttribute('aria-pressed', 'true');
+    }
 
-    // Haberler tab'ına geç
-    await page.getByRole('button', { name: /haber/i }).click();
-
-    // Tekrar Teknik'e dön
-    await teknikTab.click();
+    // Tekrar Genel'e dön
+    await sekme('Genel').click();
+    await expect(sekme('Genel')).toHaveAttribute('aria-pressed', 'true');
   });
 
   test('watchlist butonu çalışır', async ({ page }) => {

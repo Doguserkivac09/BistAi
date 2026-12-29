@@ -43,3 +43,32 @@ yükseliş + grafik), kırmızı düşüş, analiz kartı mor #3A2C8F→#1E1F5C.
   (dürüstlük envanteri Hisse Detay satırları). Mevcut "AI Sinyal" kartı kalkar, yerini E alır.
 - Renk yalnız gerçekleşmiş fiyat değişiminde (K1 kararı 1); yeşil grafik = gerçekleşmiş seri.
 - Gecikme/tarih etiketi (D35), hata ≠ boş (M4).
+
+## Uygulama notları (2026-12-29, bistai-gelistirici)
+
+**Durum:** 🔵 KISMİ — kod + birim/ilke testleri + K1_GORSEL referansları hazır; denetçi ve müdür onayı bekliyor.
+
+- **Dosyalar:** `components/new/HisseDetayScreen.tsx` yalnız düzenleyici (statik testlerin baktığı başlık/eylem/temel
+  veri/haberler blokları orada kaldı); bölümler `components/new/hisse/*`, saf hesap `lib/hisse/*` (bicim, ozet, aralik,
+  grafik, gunluk, teknik, finansal); K2 dosya listesi ve yasak kalıplar `lib/k2.ts`.
+- **Jetonlar:** `.k2 {}` bloğu (`app/globals.css`), `k2-*` Tailwind renkleri. `:root`/`.dark` değişmedi (K1 jeton
+  tabanı korunur). Ekran kökü `k2 dark` sınıfıyla açık temada da referanstaki gibi koyu; gömülü eski bileşenler koyu
+  jetonla çizilir. AppShell `/hisse/[sembol]`'de mobil üst çubuğu gizler, zemini ve alt menüyü K2'ye çevirir.
+- **Özet:** kural tabanlı, en çok 5 cümle (kâr yıllık değişim → hacim katı + aynı gün fiyat → en yakın geçmiş seviye →
+  52 hafta aralığındaki yer → F/K vs sektör ortancası). Yasak ifade listesi `OZET_YASAK` + test. Veri yoksa
+  "Özet için yeterli veri bulunamadı."
+- **Veri:** fiyat/değişim son günlük mumdan (D8); hacim TL karşılığı `lot × kapanış` ("≈", yaklaşık); işlem adedi
+  kaynağı yok → "veri yok"; çeyreklik (önceki çeyreğe göre) kâr değişimi sunulmuyor → "veri yok". Bankada hasılat ve
+  nakit dönüşümü "bankada uygulanmaz". Hata ve boş ayrı metinle (M4).
+- **Kaldırılan çağrılar (bu ekrandan):** `signal-stats`, `investment-score`, istemcide `computeStockScore` /
+  `detectAllSignals`. Uçlar duruyor.
+- **Referanstan bilinçli sapmalar:** logo harfli daire (karar 4); kart başlığı "BISTAI Hisse Özeti" + dipnot
+  "kural tabanlı özet · al/sat önerisi değil"; fiyat altında kaynak/gün etiketi (D35); 6 zaman aralığı (1A eklendi);
+  hacim katı satırı renksiz (renk yalnız fiyat değişiminde); İşlem Adedi "veri yok"; Alarm/Aracı kurum/Portföy
+  düğmeleri içeriğin altında; "Gelişmiş AI raporu" satırı korundu; sektör emsalleri Finansal sekmesinde.
+- **Alt menü:** etiketler global (Ana Sayfa→/bugun, Piyasalar→/makro, Keşfet→/tarama, Portföy→/portfolyo, Daha Fazla);
+  AI Asistan Daha penceresine taşındı. `alt-menu.test.ts`, `k1-kabuk.test.ts` ve 390 px K1 referanslarının yalnız alt
+  menü şeridi bilinçli güncellendi.
+- **Ölü kod:** `components/new/KarKalitesi.tsx`, `components/new/BankaPaneli.tsx` UI'da artık
+  kullanılmıyor; yardımcıları testlerde kullanılıyor — mimari envanterde kaldırma adayı.
+- **Boyut:** `/hisse/[sembol]` 70,7 kB / First Load 247 kB → 72,1 kB / 252 kB (CI sahte env derlemesi).

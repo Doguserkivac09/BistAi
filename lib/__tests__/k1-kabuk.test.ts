@@ -1,7 +1,9 @@
 /**
  * K1 kabuğu — Faz 1b (docs/specs/2026-12-27-tasarim-k1.md "AltMenu", "Daha penceresi",
  * "Masaüstü", kabul 2, 5, 10).
- *  - AltMenu: 5 sekme, etkin sekme `altMenuEtkin`'den; "Daha" pencere açar.
+ *  - AltMenu: 5 sekme, etkin sekme `altMenuEtkin`'den; "Daha Fazla" pencere açar. Etiketler K2'de referanstaki
+ *    gibi (docs/specs/2026-12-29-k2-hisse-detay.md "G"): Ana Sayfa · Piyasalar · Keşfet · Portföy · Daha Fazla;
+ *    AI Asistan Daha Fazla penceresinde, hisse tarama Keşfet sekmesinde. Hisse rotasında ikonlu K2 görünüm.
  *  - DahaPenceresi: kutusuz gruplu liste; bakım bayraklarına uyar; portal kullanmaz
  *    (K1 font değişkenleri `app/(uygulama)/layout.tsx` sarmalayıcısında kalsın).
  *  - Kenar çubuğu: korunur (e2e `aside nav`), etkin öğe işaretli; AI Portföyleri gizli.
@@ -34,27 +36,27 @@ function gecerliBaglantilar(html: string): string[] {
 }
 
 describe('AltMenu (kabul 5)', () => {
-  it('beş sekme sırayla: Bugün, Piyasa, Portföy, Asistan, Daha', () => {
+  it('beş sekme sırayla: Ana Sayfa, Piyasalar, Keşfet, Portföy, Daha Fazla', () => {
     const t = metin(alt('/bugun'))
-    assert.equal(t, 'Bugün Piyasa Portföy Asistan Daha')
+    assert.equal(t, 'Ana Sayfa Piyasalar Keşfet Portföy Daha Fazla')
   })
-  it('bağlantı adresleri lib/alt-menu.ts ile aynı; Daha bir düğme (pencere açar)', () => {
+  it('bağlantı adresleri lib/alt-menu.ts ile aynı; Daha Fazla bir düğme (pencere açar)', () => {
     const html = alt('/bugun')
-    for (const h of ['/bugun', '/makro', '/portfolyo', '/sohbet']) assert.ok(html.includes(`href="${h}"`), h)
+    for (const h of ['/bugun', '/makro', '/tarama', '/portfolyo']) assert.ok(html.includes(`href="${h}"`), h)
     assert.match(html, /<button[^>]*aria-haspopup="dialog"[^>]*>[\s\S]*?Daha/)
     assert.match(html, /aria-label="Ana gezinme"/)
   })
-  it('/hisse/THYAO → Piyasa etkin (yalnız o)', () => {
-    assert.deepEqual(gecerliBaglantilar(alt('/hisse/THYAO')), ['Piyasa'])
+  it('/hisse/THYAO → Piyasalar etkin (yalnız o)', () => {
+    assert.deepEqual(gecerliBaglantilar(alt('/hisse/THYAO')), ['Piyasalar'])
   })
-  it('/sektorler/banka → Piyasa, /makro → Piyasa, /bugun → Bugün, /sohbet → Asistan', () => {
-    assert.deepEqual(gecerliBaglantilar(alt('/sektorler/banka')), ['Piyasa'])
-    assert.deepEqual(gecerliBaglantilar(alt('/makro')), ['Piyasa'])
-    assert.deepEqual(gecerliBaglantilar(alt('/bugun')), ['Bugün'])
-    assert.deepEqual(gecerliBaglantilar(alt('/sohbet')), ['Asistan'])
+  it('/sektorler/banka → Piyasalar, /makro → Piyasalar, /bugun → Ana Sayfa, /tarama → Keşfet', () => {
+    assert.deepEqual(gecerliBaglantilar(alt('/sektorler/banka')), ['Piyasalar'])
+    assert.deepEqual(gecerliBaglantilar(alt('/makro')), ['Piyasalar'])
+    assert.deepEqual(gecerliBaglantilar(alt('/bugun')), ['Ana Sayfa'])
+    assert.deepEqual(gecerliBaglantilar(alt('/tarama')), ['Keşfet'])
   })
-  it('/fonlar/IPB ve /profil → Daha etkin, hiçbir bağlantı geçerli değil', () => {
-    for (const y of ['/fonlar/IPB', '/profil']) {
+  it('/fonlar/IPB, /profil ve /sohbet → Daha Fazla etkin, hiçbir bağlantı geçerli değil', () => {
+    for (const y of ['/fonlar/IPB', '/profil', '/sohbet']) {
       const html = alt(y)
       assert.deepEqual(gecerliBaglantilar(html), [], y)
       assert.match(html, /<button[^>]*data-etkin="true"/, y)
@@ -88,12 +90,12 @@ describe('DahaPenceresi (kabul 5, spec "Daha penceresi")', () => {
     const basliklar = [...html.matchAll(/<h3[^>]*>([^<]+)<\/h3>/g)].map((m) => m[1])
     assert.deepEqual(basliklar, ['Analiz', 'Kişisel', 'Bakımda'])
   })
-  it('satırlar ve adresler: Fonlar, Hisse tarama, Bilanço kalitesi · Alarmlar, Profil, Yardım · Fırsatlar, VIOP', () => {
+  it('satırlar ve adresler: AI Asistan, Fonlar, Bilanço kalitesi · Alarmlar, Profil, Yardım · Fırsatlar, VIOP', () => {
     const html = ac()
     const satirlar = [...html.matchAll(/<a [^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => [m[1].replace(/&amp;/g, '&'), metin(m[2])])
     assert.deepEqual(satirlar, [
+      ['/sohbet', 'AI Asistan'],
       ['/fonlar', 'Fonlar'],
-      ['/tarama', 'Hisse tarama'],
       ['/bilanco-tarama', 'Bilanço kalitesi'],
       ['/portfolyo?tab=alarmlar', 'Alarmlar'],
       ['/profil', 'Profil'],

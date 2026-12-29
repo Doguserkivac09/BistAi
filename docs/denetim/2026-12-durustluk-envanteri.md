@@ -33,12 +33,12 @@
 
 | Yüzey | İhlal (dosya:satır) | Hüküm kaynağı | Önerilen gözlem alternatifi | Öncelik |
 |---|---|---|---|---|
-| Hisse Detay Genel — aiCard | İ1 `HisseDetayScreen.tsx:489-494,580-589` · İ4 `:586-593` · İ6 `:575` | decision-engine + `computePriceTargets` + `lib/claude` | Gözlem kartı spec'i (DÜZELT aşamasında) | yüksek |
-| Hisse Detay — bestSignalCard | İ1/D29 `:422-439,641-650` + hesap hatası (bulgu 4) | `signal_performance` → edge-engine | Kaldır (spec); ileride fark + GA, n<30 "kayıt birikiyor" | yüksek |
-| Hisse Detay Teknik | İ1 `:733-741` "ÇOK GÜÇLÜ ★" | `lib/stock-score.ts:271-286` (kayıt yok) | Ham gösterge: "EMA20 üstünde · RSI 64" | yüksek |
-| Hisse Detay Zaman dilimleri | İ1 `:842-846` Pozitif/Zayıf | `api/mtf-analiz:70-72` | "Günlük: 3 yükseliş, 1 düşüş sinyali" | yüksek |
-| Hisse Detay Temel | İ1 `:876` "GÜÇLÜ AL" · İ6 `:881` etiketsiz AI özeti · İ2/İ7 `:879-905` yeşil "ucuz", tarih yok | `investment-score`, `peer-valuation` | Etiket kaldır; "F/K 6,1 · sektör medyanı 9,4 · n=17"; "✦ AI" etiketi | yüksek |
-| Hisse Detay Genel — işlem baskısı | İ3 `:404-411,541-553` mum renginden "%X alıcı", veri yokken %50/%50 | client | "yaklaşık · mum rengine göre" ya da kaldır | orta |
+| Hisse Detay Genel — aiCard | İ1 `HisseDetayScreen.tsx:489-494,580-589` · İ4 `:586-593` · İ6 `:575` | decision-engine + `computePriceTargets` + `lib/claude` | Gözlem kartı spec'i (DÜZELT aşamasında) | yüksek · ✅ K2 (2026-12-29): kart kaldırıldı; yerine kural tabanlı "BISTAI Hisse Özeti" (`lib/hisse/ozet.ts`, yasak kelime testi) |
+| Hisse Detay — bestSignalCard | İ1/D29 `:422-439,641-650` + hesap hatası (bulgu 4) | `signal_performance` → edge-engine | Kaldır (spec); ileride fark + GA, n<30 "kayıt birikiyor" | yüksek · ✅ K2 (2026-12-29): rozet ve `signal-stats` çağrısı ekrandan kalktı (uç ve edge-engine hatası duruyor — ayrı iş) |
+| Hisse Detay Teknik | İ1 `:733-741` "ÇOK GÜÇLÜ ★" | `lib/stock-score.ts:271-286` (kayıt yok) | Ham gösterge: "EMA20 üstünde · RSI 64" | yüksek · ✅ K2 (2026-12-29): ham EMA20/RSI14/MACD değerleri, hüküm yok (`lib/hisse/teknik.ts`) |
+| Hisse Detay Zaman dilimleri | İ1 `:842-846` Pozitif/Zayıf | `api/mtf-analiz:70-72` | "Günlük: 3 yükseliş, 1 düşüş sinyali" | yüksek · ✅ K2 (2026-12-29): "N yükseliş · M düşüş" sayısı + "başarısı ölçülmedi" notu |
+| Hisse Detay Temel | İ1 `:876` "GÜÇLÜ AL" · İ6 `:881` etiketsiz AI özeti · İ2/İ7 `:879-905` yeşil "ucuz", tarih yok | `investment-score`, `peer-valuation` | Etiket kaldır; "F/K 6,1 · sektör medyanı 9,4 · n=17"; "✦ AI" etiketi | yüksek · ✅ K2 (2026-12-29): "GÜÇLÜ AL", AI özeti ve yeşil "ucuz" kalktı; F/K · PD/DD sektör ortancasıyla nötr renkte; `investment-score` çağrısı ekrandan kalktı |
+| Hisse Detay Genel — işlem baskısı | İ3 `:404-411,541-553` mum renginden "%X alıcı", veri yokken %50/%50 | client | "yaklaşık · mum rengine göre" ya da kaldır | orta · ✅ K2 (2026-12-29): "%X alıcı" kaldırıldı |
 | Hisse Detay — Gelişmiş AI | İ6 `lib/hisse-ai-analiz.ts:66-70,84,99` karar/hedef/giriş/stop LLM'e besleniyor; "kompozit karar" (:1083) | decision-engine → LLM | Talimattan karar/hedef girdisi çıkar | orta |
 | `/bugun` | İ6 `BugunScreen.tsx:574` · D29/İ2 `:565-569`. Gövde v3 temiz | `weekly_picks`, portföy tabloları | "✦" kaldır; n · başlangıç · endekse fark [GA] | orta |
 | `/portfolyo` Özet | İ6 `PortfoyumScreen.tsx:170-175,317` · İ7 `:174` "çeşitlendirme iyi" | şablon | "Özet"; "N sektör, en büyük pay %X" | orta |

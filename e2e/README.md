@@ -12,7 +12,7 @@ Playwright ile yazılmış kritik akış testleri.
 | `03-alarm.spec.ts` | Fiyat alarmı + bildirim tercihleri |
 | `04-sayfa-sagligi.spec.ts` | Smoke test (tüm sayfalar) + API sağlık |
 | `05-sayfa-gecisi.spec.ts` | Kalıcı kabuk + Edge çizgisi + azaltılmış hareket (oturumsuz, `acik-sayfalar` projesi) |
-| `k1-gorsel.spec.ts` | K1 görsel kıyas: giriş (hata durumu dahil), kayıt, karşılama, kabuk (yardım; referans Faz 1b'de yenilendi), Piyasa (Faz 1c), Bugün (Faz 2: dolu/boş/hata); 390 + 1440×900, açık + koyu; eşik 0 (`k1-gorsel` projesi) |
+| `k1-gorsel.spec.ts` | K1 görsel kıyas: giriş (hata durumu dahil), kayıt, karşılama, kabuk (yardım; referans Faz 1b'de yenilendi), Piyasa (Faz 1c), Bugün (Faz 2: dolu/boş/hata), Hisse Detay (K2: genel/finansal/teknik/hata); 390 + 1440×900, açık + koyu; eşik 0 (`k1-gorsel` projesi) |
 
 ## Çalıştırma
 
@@ -73,6 +73,13 @@ referansları değişmedi (eşik 0).
 boş (portföy/takip/tarama/haber boş) ve bütün Bugün uçları 500 dönerken. `/bugun` oturumlu: sahte Auth çerezi
 (`sahteOturumCerezi`) + uç yanıtları `e2e/yardimci/bugun-ornek.ts`'teki **örnek** değerler (`page.route`), saat 22 Ara
 2026 19:00 TSİ. Giriş/kayıt/karşılama, yardım ve piyasa referansları değişmedi (eşik 0; aynı Chromium 1243).
+
+**K2 (Hisse Detay, `docs/specs/2026-12-29-k2-hisse-detay.md`):** `hisse-*` referansları bu PR'da üretildi: Genel,
+Finansal, Teknik (dolu) ve bütün uçlar 500 (`hisse-hata`); 390 + 1440, açık + koyu (ekran referans gereği her iki
+temada koyu; 1440'ta kenar çubuğu temaya uyar). `/hisse/THYAO` oturumlu: sahte Auth çerezi + `e2e/yardimci/hisse-ornek.ts`'teki
+**örnek** değerler, saat 29 Ara 2026 19:00 TSİ. Alt menü etiketleri değiştiği için (Ana Sayfa · Piyasalar · Keşfet ·
+Portföy · Daha Fazla) 390 px `yardim-*`, `piyasa-*`, `bugun-*` referanslarının **yalnız alt menü şeridi** (y 814–828)
+bilinçli olarak yenilendi; fark kutusu her dosyada bu şeritle sınırlı doğrulandı. Giriş/kayıt/karşılama ve 1440 referansları değişmedi.
 
 ## CI/CD
 
