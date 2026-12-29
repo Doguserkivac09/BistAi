@@ -56,6 +56,12 @@ function ceyreklerMi(x: unknown): x is CeyrekKar[] {
 }
 
 /** `/api/earnings-quality` yanıtı → KarVerisi. `!r.ok` → hata; 400 evren_disi → evren_disi; `reason:'error'` → hata. */
+/** Ekranda yazılacak hasılat yıllık değişimi: |değişim| > %500 → yüzde anlamsız, yazılmaz (D7). Sınır
+ *  yalnız gösterimde; motor ham değeri bayrak/skor için korur. */
+export function hasilatYoYGosterim(v: number | null | undefined): number | null {
+  return typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= 5 ? v : null
+}
+
 export async function karVerisiOku(r: Response): Promise<KarVerisi> {
   const d = await panelYanitiOku<EqYaniti>(r, (x): x is EqYaniti => !!x && typeof x === 'object' && 'applicable' in x)
   if (d.tur === 'evren_disi') return { durum: 'evren_disi' }
@@ -68,7 +74,7 @@ export async function karVerisiOku(r: Response): Promise<KarVerisi> {
     donem: v.periodBasis,
     sonCeyrek: v.lastQuarter ?? null,
     hasilat: v.bridge?.find((b) => b.key === 'revenue')?.amount ?? null,
-    hasilatYoY: v.revenueYoY ?? null,
+    hasilatYoY: hasilatYoYGosterim(v.revenueYoY),
     fcfDonusum: v.fcfConversion ?? null,
     ceyrekler: ceyreklerMi(v.quarterlyNetIncome) ? v.quarterlyNetIncome : undefined,
   }

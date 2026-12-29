@@ -18,6 +18,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { hisseOzeti } from '../hisse/ozet'
 import { karDegisimi, karOlguCumlesi, type KarOlgusu } from '../hisse/ceyrek-kar'
 import { computeEarningsQuality } from '../earnings-quality-engine'
+import { hasilatYoYGosterim } from '../hisse/finansal'
 import type { IsyQuarter } from '../isyatirim-financials'
 import { HaberlerGorunum, KAP_NOTU } from '../../components/new/hisse/HaberlerSekmesi'
 
@@ -71,9 +72,17 @@ describe('4 — hasılat yıllık değişimi aynı çeyrekten (D40)', () => {
     const qs = [q(2024, 3, 90), q(2024, 4, 999), q(2025, 1, 95), q(2025, 3, 100), q(2025, 4, 100), q(2026, 1, 100), q(2026, 2, 100), q(2026, 3, 110)]
     assert.ok(Math.abs(computeEarningsQuality(qs).revenueYoY! - 0.1) < 1e-9)
   })
-  it('geçen yılın çeyreği yoksa null; taban ≤ 0 ya da |değişim| > %500 → null', () => {
+  it('geçen yılın çeyreği yoksa null; taban ≤ 0 → null', () => {
     assert.equal(computeEarningsQuality([q(2025, 4, 100), q(2026, 1, 100), q(2026, 2, 100), q(2026, 3, 110)]).revenueYoY, null)
-    assert.equal(computeEarningsQuality([q(2025, 3, 10), q(2025, 4, 100), q(2026, 1, 100), q(2026, 2, 100), q(2026, 3, 100)]).revenueYoY, null)
     assert.equal(computeEarningsQuality([q(2025, 3, -5), q(2025, 4, 100), q(2026, 1, 100), q(2026, 2, 100), q(2026, 3, 100)]).revenueYoY, null)
+  })
+  it('%500 sınırı yalnız gösterimde: motor ham değeri korur (bayrak/skor girdisi), ekran yazmaz', () => {
+    // 10 → 100: +%900. Motor bayraklar için ham değeri tutmalı; sınır motora kaçarsa alacak/stok uyarıları kaybolur.
+    const ham = computeEarningsQuality([q(2025, 3, 10), q(2025, 4, 100), q(2026, 1, 100), q(2026, 2, 100), q(2026, 3, 100)]).revenueYoY
+    assert.ok(ham != null && Math.abs(ham - 9) < 1e-9)
+    assert.equal(hasilatYoYGosterim(ham), null)
+    assert.equal(hasilatYoYGosterim(5), 5)
+    assert.equal(hasilatYoYGosterim(-0.2), -0.2)
+    assert.equal(hasilatYoYGosterim(null), null)
   })
 })

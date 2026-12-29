@@ -116,6 +116,9 @@
   yıllık değişim sessizce yanlış olur. Etiket/alan eşleşmesi yoksa değişim yazılmaz; taban ≤ 0 ya da |değişim| > %500
   ise yüzde yerine olgu cümlesi (her olgunun kendi kalıbı) ya da hiçbir şey. (K2 Hisse Detay Finansal,
   `lib/earnings-quality-engine.ts` `revenueYoY`, `lib/hisse/ceyrek-kar.ts`; 2026-12-29 veri denetimi)
+  Aynı eşleşme `ebitYoY`, alacak/stok değişimlerini ve dolayısıyla kâr kalitesi skorunu da etkiler. **Gösterim eşiği
+  hesap girdisine konmaz:** "|değişim| > %500 → yazılmaz" kuralı yalnız ekranda (`hasilatYoYGosterim`); motor ham değeri
+  bayrak/skor için korur, yoksa uç durumda uyarı sessizce kaybolur (D5/D6 "sessiz boş" türü).
 
 ## İstatistik
 

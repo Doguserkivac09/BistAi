@@ -150,9 +150,9 @@ export function computeEarningsQuality(
     const prev = prevYear;
     const pRev = n(prev.fields.revenue), pEbit = n(prev.fields.operatingProfit);
     const cRev = n(latest.fields.revenue);
-    // Taban ≤ 0 ya da |değişim| > %500 → yüzde anlamsız (K2 Hisse Detay "Hasılat yıllık değişim").
-    const ry = pRev != null && pRev > 0 && cRev != null ? (cRev - pRev) / pRev : null;
-    revenueYoY = ry != null && Math.abs(ry) <= 5 ? ry : null;
+    // Taban ≤ 0 → yüzde anlamsız. %500 gösterim sınırı BURADA DEĞİL: bu değer alacak/stok bayraklarını ve
+    // skoru besler; uç değerde uyarı sessizce kaybolmasın (gösterim: lib/hisse/finansal.ts hasilatYoYGosterim).
+    revenueYoY = pRev != null && pRev > 0 && cRev != null ? (cRev - pRev) / pRev : null;
     ebitYoY = pEbit && pEbit !== 0 ? ((n(latest.fields.operatingProfit) ?? 0) - pEbit) / Math.abs(pEbit) : null;
     operatingLeverage = revenueYoY != null && revenueYoY !== 0 && ebitYoY != null ? ebitYoY / revenueYoY : null;
   }
