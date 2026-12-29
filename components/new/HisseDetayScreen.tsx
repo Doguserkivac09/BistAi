@@ -11,7 +11,7 @@
  * yıldızları, zaman dilimi etiketleri, Temel "GÜÇLÜ AL", sektör "ucuz/pahalı" etiketi ve mum renginden
  * "alıcı %" baskısı kaldırıldı (dürüstlük envanteri Hisse Detay satırları). Yerine kural tabanlı özet.
  * Rakamlar yalnız gerçek veriden; fiyatın tarihi/gecikmesi `fiyatYasiSatiri` (D35); hata ≠ boş (M4).
- * Kök `k2 dark`: K2 token'ları + gömülü eski bileşenler (haberler, alarm, aracı kurum) koyu temada.
+ * Kök `k2 dark`: K2 token'ları + gömülü eski bileşenler (haber etkisi, alarm, aracı kurum) koyu temada.
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -23,7 +23,6 @@ import type { YahooFundamentals } from '@/lib/yahoo-fundamentals';
 import { addToWatchlist, removeFromWatchlist } from '@/app/hisse/[sembol]/actions';
 import { BrokerLinkButton } from '@/components/BrokerLinkButton';
 import { PriceAlertButton } from '@/components/PriceAlertButton';
-import { HisseDetailClient } from '@/app/hisse/[sembol]/HisseDetailClient';
 import { GelismisAiAnaliz } from '@/components/GelismisAiAnaliz';
 import YasalFeragat from '@/components/new/YasalFeragat';
 import { bistDisiVeriYok, hisseBaslikEylemleri, KAPSAM_DISI_METNI } from '@/lib/hisse-kapsam';
@@ -34,36 +33,31 @@ import { endeksOzeti } from '@/lib/piyasa/endeks';
 import { grafikSerisi, HISSE_ARALIKLARI, type HisseAraligi } from '@/lib/hisse/aralik';
 import { gunlukOzet } from '@/lib/hisse/gunluk';
 import { gecmisSeviyeler } from '@/lib/hisse/teknik';
-import { hisseOzeti, enYakinSeviye } from '@/lib/hisse/ozet';
-import { fiyatMetni, tlFarkMetni, yuzdeIsaretli } from '@/lib/hisse/bicim';
+import { hisseOzeti, ozetSeviyesi, fkGirdisi } from '@/lib/hisse/ozet';
+import { netKarDegisimleri } from '@/lib/hisse/ceyrek-kar';
+import { fiyatMetni, tlFarkMetni, yonOku, yonSinifi, yuzdeIsaretli } from '@/lib/hisse/bicim';
 import { useHisseVerisi } from '@/components/new/hisse/useHisseVerisi';
 import { HisseSekmeleri, type HisseSekmesi } from '@/components/new/hisse/HisseSekmeleri';
 import { GenelSekmesi } from '@/components/new/hisse/GenelSekmesi';
 import { FinansalSekmesi } from '@/components/new/hisse/FinansalSekmesi';
 import { TakasSekmesi } from '@/components/new/hisse/TakasSekmesi';
 import { TeknikSekmesi } from '@/components/new/hisse/TeknikSekmesi';
+import { HaberlerSekmesi } from '@/components/new/hisse/HaberlerSekmesi';
 import { PortfoyeEkleModal } from '@/components/new/hisse/PortfoyeEkleModal';
 import { DurumKarti } from '@/components/new/hisse/ortak';
-
-export const KAP_NOTU = 'KAP açıklamaları şu an alınamıyor; aşağıda hisseyle ilgili haber akışı var.';
 
 interface HisseDetayScreenProps {
   sembol: string;
   isInWatchlist: boolean;
-  savedSignalTypes: string[];
+  /** Sayfa hâlâ geçiriyor; K2 ekranı kayıtlı sinyal türlerini göstermez. */
+  savedSignalTypes?: string[];
 }
 
-const yonSinifi = (v: number | null) => {
-  const r = v == null ? 0 : Math.sign(Number(v.toFixed(2)));
-  return r > 0 ? 'text-k2-yesil' : r < 0 ? 'text-k2-kirmizi' : 'text-k2-t2';
-};
-const ok = (v: number | null) => (v == null ? '' : Number(v.toFixed(2)) > 0 ? '▲ ' : Number(v.toFixed(2)) < 0 ? '▼ ' : '');
-
-export function HisseDetayScreen({ sembol, isInWatchlist, savedSignalTypes }: HisseDetayScreenProps) {
+export function HisseDetayScreen({ sembol, isInWatchlist }: HisseDetayScreenProps) {
   const router = useRouter();
   const [tab, setTab] = useState<HisseSekmesi>('genel');
   const [aralik, setAralik] = useState<HisseAraligi>('1G');
-  const { gunluk, grafikMum, endeks, analiz, mtf, peer } = useHisseVerisi(sembol, aralik);
+  const { gunluk, grafikMum, endeks, analiz: analizOkuma, mtf, peer, kar } = useHisseVerisi(sembol, aralik);
 
   // Gelişmiş AI raporu (LLM, premium) — tercih localStorage'da; varsayılan kapalı.
   const [advanced, setAdvanced] = useState(false);
@@ -132,6 +126,8 @@ export function HisseDetayScreen({ sembol, isInWatchlist, savedSignalTypes }: Hi
   const seri = useMemo(() => grafikSerisi(grafikMum.mumlar, aralik), [grafikMum.mumlar, aralik]);
   const seviyeler = useMemo(() => gecmisSeviyeler(gunluk.mumlar).seviyeler, [gunluk.mumlar]);
   const fiyatYasi = gun.tarih ? fiyatYasiSatiri(an.toISOString(), gun.tarih) : null;
+  // 1G grafik rengi başlıktaki değişimle aynı tabandan: gün içi seri başlığın günüyse önceki işlem günü kapanışı.
+  const grafikTaban = aralik === '1G' && seri.gun != null && seri.gun === gun.tarih ? gun.onceki : null;
 
   // BIST dışı sembol + veri yok → Genel/Finansal/Teknik yerine kapsam mesajı; Haberler'de haberlerin üstünde ("— ₺" gösterilmez; Kabul 16)
   const kapsamDisi = bistDisiVeriYok({
@@ -146,16 +142,20 @@ export function HisseDetayScreen({ sembol, isInWatchlist, savedSignalTypes }: Hi
   const ozet = useMemo(
     () =>
       hisseOzeti({
-        karYillik: fund?.earningsGrowth ?? null,
+        // Kâr cümlesi yalnız İş Yatırım tek çeyrek serisinden (çeyrek etiketli); Yahoo'nun etiketsiz büyümesi kullanılmaz.
+        kar: (() => { const d = kar.durum === 'tamam' ? netKarDegisimleri(kar.ceyrekler) : null; return d ? { etiket: d.etiket, yillik: d.yillik } : null; })(),
+        fiyatDurumu: gun.fiyatDurumu,
         gunluk: { chg: gun.chg, hacimKati5: gun.hacimKati5, tarih: gun.tarih },
         fiyat: gun.fiyat,
         hafta52: { dusuk: fund?.week52Low ?? null, yuksek: fund?.week52High ?? null },
-        // F/K ve ortanca aynı kaynaktan (sektör değerleme cron'u) kıyaslanır.
-        fk: peer ? { deger: peer.pe.value, ortanca: peer.pe.median } : null,
-        seviye: enYakinSeviye(seviyeler.map((s) => s.fiyat), gun.fiyat),
+        // F/K ve ortanca aynı kaynaktan (sektör değerleme cron'u); yalnız ≥ 5 emsalde.
+        fk: fkGirdisi(peer),
+        seviye: ozetSeviyesi(seviyeler, gun.fiyat),
       }),
-    [fund, gun, peer, seviyeler],
+    [fund, gun, peer, seviyeler, kar],
   );
+  // Kısa ad: hisse-analiz, yoksa temel veri; ikisi de okunamadıysa "alınamadı" (hata ≠ boş).
+  const analiz = { shortName: analizOkuma.veri?.shortName ?? fund?.shortName ?? (analizOkuma.durum === 'hata' && fundBitti ? 'şirket adı alınamadı' : undefined) };
   const fundMesaji = fundSorun === 'evren_disi' ? LISTE_DISI_METNI : fundSorun === 'hata' ? TEMEL_VERI_ALINAMADI : null;
   const aralikAdi = HISSE_ARALIKLARI.find((a) => a.key === aralik)?.ad ?? '';
 
@@ -209,7 +209,7 @@ export function HisseDetayScreen({ sembol, isInWatchlist, savedSignalTypes }: Hi
             <div className="mt-0.5 flex flex-wrap items-baseline gap-x-2.5">
               {gun.chg != null && (
                 <span className={`text-[16px] font-semibold tabular-nums ${yonSinifi(gun.chg)}`}>
-                  {ok(gun.chg)}{yuzdeIsaretli(gun.chg)} ({tlFarkMetni(gun.fark)})
+                  {yonOku(gun.chg)}{yuzdeIsaretli(gun.chg)} ({tlFarkMetni(gun.fark)})
                 </span>
               )}
               {fiyatYasi && <span className="text-[11.5px] text-k2-t3">{fiyatYasi}</span>}
@@ -226,10 +226,11 @@ export function HisseDetayScreen({ sembol, isInWatchlist, savedSignalTypes }: Hi
           {kapsamDisi && tab !== 'haberler' && <DurumKarti>{KAPSAM_DISI_METNI}</DurumKarti>}
           {!kapsamDisi && tab === 'genel' && (
             <GenelSekmesi
-              grafik={{ seri, durum: grafikMum.durum, aralik, onAralik: setAralik, etiket: `${sembol} fiyatı, ${aralikAdi}` }}
-              istatistik={{ tlHacim: gun.tlHacim, hacimKati5: gun.hacimKati5, piyasaDegeri: fund?.marketCap ?? null, gunlukChg: gun.chg }}
+              grafik={{ seri, durum: grafikMum.durum, aralik, onAralik: setAralik, etiket: `${sembol} fiyatı, ${aralikAdi}`, taban: grafikTaban }}
+              istatistik={{ tlHacim: gun.tlHacim, hacimKati5: gun.hacimKati5, piyasaDegeri: fund?.marketCap ?? null, seansSuruyor: gun.fiyatDurumu !== 'kapanis' }}
               ozet={ozet}
-              ozetYukleniyor={gunluk.durum === 'yukleniyor' || !fundBitti}
+              ozetAlinamadi={gunluk.durum === 'hata' || fundSorun === 'hata' || kar.durum === 'hata' || peer.durum === 'hata'}
+              ozetYukleniyor={gunluk.durum === 'yukleniyor' || !fundBitti || kar.durum === 'yukleniyor' || peer.durum === 'yukleniyor'}
               fund={fund}
               fundMesaji={fundMesaji}
               peer={peer}
@@ -250,26 +251,13 @@ export function HisseDetayScreen({ sembol, isInWatchlist, savedSignalTypes }: Hi
               {advanced && <GelismisAiAnaliz sembol={sembol} />}
             </GenelSekmesi>
           )}
-          {!kapsamDisi && tab === 'finansal' && <FinansalSekmesi sembol={sembol} fund={fund} fundMesaji={fundMesaji} peer={peer} />}
+          {!kapsamDisi && tab === 'finansal' && <FinansalSekmesi sembol={sembol} kar={kar} fund={fund} fundMesaji={fundMesaji} peer={peer} />}
           {!kapsamDisi && tab === 'takas' && <TakasSekmesi />}
           {!kapsamDisi && tab === 'teknik' && <TeknikSekmesi gunluk={gunluk} mtf={mtf} an={an} />}
           {tab === 'haberler' && (
             <div className="flex flex-col gap-3">
               {kapsamDisi && <DurumKarti>{KAPSAM_DISI_METNI}</DurumKarti>}
-              <DurumKarti>{KAP_NOTU}</DurumKarti>
-              <div className="rounded-[14px] border border-k2-kenar bg-k2-kart p-4 lg:p-6">
-                <HisseDetailClient
-                  key={tab}
-                  sembol={sembol}
-                  isInWatchlist={isInWatchlist}
-                  savedSignalTypes={savedSignalTypes}
-                  hideHero
-                  hideTabBar
-                  controlledTab="haberler"
-                  onRequestTab={() => setTab('genel')}
-                  advanced={advanced}
-                />
-              </div>
+              <HaberlerSekmesi sembol={sembol} />
             </div>
           )}
         </div>

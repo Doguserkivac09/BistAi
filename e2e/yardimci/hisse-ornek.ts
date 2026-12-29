@@ -88,8 +88,12 @@ const mtf = {
 };
 
 const kar = {
-  applicable: true, sembol: 'THYAO', lastQuarter: '2026/9', periodBasis: 'ttm', netIncome: 94.2e9,
+  applicable: true, sembol: 'THYAO', lastQuarter: '2026Q3', periodBasis: 'ttm', netIncome: 94.2e9,
   bridge: [{ key: 'revenue', label: 'Hasılat', amount: 812.4e9, pctOfRevenue: 100 }], revenueYoY: 0.21, fcfConversion: 1.35,
+  quarterlyNetIncome: [
+    { label: '2025Q2', netIncome: 18.1e9 }, { label: '2025Q3', netIncome: 26.0e9 }, { label: '2025Q4', netIncome: 21.4e9 },
+    { label: '2026Q1', netIncome: 12.2e9 }, { label: '2026Q2', netIncome: 24.7e9 }, { label: '2026Q3', netIncome: 35.9e9 },
+  ],
 };
 
 const json = (route: Route, body: unknown, status = 200) =>
@@ -113,9 +117,11 @@ export async function hisseUclariniBagla(page: Page, durum: 'dolu' | 'hata' = 'd
     }
     if (p === '/api/hisse-analiz') return json(route, { shortName: 'Türk Hava Yolları' });
     if (p === '/api/fundamentals/THYAO') return json(route, fundamentals);
-    if (p === '/api/peer-valuation') return json(route, { available: true, peer: { pe: { value: 4.2, median: 6.8 }, pb: { value: 0.92, median: 1.4 } } });
+    if (p === '/api/peer-valuation') return json(route, { available: true, peer: { pe: { value: 4.2, median: 6.8 }, pb: { value: 0.92, median: 1.4 }, reliable: true, count: 7 } });
     if (p === '/api/mtf-analiz') return json(route, mtf);
     if (p === '/api/earnings-quality') return json(route, kar);
+    if (p === '/api/haber') return json(route, { haberler: [{ baslik: 'Örnek haber başlığı (gerçek değil)', link: 'https://example.com/haber', tarih: '2026-12-29T08:00:00Z', kaynak: 'Örnek kaynak' }], bugunSayi: 1 });
+    if (p === '/api/kap') return json(route, { duyurular: [] });
     return json(route, { error: 'örnek: tanımsız uç' }, 404);
   });
 }

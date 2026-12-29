@@ -203,3 +203,15 @@ davranış değiştiren adım önce gözlem modunda; her yeni tek-kaynak modül�
 | Tek 429 yardımcısı: G5'te `hizSiniriYaniti` (`lib/rate-limit.ts`; `Retry-After` + `no-store`) eklendi ama `app/api` altında 35 route hâlâ kendi `status: 429` gövdesini kuruyor | açık, düşük | route'lar dokunuldukça `hizSiniriYaniti`'na geçer; kaynak taraması testiyle yeni elle 429 engellenir |
 | `useFundamentals` ortak hook yok: `/api/fundamentals/[sembol]` 3 yerde ayrı `useEffect` + `panelYanitiOku` ile okunuyor (`components/TemelAnalizKarti.tsx`, `components/TakasKarti.tsx`, `components/new/HisseDetayScreen.tsx`) | açık, düşük | tek `useFundamentals(sembol): PanelDurumu<YahooFundamentals>` hook'u; üç tüketici ona geçer |
 
+
+### K2 Hisse Detay DÜZELT turu 1'den kalan notlar (2026-12-29)
+
+| Konu | Durum | Öneri |
+|---|---|---|
+| `app/hisse/[sembol]/HisseDetailClient.tsx` (1744 satır) artık hiçbir sayfa/bileşen tarafından içe aktarılmıyor (K2 Haberler kendi `HaberlerSekmesi`'ne geçti). Yalnız bu dosyanın tükettiği zincir: `components/HisseAIYorum.tsx`, `InvestableScoreCard.tsx`, `StockCard.tsx` ve UI tüketicisi yalnız bu dosyalar olan uçlar `/api/signal-stats` (D1 çift çevirme hatası duruyor), `/api/investment-score`, `/api/explain`. `sahiplik-karti.test.ts` hâlâ dosyayı okuyor; `bilinen-ihlaller.json` I1 tabanında 5 | açık — ölü kod (M7) | ayrı iş: dosya + yalnız onun kullandığı bileşenler silinir, uçların başka tüketicisi (cron, Make.com, TradingView) `docs/GUVENLIK.md` dış tüketiciler listesiyle doğrulanıp ya kaldırılır ya korunur; sahiplik testi taşınır, ihlal tabanı küçülür |
+| `lib/panel-yaniti.ts` `KAR_KALITESI_ALINAMADI` tek tüketicisi (`KarKalitesi.tsx`) silindi; yalnız metin testi okuyor | açık, düşük | ölü kod işinde test ile birlikte kaldırılır |
+| `/api/earnings-quality` yanıtına `quarterlyNetIncome` (son 8 tek çeyrek net kâr) eklendi; `ai_cache` (3 gün) eski kayıtlarında alan yok → Finansal sekmesi o süre Yahoo'ya "çeyrek belirtilmiyor" etiketiyle düşer | kabul | önbellek anahtarı değiştirilmedi (İş Yatırım yükü); 3 gün içinde kendiliğinden dolar |
+| Ekran dili tek fonksiyon değil: `k2EkraniMi` (`lib/k2.ts`) + K1 kabuk kararları (`AppShell`) ayrı yerlerde | açık, düşük | `ekranDili(yol): 'k1' \| 'k2' \| 'eski'` tek fonksiyon; AppShell, EskiEkranZemini, AltMenu ondan okur |
+| Kenar çubuğu (`KenarCubugu`) etiketleri (Bugün · Piyasa · …) ile alt menü (Ana Sayfa · Piyasalar · Keşfet …) farklı adlar | açık, düşük | tek etiket kaynağı (`lib/alt-menu.ts`) ya da kullanıcı kararıyla bilinçli fark yazılır |
+| İki ayrı SVG alan grafiği: K1 `AlanGrafik` (Piyasa) ve K2 `FiyatGrafigi` (Hisse) aynı geometriyi kopyalıyor | açık, düşük | ortak saf geometri (`lib/hisse/grafik.ts` ↔ K1 grafik) tek modülde; görünüm bileşenleri ayrı kalır |
+| `/api/ohlcv` bilinmeyen/boş sembolde 200 + boş `candles` dönüyor; istemci "veri yok" ile "alınamadı"yı ayıramıyor (K2 grafiği yalnız HTTP hatasını "alınamadı" sayar) | açık | uç evren dışında 400 `evren_disi`, kaynak hatasında 5xx döner; tüketiciler `panelYanitiOku` ile okur |

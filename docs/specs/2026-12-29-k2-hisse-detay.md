@@ -72,3 +72,24 @@ yükseliş + grafik), kırmızı düşüş, analiz kartı mor #3A2C8F→#1E1F5C.
 - **Ölü kod:** `components/new/KarKalitesi.tsx`, `components/new/BankaPaneli.tsx` UI'da artık
   kullanılmıyor; yardımcıları testlerde kullanılıyor — mimari envanterde kaldırma adayı.
 - **Boyut:** `/hisse/[sembol]` 70,7 kB / First Load 247 kB → 72,1 kB / 252 kB (CI sahte env derlemesi).
+
+### DÜZELT turu 1 (2026-12-29, denetçi bulguları)
+
+- Piyasa Değeri altındaki günlük değişim satırı kalktı (düşüşte "▼ +%1,82" hatası; D39). Ok/renk/yüzde tek
+  kaynaktan (`lib/hisse/bicim.ts` `yonOku`, `yonSinifi`, `yuzdeIsaretli`); Tailwind içerik taraması `lib/hisse/**`'yi kapsar.
+- Günlük seri `mumlardanKapanis` kuralıyla (tatil tekrarı atılır, bugünün seans mumu korunur); değişim `gunlukDegisim`;
+  hacim katı `goreliHacim5` (yarım gün/0 hacim tabana girmez), seans sürerken yok. Teknik hesaplar da aynı seriden.
+- Seans sürerken "Son fiyat" / "… · seans sürüyor" / "kapanış kesinleşmedi"; sonra "Kapanış" (`fiyatDurumu`).
+- 1G grafik rengi önceki işlem günü kapanışına göre (başlıkla aynı taban); balon 15 dk mumunun saatini yazar.
+- Sektör ortancası yalnız `reliable` (≥ 5 emsal) iken "· N şirket" ile; az emsalde yazılmaz; okuma hatası "alınamadı".
+  Ortancanın hesap tarihi uçta yok → envanter 🔵 KISMİ.
+- Net kâr: `/api/earnings-quality` yanıtına `quarterlyNetIncome` (son 8 tek çeyrek, `toStandaloneQuarters`) eklendi
+  (eklemeli alan; `ai_cache` 3 gün eski kayıtları alan taşımaz → o süre Yahoo "çeyrek belirtilmiyor" etiketiyle).
+  Yıllık (aynı çeyrek geçen yıl) ve çeyreklik (önceki çeyrek) değişim çeyrek etiketiyle, "nominal"; taban ≤ 0 ya da
+  |değişim| > %500 → yüzde yok, olgu cümlesi ("zarardan kâra geçti"). Özetin kâr cümlesi yalnız bu seriden.
+- Haberler: `HaberlerSekmesi` (yalnız `/api/haber`, `/api/kap` + `HaberEtkisi`); HisseDetailClient gömülmüyor.
+  `/hisse/[sembol]` First Load 252 kB → 154 kB (34,7 kB sayfa). HisseDetailClient artık tüketicisiz (mimari envanter).
+- `KarKalitesi.tsx`, `BankaPaneli.tsx` silindi; G5 testleri Finansal sekmesine taşındı (aynı korumalar).
+- Özet: seviye cümlesi yalnız ≥ 2 dönüşlü seviyelerden, "(geçmiş seviye)"; F/K cümlesi yalnız güvenilir emsalde;
+  kaynak okunamadıysa "Özet için gereken veri şu an alınamadı."; başlıkta "kural tabanlı" rozeti.
+- Tarama "AI skoru" → "Teknik eşleşme puanı (kural tabanlı)" + feragat; HaberEtkisi "taze haber" nötr, "AI tahmini".

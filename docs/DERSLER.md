@@ -105,6 +105,12 @@
   günün hacmi birikmektedir; önceki tam günlerin ortalamasına bölünen kat gün sonunda değişir. Ekran bunu söyler ve
   boş listede kesin "yok" yerine "şimdilik" der. Aynı nedenle yarım günler ve hacimsiz tatil tekrarı mumları ortalama
   tabanından ayıklanır. (K1 Faz 2 Bugün "hacmi olağan dışı artanlar", `lib/goreli-hacim.ts`; 2026-12-27 veri denetimi)
+- **D39 — Yüzde biçimleyicisine `Math.abs` verilmez; ok, renk ve işaret aynı değerden gelir.** `▼` oku işaretli
+  değerden, yüzde metni `Math.abs`'ten kurulunca düşüşte "▼ +%1,82" çıkar. Ok/renk tek yardımcıdan
+  (`lib/hisse/bicim.ts` `yonOku`/`yonSinifi`), metin işaretli değerle (`yuzdeIsaretli(v)`), test negatif değeri dener.
+  Ayrı zamanlı bir alanın (önbellekli piyasa değeri) altına günün fiyat değişimi yazılmaz. Tatil tekrarı mumu ve
+  yarım gün için ortak kural yeniden yazılmaz, paylaşılan yardımcı kullanılır (`mumlardanKapanis`, `goreliHacim5`;
+  D36–D38 tekrarı). (K2 Hisse Detay istatistik kutusu, 2026-12-29 veri + dürüstlük denetimi)
 
 ## İstatistik
 

@@ -3,7 +3,8 @@
 /**
  * K2 "Genel" sekmesi (referans 2. telefon C–E + kısa temel veri kartları, spec "F"): fiyat grafiği,
  * istatistik kutusu, BISTAI Hisse Özeti, F/K · PD/DD · temettü · 52 hafta kutuları. F/K ve PD/DD'nin
- * yanında sektör ortancası yazar; "ucuz/pahalı" etiketi YOK (dürüstlük envanteri, Hisse Detay Temel).
+ * yanında sektör ortancası (yalnız ≥ 5 emsalde, şirket sayısıyla) yazar; "ucuz/pahalı" etiketi YOK (dürüstlük
+ * envanteri, Hisse Detay Temel).
  * Masaüstünde iki sütun. Alt kısım (`children`) ekranın eylemleri ve feragat.
  */
 
@@ -11,12 +12,11 @@ import { useEffect, useState, type ReactNode } from 'react';
 import type { YahooFundamentals } from '@/lib/yahoo-fundamentals';
 import { sayiMetni } from '@/lib/k1-bicim';
 import { aralikKonumu } from '@/lib/hisse/ozet';
-import { VERI_YOK } from '@/lib/hisse/bicim';
+import { oranMetni, ortancaMetni, yuzdeMetni, VERI_YOK, type PeerDurumu } from '@/lib/hisse/bicim';
 import { FiyatGrafigi } from './FiyatGrafigi';
 import { IstatistikKutusu } from './IstatistikKutusu';
 import { OzetKarti } from './OzetKarti';
 import { DurumKarti } from './ortak';
-import type { PeerDegerleme } from './useHisseVerisi';
 
 type GrafikProps = Parameters<typeof FiyatGrafigi>[0];
 type IstatistikProps = Parameters<typeof IstatistikKutusu>[0];
@@ -35,15 +35,13 @@ function Kutucuk({ etiket, deger, alt, children }: { etiket: string; deger: stri
   );
 }
 
-function TemelKutular({ fund, peer, fiyat }: { fund: YahooFundamentals | null; peer: PeerDegerleme | null; fiyat: number | null }) {
-  const oran = (v: number | null | undefined) => (sonlu(v) ? sayiMetni(v, 1) : VERI_YOK);
-  const ortanca = (v: number | null | undefined) => (sonlu(v) ? `sektör ortancası ${sayiMetni(v, 1)}` : null);
+function TemelKutular({ fund, peer, fiyat }: { fund: YahooFundamentals | null; peer: PeerDurumu; fiyat: number | null }) {
   const konum = aralikKonumu(fiyat, fund?.week52Low, fund?.week52High);
   return (
     <div className="grid grid-cols-2 gap-2.5">
-      <Kutucuk etiket="F/K" deger={oran(fund?.peRatio)} alt={ortanca(peer?.pe.median)} />
-      <Kutucuk etiket="PD/DD" deger={oran(fund?.priceToBook)} alt={ortanca(peer?.pb.median)} />
-      <Kutucuk etiket="Temettü verimi" deger={sonlu(fund?.dividendYield) ? `%${sayiMetni(fund!.dividendYield * 100, 1)}` : VERI_YOK} />
+      <Kutucuk etiket="F/K" deger={oranMetni(fund?.peRatio)} alt={ortancaMetni(peer, 'pe')} />
+      <Kutucuk etiket="PD/DD" deger={oranMetni(fund?.priceToBook)} alt={ortancaMetni(peer, 'pb')} />
+      <Kutucuk etiket="Temettü verimi" deger={yuzdeMetni(fund?.dividendYield)} />
       <Kutucuk
         etiket="52 hafta aralığı"
         deger={sonlu(fund?.week52Low) && sonlu(fund?.week52High) ? `${sayiMetni(fund!.week52Low, 2)}–${sayiMetni(fund!.week52High, 2)}` : VERI_YOK}
@@ -64,6 +62,7 @@ export function GenelSekmesi({
   istatistik,
   ozet,
   ozetYukleniyor,
+  ozetAlinamadi = false,
   fund,
   fundMesaji,
   peer,
@@ -74,10 +73,12 @@ export function GenelSekmesi({
   istatistik: IstatistikProps;
   ozet: readonly string[];
   ozetYukleniyor: boolean;
+  /** Özet kaynaklarından biri okunamadı (cümle yoksa "alınamadı" yazılır). */
+  ozetAlinamadi?: boolean;
   fund: YahooFundamentals | null;
   /** Temel veri okunamadıysa ya da sembol liste dışındaysa tek satır (İ3). */
   fundMesaji: string | null;
-  peer: PeerDegerleme | null;
+  peer: PeerDurumu;
   fiyat: number | null;
   children?: ReactNode;
 }) {
@@ -99,7 +100,7 @@ export function GenelSekmesi({
         </div>
       </div>
       <div className="mt-3 flex flex-col gap-3 lg:mt-0">
-        <OzetKarti cumleler={ozet} yukleniyor={ozetYukleniyor} />
+        <OzetKarti cumleler={ozet} yukleniyor={ozetYukleniyor} alinamadi={ozetAlinamadi} />
         {fundMesaji ? <DurumKarti>{fundMesaji}</DurumKarti> : <TemelKutular fund={fund} peer={peer} fiyat={fiyat} />}
         {children}
       </div>

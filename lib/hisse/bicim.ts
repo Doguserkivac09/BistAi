@@ -43,3 +43,47 @@ export function buyukSayi(v: number | null | undefined, birim: '₺' | '' = ''):
 export function oranYuzde(v: number | null | undefined): string {
   return sonlu(v) ? yuzdeIsaretli(v * 100, 1) : VERI_YOK
 }
+
+/**
+ * Yön rengi ve oku — TEK KAYNAK (D39). İkisi de yüzde metniyle AYNI değerden ve aynı yuvarlamayla
+ * çalışır; yüzde biçimleyiciye `Math.abs` verilmez (işaret metinde kalır, ok ikinci kanal).
+ */
+export function yonSinifi(v: number | null | undefined, ondalik = 2): 'text-k2-yesil' | 'text-k2-kirmizi' | 'text-k2-t2' {
+  const r = sonlu(v) ? Math.sign(Number(v.toFixed(ondalik))) : 0
+  return r > 0 ? 'text-k2-yesil' : r < 0 ? 'text-k2-kirmizi' : 'text-k2-t2'
+}
+export function yonOku(v: number | null | undefined, ondalik = 2): '▲ ' | '▼ ' | '' {
+  const r = sonlu(v) ? Math.sign(Number(v.toFixed(ondalik))) : 0
+  return r > 0 ? '▲ ' : r < 0 ? '▼ ' : ''
+}
+
+/** `4.2` → "4,2"; eksik → "veri yok". */
+export function oranMetni(v: number | null | undefined, ondalik = 1): string {
+  return sonlu(v) ? sayiMetni(v, ondalik) : VERI_YOK
+}
+/** Oran → yüzde: `0.021` → "%2,1"; eksik → "veri yok". */
+export function yuzdeMetni(v: number | null | undefined): string {
+  return sonlu(v) ? `%${sayiMetni(v * 100, 1)}` : VERI_YOK
+}
+
+/** Sektör değerlemesi (`/api/peer-valuation`): `reliable` = emsal sayısı ≥ 5 (`lib/peer-valuation.ts`). */
+export interface PeerDegerleme {
+  pe: { value: number | null; median: number | null }
+  pb: { value: number | null; median: number | null }
+  reliable: boolean
+  count: number
+}
+export type PeerDurumu = { durum: 'yukleniyor' | 'tamam' | 'yok' | 'hata'; veri: PeerDegerleme | null }
+
+/**
+ * F/K ya da PD/DD'nin altındaki ortanca satırı. Yalnız güvenilir emsal sayısında ortanca yazılır ve kaç
+ * şirketten hesaplandığı söylenir; az emsalde ortanca yazılmaz; okuma hatası "alınamadı" (M4).
+ * Ortancanın hesap tarihi uçta yok (yalnız "haftalık" cron) — tarih yazılmaz.
+ */
+export function ortancaMetni(p: PeerDurumu, alan: 'pe' | 'pb'): string | null {
+  if (p.durum === 'hata') return 'sektör ortancası alınamadı'
+  if (p.durum !== 'tamam' || !p.veri) return null
+  if (!p.veri.reliable) return `emsal az (${p.veri.count} şirket); ortanca yazılmadı`
+  const m = p.veri[alan].median
+  return sonlu(m) ? `sektör ortancası ${sayiMetni(m, 1)} · ${p.veri.count} şirket` : null
+}

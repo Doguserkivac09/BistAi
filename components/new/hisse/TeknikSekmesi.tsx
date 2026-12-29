@@ -5,6 +5,7 @@
  * "Son 3 ayda fiyatın sık döndüğü seviyeler" (geçmiş seviye; destek/direnç adı, kırılım ya da gelecek
  * iması yok), hacim ve zaman dilimlerinde sinyal SAYILARI. Hüküm, skor, yıldız, Pozitif/Zayıf YOK (İ1;
  * dürüstlük envanteri Hisse Detay Teknik ve Zaman dilimleri satırları). Saf hesap `lib/hisse/teknik.ts`.
+ * Seans sürerken son fiyat "kapanış" diye anılmaz (`fiyatAdi`, `gunEtiketi`).
  */
 
 import { useMemo } from 'react';
@@ -13,7 +14,7 @@ import type { PanelDurumu } from '@/lib/panel-yaniti';
 import { sayiMetni } from '@/lib/k1-bicim';
 import { gunAy } from '@/lib/portfoy-ozet';
 import { hamGostergeler, gecmisSeviyeler } from '@/lib/hisse/teknik';
-import { gunlukOzet } from '@/lib/hisse/gunluk';
+import { gunlukOzet, fiyatAdi, gunEtiketi } from '@/lib/hisse/gunluk';
 import { buyukSayi, fiyatMetni, VERI_YOK } from '@/lib/hisse/bicim';
 import { Kart, KartBasligi, BilgiSatiri, Dipnot, DurumKarti, Iskelet } from './ortak';
 import { ZamanDilimleriPaneli } from './ZamanDilimleriPaneli';
@@ -32,16 +33,19 @@ export function TeknikSekmesi({ gunluk, mtf, an }: { gunluk: MumDurumu; mtf: Pan
   if (gunluk.durum === 'yukleniyor') return <div className="flex flex-col gap-3"><Iskelet yukseklik={220} /><Iskelet yukseklik={180} /></div>;
   if (gunluk.durum === 'hata') return <DurumKarti>Günlük fiyat verisi şu an alınamadı.</DurumKarti>;
   if (!g) return <DurumKarti>Bu hisse için günlük fiyat verisi bulunamadı.</DurumKarti>;
+  const ad = fiyatAdi(gun.fiyatDurumu);
+  const adKucuk = ad === 'Kapanış' ? 'kapanış' : 'son fiyat';
+  const iyelik = ad === 'Kapanış' ? 'kapanışın' : 'son fiyatın';
 
   return (
     <div className="grid gap-3 lg:grid-cols-2 lg:items-start">
       <Kart>
-        <KartBasligi ek={`günlük · ${gunAy(g.tarih)} kapanışı`}>Göstergeler</KartBasligi>
-        <BilgiSatiri etiket="Kapanış" deger={fiyatMetni(g.kapanis)} />
+        <KartBasligi ek={`günlük · ${gunEtiketi(gun.fiyatDurumu, g.tarih)}`}>Göstergeler</KartBasligi>
+        <BilgiSatiri etiket={ad} deger={fiyatMetni(g.kapanis)} />
         <BilgiSatiri
           etiket="EMA 20"
           deger={deger(g.ema20)}
-          alt={g.ema20FarkPct != null ? `kapanış ${uzaklik(g.ema20FarkPct, 'EMA 20', 'EMA 20’nin')}` : '20 günden kısa seri'}
+          alt={g.ema20FarkPct != null ? `${adKucuk} ${uzaklik(g.ema20FarkPct, 'EMA 20', 'EMA 20’nin')}` : '20 günden kısa seri'}
         />
         <BilgiSatiri etiket="RSI 14" deger={deger(g.rsi14, 1)} alt="Wilder yöntemi, 0–100 arası" />
         <BilgiSatiri etiket="MACD (12, 26, 9)" deger={deger(g.macd)} alt={g.macd == null ? '35 günden kısa seri' : undefined} />
@@ -58,7 +62,7 @@ export function TeknikSekmesi({ gunluk, mtf, an }: { gunluk: MumDurumu; mtf: Pan
           sev.seviyeler.map((s) => (
             <BilgiSatiri
               key={`${s.fiyat}-${s.sonTarih}`}
-              etiket={uzaklik(s.farkPct, 'kapanış', 'kapanışın')}
+              etiket={uzaklik(s.farkPct, adKucuk, iyelik)}
               alt={`${s.donusMetni} · son ${gunAy(s.sonTarih)}`}
               deger={fiyatMetni(s.fiyat)}
             />
@@ -68,13 +72,13 @@ export function TeknikSekmesi({ gunluk, mtf, an }: { gunluk: MumDurumu; mtf: Pan
       </Kart>
 
       <Kart>
-        <KartBasligi ek={gun.tarih ? gunAy(gun.tarih) : undefined}>İşlem hacmi</KartBasligi>
+        <KartBasligi ek={gun.tarih ? (gun.fiyatDurumu === 'kapanis' ? gunAy(gun.tarih) : gunEtiketi(gun.fiyatDurumu, gun.tarih)) : undefined}>İşlem hacmi</KartBasligi>
         <BilgiSatiri etiket="Hacim (lot)" deger={gun.hacim != null ? buyukSayi(gun.hacim) : VERI_YOK} />
-        <BilgiSatiri etiket="TL hacim" deger={gun.tlHacim != null ? `≈${buyukSayi(gun.tlHacim, '₺')}` : VERI_YOK} alt="lot × kapanış, yaklaşık" />
+        <BilgiSatiri etiket="TL hacim" deger={gun.tlHacim != null ? `≈${buyukSayi(gun.tlHacim, '₺')}` : VERI_YOK} alt={`lot × ${adKucuk}, yaklaşık`} />
         <BilgiSatiri
           etiket="5 günlük ortalamaya göre"
           deger={gun.hacimKati5 != null ? `${sayiMetni(gun.hacimKati5, 1)} katı` : VERI_YOK}
-          alt={gun.hacimKati5 == null ? 'seans sürerken ya da 5 günlük veri yokken hesaplanmaz' : undefined}
+          alt={gun.hacimKati5 == null ? 'seans sürerken, yarım günde ya da 5 günlük veri yokken hesaplanmaz' : undefined}
         />
       </Kart>
 

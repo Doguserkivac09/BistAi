@@ -38,6 +38,8 @@ export interface GrafikSerisi {
   degerler: number[]
   /** Son noktanın zamanı: 1G'de "29 Ara 16:00" (İstanbul), diğerlerinde "29 Ara"; yoksa null. */
   sonZamanMetni: string | null
+  /** Son noktanın günü (YYYY-MM-DD, İstanbul); 1G renk tabanını başlıkla eşlemek için. */
+  gun?: string | null
 }
 
 const sonlu = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
@@ -66,17 +68,18 @@ export function grafikSerisi(mumlar: readonly OHLCVCandle[], a: HisseAraligi): G
       .flatMap((m) => (typeof m.date === 'number' && sonlu(m.date) && sonlu(m.close) ? [{ ms: m.date * 1000, kapanis: m.close }] : []))
       .sort((x, y) => x.ms - y.ms)
     const son = g[g.length - 1]
-    if (!son) return { degerler: [], sonZamanMetni: null }
+    if (!son) return { degerler: [], sonZamanMetni: null, gun: null }
     const gun = TR_GUN.format(new Date(son.ms))
     return {
       degerler: g.filter((m) => TR_GUN.format(new Date(m.ms)) === gun).map((m) => m.kapanis),
       sonZamanMetni: trSaatMetni(son.ms),
+      gun,
     }
   }
   const g = gunlukSira(mumlar)
   const son = g[g.length - 1]
-  if (!son) return { degerler: [], sonZamanMetni: null }
+  if (!son) return { degerler: [], sonZamanMetni: null, gun: null }
   const gun = TAKVIM_GUNU[a]
   const kesim = gun ? new Date(Date.parse(`${son.tarih}T00:00:00Z`) - gun * GUN_MS).toISOString().slice(0, 10) : ''
-  return { degerler: g.filter((m) => m.tarih >= kesim).map((m) => m.kapanis), sonZamanMetni: gunAy(son.tarih) }
+  return { degerler: g.filter((m) => m.tarih >= kesim).map((m) => m.kapanis), sonZamanMetni: gunAy(son.tarih), gun: son.tarih }
 }

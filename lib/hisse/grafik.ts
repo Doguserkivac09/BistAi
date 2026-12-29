@@ -66,3 +66,14 @@ export function grafikYollari(
   const [sx, sy] = n[n.length - 1]!
   return { cizgi, alan: `${cizgi} L${bir(sx)} ${taban} L0 ${taban} Z`, son: { x: sx, y: sy } }
 }
+
+/**
+ * Grafik rengi için yön: son değer tabandan aşağıdaysa düşüş. 1G'de taban önceki işlem gününün kapanışı
+ * (başlıktaki değişimle aynı taban, D36; `lib/piyasa/endeks.ts` `endeksOlcekMetni` notu); taban yoksa serinin
+ * ilk değeri.
+ */
+export function seriDusuyor(degerler: readonly number[], taban?: number | null): boolean {
+  const son = degerler[degerler.length - 1]
+  const t = typeof taban === 'number' && Number.isFinite(taban) ? taban : degerler[0]
+  return son != null && t != null && son < t
+}

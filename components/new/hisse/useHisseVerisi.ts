@@ -5,7 +5,9 @@
  *  - `/api/ohlcv?days=120` günlük seri: başlık fiyatı, istatistik, teknik, 1H/1A/3A grafiği (tek istek);
  *  - seçili aralık için ayrıca `tf=15m` (1G), `days=365` (1Y), `tf=1wk` (Tümü);
  *  - `/api/ohlcv?symbol=XU100&days=10` BIST 100 rozeti; `/api/hisse-analiz` kısa ad;
- *  - `/api/mtf-analiz` zaman dilimleri (yalnız sinyal SAYILARI gösterilir); `/api/peer-valuation` F/K ortancası.
+ *  - `/api/mtf-analiz` zaman dilimleri (yalnız sinyal SAYILARI gösterilir); `/api/peer-valuation` F/K ortancası
+ *    (emsal sayısı ve güvenilirliğiyle);
+ *  - `/api/earnings-quality` (banka/finans dışı) İş Yatırım kâr verisi: Finansal sekmesi ve özetin kâr cümlesi.
  * Temel veri (`/api/fundamentals`) ekranın kendisinde okunur. Hata ≠ boş (M4): her okuma "hata" durumuna
  * düşer ve uyarı yazar; sessiz `catch {}` yok.
  */
@@ -16,12 +18,19 @@ import type { HisseAnalizResponse } from '@/app/api/hisse-analiz/route';
 import type { MtfResponse } from '@/app/api/mtf-analiz/route';
 import { aralikAdresi, type HisseAraligi } from '@/lib/hisse/aralik';
 import { panelYanitiOku, mtfYanitiGecerli, type PanelDurumu } from '@/lib/panel-yaniti';
+import type { PeerDegerleme, PeerDurumu } from '@/lib/hisse/bicim';
+import { karVerisiOku, type KarVerisi } from '@/lib/hisse/finansal';
+import { getSectorId } from '@/lib/sectors';
+import { isBankSector } from '@/lib/bank-health';
 
 export type MumDurumu = { durum: 'yukleniyor' | 'tamam' | 'hata'; mumlar: OHLCVCandle[] };
 
-export interface PeerDegerleme {
-  pe: { value: number | null; median: number | null };
-  pb: { value: number | null; median: number | null };
+/** Kısa ad okuması: hata ≠ boş (başlıkta "şirket adı alınamadı"). */
+export type AnalizDurumu = { durum: 'yukleniyor' | 'tamam' | 'hata'; veri: HisseAnalizResponse | null };
+
+function peerMi(x: unknown): x is PeerDegerleme {
+  const p = x as PeerDegerleme | null;
+  return !!p && typeof p === 'object' && !!p.pe && !!p.pb && typeof p.reliable === 'boolean' && typeof p.count === 'number';
 }
 
 const YUKLENIYOR: MumDurumu = { durum: 'yukleniyor', mumlar: [] };
@@ -58,16 +67,33 @@ export function useHisseVerisi(sembol: string, aralik: HisseAraligi) {
   const aralikMum = useMumlar(ayri ? aralikAdresi(sembol, aralik) : null, `${aralik} grafiği`);
   const endeks = useMumlar('/api/ohlcv?symbol=XU100&days=10', 'BIST 100');
 
-  const [analiz, setAnaliz] = useState<HisseAnalizResponse | null>(null);
+  const [analiz, setAnaliz] = useState<AnalizDurumu>({ durum: 'yukleniyor', veri: null });
   const [mtf, setMtf] = useState<PanelDurumu<MtfResponse>>({ tur: 'yukleniyor' });
-  const [peer, setPeer] = useState<PeerDegerleme | null>(null);
+  const [peer, setPeer] = useState<PeerDurumu>({ durum: 'yukleniyor', veri: null });
+  const [kar, setKar] = useState<KarVerisi>({ durum: 'yukleniyor' });
 
   useEffect(() => {
     let iptal = false;
+    setAnaliz({ durum: 'yukleniyor', veri: null });
     fetch(`/api/hisse-analiz?symbol=${encodeURIComponent(sembol)}&timeframe=1d`)
-      .then((r) => (r.ok ? (r.json() as Promise<HisseAnalizResponse>) : null))
-      .then((d) => { if (!iptal) setAnaliz(d); })
-      .catch(uyar('kısa ad'));
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json() as Promise<HisseAnalizResponse>;
+      })
+      .then((d) => { if (!iptal) setAnaliz({ durum: 'tamam', veri: d }); })
+      .catch((e: unknown) => { uyar('kısa ad')(e); if (!iptal) setAnaliz({ durum: 'hata', veri: null }); });
+    return () => { iptal = true; };
+  }, [sembol]);
+
+  useEffect(() => {
+    // Banka/finansta İş Yatırım sanayi tablosu yok; Finansal sekmesi bank-health okur.
+    if (isBankSector(getSectorId(sembol))) { setKar({ durum: 'tamam' }); return; }
+    let iptal = false;
+    setKar({ durum: 'yukleniyor' });
+    fetch(`/api/earnings-quality?symbol=${encodeURIComponent(sembol)}`)
+      .then(karVerisiOku)
+      .then((d) => { if (!iptal) setKar(d); })
+      .catch((e: unknown) => { uyar('kâr verisi')(e); if (!iptal) setKar({ durum: 'hata' }); });
     return () => { iptal = true; };
   }, [sembol]);
 
@@ -83,13 +109,21 @@ export function useHisseVerisi(sembol: string, aralik: HisseAraligi) {
 
   useEffect(() => {
     let iptal = false;
+    setPeer({ durum: 'yukleniyor', veri: null });
     fetch(`/api/peer-valuation?symbol=${encodeURIComponent(sembol)}`)
-      .then((r) => (r.ok ? (r.json() as Promise<{ available?: boolean; peer?: PeerDegerleme }>) : null))
-      .then((d) => { if (!iptal) setPeer(d?.available && d.peer ? d.peer : null); })
-      .catch(uyar('sektör değerlemesi'));
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json() as Promise<{ available?: boolean; peer?: unknown }>;
+      })
+      .then((d) => {
+        if (iptal) return;
+        // available:false = ortanca henüz hesaplanmadı (boş, hata değil).
+        setPeer(d?.available && peerMi(d.peer) ? { durum: 'tamam', veri: d.peer } : { durum: 'yok', veri: null });
+      })
+      .catch((e: unknown) => { uyar('sektör değerlemesi')(e); if (!iptal) setPeer({ durum: 'hata', veri: null }); });
     return () => { iptal = true; };
   }, [sembol]);
 
   const grafikMum: MumDurumu = ayri ? aralikMum : gunluk;
-  return { gunluk, grafikMum, endeks, analiz, mtf, peer };
+  return { gunluk, grafikMum, endeks, analiz, mtf, peer, kar };
 }

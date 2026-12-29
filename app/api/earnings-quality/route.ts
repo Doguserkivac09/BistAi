@@ -72,7 +72,9 @@ export async function GET(req: NextRequest) {
     try { const infl = await fetchTurkeyInflation(); if (infl?.value) inflationRate = infl.value / 100; } catch { /* opsiyonel */ }
 
     const result = computeEarningsQuality(quarters, { inflationRate });
-    const payload = { ...result, sembol, lastQuarter: quarters[quarters.length - 1]!.label, updatedAt: new Date().toISOString() };
+    // Tek çeyrek net kâr serisi (Hisse Detay Finansal: yıllık + çeyreklik değişim, çeyrek etiketiyle). Türetilmiş değer.
+    const quarterlyNetIncome = quarters.slice(-8).map((q) => ({ label: q.label, netIncome: q.fields.netIncome ?? null }));
+    const payload = { ...result, sembol, lastQuarter: quarters[quarters.length - 1]!.label, quarterlyNetIncome, updatedAt: new Date().toISOString() };
 
     // 4) Cache yaz
     if (sb) {

@@ -18,7 +18,8 @@ import { MTF_ALINAMADI, KAR_KALITESI_ALINAMADI, TEMEL_VERI_ALINAMADI } from '../
 import { portfolyoSinyalYanitiOku, sinyalHucreDurumu } from '../portfolyo-sinyal'
 import { SinyalHucresi } from '../../components/watchlist/SinyalHucresi'
 import { temelAnalizMesaji } from '../../components/TemelAnalizKarti'
-import { KarKalitesiGorunum } from '../../components/new/KarKalitesi'
+import { FinansalKartlarGorunum } from '../../components/new/hisse/FinansalSekmesi'
+import { finansalKartlar, ISY_ALINAMADI } from '../hisse/finansal'
 
 ;(globalThis as { React?: typeof React }).React = React
 
@@ -50,9 +51,10 @@ describe('ortak "alınamadı" metinleri lib/panel-yaniti\'dan', () => {
     assert.doesNotMatch(src, /from '@\/components\/MtfSinyalTablosu'/)
     assert.match(src, /MTF_ALINAMADI[^;]*from '@\/lib\/panel-yaniti'/)
   })
-  it('Kâr Kalitesi hata metni', () => {
-    const t = metin(renderToStaticMarkup(createElement(KarKalitesiGorunum, { data: { applicable: false, reason: 'error' }, loading: false })))
-    assert.ok(t.includes(KAR_KALITESI_ALINAMADI))
+  it('Kâr verisi hata metni (Finansal sekmesi; eski KarKalitesi kartı K2 DÜZELT 10 ile silindi)', () => {
+    const t = metin(renderToStaticMarkup(createElement(FinansalKartlarGorunum, { kartlar: finansalKartlar({ kar: { durum: 'hata' }, fund: null, banka: false }) })))
+    assert.ok(t.includes(ISY_ALINAMADI))
+    assert.match(ISY_ALINAMADI, /şu an alınamadı/)
   })
 })
 

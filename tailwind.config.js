@@ -7,6 +7,8 @@ module.exports = {
     path.join(__dirname, 'pages/**/*.{js,ts,jsx,tsx,mdx}'),
     path.join(__dirname, 'components/**/*.{js,ts,jsx,tsx,mdx}'),
     path.join(__dirname, 'app/**/*.{js,ts,jsx,tsx,mdx}'),
+    // K2 yön rengi sınıfları tek kaynakta (lib/hisse/bicim.ts yonSinifi); JIT bunları görmeli.
+    path.join(__dirname, 'lib/hisse/**/*.ts'),
   ],
   theme: {
     extend: {

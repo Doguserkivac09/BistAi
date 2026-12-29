@@ -47,7 +47,9 @@ export function hamGostergeler(mumlar: readonly OHLCVCandle[]): HamGostergeler |
 
 export interface GecmisSeviye {
   fiyat: number
-  /** Kümedeki dönüş noktası sayısı (hesap 5'te keser → "5+ dönüş"). */
+  /** Kümedeki dönüş noktası sayısı (`calculateSRLevels` strength). */
+  donus: number
+  /** Dönüş sayısı metni (5'te keser → "5+ dönüş"). */
   donusMetni: string
   /** Son dönüş günü (YYYY-MM-DD). */
   sonTarih: string
@@ -69,6 +71,7 @@ export function gecmisSeviyeler(mumlar: readonly OHLCVCandle[], takvimGunu = 91)
   const seviyeler = [...sr.resistances, ...sr.supports]
     .map((l) => ({
       fiyat: l.price,
+      donus: l.strength,
       donusMetni: `${Math.min(5, l.strength)}${l.strength >= 5 ? '+' : ''} dönüş`,
       sonTarih: l.lastTouchDate,
       farkPct: ((l.price - son.close) / son.close) * 100,

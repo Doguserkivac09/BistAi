@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 // K2 (docs/specs/2026-12-29-k2-hisse-detay.md): HisseDetayScreen başlığı ve 5 sekmeyi (Genel · Finansal ·
-// Takas · Teknik · Haberler) yönetir; Haberler eski HisseDetailClient'in haber sekmesini gömer.
+// Takas · Teknik · Haberler) yönetir; Haberler yalnız haber + KAP uçlarını okuyan HaberlerSekmesi (eski istemci gömülmez).
 export default async function HisseDetailPage({ params }: PageProps) {
   const rawSembol = params.sembol;
   const sembol = (typeof rawSembol === 'string' ? rawSembol : '').toUpperCase();

@@ -9,8 +9,13 @@
 
 import { sayiMetni } from '@/lib/k1-bicim'
 import { gunAy } from '@/lib/portfoy-ozet'
+import type { KarDegisimi } from '@/lib/hisse/ceyrek-kar'
+import { fiyatAdi, type FiyatDurumu } from '@/lib/hisse/gunluk'
+import type { PeerDurumu } from '@/lib/hisse/bicim'
 
 export const OZET_YOK = 'Özet için yeterli veri bulunamadı.'
+/** Cümle yok VE kaynaklardan biri okunamadı: "bulunamadı" denmez (hata ≠ boş, M4). */
+export const OZET_ALINAMADI = 'Özet için gereken veri şu an alınamadı.'
 export const OZET_DIPNOT = 'kural tabanlı özet · al/sat önerisi değil'
 
 /** Kullanıcı kararı 1'deki yasak kelimeler (+ eşanlamlı hüküm sözcükleri). Sözcük sınırıyla aranır. */
@@ -34,13 +39,16 @@ export function yasakIfade(metin: string): string | null {
 }
 
 export interface OzetGirdisi {
-  /** Son çeyrek net kârının geçen yılın aynı çeyreğine göre değişimi (oran, 0.38 = %38). */
-  karYillik?: number | null
+  /** Son çeyrek (İş Yatırım tek çeyrek serisi) ve geçen yılın aynı çeyreğine göre değişimi; nominal. */
+  kar?: { etiket: string; yillik: KarDegisimi | null } | null
+  /** Seans sürerken fiyat "kapanış" diye anılmaz. */
+  fiyatDurumu?: FiyatDurumu
   /** Son işlem günü: fiyat değişimi (%), 5 günlük ortalamaya göre hacim katı, gün (YYYY-MM-DD). */
   gunluk?: { chg: number | null; hacimKati5: number | null; tarih: string | null } | null
   fiyat?: number | null
   hafta52?: { dusuk: number | null; yuksek: number | null } | null
-  fk?: { deger: number | null; ortanca: number | null } | null
+  /** Yalnız güvenilir emsal sayısında (`fkGirdisi`); `adet` = ortancaya giren şirket sayısı. */
+  fk?: { deger: number | null; ortanca: number | null; adet?: number } | null
   /** Son 3 ayda fiyatın sık döndüğü en yakın seviye; `uzaklikPct` = (seviye − fiyat) / fiyat × 100. */
   seviye?: { fiyat: number; uzaklikPct: number } | null
 }
@@ -79,11 +87,14 @@ export function enYakinSeviye(seviyeler: readonly number[], fiyat: number | null
   return en
 }
 
-function karCumlesi(v: number | null | undefined): string | null {
-  if (!sonlu(v)) return null
-  const pct = v * 100
-  if (Math.abs(pct) < 0.5) return 'Son açıklanan çeyrekte net kâr, geçen yılın aynı çeyreğiyle hemen hemen aynı kaldı.'
-  return `Son açıklanan çeyrekte net kâr, geçen yılın aynı çeyreğine göre %${oranMetni(pct)} ${pct > 0 ? 'arttı' : 'azaldı'}.`
+function karCumlesi(k: OzetGirdisi['kar']): string | null {
+  const y = k?.yillik
+  if (!k || !y) return null
+  const bas = `${k.etiket}te net kâr, geçen yılın aynı çeyreğine göre`
+  if (y.oran == null) return y.olgu ? `${bas} ${y.olgu}.` : null
+  const pct = y.oran * 100
+  if (Math.abs(pct) < 0.5) return `${bas} hemen hemen aynı kaldı (nominal).`
+  return `${bas} %${oranMetni(pct)} ${pct > 0 ? 'arttı' : 'azaldı'} (nominal).`
 }
 
 function fiyatEki(chg: number): string {
@@ -99,12 +110,24 @@ function gunlukCumlesi(g: OzetGirdisi['gunluk']): string | null {
   return `Son işlem gününde (${gunAy(g.tarih)}) hacim 5 günlük ortalamanın ${kat} katıydı${ek}.`
 }
 
-function seviyeCumlesi(s: OzetGirdisi['seviye']): string | null {
+function seviyeCumlesi(s: OzetGirdisi['seviye'], d: FiyatDurumu = 'kapanis'): string | null {
   if (!s || !sonlu(s.fiyat) || !sonlu(s.uzaklikPct)) return null
   const seviye = `${sayiMetni(s.fiyat, 2)} ₺`
-  if (Math.abs(s.uzaklikPct) < 0.05) return `Kapanış, son 3 ayda fiyatın sık döndüğü ${seviye} seviyesinde.`
-  // uzaklikPct > 0: seviye fiyatın üstünde → kapanış seviyenin altında.
-  return `Kapanış, son 3 ayda fiyatın sık döndüğü ${seviye} seviyesinin %${oranMetni(s.uzaklikPct)} ${s.uzaklikPct > 0 ? 'altında' : 'üstünde'}.`
+  const ad = fiyatAdi(d)
+  if (Math.abs(s.uzaklikPct) < 0.05) return `${ad}, son 3 ayda fiyatın sık döndüğü ${seviye} seviyesinde (geçmiş seviye).`
+  // uzaklikPct > 0: seviye fiyatın üstünde → fiyat seviyenin altında.
+  return `${ad}, son 3 ayda fiyatın sık döndüğü ${seviye} seviyesinin (geçmiş seviye) %${oranMetni(s.uzaklikPct)} ${s.uzaklikPct > 0 ? 'altında' : 'üstünde'}.`
+}
+
+/** Özette yalnız en az 2 kez dönülmüş geçmiş seviyeler (tek dokunuş tesadüf olabilir); en yakını %5 içinde. */
+export function ozetSeviyesi(seviyeler: readonly { fiyat: number; donus: number }[], fiyat: number | null | undefined): { fiyat: number; uzaklikPct: number } | null {
+  return enYakinSeviye(seviyeler.filter((s) => s.donus >= 2).map((s) => s.fiyat), fiyat)
+}
+
+/** F/K kıyası yalnız güvenilir emsal sayısında (`reliable`, ≥ 5 şirket); değilse cümle düşer. */
+export function fkGirdisi(p: PeerDurumu): { deger: number | null; ortanca: number | null; adet: number } | null {
+  if (p.durum !== 'tamam' || !p.veri?.reliable) return null
+  return { deger: p.veri.pe.value, ortanca: p.veri.pe.median, adet: p.veri.count }
 }
 
 function hafta52Cumlesi(fiyat: number | null | undefined, h: OzetGirdisi['hafta52']): string | null {
@@ -117,7 +140,8 @@ function fkCumlesi(f: OzetGirdisi['fk']): string | null {
   if (!f || !sonlu(f.deger) || !sonlu(f.ortanca) || f.deger <= 0 || f.ortanca <= 0) return null
   const fark = (f.deger - f.ortanca) / f.ortanca
   const konum = Math.abs(fark) <= 0.05 ? 'ortancaya yakın' : fark < 0 ? 'ortancanın altında' : 'ortancanın üstünde'
-  return `F/K ${sayiMetni(f.deger, 1)}; sektör ortancası ${sayiMetni(f.ortanca, 1)} (${konum}).`
+  const adet = sonlu(f.adet) ? `${f.adet} şirket; ` : ''
+  return `F/K ${sayiMetni(f.deger, 1)}; sektör ortancası ${sayiMetni(f.ortanca, 1)} (${adet}${konum}).`
 }
 
 /**
@@ -126,9 +150,9 @@ function fkCumlesi(f: OzetGirdisi['fk']): string | null {
  */
 export function hisseOzeti(g: OzetGirdisi): string[] {
   return [
-    karCumlesi(g.karYillik),
+    karCumlesi(g.kar),
     gunlukCumlesi(g.gunluk),
-    seviyeCumlesi(g.seviye),
+    seviyeCumlesi(g.seviye, g.fiyatDurumu),
     hafta52Cumlesi(g.fiyat, g.hafta52),
     fkCumlesi(g.fk),
   ].filter((c): c is string => c !== null && yasakIfade(c) === null)

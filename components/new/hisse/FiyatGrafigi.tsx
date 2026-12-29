@@ -3,13 +3,13 @@
 /**
  * K2 fiyat grafiği (referans 2. telefon "C"): yeşil çizgi + yeşilden şeffafa alan, sağda yuvarlak
  * adımlı fiyat ekseni, ince ızgara, son noktada fiyat + zaman balonu; altında 1G 1H 1A 3A 1Y Tümü
- * hapları (seçili = mavi). Yeşil = gerçekleşmiş seri (K1 kararı 1); düşüşte de çizgi yeşil değil,
- * seri yönüne göre (ilk → son) kırmızı. Geometri saf: `lib/hisse/grafik.ts`; seri `lib/hisse/aralik.ts`.
+ * hapları (seçili = mavi). Yeşil = gerçekleşmiş seri (K1 kararı 1); düşüşte kırmızı. Yön tabanı 1G'de önceki
+ * işlem gününün kapanışı (başlıktaki değişimle aynı, `taban`), diğer aralıklarda serinin ilk değeri. Geometri saf: `lib/hisse/grafik.ts`; seri `lib/hisse/aralik.ts`.
  * Durumlar: yükleniyor (iskelet), alınamadı (hata ≠ boş, M4), veri yok.
  */
 
 import { useId, useMemo } from 'react';
-import { eksenOlcegi, grafikYollari, yAt } from '@/lib/hisse/grafik';
+import { eksenOlcegi, grafikYollari, seriDusuyor, yAt } from '@/lib/hisse/grafik';
 import { HISSE_ARALIKLARI, type GrafikSerisi, type HisseAraligi } from '@/lib/hisse/aralik';
 import { sayiMetni } from '@/lib/k1-bicim';
 import { fiyatMetni } from '@/lib/hisse/bicim';
@@ -25,6 +25,7 @@ export function FiyatGrafigi({
   onAralik,
   etiket,
   yukseklik = 168,
+  taban = null,
 }: {
   seri: GrafikSerisi;
   durum: 'yukleniyor' | 'tamam' | 'hata';
@@ -33,6 +34,8 @@ export function FiyatGrafigi({
   /** Ekran okuyucu adı, ör. "THYAO fiyatı, son işlem günü". */
   etiket: string;
   yukseklik?: number;
+  /** Renk yönü tabanı (1G: önceki işlem günü kapanışı); yoksa serinin ilk değeri. */
+  taban?: number | null;
 }) {
   const kimlik = useId().replace(/:/g, '');
   const cizim = yukseklik - UST - ALT;
@@ -41,9 +44,8 @@ export function FiyatGrafigi({
     () => (olcek ? grafikYollari(seri.degerler, { genislik: VB_GENISLIK, yukseklik: cizim }, olcek) : null),
     [seri.degerler, olcek, cizim],
   );
-  const ilk = seri.degerler[0];
   const son = seri.degerler[seri.degerler.length - 1];
-  const dusus = ilk != null && son != null && son < ilk;
+  const dusus = seriDusuyor(seri.degerler, taban);
   const renk = dusus ? 'var(--k2-kirmizi)' : 'var(--k2-yesil)';
   const ondalik = olcek && olcek.adimlar.length > 1 && olcek.adimlar[1]! - olcek.adimlar[0]! < 1 ? 2 : 0;
   const sonY = yol?.son ? UST + yol.son.y : null;

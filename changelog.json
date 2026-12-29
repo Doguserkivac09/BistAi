@@ -8,15 +8,15 @@
       "items": [
         {
           "category": "iyilestirme",
-          "text": "Hisse detay sayfası yeni koyu görünüme geçti. Üstte şirket, fiyat, günlük değişim ve BIST 100'ün günlük değişimi; altında fiyat grafiği (1 gün, 1 hafta, 1 ay, 3 ay, 1 yıl, tümü) ve hacim ile piyasa değeri var. Fiyatın kaynağı ve hangi güne ait olduğu yazıyor. İşlem adedi verisi alınamadığı için \"veri yok\" görünüyor."
+          "text": "Hisse detay sayfası yeni koyu görünüme geçti. Üstte şirket, fiyat, günlük değişim ve BIST 100'ün günlük değişimi; altında fiyat grafiği (1 gün, 1 hafta, 1 ay, 3 ay, 1 yıl, tümü) ve hacim ile piyasa değeri var. Fiyatın kaynağı ve hangi güne ait olduğu yazıyor; seans sürerken \"kapanış\" yerine \"son fiyat\" deniyor. Hacmin 5 günlük ortalamaya göre katı tatil ve yarım günler ayıklanarak hesaplanıyor. İşlem adedi verisi alınamadığı için \"veri yok\" görünüyor."
         },
         {
           "category": "iyilestirme",
-          "text": "Sayfa beş sekmeye ayrıldı: Genel, Finansal (net kâr, satışlar, nakit akışı; bulunamayan kalem \"veri yok\" yazar), Takas (lisanslı veri olmadığı için şimdilik gösterilemiyor), Teknik (son 3 ayda fiyatın sık döndüğü seviyeler ve EMA 20, RSI, MACD'nin ham değerleri) ve Haberler (KAP açıklamaları şu an alınamıyor; hisse haberleri duruyor)."
+          "text": "Sayfa beş sekmeye ayrıldı: Genel, Finansal (net kâr, satışlar, nakit akışı; net kârın yıllık ve çeyreklik değişimi İş Yatırım'ın tek çeyrek tablosundan, çeyrek adıyla ve nominal olarak; bulunamayan kalem \"veri yok\" yazar), Takas (lisanslı veri olmadığı için şimdilik gösterilemiyor), Teknik (son 3 ayda fiyatın sık döndüğü geçmiş seviyeler ve EMA 20, RSI, MACD'nin ham değerleri) ve Haberler (hisse haberleri; KAP açıklamaları alınamadığında bu yazıyor). Sektör ortancası yalnız en az 5 emsal şirket varken ve şirket sayısıyla gösteriliyor."
         },
         {
           "category": "iyilestirme",
-          "text": "\"BISTAI Hisse Özeti\" kartı verileri birkaç cümlede bir araya getiriyor: kârın geçen yılın aynı çeyreğine göre değişimi, son günün hacmi ile 5 günlük ortalama, fiyata en yakın geçmiş seviye, 52 haftalık aralıktaki yer ve F/K'nın sektör ortancasıyla kıyası. Özet kurallarla yazılıyor, al/sat önerisi değil."
+          "text": "\"BISTAI Hisse Özeti\" kartı verileri birkaç cümlede bir araya getiriyor: son çeyrek net kârın geçen yılın aynı çeyreğine göre değişimi, son günün hacmi ile 5 günlük ortalama, fiyata en yakın geçmiş seviye, 52 haftalık aralıktaki yer ve F/K'nın sektör ortancasıyla kıyası. Özet kurallarla yazılıyor, al/sat önerisi değil; veri alınamadığında bunu söylüyor."
         },
         {
           "category": "duzeltme",
@@ -25,6 +25,10 @@
         {
           "category": "iyilestirme",
           "text": "Telefonda alt menü Ana Sayfa, Piyasalar, Keşfet (hisse tarama), Portföy ve Daha Fazla oldu. AI Asistan \"Daha Fazla\" penceresine taşındı."
+        },
+        {
+          "category": "duzeltme",
+          "text": "Tarama ekranındaki \"AI skoru\" adı \"Teknik eşleşme puanı (kural tabanlı)\" oldu: puan teknik sinyallerin örtüşmesinden hesaplanıyor, yapay zekâ değil. Haber etkisi kutusunda \"henüz fiyatlanmadı, tepki bekleniyor\" yerine \"taze haber; henüz anlamlı fiyat hareketi ölçülmedi\" yazıyor; yapay zekânın haber tonu tahmini \"AI tahmini\" diye belirtiliyor."
         }
       ]
     },

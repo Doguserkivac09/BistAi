@@ -17,7 +17,8 @@ import { bistSembolu, LISTE_DISI_METNI, BIST_KUMESI } from '../sembol-evreni'
 import { panelYanitiOku, mtfYanitiGecerli } from '../panel-yaniti'
 import { portfolyoSinyalYanitiOku, sinyalHucreDurumu } from '../portfolyo-sinyal'
 import { SinyalHucresi } from '../../components/watchlist/SinyalHucresi'
-import { KarKalitesiGorunum, karKalitesiYanitiOku } from '../../components/new/KarKalitesi'
+import { FinansalKartlarGorunum } from '../../components/new/hisse/FinansalSekmesi'
+import { finansalKartlar, karVerisiOku, ISY_ALINAMADI } from '../hisse/finansal'
 import { MtfSinyalGorunum } from '../../components/MtfSinyalTablosu'
 import { ZamanDilimleriPaneli } from '../../components/new/hisse/ZamanDilimleriPaneli'
 
@@ -238,21 +239,26 @@ describe('watchlist sinyal hücresi (kabul 9)', () => {
   })
 })
 
-describe('Kâr Kalitesi kartı (kabul 9)', () => {
-  const r = (data: Parameters<typeof KarKalitesiGorunum>[0]['data']) => metin(renderToStaticMarkup(createElement(KarKalitesiGorunum, { data, loading: false })))
-  it('reason error → "şu an alınamadı"; "Çeyreklik mali tablo bulunamadı" görünmez', () => {
-    const t = r({ applicable: false, reason: 'error', notes: ['İş Yatırım verisi alınamadı.'] })
-    assert.match(t, /kâr kalitesi verisi şu an alınamadı/)
-    assert.doesNotMatch(t, /Çeyreklik mali tablo bulunamadı/)
+// Eski KarKalitesi kartı K2'de silindi (DÜZELT 10); aynı korumalar kâr verisinin yeni tüketicisinde:
+// Hisse Detay Finansal sekmesi (lib/hisse/finansal.ts + FinansalKartlarGorunum).
+describe('Kâr verisi — Finansal sekmesi (kabul 9)', () => {
+  const r = (kar: Parameters<typeof finansalKartlar>[0]['kar']) =>
+    metin(renderToStaticMarkup(createElement(FinansalKartlarGorunum, { kartlar: finansalKartlar({ kar, fund: null, banka: false }) })))
+  it('okuma hatası → "şu an alınamadı"; "bulunamadı" görünmez', () => {
+    const t = r({ durum: 'hata' })
+    assert.ok(t.includes(ISY_ALINAMADI))
+    assert.match(t, /şu an alınamadı/)
+    assert.doesNotMatch(t, /bulunamadı/)
   })
   it('evren dışı → ortak liste dışı metni', () => {
-    const t = r({ applicable: false, reason: 'evren_disi' })
+    const t = r({ durum: 'evren_disi' })
     assert.ok(t.includes(LISTE_DISI_METNI))
-    assert.doesNotMatch(t, /Çeyreklik mali tablo bulunamadı/)
+    assert.doesNotMatch(t, /bulunamadı/)
   })
-  it('yanıt okuyucu: 429 → error, 400 evren_disi → evren_disi', async () => {
-    assert.equal((await karKalitesiYanitiOku(new Response('{"error":"Çok fazla istek."}', { status: 429 }))).reason, 'error')
-    assert.equal((await karKalitesiYanitiOku(new Response('{"error":"evren_disi"}', { status: 400 }))).reason, 'evren_disi')
+  it('yanıt okuyucu: 429 → hata, 400 evren_disi → evren_disi, reason error → hata', async () => {
+    assert.equal((await karVerisiOku(new Response('{"error":"Çok fazla istek."}', { status: 429 }))).durum, 'hata')
+    assert.equal((await karVerisiOku(new Response('{"error":"evren_disi"}', { status: 400 }))).durum, 'evren_disi')
+    assert.equal((await karVerisiOku(new Response('{"applicable":false,"reason":"error","notes":["İş Yatırım verisi alınamadı."]}', { status: 200 }))).durum, 'hata')
   })
 })
 

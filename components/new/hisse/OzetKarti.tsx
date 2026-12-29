@@ -9,7 +9,7 @@
 
 import { useState } from 'react';
 import { ChevronRight } from 'lucide-react';
-import { OZET_DIPNOT, OZET_YOK } from '@/lib/hisse/ozet';
+import { OZET_ALINAMADI, OZET_DIPNOT, OZET_YOK } from '@/lib/hisse/ozet';
 
 function Yildiz() {
   return (
@@ -25,7 +25,7 @@ function Yildiz() {
   );
 }
 
-export function OzetKarti({ cumleler, yukleniyor = false }: { cumleler: readonly string[]; yukleniyor?: boolean }) {
+export function OzetKarti({ cumleler, yukleniyor = false, alinamadi = false }: { cumleler: readonly string[]; yukleniyor?: boolean; alinamadi?: boolean }) {
   const [acik, setAcik] = useState(false);
   const bos = !yukleniyor && cumleler.length === 0;
   const icerik = (
@@ -33,6 +33,7 @@ export function OzetKarti({ cumleler, yukleniyor = false }: { cumleler: readonly
       <div className="flex items-center gap-5">
         <Yildiz />
         <h2 className="text-[17px] font-bold tracking-[-0.01em] text-k2-ink">BISTAI Hisse Özeti</h2>
+        <span className="-ml-2.5 rounded-full border border-k2-mor-kenar/70 px-2 py-px text-[10.5px] font-medium leading-[16px] text-k2-t2">kural tabanlı</span>
       </div>
       {yukleniyor ? (
         <div className="mt-2.5 space-y-2 pr-7">
@@ -40,7 +41,7 @@ export function OzetKarti({ cumleler, yukleniyor = false }: { cumleler: readonly
           <div className="h-3 w-4/5 animate-pulse rounded bg-k2-ink/10" />
         </div>
       ) : bos ? (
-        <p className="mt-2 pr-7 text-[13.5px] leading-[1.35] text-k2-ink/90">{OZET_YOK}</p>
+        <p className="mt-2 pr-7 text-[13.5px] leading-[1.35] text-k2-ink/90">{alinamadi ? OZET_ALINAMADI : OZET_YOK}</p>
       ) : acik ? (
         <ul className="mt-2 space-y-1.5 pr-7">
           {cumleler.map((c) => (

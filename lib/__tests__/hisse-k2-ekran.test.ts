@@ -113,7 +113,8 @@ describe('İ1 — kaldırılan hüküm yüzeyleri (dürüstlük envanteri Hisse 
     }
   })
   it('Haberler sekmesinde KAP notu; Takas lisans metni', () => {
-    assert.match(oku('components/new/HisseDetayScreen.tsx'), /KAP açıklamaları şu an alınamıyor/)
+    // DÜZELT 11: Haberler bölümü kendi dosyasında; KAP notu orada (yalnız KAP verisi yokken).
+    assert.match(oku('components/new/hisse/HaberlerSekmesi.tsx'), /KAP açıklamaları şu an alınamıyor/)
     assert.equal(TAKAS_METNI, 'Takas ve kurum verisi lisanslı; şimdilik gösterilemiyor.')
     assert.match(metin(ciz(createElement(TakasSekmesi))), /Takas ve kurum verisi lisanslı; şimdilik gösterilemiyor\./)
   })
@@ -138,13 +139,14 @@ describe('Özet kartı', () => {
 
 describe('İstatistik kutusu', () => {
   it('üç sütun; işlem adedi "veri yok"; hacim yaklaşık', () => {
-    const t = metin(ciz(createElement(IstatistikKutusu, { tlHacim: 6.8e9, hacimKati5: 1.8, piyasaDegeri: 432.1e9, gunlukChg: 1.82 })))
-    assert.match(t, /Hacim ≈6,8 Mr ₺ 5g ort\. 1,8 katı/)
+    const t = metin(ciz(createElement(IstatistikKutusu, { tlHacim: 6.8e9, hacimKati5: 1.8, piyasaDegeri: 432.1e9, seansSuruyor: false })))
+    assert.match(t, /Hacim ≈6,8 Mr ₺ 5 günlük ort\.nın 1,8 katı/)
     assert.match(t, /İşlem Adedi veri yok/)
-    assert.match(t, /Piyasa Değeri 432,1 Mr ₺ ▲ \+%1,82/)
+    // DÜZELT 1: piyasa değerinin altında günlük değişim yazılmaz.
+    assert.match(t, /Piyasa Değeri 432,1 Mr ₺$/)
   })
   it('veri yokken her sütun "veri yok"', () => {
-    const t = metin(ciz(createElement(IstatistikKutusu, { tlHacim: null, hacimKati5: null, piyasaDegeri: null, gunlukChg: null })))
+    const t = metin(ciz(createElement(IstatistikKutusu, { tlHacim: null, hacimKati5: null, piyasaDegeri: null, seansSuruyor: false })))
     assert.equal((t.match(/veri yok/g) ?? []).length, 3)
   })
 })

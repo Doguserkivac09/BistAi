@@ -43,7 +43,7 @@ function gunluk(son: string, kapanislar: number[], hacimler?: number[]): OHLCVCa
 
 describe('hisse özeti — yasak kelimeler ve eksik veri', () => {
   const dolu: OzetGirdisi = {
-    karYillik: 0.38,
+    kar: { etiket: '2026/3. çeyrek', yillik: { oran: 0.38, olgu: null, tabanEtiket: '2025/3. çeyrek' } },
     gunluk: { chg: 1.82, hacimKati5: 1.8, tarih: '2026-12-29' },
     fiyat: 312.5,
     hafta52: { dusuk: 240.1, yuksek: 330.5 },
@@ -54,9 +54,9 @@ describe('hisse özeti — yasak kelimeler ve eksik veri', () => {
   it('dolu girdide olgu + bağlam cümleleri üretir', () => {
     const c = hisseOzeti(dolu)
     assert.ok(c.length >= 4, c.join(' | '))
-    assert.match(c[0]!, /net kâr, geçen yılın aynı çeyreğine göre %38 arttı/)
+    assert.match(c[0]!, /2026\/3\. çeyrekte net kâr, geçen yılın aynı çeyreğine göre %38 arttı \(nominal\)/)
     assert.match(c.join(' '), /hacim 5 günlük ortalamanın 1,8 katıydı; fiyat aynı gün %1,8 yükseldi/)
-    assert.match(c.join(' '), /sık döndüğü 318,00 ₺ seviyesinin %1,8 altında/)
+    assert.match(c.join(' '), /sık döndüğü 318,00 ₺ seviyesinin \(geçmiş seviye\) %1,8 altında/)
     assert.match(c.join(' '), /52 haftalık aralığının \(240,10–330,50 ₺\) üst çeyreğinde/)
     assert.match(c.join(' '), /F\/K 6,1; sektör ortancası 9,4 \(ortancanın altında\)/)
   })
@@ -64,10 +64,10 @@ describe('hisse özeti — yasak kelimeler ve eksik veri', () => {
   it('hiçbir kombinasyonda yön/hüküm kelimesi yok', () => {
     const varyant: OzetGirdisi[] = [
       dolu,
-      { ...dolu, karYillik: -0.52, gunluk: { chg: -3.4, hacimKati5: 0.4, tarih: '2026-12-29' } },
+      { ...dolu, kar: { etiket: '2026/3. çeyrek', yillik: { oran: -0.52, olgu: null, tabanEtiket: '2025/3. çeyrek' } }, gunluk: { chg: -3.4, hacimKati5: 0.4, tarih: '2026-12-29' } },
       { ...dolu, fk: { deger: 14, ortanca: 9 }, seviye: { fiyat: 300, uzaklikPct: -4 } },
       { ...dolu, hafta52: { dusuk: 300, yuksek: 400 }, fiyat: 310 },
-      { ...dolu, karYillik: 0, gunluk: { chg: 0, hacimKati5: 1, tarih: '2026-12-29' } },
+      { ...dolu, kar: { etiket: '2026/3. çeyrek', yillik: { oran: 0, olgu: null, tabanEtiket: '2025/3. çeyrek' } }, gunluk: { chg: 0, hacimKati5: 1, tarih: '2026-12-29' } },
     ]
     for (const g of varyant) {
       for (const cumle of hisseOzeti(g)) assert.equal(yasakIfade(cumle), null, cumle)
@@ -86,7 +86,7 @@ describe('hisse özeti — yasak kelimeler ve eksik veri', () => {
   })
 
   it('eksik veri: ilgili cümle düşer, diğerleri kalır', () => {
-    const c = hisseOzeti({ ...dolu, karYillik: null, fk: { deger: null, ortanca: 9 } })
+    const c = hisseOzeti({ ...dolu, kar: null, fk: { deger: null, ortanca: 9 } })
     assert.ok(!c.some((s) => /net kâr/.test(s)))
     assert.ok(!c.some((s) => /F\/K/.test(s)))
     assert.ok(c.some((s) => /52 haftalık/.test(s)))
@@ -273,7 +273,8 @@ describe('finansal kartlar', () => {
     })
     const tum = k.flatMap((x) => x.satirlar)
     assert.equal(tum.find((s) => s.etiket === 'Net kâr (son 12 ay)')?.deger, '12,4 Mr ₺')
-    assert.equal(tum.find((s) => /geçen yılın aynı çeyreğine/.test(s.etiket))?.deger, '+%38,0')
+    // DÜZELT 7: İş Yatırım tek çeyrek serisi yokken Yahoo büyümesi "çeyrek belirtilmiyor" etiketiyle.
+    assert.equal(tum.find((s) => /Yahoo, çeyrek belirtilmiyor/.test(s.dipnot ?? ''))?.deger, '+%38,0')
     assert.equal(tum.find((s) => s.etiket === 'Hasılat (son 12 ay)')?.deger, '210,0 Mr ₺')
     assert.equal(tum.find((s) => s.etiket === 'Serbest nakit akışı')?.deger, '3,1 Mr ₺')
     assert.equal(tum.find((s) => /Faaliyet nakdi/.test(s.etiket))?.deger, '1,35 kat')
