@@ -143,7 +143,7 @@ export function HisseDetayScreen({ sembol, isInWatchlist }: HisseDetayScreenProp
   const ozet = useMemo(
     () =>
       hisseOzeti({
-        // Kâr cümlesi yalnız İş Yatırım tek çeyrek serisinden (çeyrek etiketli); Yahoo'nun etiketsiz büyümesi kullanılmaz.
+        // Kâr cümlesi yalnız İş Yatırım kümülatif tablolarından türetilen çeyrek özetinden (çeyrek etiketli); Yahoo'nun etiketsiz büyümesi kullanılmaz.
         kar: kar.durum === 'tamam' && kar.ceyrekKar ? { etiket: kar.ceyrekKar.etiket, yillik: kar.ceyrekKar.yillik, tufe: kar.tufe ?? null } : null,
         fiyatDurumu: gun.fiyatDurumu,
         gunluk: { chg: gun.chg, hacimKati5: gun.hacimKati5, tarih: gun.tarih },

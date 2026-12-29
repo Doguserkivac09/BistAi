@@ -162,7 +162,7 @@ export function finansalKartlar({ kar, fund, banka }: {
     netKar.push({
       etiket: 'Yıllık değişim (son 12 ay, bir yıl öncesine göre)',
       deger: durumlu(banka.durum, banka.netKarYoYPct, (v) => yuzdeIsaretli(v, 1)),
-      dipnot: `${banka.sonCeyrek ? `son çeyrek ${banka.sonCeyrek} · ` : ''}nominal${tufe}`,
+      dipnot: `${banka.sonCeyrek ? `son çeyrek ${banka.sonCeyrek} · ` : ''}nominal${banka.durum === 'tamam' && Number.isFinite(banka.netKarYoYPct) ? tufe : ''}`,
     })
   }
 

@@ -40,7 +40,7 @@ export function yasakIfade(metin: string): string | null {
 }
 
 export interface OzetGirdisi {
-  /** Son çeyrek (İş Yatırım tek çeyrek serisi) ve geçen yılın aynı çeyreğine göre değişimi; nominal.
+  /** Son çeyrek (İş Yatırım kümülatif tablolarından türetilen çeyrek özeti) ve geçen yılın aynı çeyreğine göre değişimi; nominal.
    *  `tufe`: yüzdenin yanına olgu olarak yıllık TÜFE (null → "TÜFE şu an alınamadı"; verilmezse yazılmaz). */
   kar?: { etiket: string; yillik: KarDegisimi | null; tufe?: TufeOlgusu | null } | null
   /** Seans sürerken fiyat "kapanış" diye anılmaz. */

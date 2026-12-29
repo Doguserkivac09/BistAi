@@ -49,7 +49,7 @@ describe('1 — TÜFE olgusu', () => {
     assert.equal(tufeOku(undefined), null)
   })
   it('metin: dönem biliniyorsa ay, bilinmiyorsa "son açıklanan" + okunma tarihi; yoksa "alınamadı"', () => {
-    assert.equal(tufeEki(TE), 'son açıklanan yıllık TÜFE %31,1 — TradingEconomics, 29 Ara 2026 itibarıyla')
+    assert.equal(tufeEki(TE), "son açıklanan yıllık TÜFE %31,1 — TradingEconomics, 29 Ara 2026'da okundu")
     assert.equal(tufeEki(EVDS), 'yıllık TÜFE %31,1 — Kas 2026, TCMB EVDS')
     assert.equal(tufeEki(null), TUFE_ALINAMADI)
     assert.equal(TUFE_ALINAMADI, 'TÜFE şu an alınamadı')
@@ -57,7 +57,7 @@ describe('1 — TÜFE olgusu', () => {
   it('özet kâr cümlesi: yüzdenin yanında TÜFE; okunamazsa cümle düşmez, "alınamadı" yazar', () => {
     const y = { oran: 0.38, olgu: null, tabanEtiket: '2025/3. çeyrek' }
     assert.equal(hisseOzeti({ kar: { etiket: '2026/3. çeyrek', yillik: y, tufe: TE } })[0],
-      '2026/3. çeyrekte net kâr, geçen yılın aynı çeyreğine göre %38 arttı (nominal; son açıklanan yıllık TÜFE %31,1 — TradingEconomics, 29 Ara 2026 itibarıyla).')
+      "2026/3. çeyrekte net kâr, geçen yılın aynı çeyreğine göre %38 arttı (nominal; son açıklanan yıllık TÜFE %31,1 — TradingEconomics, 29 Ara 2026'da okundu).")
     assert.equal(hisseOzeti({ kar: { etiket: '2026/3. çeyrek', yillik: y, tufe: null } })[0],
       '2026/3. çeyrekte net kâr, geçen yılın aynı çeyreğine göre %38 arttı (nominal; TÜFE şu an alınamadı).')
   })
@@ -65,7 +65,7 @@ describe('1 — TÜFE olgusu', () => {
     const ceyrekKar = netKarDegisimleri([{ label: '2025Q3', netIncome: 100 }, { label: '2026Q3', netIncome: 138 }])
     const k = finansalKartlar({ kar: { durum: 'tamam', ceyrekKar, hasilatYoY: 0.21, tufe: TE }, fund: null, banka: false })
     const yillik = k.find((x) => x.baslik === 'Net kâr')!.satirlar.find((s) => /^Yıllık değişim/.test(s.etiket))!
-    assert.match(yillik.dipnot!, /son açıklanan yıllık TÜFE %31,1 — TradingEconomics, 29 Ara 2026 itibarıyla$/)
+    assert.match(yillik.dipnot!, /son açıklanan yıllık TÜFE %31,1 — TradingEconomics, 29 Ara 2026'da okundu$/)
     const has = k.find((x) => x.baslik === 'Satışlar')!.satirlar.find((s) => /yıllık değişim/.test(s.etiket))!
     assert.match(has.dipnot!, /nominal · son açıklanan yıllık TÜFE/)
     const yok = finansalKartlar({ kar: { durum: 'tamam', ceyrekKar, hasilatYoY: 0.21, tufe: null }, fund: null, banka: false })
@@ -108,6 +108,9 @@ describe('3 — veri minimizasyonu', () => {
       { label: '2026Q3', netIncome: 10, yoyBaseLabel: '2025Q3', yoyRatio: null, yoyFact: 'zarardan-kara' })
     assert.deepEqual(ceyrekKarOzeti([{ label: '2026Q3', netIncome: 10 }]), { label: '2026Q3', netIncome: 10, yoyBaseLabel: null, yoyRatio: null, yoyFact: null })
     assert.equal(ceyrekKarOzeti([]), null)
+    // taban çeyrek var ama değeri yok → kıyas yapılmadı: taban etiketi null ("veri yok"), "hesaplanmadı" değil
+    assert.deepEqual(ceyrekKarOzeti([{ label: '2025Q3', netIncome: null as unknown as number }, { label: '2026Q3', netIncome: 10 }]),
+      { label: '2026Q3', netIncome: 10, yoyBaseLabel: null, yoyRatio: null, yoyFact: null })
   })
   it('route ham seriyi dönmez', () => {
     const r = oku('app/api/earnings-quality/route.ts')
@@ -140,5 +143,17 @@ describe('5 — hacim katı kısa yazım', () => {
     assert.match(metin(h), /5 g\. ort\. ×1,8/)
     assert.doesNotMatch(h, /<br/)
     assert.match(h, /title="5 günlük ortalamanın 1,8 katı"/)
+  })
+})
+
+describe('4 — denetçi NOT\'ları (son)', () => {
+  it('route: no-data yanıtı da TÜFE taşır', () => {
+    assert.match(oku('app/api/earnings-quality/route.ts'), /reason: 'no-data', verdict: 'belirsiz', inflation,/)
+  })
+  it('banka satırı TÜFE eki yalnız banka değeri varken', () => {
+    const bk = (banka: object) => finansalKartlar({ kar: { durum: 'tamam', tufe: TE }, fund: null, banka } as never)
+      .find((x) => x.baslik === 'Net kâr')!.satirlar.find((s) => /son 12 ay, bir yıl/.test(s.etiket))!
+    assert.doesNotMatch(bk({ durum: 'hata', netKarYoYPct: null }).dipnot ?? '', /TÜFE/)
+    assert.match(bk({ durum: 'tamam', netKarYoYPct: 12.3, sonCeyrek: '2026/3' }).dipnot ?? '', /TÜFE %31,1/)
   })
 })

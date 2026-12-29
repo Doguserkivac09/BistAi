@@ -98,7 +98,8 @@ export function ceyrekKarOzeti(seri: readonly CeyrekKar[] | null | undefined): C
   return {
     label: son.label,
     netIncome: sonlu(son.netIncome) ? son.netIncome : null,
-    yoyBaseLabel: taban?.label ?? null,
+    // Kıyas yapılamadıysa (taban değeri yok) taban etiketi de yok: istemci "veri yok" der, "hesaplanmadı" değil.
+    yoyBaseLabel: d ? taban!.label : null,
     yoyRatio: d?.oran ?? null,
     yoyFact: d?.olgu ?? null,
   }

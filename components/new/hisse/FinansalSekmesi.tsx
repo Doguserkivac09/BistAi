@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * K2 "Finansal" sekmesi (spec "F"): net kâr (tutar, yıllık ve çeyreklik değişim), satışlar, nakit akışı,
+ * K2 "Finansal" sekmesi (spec "F"): net kâr (tutar, yıllık değişim; çeyreklik satır TMS-29 nedeniyle yok), satışlar, nakit akışı,
  * temel oranlar ve sektör emsalleri (sembol sırasıyla). İş Yatırım kâr verisi (`/api/earnings-quality`)
  * ekrandan gelir (özet de kullanır); banka/finansta `/api/bank-health` sekme açılınca okunur. Satır kuralları
  * saf: `lib/hisse/finansal.ts` (olmayan kalem "veri yok", hata "şu an alınamadı", evren dışı ortak metin).

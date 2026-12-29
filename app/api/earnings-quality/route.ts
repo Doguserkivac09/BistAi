@@ -78,7 +78,7 @@ export async function GET(req: NextRequest) {
     // Standalone çeyrekler → henüz açıklanmamış (hasılat null) olanları düş
     const quarters = toStandaloneQuarters(periods).filter((q) => q.fields.revenue != null);
     if (quarters.length === 0) {
-      return NextResponse.json({ applicable: false, reason: 'no-data', verdict: 'belirsiz', notes: ['İş Yatırım\'da çeyreklik mali tablo bulunamadı.'] });
+      return NextResponse.json({ applicable: false, reason: 'no-data', verdict: 'belirsiz', inflation, notes: ['İş Yatırım\'da çeyreklik mali tablo bulunamadı.'] });
     }
 
     const result = computeEarningsQuality(quarters, { inflationRate });
