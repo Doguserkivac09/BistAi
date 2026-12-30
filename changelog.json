@@ -2,6 +2,17 @@
   "stage": "Pre-Alpha",
   "versions": [
     {
+      "version": "0.6.6",
+      "date": "2026-12-30",
+      "type": "patch",
+      "items": [
+        {
+          "category": "duzeltme",
+          "text": "Ana Sayfa özetindeki sektör cümlesi \"en güçlü / en zayıf sektör\" yerine \"en çok yükselen / en çok düşen\" diyor; o günün ortanca değişimini anlatır, süren bir güç anlamı taşımaz. Değişmeyen (%0,0) sektöre \"düşen\" denmiyor, \"yatay kaldı\" yazıyor."
+        }
+      ]
+    },
+    {
       "version": "0.6.5",
       "date": "2026-12-30",
       "type": "patch",

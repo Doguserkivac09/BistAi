@@ -99,7 +99,7 @@ export function summaryParcalari(
 
   if (o.sectors.length >= 2) {
     const en = o.sectors[0]!, son = o.sectors[o.sectors.length - 1]!;
-    // Yön diline dikkat: tüm sektörler düşerken "en iyi performans" demek,
+    // Yön diline dikkat ("güçlü/zayıf" momentum çağrıştırır; olgusal "yükselen/düşen" kullanılır): tüm sektörler düşerken "en iyi performans" demek,
     // canlıda −%1,5'lik bir sektörü olumlu gösteriyordu.
     // Görünen (bir ondalık) değere göre: "+0,0%" yazan sektör artıda sayılmaz.
     const ust = Math.round(en.chg * 10) / 10, alt = Math.round(son.chg * 10) / 10;
@@ -110,9 +110,11 @@ export function summaryParcalari(
     } else if (ust === 0) {
       parcalar.push(`Artıda sektör yoktu; ${en.name} yatay kaldı, en sert düşen ${son.name} oldu.`);
     } else if (alt > 0) {
-      parcalar.push(`Tüm sektörler artıdaydı; en güçlüsü ${en.name} oldu.`);
+      parcalar.push(`Tüm sektörler artıdaydı; en çok yükselen ${en.name} oldu.`);
+    } else if (alt === 0) {
+      parcalar.push(`Eksi sektör yoktu; en çok yükselen ${en.name} oldu, ${son.name} yatay kaldı.`);
     } else {
-      parcalar.push(`En güçlü sektör ${en.name}, en zayıfı ${son.name} oldu.`);
+      parcalar.push(`En çok yükselen sektör ${en.name}, en çok düşen ${son.name} oldu.`);
     }
   }
   return parcalar;
