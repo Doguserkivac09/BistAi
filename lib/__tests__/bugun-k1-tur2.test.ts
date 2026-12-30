@@ -158,6 +158,11 @@ describe('sektör cümlesi: momentum çağrışımlı "güçlü/zayıf" yok (bor
     assert.ok(!/güçlü|zayıf/i.test(t), t)
     assert.match(t, /En çok yükselen sektör A, en çok düşen B oldu\./)
   })
+  it('en düşük yatay (+%0,0) → "en çok düşen" denmez', () => {
+    const t = summaryParcalari(o(1.5, 0), null, Z).join(' ')
+    assert.ok(!/düşen/.test(t), t)
+    assert.match(t, /Eksi sektör yoktu; en çok yükselen A oldu, B yatay kaldı\./)
+  })
   it('hepsi artıda → en çok yükselen', () => {
     const t = summaryParcalari(o(1.5, 0.3), null, Z).join(' ')
     assert.ok(!/güçlü|zayıf/i.test(t), t)

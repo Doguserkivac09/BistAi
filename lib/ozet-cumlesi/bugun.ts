@@ -111,6 +111,8 @@ export function summaryParcalari(
       parcalar.push(`Artıda sektör yoktu; ${en.name} yatay kaldı, en sert düşen ${son.name} oldu.`);
     } else if (alt > 0) {
       parcalar.push(`Tüm sektörler artıdaydı; en çok yükselen ${en.name} oldu.`);
+    } else if (alt === 0) {
+      parcalar.push(`Eksi sektör yoktu; en çok yükselen ${en.name} oldu, ${son.name} yatay kaldı.`);
     } else {
       parcalar.push(`En çok yükselen sektör ${en.name}, en çok düşen ${son.name} oldu.`);
     }
