@@ -12,7 +12,7 @@
         },
         {
           "category": "duzeltme",
-          "text": "Portföy sorularında asistan 200 pozisyona kadar görüyor (önceden ilk 20); fazlası varsa bunu söylüyor. Aynı hissenin satırları birleşiyor, payları alış maliyetine göre veriliyor ve bunun güncel dağılımdan farklı olabileceği yazıyor. Adın ya da e-postan asistana gönderilmiyor."
+          "text": "Portföy sorularında asistan 200 alış kaydına kadar görüyor (önceden 20); fazlası varsa bağlamda \"ağırlıklar eksik\" notu yer alıyor. Aynı hissenin satırları birleşiyor, payları alış maliyetine göre veriliyor ve bunun güncel dağılımdan farklı olabileceği yazıyor. Adın ya da e-postan asistana gönderilmiyor."
         },
         {
           "category": "duzeltme",

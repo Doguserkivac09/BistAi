@@ -158,7 +158,8 @@ function yuzdeler(paylar: readonly number[]): number[] {
 
 /**
  * Portföy bloğu. `toplam` kullanıcının toplam satır sayısı (sınırla kesilmişse okunan satırdan fazla);
- * `sinir` okunacak en çok satır. Geçerli satır yoksa boş metin.
+ * `sinir` okunacak en çok satır. Hiç satır yoksa boş metin; satırlar var ama hiçbiri
+ * temizlikten geçmezse "okunamadı" notu (portföy yok gibi yanlış olgu söylenmez, İ3).
  */
 export function portfoyBlogu(satirlar: readonly PortfoySatiri[], secenek: { toplam?: number; sinir?: number } = {}): string {
   const okunan = secenek.sinir != null ? satirlar.slice(0, secenek.sinir) : satirlar
@@ -172,7 +173,9 @@ export function portfoyBlogu(satirlar: readonly PortfoySatiri[], secenek: { topl
     const o = birlesik.get(sembol) ?? { lot: 0, maliyet: 0 }
     birlesik.set(sembol, { lot: o.lot + lot, maliyet: o.maliyet + lot * fiyat })
   }
-  if (birlesik.size === 0) return ''
+  if (birlesik.size === 0) {
+    return dusen > 0 ? `${dusen} kayıt var ama hiçbiri okunamadı; portföy hakkında bilgi verilemez.` : ''
+  }
 
   const girisler = [...birlesik.entries()]
   const agirlik = yuzdeler(girisler.map(([, v]) => v.maliyet))
