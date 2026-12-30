@@ -47,13 +47,17 @@ export function oranYuzde(v: number | null | undefined): string {
 /**
  * Yön rengi ve oku — TEK KAYNAK (D39). İkisi de yüzde metniyle AYNI değerden ve aynı yuvarlamayla
  * çalışır; yüzde biçimleyiciye `Math.abs` verilmez (işaret metinde kalır, ok ikinci kanal).
- */
+ *
+ * Görünen (`ondalik` haneye yuvarlanmış) değerin işareti: satırda "%0,00" yazan değişim 0 sayılır (D39). */
+export function yonIsareti(v: number | null | undefined, ondalik = 2): -1 | 0 | 1 {
+  return sonlu(v) ? ((Math.sign(Number(v.toFixed(ondalik))) || 0) as -1 | 0 | 1) : 0
+}
 export function yonSinifi(v: number | null | undefined, ondalik = 2): 'text-k2-yesil' | 'text-k2-kirmizi' | 'text-k2-t2' {
-  const r = sonlu(v) ? Math.sign(Number(v.toFixed(ondalik))) : 0
+  const r = yonIsareti(v, ondalik)
   return r > 0 ? 'text-k2-yesil' : r < 0 ? 'text-k2-kirmizi' : 'text-k2-t2'
 }
 export function yonOku(v: number | null | undefined, ondalik = 2): '▲ ' | '▼ ' | '' {
-  const r = sonlu(v) ? Math.sign(Number(v.toFixed(ondalik))) : 0
+  const r = yonIsareti(v, ondalik)
   return r > 0 ? '▲ ' : r < 0 ? '▼ ' : ''
 }
 

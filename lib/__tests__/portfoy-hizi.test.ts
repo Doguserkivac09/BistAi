@@ -447,7 +447,7 @@ describe('yapı', () => {
     assert.ok(/^export function HoldingCard/m.test(k))
   })
   it('Takip listesi toplu ucu kullanır', () => {
-    const c = oku('components/new/portfoyum/EskiSekmeler.tsx') // K3 Faz B: eski sekmeler buraya taşındı
+    const c = oku('components/new/portfoyum/TakipSekmesi.tsx') // K3 Faz C: Takip Listem sekmesi
     assert.ok(!c.includes('/api/ohlcv?symbol'))
     assert.ok(c.includes('topluKapanisGetir'))
   })

@@ -105,9 +105,12 @@ describe('4 — kanonik anahtar', () => {
     const c = oku('components/new/PortfoyumScreen.tsx')
     assert.ok(c.includes('kanonikSembol(p.sembol)'))
     assert.ok(!/bySym\.get\(p\.sembol\)/.test(c))
-    const h = oku('components/new/portfoyum/EskiSekmeler.tsx') // K3 Faz B: eski sekmeler buraya taşındı
+    // K3 Faz C: Takip Listem `TakipSekmesi.tsx`'te; satırlar Bugün ile aynı `takipSatirlari`'ndan (kanonikSembol içinde).
+    const h = oku('components/new/portfoyum/TakipSekmesi.tsx')
     assert.ok(!/sparks\.get\(w\.sembol\)/.test(h))
-    assert.ok(h.includes('kanonikSembol(w.sembol)'))
+    assert.ok(h.includes('takipSatirlari('))
+    // K3 Faz C DÜZELT V6: kanonik biçim satır üretmeden önce tekilleştirmede (davranış: portfoy-k3c-duzelt V6 testi).
+    assert.ok(oku('lib/bugun/gorunum.ts').includes('semboller.map(kanonikSembol)'))
   })
 })
 

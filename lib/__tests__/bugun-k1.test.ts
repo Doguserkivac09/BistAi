@@ -263,16 +263,15 @@ describe('bölümler: hata ≠ boş (render)', () => {
     const k = bugunPortfoyKarti([{ sembol: 'THYAO', miktar: 10 }, { sembol: 'YOK', miktar: 1 }], F({ THYAO: seri('2026-12-22', [300, 303]) }, KAPANIS_SONRASI.toISOString()))
     assert.match(html(createElement(PortfoyBolumu, { durum: 'hazir', kart: k })), /1\/2 pozisyon/)
   })
-  // K3 Faz A: "Takip listen" → Radarım (spec tablosu). "Tümü" bağlantısı Faz C canlıya çıkana dek Takip sekmesine
-  // değil, Bugün'deki tam takip listesine (#takip-listen) gider (spec kabul 9).
+  // K3 Faz A: "Takip listen" → Radarım (spec tablosu). Faz C: "Tümünü gör" Takip sekmesine gider (spec kabul 9).
   it('Takip listen (Radarım): hata, boş ve "Tümünü gör" bağlantısı', () => {
-    const ortak = { genis: false, onGenislet: () => {}, taramaGunu: null }
+    const ortak = { taramaGunu: null }
     assert.match(html(createElement(Radarim, { durum: 'hata', satirlar: [], toplam: 0, ...ortak })), /şu an alınamadı/)
     assert.match(html(createElement(Radarim, { durum: 'hazir', satirlar: [], toplam: 0, ...ortak })), /Takip listen boş/)
     const satirlar = takipSatirlari(['THYAO'], { THYAO: seri('2026-12-22', [300, 303]) }, KAPANIS_SONRASI.toISOString()).map((x) => ({ ...x, cip: null }))
     const h = renderToStaticMarkup(createElement(Radarim, { durum: 'hazir', satirlar, toplam: 7, ...ortak }))
-    assert.match(h, /href="#takip-listen"/)
-    assert.ok(!/portfolyo\?tab=takip/.test(h))
+    assert.match(h, /href="\/portfolyo\?tab=takip"/)
+    assert.ok(!/#takip-listen/.test(h))
     assert.match(metin(h), /Tümünü gör/)
     assert.match(metin(h), /listende 7 hisse var/)
   })

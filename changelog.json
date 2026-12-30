@@ -2,6 +2,25 @@
   "stage": "Pre-Alpha",
   "versions": [
     {
+      "version": "0.7.0",
+      "date": "2026-12-30",
+      "type": "minor",
+      "items": [
+        {
+          "category": "iyilestirme",
+          "text": "Portföy'deki Takip Listem, Alarmlar ve Sinyal Takip sekmeleri yeni görünüme geçti. Takip listesinde fiyatı alınabilen her hisse için fiyat, günlük değişim ve küçük bir çizgi var; fiyatı alınamayan satırda \"veri yok\", fiyatı güncel olmayan satırda \"bayat · son fiyat\" ve günü yazıyor, bu satırlar yükselen/düşen sayımına girmiyor. Üç sekmede de liste okunamazsa ya da hisselerin hiçbirinin fiyatı alınamazsa boş liste yerine hata ve \"Tekrar dene\" çıkıyor. Ana Sayfa'daki Radarım'ın \"Tümünü gör\" bağlantısı bu sekmeye gidiyor."
+        },
+        {
+          "category": "duzeltme",
+          "text": "Takip listesindeki hüküm sütunu kaldırıldı; geçmiş başarısı ölçülmemiş etiketler gösterilmiyor. Sinyal Takip'teki teknik puan yerine hangi koşulların birlikte sağlandığı yazıyor ve bu taramanın yalnız yükseliş tarafındaki koşullara baktığı belirtiliyor. Sinyal Takip artık \"bugün\" yerine taramanın gününü yazıyor; seans içinde alınan değişim sütunu, Takip listesiyle çelişmesin diye kaldırıldı."
+        },
+        {
+          "category": "duzeltme",
+          "text": "Alarm ekranı alarmın nasıl çalıştığını açıkça söylüyor: fiyat hafta içi her işlem günü 13:00'te bir kez, gecikmeli fiyatla kontrol edilir; gün içinde eşiğe dokunup geri dönen fiyat yakalanmaz. Koşul \"ve üzerinde / ve altında\" diye yazıyor, tetiklenen alarmda saat \"kontrol saati\" olarak gösteriliyor."
+        }
+      ]
+    },
+    {
       "version": "0.6.7",
       "date": "2026-12-30",
       "type": "patch",

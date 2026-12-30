@@ -24,3 +24,9 @@ export function sayiMetni(v: number, ondalik = 0): string {
   if (!Number.isFinite(v)) return '—'
   return v.toLocaleString('tr-TR', { minimumFractionDigits: ondalik, maximumFractionDigits: ondalik })
 }
+
+/** Serinin ilk ve son değeri arasındaki yüzde değişim; 2 değerden kısa ya da ilk değer 0 ise null (çizgi yönü için). */
+export function ilkSonYuzde(seri: readonly number[]): number | null {
+  if (seri.length < 2 || seri[0] === 0) return null
+  return ((seri[seri.length - 1]! - seri[0]!) / seri[0]!) * 100
+}

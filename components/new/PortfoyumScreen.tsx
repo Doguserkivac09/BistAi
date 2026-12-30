@@ -44,6 +44,8 @@ export function PortfoyumScreen() {
   const [modal, setModal] = useState<'add' | { edit: Pozisyon } | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  /** Silme başarısız: liste üstünde görünür hata (M4; sonner Özet First Load'una ~9 kB eklediği için toast yok). */
+  const [silHata, setSilHata] = useState(false);
   const istekNo = useRef(0);
 
   const loadPositions = useCallback(async () => {
@@ -139,8 +141,15 @@ export function PortfoyumScreen() {
   }
   async function remove(id: string) {
     if (!confirm('Bu pozisyon silinsin mi?')) return;
-    const r = await fetch(`/api/portfolyo?id=${id}`, { method: 'DELETE' });
-    if (r.ok) await loadPositions();
+    setSilHata(false);
+    try {
+      const r = await fetch(`/api/portfolyo?id=${id}`, { method: 'DELETE' });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`); // M4: sessiz geçilmez (K3 Faz C)
+      await loadPositions();
+    } catch (e) {
+      console.warn('[portfoyum] pozisyon silinemedi', e instanceof Error ? e.message : e);
+      setSilHata(true);
+    }
   }
 
   function downloadCSV() {
@@ -217,6 +226,7 @@ export function PortfoyumScreen() {
             {/* Masaüstünde ayrı getiri kutusu yok: getiri yalnız değer kartında, iki risk satırıyla aynı ağırlıkta (İ4). */}
             <section aria-labelledby="portfoy-varliklar" className="lg:-mt-6">
               <BolumBasligi id="portfoy-varliklar" not={eylemler}>Varlıklarım</BolumBasligi>
+              {silHata && <div className="pb-2"><HataMetni>Pozisyon silinemedi; tekrar dene.</HataMetni></div>}
               {groups.length > 0 && (
                 <div className="flex items-center justify-between pb-2 text-[12px] text-k2-t3">
                   <span>{groups.length} pozisyon · K/Z&apos;ye göre sıralı</span>
