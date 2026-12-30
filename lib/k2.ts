@@ -1,6 +1,7 @@
 /**
  * K2 tasarım dili (docs/specs/2026-12-29-k2-hisse-detay.md; referans docs/tasarim/2026-12-k2/).
- * İlk ekran Hisse Detay. Token'lar yalnız `.k2` kapsamında (app/globals.css); kabuk hisse rotasında
+ * İlk ekran Hisse Detay; K3 Faz A'da Ana Sayfa (/bugun, docs/specs/2026-12-30-k3-ana-sayfa-portfoy.md).
+ * Token'lar yalnız `.k2` kapsamında (app/globals.css); kabuk K2 rotalarında mobil üst çubuğu gizler,
  * alt menüyü ve içerik zeminini K2'ye çevirir (`k2EkraniMi`). Saf; istemci güvenli.
  *
  * K2 dosyaları yalnız `k2-*` token'larını kullanır: sabit hex, `ie-glass`, `font-mono`, eski renk adları
@@ -12,7 +13,6 @@ import { K1_YASAK_KALIPLAR } from '@/lib/k1-dosyalar'
 
 export const K2_DOSYALAR: readonly string[] = [
   'components/new/HisseDetayScreen.tsx',
-  'components/new/hisse/ortak.tsx',
   'components/new/hisse/HisseSekmeleri.tsx',
   'components/new/hisse/FiyatGrafigi.tsx',
   'components/new/hisse/IstatistikKutusu.tsx',
@@ -25,13 +25,31 @@ export const K2_DOSYALAR: readonly string[] = [
   'components/new/hisse/PortfoyeEkleModal.tsx',
   'components/new/hisse/useHisseVerisi.ts',
   'components/new/hisse/HaberlerSekmesi.tsx',
+  // K2 ortak parçalar (hisse + K3)
+  'components/new/k2/ortak.tsx',
   'components/new/k2/SembolLogosu.tsx',
+  'components/new/k2/Sparkline.tsx',
+  'components/new/k2/Degisim.tsx',
+  'components/new/k2/Liste.tsx',
+  'components/new/k2/GozlemMaddesi.tsx',
+  // K3 Faz A — Ana Sayfa (/bugun)
+  'app/(uygulama)/bugun/page.tsx',
+  'components/new/BugunScreen.tsx',
+  'components/new/bugun/AnaBaslik.tsx',
+  'components/new/bugun/HeroKart.tsx',
+  'components/new/bugun/EndeksKutulari.tsx',
+  'components/new/bugun/Radarim.tsx',
+  'components/new/bugun/PortfoyBolumu.tsx',
+  'components/new/bugun/PiyasadaBugun.tsx',
+  'components/new/bugun/GozlemBolumleri.tsx',
+  'components/new/bugun/ortak.tsx',
 ]
 
 /** K2 dosyalarında geçmemesi gereken kalıplar: K1 yasakları + `k1-*` token adları. */
 export const K2_YASAK_KALIPLAR: readonly RegExp[] = [...K1_YASAK_KALIPLAR, /(?<![\w-])(?:text|bg|border|from|via|to|fill|stroke)-k1-/]
 
-/** K2'ye geçmiş adresler: bugün yalnız hisse detay (`/hisse/<sembol>`). */
+/** K2'ye geçmiş adresler: hisse detay (`/hisse/<sembol>`) ve Ana Sayfa (`/bugun`, K3 Faz A). */
 export function k2EkraniMi(yol: string): boolean {
-  return /^\/hisse\/[^/]+\/?$/.test(yol.split(/[?#]/)[0] ?? '')
+  const y = yol.split(/[?#]/)[0] ?? ''
+  return /^\/hisse\/[^/]+\/?$/.test(y) || /^\/bugun\/?$/.test(y)
 }

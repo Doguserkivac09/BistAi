@@ -5,6 +5,12 @@
  * istemcinin uç çağrılarına bağlanır (uygulama kodunda kullanılmaz). Saat `ORNEK_AN`'a (22 Ara 2026 19:00 TSİ)
  * sabitlenir. Durumlar: 'dolu' (oturumlu, portföy + takip), 'bos' (oturumlu, portföy/takip boş, tarama boş),
  * 'hata' (bütün uçlar 500).
+ *
+ * K3 Faz A (docs/specs/2026-12-30-k3-ana-sayfa-portfoy.md): endeks kutuları `/api/ohlcv?symbol=XU100|XU030|USDTRY=X`,
+ * selam/avatar `/api/profile`, zil rozeti `/api/price-alerts`. `/api/ohlcv` ve `/api/ohlcv/toplu` ayrı eşlenir (yol
+ * tam eşleşmesi; biri ötekini yakalamaz). 'dolu': profil adı "Ayşe" (örnek), bugün tetiklenmiş 2 alarm, üç kutu dolu;
+ * 'bos': profil adı e-posta öneki (selam adsız), alarm yok, BIST 30 ucu boş `candles` (kutu "veri bulunamadı");
+ * 'hata': hepsi 500.
  */
 import type { Page, Route } from '@playwright/test';
 
@@ -53,7 +59,7 @@ const bugun = {
   hacimliler: [
     { sym: 'KONTR', chg: 4.1, relVol5: 3.4 },
     { sym: 'SASA', chg: -4.6, relVol5: 2.9 },
-    { sym: 'TOASO', chg: 1.8, relVol5: 2.6 },
+    { sym: 'THYAO', chg: 2.4, relVol5: 2.6 },
   ],
   traded: [
     { sym: 'THYAO', chg: 2.4, tlHacim: 14.2e9 },
@@ -73,6 +79,7 @@ const bugun = {
     'En güçlü sektör Bankacılık, en zayıfı Enerji oldu.',
   ],
   earnings: [
+    { sym: 'GARAN', ts: Date.parse('2027-01-05T09:00:00+03:00'), date: '5 Oca', note: 'Tahmini tarih' },
     { sym: 'TUPRS', ts: Date.parse('2027-01-08T00:00:00Z'), date: '8 Oca', note: 'Tahmini tarih' },
     { sym: 'FROTO', ts: Date.parse('2027-01-14T00:00:00Z'), date: '14 Oca', note: 'Tahmini tarih' },
   ],
@@ -95,7 +102,27 @@ const portfoy = [
 ];
 const takip = ['THYAO', 'ASELS', 'GARAN', 'TUPRS'].map((sembol, i) => ({ id: String(i), sembol }));
 
-const BUGUN_UCLARI = ['/api/bugun', '/api/haber', '/api/portfolyo', '/api/watchlist', '/api/ohlcv/toplu'];
+/** Örnek günlük mumlar (22 hafta içi gün, 22 Ara'da biter); son iki kapanış `onceki` → `son`. */
+function mumlar(bas: number, onceki: number, son: number, faz: number) {
+  return seri(bas, onceki, son, faz).map(({ tarih, kapanis }) => ({ date: tarih, open: kapanis, high: kapanis, low: kapanis, close: kapanis, volume: 1_000_000 }));
+}
+const KUTULAR: Record<string, ReturnType<typeof mumlar>> = {
+  XU100: mumlar(11500, 11748.3, 11842.3, 0.5),
+  XU030: mumlar(12900, 13116.0, 13245.12, 1.5),
+  'USDTRY=X': mumlar(35.0, 35.278, 35.32, 2.5),
+};
+
+const profil = (display_name: string) => ({ id: 'ornek', display_name, avatar_url: null, email: 'gorsel@example.com', tier: 'free', bio: null });
+const alarmlar = {
+  alerts: [
+    { id: 'a1', sembol: 'THYAO', target_price: 310, direction: 'above', note: null, triggered: true, triggered_at: '2026-12-22T11:20:00Z', created_at: '2026-12-10T08:00:00Z' },
+    { id: 'a2', sembol: 'GARAN', target_price: 141, direction: 'above', note: null, triggered: true, triggered_at: '2026-12-21T21:30:00Z', created_at: '2026-12-10T08:00:00Z' },
+    { id: 'a3', sembol: 'ASELS', target_price: 70, direction: 'below', note: null, triggered: true, triggered_at: '2026-12-21T20:30:00Z', created_at: '2026-12-10T08:00:00Z' },
+    { id: 'a4', sembol: 'TUPRS', target_price: 200, direction: 'above', note: null, triggered: false, triggered_at: null, created_at: '2026-12-10T08:00:00Z' },
+  ],
+};
+
+const BUGUN_UCLARI = ['/api/bugun', '/api/haber', '/api/portfolyo', '/api/watchlist', '/api/ohlcv/toplu', '/api/ohlcv', '/api/profile', '/api/price-alerts'];
 
 const json = (route: Route, body: unknown, status = 200) =>
   route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
@@ -110,6 +137,13 @@ export async function bugunUclariniBagla(page: Page, durum: 'dolu' | 'bos' | 'ha
     if (p === '/api/haber') return json(route, durum === 'bos' ? { haberler: [] } : haberler);
     if (p === '/api/portfolyo') return json(route, durum === 'bos' ? [] : portfoy);
     if (p === '/api/watchlist') return json(route, durum === 'bos' ? [] : takip);
+    if (p === '/api/profile') return json(route, profil(durum === 'bos' ? 'gorsel' : 'Ayşe'));
+    if (p === '/api/price-alerts') return json(route, durum === 'bos' ? { alerts: [] } : alarmlar);
+    if (p === '/api/ohlcv') {
+      const sembol = u.searchParams.get('symbol') ?? '';
+      if (durum === 'bos' && sembol === 'XU030') return json(route, { candles: [] });
+      return json(route, { candles: KUTULAR[sembol] ?? [] });
+    }
     // /api/ohlcv/toplu
     const istenen = (u.searchParams.get('semboller') ?? '').split(',').filter(Boolean);
     const seriler: Record<string, { tarih: string; kapanis: number }[]> = {};

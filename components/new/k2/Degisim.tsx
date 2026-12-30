@@ -1,0 +1,27 @@
+import { yonOku, yonSinifi, yuzdeIsaretli } from '@/lib/hisse/bicim';
+
+/**
+ * K2 işaretli yüzde değişim: "▲ +%1,87" (referans biçimi; `lib/hisse/bicim.ts` tek kaynak, D39). İşaret metinde,
+ * ok ve renk ikinci kanal. Renk YALNIZ gerçekleşmiş fiyat değişiminde: `renkli` zorunlu. Eksik → "—".
+ */
+export function Degisim({
+  deger,
+  renkli,
+  ok = true,
+  className = '',
+}: {
+  deger: number | null | undefined;
+  /** Yalnız gerçekleşmiş fiyat değişiminde `true`. */
+  renkli: boolean;
+  /** ▲/▼ oku (referans); satır içi kullanımda kapatılabilir. */
+  ok?: boolean;
+  className?: string;
+}) {
+  const renk = renkli ? yonSinifi(deger) : 'text-k2-t2';
+  return (
+    <span className={`whitespace-nowrap tabular-nums ${renk} ${className}`}>
+      {ok && renkli ? yonOku(deger) : ''}
+      {yuzdeIsaretli(deger)}
+    </span>
+  );
+}

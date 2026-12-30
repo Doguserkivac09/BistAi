@@ -1,5 +1,5 @@
 # K3: Ana Sayfa (/bugun) ve Portföy (/portfolyo) ekranlarına referans tasarım
-> 2026-12-30 · Durum: ONAYLI rev. 6 — kullanıcı kararları tamam, iki müdür + güvenlik görüşü işlendi. Faz A0-a 🔵 KISMİ (logo altyapısı; yazılım müdürü ONAY 2026-12-30). Sıradaki: dispatch → A0-b · İsteyen: kullanıcı (K2'nin devamı)
+> 2026-12-30 · Durum: ONAYLI rev. 6 — kullanıcı kararları tamam, iki müdür + güvenlik görüşü işlendi. Faz A0-a ✅ (PR #51) · Faz A ✅ Ana Sayfa (iki müdür ONAY 2026-12-30). Sıradaki: sektör dili küçük PR → A0-b (logo dispatch kullanıcıda) → B · İsteyen: kullanıcı (K2'nin devamı)
 > Referans: `docs/tasarim/2026-12-k2/referans.png`. Üst satırdaki 1. telefon "Ana Sayfa", alt satırdaki 1. telefon "Portföyüm".
 > Örnek spec ve geçerli talimatlar: `docs/specs/2026-12-29-k2-hisse-detay.md`.
 
@@ -329,7 +329,7 @@ Bağımlılık ya da env değişirse denetçi çalışır. Atlandığı PR özet
 6. Hero kartın metni `summaryParts`'tan gelir. `OZET_YASAK` ve `YASAK_KALIPLAR` testleri geçer. "Analiz", "AI" ve "✦" yazmaz. `/api/bugun` hata verirse kart "Günün özeti şu an alınamadı." yazar.
 7. Takip listesindeki THYAO `hacimliler` içinde relVol5 = 2,14 ile geçiyorsa çip "Hacim 5 g. ort. ×2,1" yazar. Listede değilse hacim çipi yoktur.
    `hacimOlcumu !== 'olculdu'` iken hiçbir hacim çipi çıkmaz. Bilanço çipi "tahmini" sözünü taşır ("Bilanço tahmini 4 gün sonra").
-   Rozet sayısı = çipli satır sayısıdır, mavidir, metni "N gözlem".
+   Rozet sayısı = hacim ya da gözlem çipi taşıyan satır sayısıdır (bilanço tahmini sayılmaz; çip yalnız tarama kapanmış ve tarama günü satırın günüyle aynıyken çıkar — DÜZELT 3), mavidir, metni "N gözlem".
 8. Ekranda "yeni gelişme", "üzeri kapanış", "net kâr … arttı" ifadeleri bulunmaz (statik test).
 9. Radarım "Tümünü gör →" bağlantısı Faz C canlıya çıkana dek `/portfolyo?tab=takip`'e **gitmez**; Bugün'deki tam takip listesine gider (statik test).
    Faz C PR'ı bu testi `/portfolyo?tab=takip` olarak günceller.
@@ -437,3 +437,42 @@ Durum: rev. 6 — iki müdür (A0 DÜZELT işlendi) + güvenlik (bu bölüm işl
 - **Sapmalar (güvenlik denetçisine sunuldu):** undici yerine `node:https` `lookup` + `agent:false` + soket uzak adres denetimi (yeni bağımlılık yok); `rapor.json`'a `sirket` (≤160, kontrol karakteri yok) ve `neden` (enum) alanları; SVG `<!` kuralı yorumları da reddeder (sonraki adaya geçilir).
 - **Mimari M1:** `HOST_KALIBI` tek kaynak (`dogrula.mjs` dışa açar, `saf.ts` alır; test).
 - Harf dairesi rengi (spec "nötr", mevcut mavi `bg-k2-logo`): görünüm değişmesin diye A0-a'da korundu; karar A0-b/A'da.
+
+## Faz A uygulama notları (2026-12-30, geliştirici)
+
+🔵 Faz A kodlandı (dal `claude/k3-ana-sayfa`); denetçi ve müdür kararı bekleniyor. `/portfolyo` Faz B'de K2'ye geçer
+(kabul 1'in `/portfolyo` yarısı B'de).
+
+- **Dosyalar:** `components/new/bugun/{AnaBaslik,HeroKart,EndeksKutulari,Radarim}.tsx` (yeni; `TakipBolumu.tsx` → `Radarim.tsx`),
+  `components/new/k2/{ortak,Sparkline,Degisim,Liste,GozlemMaddesi}.tsx` (`hisse/ortak.tsx` taşındı), `lib/bugun/endeks-kutulari.ts`,
+  `lib/alarm-sayaci.ts`, `lib/gorseller.ts` (`HERO_FOTO = null`, A0-b'de dolar), `lib/bugun/gorunum.ts` (selam, çip, rozet).
+- **Tatil mumu:** XU100/XU030 mumlarından işlem günü olmayanlar (`islemGunuMu`) `endeksOzeti`'ne vermeden önce atılır; `endeksOzeti`
+  değişmedi (Piyasa ekranı etkilenmez).
+- **USD/TRY notu (DÜZELT 2):** her durumda görünür "Yahoo · 22 Ara · 19:00’da alındı, gecikmeli olabilir". Saat verinin değil
+  istemcide alındığı anın saati (Yahoo günlük mumunda saat yok; kapanış sonrası uzun önbellek yüzünden saatlerce eski olabilir).
+- **Endeks kutusu tazeliği (DÜZELT 1):** "kapanış / seans içi" etiketi ekranın saatinden değil verinin alındığı andan hesaplanır
+  (`endeksKutusu(x, endeks.alindi)`). **Ders adayı (ana oturum DERSLER'e D41 olarak ekleyecek):** tazelik etiketi verinin alındığı
+  andan hesaplanır; ekran açık kaldıkça ilerleyen saat, seans içinde alınmış veriyi "kapanış" yapmaz. Kutu notunda kaynak görünür:
+  "Yahoo · 22 Ara kapanış".
+- **`endeksTarihNotu` kullanılmadı (sapma):** o fonksiyon tarihi yalnız "hissenin gününden farklıysa" yazar. Kutu tarihini her zaman yazar
+  ("22 Ara kapanış"; seans içinde "seans içi, gecikmeli", 18:10–18:45 arası "seans sonu, gecikmeli"). İ2 için daha sıkı.
+- **Radarım "Tümünü gör →":** `#takip-listen` bu bölümün kendisidir; bağlantı listeyi yerinde açar, ilk 3 dışındaki sembollerin fiyatı o
+  anda `/api/ohlcv/toplu`'dan istenir. Liste 3 hisse ya da daha azsa bağlantı çıkmaz. Satırda fiyat yok (referans gibi); fiyatın günü
+  liste notunda.
+- **Çip önceliği:** hacim katı → gözlem cümlesi → tahmini bilanço günü; tek çip. Hacim ve gözlem çipi yalnız tarama `kapali` iken
+  (D38) ve taramanın günü (`veriGunu`) satırın son kapanış günüyle aynıysa (D8/D37, DÜZELT 3). Rozet "N gözlem" yalnız hacim + gözlem
+  çiplerini sayar (bilanço tahmini hariç). Liste notu çipin ölçüsünü, tarama gününü ve `hacimNotu`'nu yazar. Bilanço günü Radarım'da
+  ve Bilançolar bölümünde aynı tabandan (TR günü; `buildEarnings` UTC gününden TR gününe çevrildi).
+- **Vitrin notu (DÜZELT 4):** kartta "Tarama özeti · <taramaNotu>"; BIST 100 kutusunun günü taramanın gününden farklıysa
+  "· BIST 100 kutusu <gün> verisini gösterir". Kaynakları birleştirmek backend işi, yapılmadı. Aynı günde iki yüzde kaynak farkı
+  yüzünden yine de farklı olabilir (özet: tarama; kutu: günlük mum).
+- **Alarmlar sekmesi:** `PortfolyoHubScreen.tsx` "Bugün tetiklenen" sayısı da `bugunTetiklenenSayisi` (TR günü; görünüm aynı).
+- **Harf dairesi:** Bugün listelerinde nötr (`bg-k2-balon` + kenar, spec madde 8 "tek renk, nötr"). Hisse Detay başlığındaki mavi daire
+  (`bg-k2-logo`) değişmedi (hisse referansları sabit kalsın); birleştirme kararı ana oturumda.
+- **Bilinçli görsel sapmalar (referansa göre):** logo mevcut `Wordmark` ("Investable Edge"; spec madde 1), el sallama emojisi yok,
+  vitrin kartında fotoğraf yok (A0-b), editoryal başlık yerine özetin ilk cümlesi ve üstte "Günün özeti" etiketi, rozetler mavi,
+  "Güncel Analiz" yerine "Piyasa özeti →", Radarım alt satırlarında yalnız ölçülen olgu.
+- **Yüzde biçimi:** Bugün bölümleri K2 biçimine geçti ("+%1,00", `lib/hisse/bicim.ts`); `bugun-k1.test.ts`'teki iki biçim beklentisi ve
+  Takip/Tümü bağlantısı testi (kabul 9 gereği) buna göre güncellendi; davranış aynı. `bugun-k1-duzelt.test.ts` değişmedi.
+- **Gözlem çerçevesi:** kısa not `K1_METINLERI.bugun.gozlemNotu` ("Gözlem akışı · al/sat önerisi değil"); uzun cümle notun `title`'ında.
+- **Görsel kıyas:** `docs/tasarim/2026-12-k2/referans-ana-sayfa.png` kırpımı eklendi. Portföy kırpımı Faz B'de.

@@ -13,7 +13,7 @@ import Link from 'next/link';
 import { ExternalLink } from 'lucide-react';
 import type { KapDuyuru } from '@/lib/kap';
 import HaberEtkisi from '@/components/HaberEtkisi';
-import { Kart, KartBasligi, DurumKarti, Iskelet } from './ortak';
+import { Kart, KartBasligi, DurumKarti, Iskelet } from '@/components/new/k2/ortak';
 
 export const KAP_NOTU = 'KAP açıklamaları şu an alınamıyor; aşağıda hisseyle ilgili haber akışı var.';
 export const HABER_ALINAMADI = 'Haberler şu an alınamadı.';

@@ -91,12 +91,15 @@ describe('K2 dosya kuralı', () => {
     }
     assert.deepEqual(ihlal, [])
   })
-  it('K2 yalnız hisse detay adresinde', () => {
+  // K3 Faz A (docs/specs/2026-12-30-k3-ana-sayfa-portfoy.md kabul 1): /bugun da K2; /portfolyo Faz B'de.
+  it('K2 adresleri: hisse detay ve Ana Sayfa (/bugun)', () => {
     assert.equal(k2EkraniMi('/hisse/THYAO'), true)
     assert.equal(k2EkraniMi('/hisse/THYAO?x=1'), true)
     assert.equal(k2EkraniMi('/hisse'), false)
     assert.equal(k2EkraniMi('/makro'), false)
-    assert.equal(k2EkraniMi('/bugun'), false)
+    assert.equal(k2EkraniMi('/bugun'), true)
+    assert.equal(k2EkraniMi('/bugunx'), false)
+    assert.equal(k2EkraniMi('/portfolyo'), false)
   })
 })
 

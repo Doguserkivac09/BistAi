@@ -252,7 +252,8 @@ export function buildEarnings(
     .sort((a, b) => a.ts - b.ts)
     .slice(0, limit)
     .map(({ sym, ts }) => {
-      const d = new Date(ts);
+      // Gün İstanbul saatine göre (sabit UTC+3): Ana Sayfa Radarım çipi de TR gününü kullanır (aynı taban).
+      const d = new Date(ts + 3 * 3600_000);
       return { sym, ts, date: `${d.getUTCDate()} ${AYLAR[d.getUTCMonth()]}`, note: 'Tahmini tarih' };
     });
 }

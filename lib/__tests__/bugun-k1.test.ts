@@ -21,11 +21,12 @@ import {
   bugunUstSatiri, baslikVeOzet, eskiVeriGunu,
 } from '../bugun/gorunum'
 import { K1_METINLERI } from '../k1-metinleri'
-import { K1_DOSYALAR, K1_YASAK_KALIPLAR } from '../k1-dosyalar'
+import { K1_DOSYALAR } from '../k1-dosyalar'
+import { K2_DOSYALAR, K2_YASAK_KALIPLAR, k2EkraniMi } from '../k2'
 import { k1EkraniMi } from '../k1-ekranlar'
 import type { KapanisNoktasi } from '../toplu-kapanis'
 import { PortfoyBolumu } from '../../components/new/bugun/PortfoyBolumu'
-import { TakipBolumu } from '../../components/new/bugun/TakipBolumu'
+import { Radarim } from '../../components/new/bugun/Radarim'
 import { PiyasadaBugun } from '../../components/new/bugun/PiyasadaBugun'
 import { GozlemlerBolumu, BilancolarBolumu } from '../../components/new/bugun/GozlemBolumleri'
 
@@ -253,21 +254,27 @@ describe('bölümler: hata ≠ boş (render)', () => {
     assert.match(t, /Toplam değer/)
     assert.match(t, /3\.720 ₺/)
     assert.match(t, /son işlem günü \(22 Ara\)/)
-    assert.match(t, /En çok artan THYAO \+1,0%/)
-    assert.match(t, /En çok düşen ASELS -1,4%/)
+    // K3 Faz A: K2 yüzde biçimi (işaret önde, lib/hisse/bicim.ts).
+    assert.match(t, /En çok artan THYAO \+%1,00/)
+    assert.match(t, /En çok düşen ASELS -%1,43/)
     assert.ok(t.includes(K1_METINLERI.bugun.portfoyNotu))
   })
   it('Portföyün: eksik fiyatta n/N pozisyon yazar', () => {
     const k = bugunPortfoyKarti([{ sembol: 'THYAO', miktar: 10 }, { sembol: 'YOK', miktar: 1 }], F({ THYAO: seri('2026-12-22', [300, 303]) }, KAPANIS_SONRASI.toISOString()))
     assert.match(html(createElement(PortfoyBolumu, { durum: 'hazir', kart: k })), /1\/2 pozisyon/)
   })
-  it('Takip listen: hata, boş ve "Tümü" bağlantısı', () => {
-    assert.match(html(createElement(TakipBolumu, { durum: 'hata', satirlar: [], toplam: 0 })), /şu an alınamadı/)
-    assert.match(html(createElement(TakipBolumu, { durum: 'hazir', satirlar: [], toplam: 0 })), /Takip listen boş/)
-    const satirlar = takipSatirlari(['THYAO'], { THYAO: seri('2026-12-22', [300, 303]) }, KAPANIS_SONRASI.toISOString())
-    const h = renderToStaticMarkup(createElement(TakipBolumu, { durum: 'hazir', satirlar, toplam: 7 }))
-    assert.match(h, /href="\/portfolyo\?tab=takip"/)
-    assert.match(metin(h), /Tümü \(7\)/)
+  // K3 Faz A: "Takip listen" → Radarım (spec tablosu). "Tümü" bağlantısı Faz C canlıya çıkana dek Takip sekmesine
+  // değil, Bugün'deki tam takip listesine (#takip-listen) gider (spec kabul 9).
+  it('Takip listen (Radarım): hata, boş ve "Tümünü gör" bağlantısı', () => {
+    const ortak = { genis: false, onGenislet: () => {}, taramaGunu: null }
+    assert.match(html(createElement(Radarim, { durum: 'hata', satirlar: [], toplam: 0, ...ortak })), /şu an alınamadı/)
+    assert.match(html(createElement(Radarim, { durum: 'hazir', satirlar: [], toplam: 0, ...ortak })), /Takip listen boş/)
+    const satirlar = takipSatirlari(['THYAO'], { THYAO: seri('2026-12-22', [300, 303]) }, KAPANIS_SONRASI.toISOString()).map((x) => ({ ...x, cip: null }))
+    const h = renderToStaticMarkup(createElement(Radarim, { durum: 'hazir', satirlar, toplam: 7, ...ortak }))
+    assert.match(h, /href="#takip-listen"/)
+    assert.ok(!/portfolyo\?tab=takip/.test(h))
+    assert.match(metin(h), /Tümünü gör/)
+    assert.match(metin(h), /listende 7 hisse var/)
   })
   it('Gözlemler: hata, boş, dolu (konu etiketi + ölçülen olgu)', () => {
     assert.match(html(createElement(GozlemlerBolumu, { durum: 'hata', gozlemler: [] })), /şu an alınamadı/)
@@ -324,22 +331,25 @@ describe('kaynak bağlantıları', () => {
     'app/(uygulama)/bugun/page.tsx',
     'components/new/BugunScreen.tsx',
     'components/new/bugun/PortfoyBolumu.tsx',
-    'components/new/bugun/TakipBolumu.tsx',
+    'components/new/bugun/Radarim.tsx',
     'components/new/bugun/PiyasadaBugun.tsx',
     'components/new/bugun/GozlemBolumleri.tsx',
     'components/new/bugun/ortak.tsx',
   ]
-  it('Bugün dosyaları K1 listesinde ve yasak kalıp yok (kabul 2), ≤ 400 satır', () => {
+  // K3 Faz A: Bugün K1'den K2'ye geçti (docs/specs/2026-12-30-k3-ana-sayfa-portfoy.md kabul 1–2).
+  it('Bugün dosyaları K2 listesinde (K1 listesinde değil) ve yasak kalıp yok, ≤ 400 satır', () => {
     for (const d of BUGUN_DOSYALARI) {
-      assert.ok(K1_DOSYALAR.includes(d), d)
+      assert.ok(K2_DOSYALAR.includes(d), d)
+      assert.ok(!K1_DOSYALAR.includes(d), d)
       const t = oku(d)
-      for (const k of K1_YASAK_KALIPLAR) assert.ok(!k.test(t), `${d}: ${k}`)
+      for (const k of K2_YASAK_KALIPLAR) assert.ok(!k.test(t), `${d}: ${k}`)
       assert.ok(t.split('\n').length <= 400, d)
     }
     assert.ok(oku('lib/bugun/gorunum.ts').split('\n').length <= 400)
   })
-  it('/bugun K1 ekranı (içerik zemini K1)', () => {
-    assert.equal(k1EkraniMi('/bugun'), true)
+  it('/bugun K2 ekranı (içerik zemini K2), K1 değil', () => {
+    assert.equal(k1EkraniMi('/bugun'), false)
+    assert.equal(k2EkraniMi('/bugun'), true)
   })
   it('akıllı para renk noktası ve /api/smart-signal yok (İ1, spec Faz 2)', () => {
     for (const d of BUGUN_DOSYALARI.filter((x) => existsSync(join(KOK, x)))) {

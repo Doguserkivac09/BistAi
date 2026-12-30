@@ -16,7 +16,7 @@ import { gunAy } from '@/lib/portfoy-ozet';
 import { hamGostergeler, gecmisSeviyeler } from '@/lib/hisse/teknik';
 import { gunlukOzet, fiyatAdi, gunEtiketi } from '@/lib/hisse/gunluk';
 import { buyukSayi, fiyatMetni, VERI_YOK } from '@/lib/hisse/bicim';
-import { Kart, KartBasligi, BilgiSatiri, Dipnot, DurumKarti, Iskelet } from './ortak';
+import { Kart, KartBasligi, BilgiSatiri, Dipnot, DurumKarti, Iskelet } from '@/components/new/k2/ortak';
 import { ZamanDilimleriPaneli } from './ZamanDilimleriPaneli';
 import type { MumDurumu } from './useHisseVerisi';
 

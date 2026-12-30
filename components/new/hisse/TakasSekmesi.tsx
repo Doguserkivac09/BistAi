@@ -4,7 +4,7 @@
  * vekil veri yok (İ3).
  */
 
-import { Kart, KartBasligi, Dipnot } from './ortak';
+import { Kart, KartBasligi, Dipnot } from '@/components/new/k2/ortak';
 
 export const TAKAS_METNI = 'Takas ve kurum verisi lisanslı; şimdilik gösterilemiyor.';
 

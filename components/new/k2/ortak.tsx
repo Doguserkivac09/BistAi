@@ -1,5 +1,6 @@
 /**
- * K2 Hisse Detay ortak kart parçaları (docs/specs/2026-12-29-k2-hisse-detay.md F): referanstaki
+ * K2 ortak kart parçaları (docs/specs/2026-12-29-k2-hisse-detay.md F; K3 ile ortak, docs/specs/2026-12-30-k3-ana-sayfa-portfoy.md
+ * "K2 ortak parçalar"; eskiden components/new/hisse/ortak.tsx): referanstaki
  * istatistik kutusunun dili — ince kenarlı, yuvarlatılmış koyu kart; başlık, etiket–değer satırı,
  * dipnot. Rakamlar `tabular-nums`. Yalnız `k2-*` token'ları (lib/k2.ts).
  */

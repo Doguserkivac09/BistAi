@@ -26,6 +26,11 @@ import { HISSE_AN, hisseUclariniBagla } from './yardimci/hisse-ornek';
  * `e2e/yardimci/hisse-ornek.ts`: Genel, Finansal, Teknik (dolu) ve bütün uçlar 500. Alt menü etiketleri K2'de
  * değiştiği için (Ana Sayfa · Piyasalar · Keşfet · Portföy · Daha Fazla) 390 px referanslarının alt menü şeridi
  * bilinçli olarak yenilendi; içerik alanı aynı.
+ *
+ * K3 Faz A (docs/specs/2026-12-30-k3-ana-sayfa-portfoy.md): Bugün (/bugun) K2 Ana Sayfa'ya geçti; `bugun*` referansları
+ * bilinçli olarak yenilendi (K2 koyu zemin: açık ve koyu temada içerik aynı). Örnek yanıtlar endeks kutuları, profil ve
+ * fiyat alarmı uçlarıyla genişledi (`bugun-ornek.ts`). 1440 referansı ana başlığın gizli, selam satırının görünür olduğunu
+ * gösterir.
  */
 
 const GENISLIKLER = [

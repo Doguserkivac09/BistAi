@@ -272,7 +272,11 @@ describe('AI Portföyleri — nav ve Bugün girişleri yalnız bayrak KAPALIYKEN
     for (const yol of [
       'components/new/BugunScreen.tsx',
       'components/new/bugun/PortfoyBolumu.tsx',
-      'components/new/bugun/TakipBolumu.tsx',
+      // K3 Faz A: "Takip listen" → Radarım; yeni bölümler de taranır.
+      'components/new/bugun/Radarim.tsx',
+      'components/new/bugun/AnaBaslik.tsx',
+      'components/new/bugun/HeroKart.tsx',
+      'components/new/bugun/EndeksKutulari.tsx',
       'components/new/bugun/PiyasadaBugun.tsx',
       'components/new/bugun/GozlemBolumleri.tsx',
     ]) {

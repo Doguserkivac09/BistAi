@@ -24,6 +24,8 @@ export const K1_METINLERI = {
   bugun: {
     /** Başlığın altında: bu sayfadaki her satır ölçülen olgu (İ1, İ7). */
     gozlemCercevesi: 'Aşağıdakiler gözlemdir: ne olduğunu ve neyle kıyaslandığını yazar, yön tahmini yapmaz.',
+    /** K3 Faz A: Ana Sayfa'da vitrin kartının altındaki kısa not (uzun çerçeve metni `title`'da). */
+    gozlemNotu: 'Gözlem akışı · al/sat önerisi değil',
     /** Kıyas tabanı açık: bugünkü/son fiyat ↔ önceki işlem günü kapanışı; maliyet bazlı K/Z başka yerde. */
     portfoyNotu: 'Değişim, son fiyatın önceki işlem günü kapanışına göre farkı; maliyetine göre kâr/zarar Portföy sekmesinde.',
     hacimNotu: 'Yüksek hacim yalnız ilginin arttığını gösterir; fiyatın yönü hakkında bilgi vermez.',
