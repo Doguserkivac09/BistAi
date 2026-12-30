@@ -1,25 +1,19 @@
 import type { ReactNode } from 'react';
 import { HataMetni } from '@/components/new/k2/durum';
+import { kayitci } from '@/lib/kisisel-oku';
 
 /**
  * Portföy hub sekmelerinin (Takip Listem, Alarmlar, Sinyal Takip) ortak küçük parçaları — K2 dili
  * (docs/specs/2026-12-30-k3-ana-sayfa-portfoy.md "Faz C"). Yalnız `k2-*` token'ları.
- * M4: okuma hatası sessiz geçilmez; hata, giriş gerekli ve boş ayrı metinlerle gösterilir.
+ * M4: okuma hatası sessiz geçilmez; hata, giriş gerekli ve boş ayrı metinlerle gösterilir. Kişisel uç okuma
+ * (401 → giriş) `lib/kisisel-oku.ts`'te (Bugün ekranıyla ortak, M1).
  */
 
 /** Sekme verisinin durumu: oturum yok (401) ayrı, okuma hatası ayrı. */
 export type SekmeDurumu = 'yukleniyor' | 'hata' | 'giris' | 'hazir';
 
-/** Oturum gerektiren uç: 401 → `null` (oturum yok), diğer hata → fırlatır (Bugün ekranıyla aynı sözleşme). */
-export async function kisiselOku<T>(url: string): Promise<T | null> {
-  const r = await fetch(url);
-  if (r.status === 401) return null;
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  return (await r.json()) as T;
-}
-
-export const kayit = (uc: string) => (e: unknown) =>
-  console.error(`[portfoy] ${uc} okunamadı`, e instanceof Error ? e.message : 'bilinmeyen');
+/** Okuma hatası kaydı (`lib/kisisel-oku.ts`, Bugün ekranıyla aynı biçim). */
+export const kayit = kayitci('portfoy');
 
 /** Sekme kökü: masaüstünde ana sütun + sağ ray (Özet ile aynı genişlik). */
 export function SekmeIskeleti({ ana, ray, alt }: { ana: ReactNode; ray?: ReactNode; /** Her iki sütunun altında (ör. yasal feragat). */ alt?: ReactNode }) {

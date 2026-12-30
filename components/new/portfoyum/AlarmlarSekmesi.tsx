@@ -4,6 +4,8 @@
  * Portföyüm · Alarmlar — K2 dili (docs/specs/2026-12-30-k3-ana-sayfa-portfoy.md "Faz C"). Fiyat alarmı listesi,
  * oluşturma ve silme (`/api/price-alerts`). `price_alerts` şemasında yalnız fiyat alarmı var, aç/kapa ucu yok:
  * handoff'un 4 türlü, anahtarlı listesi bu yüzden yok (gerçek şema yansıtılır).
+ * Koşul ve kontrol notu cron'un gerçek davranışını yazar (hafta içi işlem günü 13:00 TSİ, gecikmeli Yahoo fiyatı, `>=`/`<=`;
+ * `ALARM_KONTROL_NOTU`); e-posta teslimi canlıda doğrulanmadığı için kesin dil yok (DÜZELT V4/D4).
  * "Bugün tetiklenen" Ana Sayfa zil rozetiyle aynı sayaç (`bugunTetiklenenSayisi`, Europe/Istanbul günü; kabul 4).
  * M4: liste okunamazsa hata metni (eskiden `.catch(() => {})` boş liste gösteriyordu); silme yanıtı `!r.ok` ise
  * satır kalır ve hata bildirilir (eskiden yanıta bakılmadan satır siliniyordu).
@@ -12,11 +14,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { bugunTetiklenenSayisi } from '@/lib/alarm-sayaci';
-import { alarmKosulu, tsiZaman } from '@/lib/portfoy-sekme';
+import { ALARM_KONTROL_NOTU, alarmKosulu, tsiZaman } from '@/lib/portfoy-sekme';
 import { BolumBasligi } from '@/components/new/k2/BolumBasligi';
 import { ListeLogosu } from '@/components/new/k2/ListeLogosu';
 import { BosMetni, Iskelet } from '@/components/new/k2/durum';
-import { GirisGerekli, SekmeHatasi, SekmeIskeleti, SekmeNotu, kayit, kisiselOku, type SekmeDurumu } from './sekmeOrtak';
+import { kisiselOku } from '@/lib/kisisel-oku';
+import { GirisGerekli, SekmeHatasi, SekmeIskeleti, SekmeNotu, kayit, type SekmeDurumu } from './sekmeOrtak';
 
 export interface FiyatAlarmi {
   id: string;
@@ -67,10 +70,10 @@ export function AlarmListesi({ durum, alarmlar, silinen, onSil, onYenile }: {
               </p>
             </div>
             <span className="shrink-0 text-right">
-              <span className={`block rounded-full border px-2.5 py-0.5 text-[12px] font-semibold ${a.triggered ? 'border-k2-kenar bg-k2-balon text-k2-ink' : 'border-k2-vurgu/70 text-k2-vurgu-acik'}`}>
+              <span className={`inline-block rounded-full border px-2.5 py-0.5 text-[12px] font-semibold ${a.triggered ? 'border-k2-kenar bg-k2-balon text-k2-ink' : 'border-k2-vurgu/70 text-k2-vurgu-acik'}`}>
                 {a.triggered ? 'Tetiklendi' : 'Aktif'}
               </span>
-              {zaman && <span className="mt-0.5 block text-[11.5px] tabular-nums text-k2-t3">{zaman}</span>}
+              {zaman && <span className="mt-0.5 block text-[11.5px] tabular-nums text-k2-t3">kontrol saati {zaman}</span>}
             </span>
             <button
               type="button"
@@ -131,7 +134,7 @@ function YeniAlarmFormu({ onKuruldu }: { onKuruldu: () => void }) {
             onClick={() => setYon(d)}
             className={`flex-1 rounded-full border px-2 py-1.5 text-[13px] font-semibold transition-colors ${yon === d ? 'border-k2-hap-kenar/80 bg-k2-hap text-k2-ink' : 'border-k2-kenar text-k2-t2 hover:text-k2-ink'}`}
           >
-            {d === 'above' ? '↑ Üzerine' : '↓ Altına'}
+            {d === 'above' ? '↑ ve üzeri' : '↓ ve altı'}
           </button>
         ))}
       </div>
@@ -139,7 +142,9 @@ function YeniAlarmFormu({ onKuruldu }: { onKuruldu: () => void }) {
       <button type="submit" disabled={mesgul} className="rounded-full border border-k2-vurgu/80 bg-k2-aralik px-3 py-2 text-[14px] font-semibold text-k2-ink disabled:opacity-50">
         {mesgul ? 'Kuruluyor…' : 'Alarm kur'}
       </button>
-      <p className="text-[11.5px] leading-[1.45] text-k2-t3">Şu an yalnız fiyat alarmı var; tetiklenen alarm için e-posta gönderilir.</p>
+      <p className="text-[11.5px] leading-[1.45] text-k2-t3">
+        {ALARM_KONTROL_NOTU} Şu an yalnız fiyat alarmı var; alarm tetiklenince e-posta göndermeye çalışırız.
+      </p>
     </form>
   );
 }
@@ -206,7 +211,7 @@ export function AlarmlarSekmesi() {
             </div>
           )}
           <AlarmListesi durum={durum} alarmlar={alarmlar} silinen={silinen} onSil={(id) => { void sil(id); }} onYenile={() => { setDurum('yukleniyor'); void yukle({ v: false }); }} />
-          {hazir && alarmlar.some((a) => a.triggered) && <SekmeNotu>Tetiklenme saati Türkiye saatiyle; &quot;bugün&quot; İstanbul gününe göre sayılır.</SekmeNotu>}
+          {hazir && alarmlar.some((a) => a.triggered) && <SekmeNotu>Kontrol saati, fiyatın kontrol edilip alarmın tetiklendiği an (Türkiye saati); fiyatın eşiğe ilk ulaştığı an değildir. &quot;Bugün&quot; İstanbul gününe göre sayılır.</SekmeNotu>}
         </section>
       }
       ray={durum === 'giris' ? undefined : <YeniAlarmFormu onKuruldu={() => { void yukle({ v: false }); }} />}

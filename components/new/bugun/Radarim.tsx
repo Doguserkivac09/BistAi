@@ -1,6 +1,5 @@
-import { degisimYonu } from '@/lib/k1-bicim';
-import { ilkSonYuzde } from '@/lib/piyasa/buyuk-resim';
-import { radarRozeti, TAKIP_SPARK_GUN, type RadarCipi, type TakipSatiri } from '@/lib/bugun/gorunum';
+import { degisimYonu, ilkSonYuzde } from '@/lib/bicim-cekirdek';
+import { radarRozeti, takipNotlari, TAKIP_SPARK_GUN, type RadarCipi, type TakipSatiri } from '@/lib/bugun/gorunum';
 import { gunAy } from '@/lib/portfoy-ozet';
 import { K1_METINLERI } from '@/lib/k1-metinleri';
 import { BolumBasligi, ListeLogosu } from '@/components/new/k2/Liste';
@@ -31,7 +30,8 @@ export function Radarim({ durum, satirlar, toplam, taramaGunu }: {
   taramaGunu: string | null;
 }) {
   const rozet = radarRozeti(satirlar.map((s) => s.cip));
-  const aciklamalar = [...new Set(satirlar.filter((s) => s.fiyat != null).map((s) => s.aciklama))];
+  // Ortak notta yalnız herkes için aynı bilgi; bayat satırın günü satırda (Takip Listem ile aynı `takipNotlari`, D8).
+  const not = takipNotlari(satirlar);
   const tumunuGor = toplam > satirlar.length;
   const turler = new Set(satirlar.map((s) => s.cip?.tur).filter(Boolean));
   const tarama = taramaGunu ? `tarama günü ${gunAy(taramaGunu)}` : null;
@@ -66,7 +66,7 @@ export function Radarim({ durum, satirlar, toplam, taramaGunu }: {
                   <ListeLogosu sembol={s.sym} boyut={40} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[15.5px] font-bold text-k2-ink">{s.sym}</span>
-                    <span className="line-clamp-2 block text-[12.5px] leading-[1.35] text-k2-t2">{s.cip?.metin ?? s.aciklama}</span>
+                    <span className="line-clamp-2 block text-[12.5px] leading-[1.35] text-k2-t2">{[not.satir.get(s.sym), s.cip?.metin].filter(Boolean).join(' · ') || s.aciklama}</span>
                   </span>
                   <Degisim deger={s.fiyat != null ? s.chg : null} renkli className="shrink-0 text-[13.5px] font-semibold" />
                   <Sparkline degerler={s.spark} genislik={86} yukseklik={36} yon={degisimYonu(ilkSonYuzde(s.spark))} className="shrink-0" />
@@ -75,7 +75,7 @@ export function Radarim({ durum, satirlar, toplam, taramaGunu }: {
             ))}
           </ul>
           <ListeNotu>
-            Değişim önceki işlem günü kapanışına göre{aciklamalar.length > 0 ? ` (${aciklamalar.join('; ')})` : ''}; çizgi son {TAKIP_SPARK_GUN} işlem
+            Değişim önceki işlem günü kapanışına göre{not.ortak ? ` (${not.ortak})` : ''}; çizgi son {TAKIP_SPARK_GUN} işlem
             günü kapanışı, rengi bu dönemdeki yönü. Kaynak: Yahoo Finance.
             {toplam <= satirlar.length ? ` Takip listendeki ${toplam} hissenin tamamı.` : ` İlk ${satirlar.length}; listende ${toplam} hisse var.`}
             {olcu && ` ${olcu}`}

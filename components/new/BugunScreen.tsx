@@ -27,6 +27,7 @@ import { taramaDurumu } from '@/lib/bugun/zaman';
 import type { HaberItem } from '@/app/api/haber/route';
 import type { SeritDurumu } from '@/lib/piyasa/tipler';
 import { topluKapanisGetir, type TopluKapanisSonucu } from '@/lib/toplu-kapanis';
+import { kayitci, kisiselGetir, kisiselOku, kisiselSemboller } from '@/lib/kisisel-oku';
 import {
   bugunPortfoyKarti, bugunUstSatiri, eskiVeriGunu, radarCipi, selamAdi, selamMetni, takipSatirlari, taramaNotu, vitrinNotu, type BugunPozisyon,
 } from '@/lib/bugun/gorunum';
@@ -78,22 +79,7 @@ async function getir<T>(url: string): Promise<T> {
   return (await r.json()) as T;
 }
 
-/** Oturum gerektiren uç: 401 → null (oturum yok), diğer hata → fırlatır. */
-async function kisiselOku<T>(url: string): Promise<T | null> {
-  const r = await fetch(url);
-  if (r.status === 401) return null;
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  return (await r.json()) as T;
-}
-async function kisiselGetir<T>(url: string): Promise<T[] | null> {
-  const j = await kisiselOku<unknown>(url);
-  if (j === null) return null;
-  if (!Array.isArray(j)) throw new Error('beklenmeyen yanıt');
-  return j as T[];
-}
-
-const kayit = (uc: string) => (e: unknown) =>
-  console.error(`[bugun] ${uc} okunamadı`, e instanceof Error ? e.message : 'bilinmeyen');
+const kayit = kayitci('bugun');
 
 interface ProfilYaniti { display_name: string | null; avatar_url: string | null; email: string | null }
 
@@ -144,8 +130,8 @@ export function BugunScreen() {
     const pf = kisiselGetir<BugunPozisyon>('/api/portfolyo')
       .then((l) => { setPortfoy(l ? { durum: 'hazir', liste: l } : { durum: 'yok', liste: [] }); return l ?? []; })
       .catch((e: unknown) => { kayit('/api/portfolyo')(e); setPortfoy({ durum: 'hata', liste: [] }); return [] as BugunPozisyon[]; });
-    const wl = kisiselGetir<{ sembol: string }>('/api/watchlist')
-      .then((l) => { const s = (l ?? []).map((x) => x.sembol); setTakip(l ? { durum: 'hazir', liste: s } : { durum: 'yok', liste: [] }); return s; })
+    const wl = kisiselSemboller('/api/watchlist')
+      .then((s) => { setTakip(s ? { durum: 'hazir', liste: s } : { durum: 'yok', liste: [] }); return s ?? []; })
       .catch((e: unknown) => { kayit('/api/watchlist')(e); setTakip({ durum: 'hata', liste: [] }); return [] as string[]; });
     void Promise.all([pf, wl]).then(async ([pozisyonlar, semboller]) => {
       const istenen = [...pozisyonlar.map((p) => p.sembol), ...semboller.slice(0, 3)];

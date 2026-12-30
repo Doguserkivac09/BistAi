@@ -65,16 +65,17 @@ describe('sinyal türü (hüküm türü yok)', () => {
 
 describe('sinyal açıklaması (kural tanımı, LLM özeti değil)', () => {
   it('summary (şablon/AI karışık) gösterilmez; kuralın ölçtüğü olgu yazılır', () => {
-    const a = sinyalAciklamasi(sonuc('A', { flags: ['smart_money_entered'], summary: 'Akıllı para girişi başladı' }), 'akilli')
+    const a = sinyalAciklamasi(sonuc('A', { flags: ['smart_money_entered'], summary: 'Akıllı para girişi başladı' }), 'akilli', null)
     assert.ok(!a.includes('Akıllı para girişi başladı'))
     assert.match(a, /satıştan alıma/)
-    assert.match(sinyalAciklamasi(sonuc('A', { technical_score: 6 }), 'teknik'), /6\/7/)
-    assert.match(sinyalAciklamasi(sonuc('A', { flags: ['accumulation'] }), 'hacim'), /birikim/i)
-    assert.match(sinyalAciklamasi(sonuc('A', { flags: ['distribution'] }), 'hacim'), /dağıtım/i)
+    // DÜZELT D1: teknik puan ve "/7" yazılmaz (yalnız yükseliş koşullarını sayar, sicili yok); kalıbın yönü yazılır
+    assert.match(sinyalAciklamasi(sonuc('A', { technical_score: 6 }), 'teknik', null), /yükseliş yönlü/)
+    assert.match(sinyalAciklamasi(sonuc('A', { flags: ['accumulation'] }), 'hacim', null), /birikim/i)
+    assert.match(sinyalAciklamasi(sonuc('A', { flags: ['distribution'] }), 'hacim', null), /dağıtım/i)
   })
   it('tür yoksa: kural eşiğini geçen gözlem yok; tarama sonucu yoksa: veri bulunamadı', () => {
-    assert.match(sinyalAciklamasi(sonuc('A'), null), /eşiğini geçen gözlem yok/)
-    assert.match(sinyalAciklamasi(null, null), /veri bulunamadı/)
+    assert.match(sinyalAciklamasi(sonuc('A'), null, '22 Ara'), /eşiğini geçen gözlem yok/)
+    assert.match(sinyalAciklamasi(null, null, null), /veri bulunamadı/)
   })
 })
 
@@ -94,29 +95,30 @@ describe('sinyal satırları (kullanıcının kendi evreni)', () => {
   it('tür sayıları ve özet metni (hüküm/değerlendirme yok)', () => {
     const s = sinyalSatirlari(['THYAO', 'GARAN'], ['ASELS'], sonuclar)
     assert.deepEqual(turSayilari(s), { akilli: 1, teknik: 1, hacim: 0 })
-    const m = sinyalOzetMetni(s)
+    const m = sinyalOzetMetni(s, '22 Ara')
     assert.match(m, /3 hisse/)
     assert.match(m, /2/)
     assert.ok(!/verdict|sakin gün|güçlü/i.test(m), m)
-    assert.match(sinyalOzetMetni(sinyalSatirlari(['GARAN'], [], sonuclar)), /hiçbirinde/)
-    assert.match(sinyalOzetMetni([]), /izlediğin hisse yok/i)
+    assert.match(sinyalOzetMetni(sinyalSatirlari(['GARAN'], [], sonuclar), '22 Ara'), /hiçbirinde/)
+    assert.match(sinyalOzetMetni([], null), /izlediğin hisse yok/i)
   })
 })
 
 describe('takip özeti ve alarm koşulu', () => {
   it('verisi olmayan sembol ne yükselen ne düşen sayılır', () => {
+    // DÜZELT V2: bayat satır da yön sayımına girmez; ikisi tek "bayat / veri yok" sayımı
     const o = takipOzeti([{ chg: 1 }, { chg: 0 }, { chg: -2 }, { chg: null }])
-    assert.deepEqual(o, { yukselen: 1, dusen: 1, degismeyen: 1, verisiz: 1 })
+    assert.deepEqual(o, { yukselen: 1, dusen: 1, degismeyen: 1, bayatVeyaYok: 1 })
   })
-  it('alarm koşulu metni', () => {
-    assert.equal(alarmKosulu({ direction: 'above', target_price: 310 }), '310,00 ₺ üzerine çıkınca')
-    assert.equal(alarmKosulu({ direction: 'below', target_price: 68.9 }), '68,90 ₺ altına düşünce')
+  it('alarm koşulu metni (DÜZELT V4: cron >= / <= ile karşılaştırır)', () => {
+    assert.equal(alarmKosulu({ direction: 'above', target_price: 310 }), '310,00 ₺ ve üzerinde')
+    assert.equal(alarmKosulu({ direction: 'below', target_price: 68.9 }), '68,90 ₺ ve altında')
   })
 })
 
 // ── Sunum bileşenleri: hata ≠ boş, giriş, dolu (M4, İ3) ─────────────────────
 describe('Takip Listem görünümü', () => {
-  const satir = { sym: 'THYAO', fiyat: 312.5, chg: 2.39, spark: [300, 305, 312.5], aciklama: 'kapanış 22 Ara', tarih: '2026-12-22' }
+  const satir = { sym: 'THYAO', fiyat: 312.5, chg: 2.39, spark: [300, 305, 312.5], aciklama: 'kapanış 22 Ara', tarih: '2026-12-22', bayat: null }
   it('hata, giriş, boş ayrı metinler', () => {
     assert.match(metin(renderToStaticMarkup(createElement(TakipListesi, { durum: 'hata', satirlar: [], onYenile: () => {} }))), /şu an alınamadı/)
     assert.match(metin(renderToStaticMarkup(createElement(TakipListesi, { durum: 'giris', satirlar: [], onYenile: () => {} }))), /giriş yap/i)
@@ -145,7 +147,7 @@ describe('Alarmlar görünümü', () => {
   })
   it('dolu: koşul, durum ve tetiklenme saati (TSİ)', () => {
     const t = metin(renderToStaticMarkup(createElement(AlarmListesi, { durum: 'hazir', alarmlar: [alarm], silinen: null, onSil: () => {}, onYenile: () => {} })))
-    assert.ok(t.includes('310,00 ₺ üzerine çıkınca'), t)
+    assert.ok(t.includes('310,00 ₺ ve üzerinde'), t)
     assert.match(t, /Tetiklendi/)
     assert.match(t, /22 Ara 14:20/)
     assert.match(t, /Sil/)
@@ -157,19 +159,20 @@ describe('Sinyal Takip görünümü', () => {
   const satirlar = sinyalSatirlari(['THYAO'], ['ASELS'], sonuclar)
   it('hata, giriş, boş, tarama yok ayrı metinler', () => {
     const r = (durum: 'hata' | 'giris' | 'hazir' | 'tarama-yok', s = satirlar) =>
-      metin(renderToStaticMarkup(createElement(SinyalListesi, { durum, satirlar: s, filtre: 'all', onFiltre: () => {}, onYenile: () => {} })))
+      metin(renderToStaticMarkup(createElement(SinyalListesi, { durum, satirlar: s, gun: '22 Ara', filtre: 'all', onFiltre: () => {}, onYenile: () => {} })))
     assert.match(r('hata'), /şu an alınamadı/)
     assert.match(r('giris'), /giriş yap/i)
     assert.match(r('hazir', []), /Portföyün ve takip listen boş/)
     assert.match(r('tarama-yok'), /veri bulunamadı/)
   })
   it('dolu: akıllı para etiketi, LLM özeti yok, "✦" yok, hüküm etiketi yok', () => {
-    const t = metin(renderToStaticMarkup(createElement(SinyalListesi, { durum: 'hazir', satirlar, filtre: 'all', onFiltre: () => {}, onYenile: () => {} })))
+    const t = metin(renderToStaticMarkup(createElement(SinyalListesi, { durum: 'hazir', satirlar, gun: '22 Ara', filtre: 'all', onFiltre: () => {}, onYenile: () => {} })))
     assert.ok(t.includes(AKILLI_PARA_ETIKETI), t)
     assert.ok(!t.includes('AI yazdı'), t)
     assert.ok(!t.includes('✦'), t)
     assert.ok(!/Verdict|Güçlü İzle|Değerlendir|Uzak Dur/.test(t), t)
-    assert.ok(t.includes('-%1,10'), t)
+    // DÜZELT V3: tarama anındaki (seans içi) değişim sütunu kaldırıldı
+    assert.ok(!t.includes('-%1,10'), t)
   })
 })
 

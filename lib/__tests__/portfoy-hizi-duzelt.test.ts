@@ -109,7 +109,8 @@ describe('4 — kanonik anahtar', () => {
     const h = oku('components/new/portfoyum/TakipSekmesi.tsx')
     assert.ok(!/sparks\.get\(w\.sembol\)/.test(h))
     assert.ok(h.includes('takipSatirlari('))
-    assert.ok(oku('lib/bugun/gorunum.ts').includes('const sym = kanonikSembol(ham)'))
+    // K3 Faz C DÜZELT V6: kanonik biçim satır üretmeden önce tekilleştirmede (davranış: portfoy-k3c-duzelt V6 testi).
+    assert.ok(oku('lib/bugun/gorunum.ts').includes('semboller.map(kanonikSembol)'))
   })
 })
 

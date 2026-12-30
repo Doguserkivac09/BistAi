@@ -82,11 +82,8 @@ export function bpMetni(v: number): string {
   return `${r > 0 ? '+' : ''}${r} bp`
 }
 
-/** Serinin ilk ve son değeri arasındaki yüzde değişim; 2 değerden kısa ya da ilk değer 0 ise null. */
-export function ilkSonYuzde(seri: readonly number[]): number | null {
-  if (seri.length < 2 || seri[0] === 0) return null
-  return ((seri[seri.length - 1]! - seri[0]!) / seri[0]!) * 100
-}
+/** Tanım `lib/bicim-cekirdek.ts`'te (M1); mevcut içe aktarımlar için yeniden dışa açılır. */
+export { ilkSonYuzde } from '@/lib/bicim-cekirdek'
 
 /** ^TNX ölçek kaymasına karşı: ABD 10Y faizi 0–20 aralığında değilse değer şüphelidir. */
 export const us10yGecerli = (v: number) => v >= 0 && v <= 20

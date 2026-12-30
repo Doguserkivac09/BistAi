@@ -3,28 +3,32 @@
 /**
  * Portföyüm · Sinyal Takip — K2 dili (docs/specs/2026-12-30-k3-ana-sayfa-portfoy.md "Faz C"; dürüstlük envanteri 46-47).
  * Kullanıcının kendi evreni: portföy + takip listesi (tüm BIST değil). Her hisse için akıllı para motorunun
- * (`/api/smart-signal`, cron + `ai_cache`) bugünkü kural eşiklerinden hangisini geçtiği GÖZLEM olarak yazılır:
+ * (`/api/smart-signal`, cron + `ai_cache`) son taramadaki kural eşiklerinden hangisini geçtiği GÖZLEM olarak yazılır:
  *  - hüküm yok (İ1): "Verdict" türü, `action` etiketi ve skora göre sıra kalktı (`lib/portfoy-sekme.ts`);
  *  - "Akıllı para (tahmini, OHLCV)": gerçek takas/kurum verisi değil, günlük fiyat ve hacimden türetilir (İ3);
  *  - "✦" yok (İ6): yan karttaki sayım kural tabanlıdır; motorun `summary` alanı (şablon ya da Haiku, hangisi olduğu
  *    yanıtta yazmaz) gösterilmez, yerine kuralın tanımı yazılır;
- *  - bakımdaki Fırsatlar'a yönlendirme kalktı.
+ *  - bakımdaki Fırsatlar'a yönlendirme kalktı;
+ *  - "Teknik kalıp": puan ve tavanı yazılmaz (yalnız yükseliş koşullarını sayar, sicili yok; DÜZELT D1);
+ *  - metinler "bugün" demez, taramanın gününü yazar (`sinyalTaramaGunu`; eskiyse "(eski)", D2);
+ *  - değişim sütunu yok: tarama anındaki (`scan_cache`, seans içi kısmi gün) değişim Takip Listem'in kapanış
+ *    değişimiyle çelişir (DÜZELT V3).
  * Hata, giriş gerekli, boş ve "tarama verisi yok" ayrı metinler (M4).
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { SmartSignalResult } from '@/lib/smart-signal/types';
 import {
-  AKILLI_PARA_ETIKETI, SINYAL_TURLERI, SINYAL_TURU_ETIKETI, sinyalAciklamasi, sinyalOzetMetni, sinyalSatirlari, tsiZaman,
+  AKILLI_PARA_ETIKETI, SINYAL_TURLERI, SINYAL_TURU_ETIKETI, sinyalAciklamasi, sinyalOzetMetni, sinyalSatirlari, sinyalTaramaGunu, tsiZaman,
   type SinyalSatiri, type SinyalTuru,
 } from '@/lib/portfoy-sekme';
+import { kisiselSemboller } from '@/lib/kisisel-oku';
 import { BolumBasligi } from '@/components/new/k2/BolumBasligi';
 import { ListeLogosu } from '@/components/new/k2/ListeLogosu';
-import { Degisim } from '@/components/new/k2/Degisim';
 import { BosMetni, Iskelet } from '@/components/new/k2/durum';
 import YasalFeragat from '@/components/new/YasalFeragat';
 import Link from 'next/link';
-import { GirisGerekli, RayKarti, SekmeHatasi, SekmeIskeleti, SekmeNotu, kayit, kisiselOku, type SekmeDurumu } from './sekmeOrtak';
+import { GirisGerekli, RayKarti, SekmeHatasi, SekmeIskeleti, SekmeNotu, kayit, type SekmeDurumu } from './sekmeOrtak';
 
 export type SinyalFiltresi = 'all' | SinyalTuru;
 type ListeDurumu = SekmeDurumu | 'tarama-yok';
@@ -51,8 +55,10 @@ function FiltreHaplari({ filtre, onFiltre }: { filtre: SinyalFiltresi; onFiltre:
   );
 }
 
-export function SinyalListesi({ durum, satirlar, filtre, onFiltre, onYenile, hataMetni = 'Tarama sonuçları şu an alınamadı.' }: {
+export function SinyalListesi({ durum, satirlar, filtre, onFiltre, onYenile, gun, hataMetni = 'Tarama sonuçları şu an alınamadı.' }: {
   durum: ListeDurumu;
+  /** Taramanın günü ("29 Ara"), bilinmiyorsa null. */
+  gun: string | null;
   satirlar: readonly SinyalSatiri[];
   filtre: SinyalFiltresi;
   onFiltre: (f: SinyalFiltresi) => void;
@@ -71,7 +77,7 @@ export function SinyalListesi({ durum, satirlar, filtre, onFiltre, onYenile, hat
     <>
       <FiltreHaplari filtre={filtre} onFiltre={onFiltre} />
       {gorunen.length === 0 ? (
-        <BosMetni>Senin hisselerinde bugün bu türde gözlem yok.</BosMetni>
+        <BosMetni>{gun ? `${gun} taramasında` : 'Son taramada'} bu türde gözlem yok.</BosMetni>
       ) : (
         <ul className="divide-y divide-k2-cizgi rounded-[14px] border border-k2-kenar bg-k2-kart px-4 py-0.5" aria-label="Hisselerindeki gözlemler">
           {gorunen.map((s) => (
@@ -83,16 +89,15 @@ export function SinyalListesi({ durum, satirlar, filtre, onFiltre, onYenile, hat
                     <span className="truncate text-[15px] font-bold text-k2-ink">{s.sym}</span>
                     <span className="shrink-0 rounded-full border border-k2-kenar px-2 py-px text-[11px] font-semibold text-k2-t2">{s.portfoyde ? 'Portföy' : 'Takip'}</span>
                   </span>
-                  <span className={`line-clamp-2 block text-[12.5px] leading-[1.4] ${s.tur ? 'text-k2-ink' : 'text-k2-t2'}`}>{sinyalAciklamasi(s.r, s.tur)}</span>
+                  <span className={`line-clamp-2 block text-[12.5px] leading-[1.4] ${s.tur ? 'text-k2-ink' : 'text-k2-t2'}`}>{sinyalAciklamasi(s.r, s.tur, gun)}</span>
                 </span>
-                <Degisim deger={s.r?.changePercent ?? null} renkli className="shrink-0 text-[13.5px] font-semibold" />
               </Link>
             </li>
           ))}
         </ul>
       )}
       <SekmeNotu>
-        Değişim: taramadaki günlük değişim. {AKILLI_PARA_ETIKETI}: gerçek takas ya da kurum verisi değil, günlük fiyat ve
+        {AKILLI_PARA_ETIKETI}: gerçek takas ya da kurum verisi değil, günlük fiyat ve
         hacimden (OHLCV) türetilen bir tahmindir. Bu kuralların geçmiş başarısı ölçülmedi; gözlemler al/sat önerisi değildir
         ve tek başına yön göstermez.
       </SekmeNotu>
@@ -115,15 +120,13 @@ export function SinyalTakipSekmesi() {
     setDurum('yukleniyor');
     const [s, p, w] = await Promise.allSettled([
       fetch('/api/smart-signal').then(async (r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return (await r.json()) as SinyalYaniti; }),
-      kisiselOku<unknown>('/api/portfolyo'),
-      kisiselOku<unknown>('/api/watchlist'),
+      kisiselSemboller('/api/portfolyo'),
+      kisiselSemboller('/api/watchlist'),
     ]);
     if (iptal.v) return;
-    const liste = (x: PromiseSettledResult<unknown>, uc: string): string[] | null | 'hata' => {
+    const liste = (x: PromiseSettledResult<string[] | null>, uc: string): string[] | null | 'hata' => {
       if (x.status === 'rejected') { kayit(uc)(x.reason); return 'hata'; }
-      if (x.value === null) return null;
-      if (!Array.isArray(x.value)) { kayit(uc)(new Error('beklenmeyen yanıt')); return 'hata'; }
-      return (x.value as Array<{ sembol: string }>).map((v) => v.sembol);
+      return x.value;
     };
     const pl = liste(p, '/api/portfolyo');
     const wl = liste(w, '/api/watchlist');
@@ -146,22 +149,26 @@ export function SinyalTakipSekmesi() {
 
   const satirlar = useMemo(() => sinyalSatirlari(portfoy, takip, sonuclar), [portfoy, takip, sonuclar]);
   const zaman = tsiZaman(taramaAni);
+  // Gün ve "eski" ekranın açıldığı ana göre (istemci; yükleme bitince hesaplanır).
+  const tarama = useMemo(() => (durum === 'hazir' ? sinyalTaramaGunu(taramaAni, new Date()) : null), [durum, taramaAni]);
+  const gun = tarama?.gun ?? null;
+  const taramaNotu = zaman ? `son tarama ${zaman}${tarama?.eski ? ' (eski)' : ''}` : undefined;
 
   return (
     <SekmeIskeleti
       ana={
         <section aria-labelledby="sinyal-baslik">
-          <BolumBasligi id="sinyal-baslik" not={durum === 'hazir' && zaman ? `son tarama ${zaman}` : undefined}>Hisselerindeki gözlemler</BolumBasligi>
-          <SinyalListesi durum={durum} satirlar={satirlar} filtre={filtre} onFiltre={setFiltre} onYenile={() => { void yukle({ v: false }); }} hataMetni={hataMetni} />
+          <BolumBasligi id="sinyal-baslik" not={durum === 'hazir' ? taramaNotu : undefined}>Hisselerindeki gözlemler</BolumBasligi>
+          <SinyalListesi durum={durum} satirlar={satirlar} gun={gun} filtre={filtre} onFiltre={setFiltre} onYenile={() => { void yukle({ v: false }); }} hataMetni={hataMetni} />
         </section>
       }
       alt={<YasalFeragat gorunum="k2" className="mt-6 border-t border-k2-cizgi pt-4" />}
       ray={durum === 'hazir' ? (
-        <RayKarti baslik="Bugünkü gözlemler">
-          <p className="text-[13.5px] leading-[1.5] text-k2-t2">{sinyalOzetMetni(satirlar)}</p>
+        <RayKarti baslik={gun ? `${gun} taraması` : 'Son tarama'}>
+          <p className="text-[13.5px] leading-[1.5] text-k2-t2">{sinyalOzetMetni(satirlar, gun)}</p>
           <p className="mt-2 text-[12px] leading-[1.5] text-k2-t3">
             Kural tabanlı sayım. Bu sekme yalnız portföyündeki ve takip listendeki hisseleri gösterir.
-            {zaman && ` Son tarama: ${zaman}.`}
+            {taramaNotu && ` ${taramaNotu.charAt(0).toUpperCase()}${taramaNotu.slice(1)}.`}
           </p>
         </RayKarti>
       ) : undefined}

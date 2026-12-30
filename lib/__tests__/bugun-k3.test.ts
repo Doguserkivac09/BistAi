@@ -300,7 +300,7 @@ describe('render', () => {
     assert.match(t, /USD\/TRY 35,32 ▲ \+%0,12/)
   })
   it('Radarım: rozet mavi "N gözlem"; boş ve hata metinleri; "Tümünü gör" yalnız listede 3\'ten fazla hisse varsa', () => {
-    const satir = (sym: string, cip: { metin: string; tur: 'hacim' | 'gozlem' | 'bilanco' } | null) => ({ sym, fiyat: 10, chg: 1.2, spark: [1, 2, 3], aciklama: 'kapanış 22 Ara', tarih: '2026-12-22', cip })
+    const satir = (sym: string, cip: { metin: string; tur: 'hacim' | 'gozlem' | 'bilanco' } | null) => ({ sym, fiyat: 10, chg: 1.2, spark: [1, 2, 3], aciklama: 'kapanış 22 Ara', tarih: '2026-12-22', bayat: null, cip })
     const h = ciz(createElement(Radarim, { durum: 'hazir', satirlar: [satir('THYAO', { metin: 'Hacim 5 g. ort. ×2,1', tur: 'hacim' }), satir('ASELS', null)], toplam: 4, taramaGunu: '2026-12-22' }))
     assert.match(metin(h), /Radarım 1 gözlem/)
     assert.match(h, /bg-k2-logo[^"]*"[^>]*>1 gözlem/)

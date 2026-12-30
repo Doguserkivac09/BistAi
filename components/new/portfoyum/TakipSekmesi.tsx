@@ -11,32 +11,29 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { getSector } from '@/lib/sectors';
-import { topluKapanisGetir, type TopluKapanisSonucu } from '@/lib/toplu-kapanis';
-import { takipSatirlari, TAKIP_SPARK_GUN, type TakipSatiri } from '@/lib/bugun/gorunum';
-import { degisimYonu, sayiMetni } from '@/lib/bicim-cekirdek';
+import { hicAlinamadi, topluKapanisGetir, type TopluKapanisSonucu } from '@/lib/toplu-kapanis';
+import { takipNotlari, takipSatirlari, TAKIP_SPARK_GUN, type TakipSatiri } from '@/lib/bugun/gorunum';
+import { degisimYonu, ilkSonYuzde, sayiMetni } from '@/lib/bicim-cekirdek';
+import { kisiselSemboller } from '@/lib/kisisel-oku';
 import { takipOzeti } from '@/lib/portfoy-sekme';
 import { BolumBasligi } from '@/components/new/k2/BolumBasligi';
 import { SatirListe, Satir } from '@/components/new/k2/Liste';
 import { BosMetni, Iskelet } from '@/components/new/k2/durum';
-import { GirisGerekli, RayKarti, SekmeHatasi, SekmeIskeleti, SekmeNotu, kayit, kisiselOku, type SekmeDurumu } from './sekmeOrtak';
+import { GirisGerekli, RayKarti, SekmeHatasi, SekmeIskeleti, SekmeNotu, kayit, type SekmeDurumu } from './sekmeOrtak';
 
-/** Çizginin kendi penceresindeki yönü (ilk → son kapanış). */
-function cizgiYonu(spark: readonly number[]) {
-  const ilk = spark[0], son = spark[spark.length - 1];
-  return ilk && son != null && spark.length > 1 ? degisimYonu(((son - ilk) / ilk) * 100) : 'notr';
-}
-
-export function TakipListesi({ durum, satirlar, onYenile }: {
+export function TakipListesi({ durum, satirlar, onYenile, hataMetni = 'Takip listen şu an alınamadı.' }: {
   durum: SekmeDurumu;
   satirlar: readonly TakipSatiri[];
   onYenile: () => void;
+  hataMetni?: string;
 }) {
   if (durum === 'yukleniyor') return <Iskelet yukseklik={260} />;
   if (durum === 'giris') return <GirisGerekli sekme="takip">Takip listeni görmek için giriş yap.</GirisGerekli>;
-  if (durum === 'hata') return <SekmeHatasi onYenile={onYenile}>Takip listen şu an alınamadı.</SekmeHatasi>;
+  if (durum === 'hata') return <SekmeHatasi onYenile={onYenile}>{hataMetni}</SekmeHatasi>;
   if (satirlar.length === 0) return <BosMetni>Takip listen boş. Hisse detayındaki yıldız düğmesiyle ekleyebilirsin.</BosMetni>;
-  // Fiyatın ne olduğu (kapanış günü / seans içi) notta, tekrarsız (Radarım ile aynı; mobilde satır kesilince kaybolmasın, İ2).
-  const aciklamalar = [...new Set(satirlar.filter((s) => s.fiyat != null).map((s) => s.aciklama))];
+  // Ortak notta yalnız herkes için aynı bilgi (ör. "kapanış 29 Ara"); bayat satırın günü ya da farklı günler satırda,
+  // satırın başında (mobilde kesilince kaybolmasın, İ2; D8).
+  const not = takipNotlari(satirlar);
   return (
     <>
       <div className="rounded-[14px] border border-k2-kenar bg-k2-kart px-4 py-0.5">
@@ -47,19 +44,20 @@ export function TakipListesi({ durum, satirlar, onYenile }: {
               ad={s.sym}
               logo
               href={`/hisse/${s.sym}`}
-              aciklama={getSector(s.sym).name}
+              aciklama={[not.satir.get(s.sym), getSector(s.sym).name].filter(Boolean).join(' · ')}
               deger={s.fiyat != null ? `${sayiMetni(s.fiyat, 2)} ₺` : null}
               degisim={s.fiyat != null ? s.chg : null}
               renkli
               spark={s.spark}
-              sparkYon={cizgiYonu(s.spark)}
+              sparkYon={degisimYonu(ilkSonYuzde(s.spark))}
             />
           ))}
         </SatirListe>
       </div>
       <SekmeNotu>
-        Fiyat: Yahoo Finance{aciklamalar.length > 0 ? ` (${aciklamalar.join('; ')})` : ''}. Değişim önceki işlem günü kapanışına göre;
-        çizgi son {TAKIP_SPARK_GUN} işlem günü kapanışı, rengi bu dönemdeki yönü. Fiyatı alınamayan hissede &quot;veri yok&quot; yazar.
+        Fiyat: Yahoo Finance{not.ortak ? ` (${not.ortak})` : ''}. Değişim önceki işlem günü kapanışına göre;
+        çizgi son {TAKIP_SPARK_GUN} işlem günü kapanışı, rengi bu dönemdeki yönü. Fiyatı alınamayan hissede &quot;veri yok&quot;, son fiyatı
+        beklenen son işlem gününden eski hissede &quot;bayat&quot; ve son fiyatın günü yazar.
       </SekmeNotu>
     </>
   );
@@ -79,10 +77,11 @@ function TakipOzetKarti({ satirlar }: { satirlar: readonly TakipSatiri[] }) {
         {kutu('Yükselen', o.yukselen)}
         {kutu('Düşen', o.dusen)}
         {o.degismeyen > 0 && kutu('Değişmeyen', o.degismeyen)}
-        {o.verisiz > 0 && kutu('Veri yok', o.verisiz)}
+        {o.bayatVeyaYok > 0 && kutu('Bayat / veri yok', o.bayatVeyaYok)}
       </div>
       <p className="mt-2 text-[12px] leading-[1.5] text-k2-t3">
-        {satirlar.length} hisse takipte; önceki işlem günü kapanışına göre.
+        {satirlar.length} hisse takipte; önceki işlem günü kapanışına göre, satırda görünen (yuvarlanmış) değişimle.
+        {o.bayatVeyaYok > 0 && ' Son fiyatı eski ya da alınamayan hisse yön sayımına girmez.'}
       </p>
     </RayKarti>
   );
@@ -92,17 +91,18 @@ export function TakipSekmesi() {
   const [durum, setDurum] = useState<SekmeDurumu>('yukleniyor');
   const [liste, setListe] = useState<string[]>([]);
   const [fiyat, setFiyat] = useState<TopluKapanisSonucu | null>(null);
+  const [hataMetni, setHataMetni] = useState<string | undefined>(undefined);
 
   const yukle = useCallback(async (iptal: { v: boolean }) => {
     setDurum('yukleniyor');
     setFiyat(null);
+    setHataMetni(undefined);
     let semboller: string[];
     try {
-      const j = await kisiselOku<unknown>('/api/watchlist');
+      const l = await kisiselSemboller('/api/watchlist');
       if (iptal.v) return;
-      if (j === null) { setDurum('giris'); return; }
-      if (!Array.isArray(j)) throw new Error('beklenmeyen yanıt');
-      semboller = (j as Array<{ sembol: string }>).map((x) => x.sembol);
+      if (l === null) { setDurum('giris'); return; }
+      semboller = l;
     } catch (e) {
       kayit('/api/watchlist')(e);
       if (!iptal.v) setDurum('hata');
@@ -113,6 +113,13 @@ export function TakipSekmesi() {
     // Tek toplu istek (25'lik parçalar); alınamayan sembol satırda "veri yok" (fiyat uydurulmaz, İ3).
     const sonuc = await topluKapanisGetir(semboller);
     if (iptal.v) return;
+    // Hiçbir parça gelmediyse tüm satırlar "veri yok" olurdu: bu bir okuma hatasıdır, "Tekrar dene" gösterilir (M4).
+    if (hicAlinamadi(sonuc, semboller)) {
+      kayit('/api/ohlcv/toplu')(new Error('hiçbir sembol alınamadı'));
+      setHataMetni('Takip listendeki hisselerin fiyatları şu an alınamadı.');
+      setDurum('hata');
+      return;
+    }
     setFiyat(sonuc);
     setDurum('hazir');
   }, []);
@@ -123,14 +130,14 @@ export function TakipSekmesi() {
     return () => { iptal.v = true; };
   }, [yukle]);
 
-  const satirlar = fiyat ? takipSatirlari(liste, fiyat.seriler, fiyat.alindi, liste.length) : [];
+  const satirlar = fiyat ? takipSatirlari(liste, fiyat.seriler, fiyat.alindi, Infinity) : [];
   const hazir = durum === 'hazir' && satirlar.length > 0;
   return (
     <SekmeIskeleti
       ana={
         <section aria-labelledby="takip-baslik">
           <BolumBasligi id="takip-baslik" not={hazir ? `${satirlar.length} hisse` : undefined}>Takip listem</BolumBasligi>
-          <TakipListesi durum={durum} satirlar={satirlar} onYenile={() => { void yukle({ v: false }); }} />
+          <TakipListesi durum={durum} satirlar={satirlar} hataMetni={hataMetni} onYenile={() => { void yukle({ v: false }); }} />
         </section>
       }
       ray={hazir ? <TakipOzetKarti satirlar={satirlar} /> : undefined}
