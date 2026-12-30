@@ -34,8 +34,10 @@ import { PORTFOY_AN, portfoyUclariniBagla } from './yardimci/portfoy-ornek';
  * gösterir.
  *
  * K3 Faz B (aynı spec): Portföy (/portfolyo Özet) K2'ye geçti; `portfolyo`, `portfolyo-bos`, `portfolyo-hata` referansları
- * bu fazda eklendi (örnek yanıtlar `e2e/yardimci/portfoy-ornek.ts`, sabit saat 22 Ara 19:00 TSİ). `portfolyo-takip` ARA
- * referansıdır: eski Takip Listem sekmesi K2 zemininde (`dark` kapsamında) okunur; Faz C'de bilinçli olarak yenilenir.
+ * bu fazda eklendi (örnek yanıtlar `e2e/yardimci/portfoy-ornek.ts`, sabit saat 22 Ara 19:00 TSİ).
+ *
+ * K3 Faz C (aynı spec): Takip Listem, Alarmlar ve Sinyal Takip sekmeleri K2'ye geçti. `portfolyo-takip` bilinçli olarak
+ * yenilendi (hüküm sütunu kalktı); `portfolyo-alarmlar(-bos)` ve `portfolyo-sinyal(-bos)` bu fazda eklendi.
  */
 
 const GENISLIKLER = [
@@ -238,6 +240,10 @@ for (const g of GENISLIKLER) {
         ['portfolyo-bos', 'bos', '/portfolyo', 'Henüz pozisyon yok. "+ Ekle" ile ilk hisseni ekle.'],
         ['portfolyo-hata', 'hata', '/portfolyo', 'Tekrar dene'],
         ['portfolyo-takip', 'dolu', '/portfolyo?tab=takip', 'Takip özeti'],
+        ['portfolyo-alarmlar', 'dolu', '/portfolyo?tab=alarmlar', 'Bugün tetiklenen'],
+        ['portfolyo-alarmlar-bos', 'bos', '/portfolyo?tab=alarmlar', 'Henüz alarm kurmadın.'],
+        ['portfolyo-sinyal', 'dolu', '/portfolyo?tab=sinyal', 'Bugünkü gözlemler'],
+        ['portfolyo-sinyal-bos', 'bos', '/portfolyo?tab=sinyal', 'Portföyün ve takip listen boş. Hisse ekle ya da hisse detayındaki yıldız düğmesiyle takibe al.'],
       ] as const) {
         test(`${ad} — ${tema}`, async ({ page, context }) => {
           await page.clock.setFixedTime(PORTFOY_AN);

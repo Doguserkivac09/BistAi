@@ -9,8 +9,9 @@
  *   → aralık notu ve alış işaretleri görünür; TUPRS'un ikinci lotu son 1 haftada da var.
  * - 'bos': oturumlu, pozisyon yok.
  * - 'hata': `/api/portfolyo` 500 ("Pozisyonlar şu an alınamadı.").
- * Takip Listem ara referansı için `/api/watchlist`, `/api/smart-signal` (boş sonuç: tarama yok) ve `/api/price-alerts`
- * de bağlanır. `/api/ohlcv` ve `/api/ohlcv/toplu` ayrı eşlenir (yol tam eşleşmesi).
+ * Takip Listem, Alarmlar ve Sinyal Takip sekmeleri (K3 Faz C) için `/api/watchlist`, `/api/price-alerts` ve
+ * `/api/smart-signal` de bağlanır: 'dolu'da üç sembolde birer kural gözlemi (akıllı para tahmini, teknik puan, birikim
+ * kalıbı) ve TUPRS'ta gözlem yok; 'bos'ta tarama sonucu yok. `/api/ohlcv` ve `/api/ohlcv/toplu` ayrı eşlenir.
  */
 import type { Page, Route } from '@playwright/test';
 
@@ -68,6 +69,24 @@ const ALARMLAR = {
   ],
 };
 
+/** Örnek tarama sonucu (TEST VERİSİ): yalnız ekranın kullandığı alanlar anlamlı. */
+const sinyal = (symbol: string, o: { technical_score?: number; flags?: string[]; changePercent: number }) => ({
+  symbol, status: 'NEUTRAL', technical_score: o.technical_score ?? 2, smart_money_score: 3, total_score: (o.technical_score ?? 2) + 3,
+  risk: 'MEDIUM', action: 'Watch', summary: 'örnek özet (ekranda gösterilmez)', flags: o.flags ?? [], smart_money_source: 'ohlcv-proxy',
+  price: null, changePercent: o.changePercent,
+});
+
+const SINYALLER = {
+  ok: true,
+  scoredAt: '2026-12-22T15:40:00Z',
+  results: [
+    sinyal('THYAO', { technical_score: 6, changePercent: 2.39 }),
+    sinyal('ASELS', { flags: ['smart_money_entered'], changePercent: -1.1 }),
+    sinyal('GARAN', { flags: ['accumulation'], changePercent: 0.4 }),
+    sinyal('TUPRS', { changePercent: 1.37 }),
+  ],
+};
+
 const UCLAR = ['/api/portfolyo', '/api/ohlcv/toplu', '/api/ohlcv', '/api/watchlist', '/api/smart-signal', '/api/price-alerts'];
 
 const json = (route: Route, body: unknown, status = 200) =>
@@ -83,7 +102,7 @@ export async function portfoyUclariniBagla(page: Page, durum: 'dolu' | 'bos' | '
       return json(route, durum === 'bos' ? [] : PORTFOY);
     }
     if (p === '/api/watchlist') return json(route, durum === 'bos' ? [] : TAKIP);
-    if (p === '/api/smart-signal') return json(route, { results: [], scoredAt: null });
+    if (p === '/api/smart-signal') return json(route, durum === 'bos' ? { ok: true, pending: true, results: [] } : SINYALLER);
     if (p === '/api/price-alerts') return json(route, durum === 'bos' ? { alerts: [] } : ALARMLAR);
     if (p === '/api/ohlcv') return json(route, { candles: [] });
     // /api/ohlcv/toplu
