@@ -601,3 +601,10 @@ Durum: 🔵 KISMİ — müdürlerin DÜZELT listesi uygulandı (dal `claude/ai-a
 - `lib/__tests__/sohbet-baglam.test.ts`'deki "spec örnek oranları %60/%12/%28" testinin adı "EREGL 400 lot ile oranlar …" oldu; doğrulama aynı (spec artık %70/%14/%16).
 - El ile değerlendirme seti (14 soru) hâlâ **doğrulanamadı** (gerçek anahtar yok).
 
+
+## PR-1a müdür kararları (2026-12-30)
+
+- Tur 2: dürüstlük, mimari, güvenlik TEMİZ; doğrulayıcı GEÇTİ (87bfb81). a73e22b: tüm kayıtlar düşerse "okunamadı" notu + changelog "200 alış kaydı".
+- **Borsa müdürü ONAY** — PR-1b'den önce canlıya çıkabilir (bugünkü talimattan daha az riskli). Şartlar: PR'da 14 soruluk set "doğrulanamadı"; canlıda ilk gün "X alınır mı / hedef ne / ucuz mu" elle denenir, hüküm çıkarsa PR-1b önceliklenir; changelog "uymayabilir" cümlesi PR-1b'de yeniden değerlendirilir.
+- **Yazılım müdürü ONAY.** Açık işlere ek: `portfoyBaglami` sorgusu try içinde değil (ağ hatası fırlarsa 500; supabase-js çoğunlukla error döndürdüğü için düşük risk) → PR-1b'de tek satır.
+- Doğrulanamadı: oturumlu sohbet akışı, POST /api/chat 400 dalı, Yahoo `regularMarketTime` gerçek yanıtı, 14 soruluk set.
