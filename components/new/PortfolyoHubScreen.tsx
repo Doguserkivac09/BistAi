@@ -26,6 +26,7 @@ import { PortfoyumScreen } from '@/components/new/PortfoyumScreen';
 import { kanonikSembol, topluKapanisGetir } from '@/lib/toplu-kapanis';
 import { HUB_TABS, type HubTab } from '@/lib/portfolyo-sekmeleri';
 import { toast } from 'sonner';
+import { bugunTetiklenenSayisi } from '@/lib/alarm-sayaci';
 
 const fmtPrice = (v: number | null) => (v == null ? '—' : v.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 const fmtPct = (v: number | null) => (v == null ? '—' : `${v >= 0 ? '+' : ''}${v.toFixed(2)}%`);
@@ -241,14 +242,15 @@ function AlarmlarTab() {
   }
 
   const active = alerts.filter((a) => !a.triggered);
-  const todayTriggered = alerts.filter((a) => a.triggered && a.triggered_at && new Date(a.triggered_at).toDateString() === new Date().toDateString());
+  // Gün sınırı Europe/Istanbul (Ana Sayfa zil rozetiyle aynı sayaç; tarayıcının saat dilimi sonucu değiştirmez).
+  const todayTriggered = bugunTetiklenenSayisi(alerts, new Date());
 
   return (
     <div className="flex flex-col gap-3.5 lg:flex-row lg:gap-6">
       <div className="min-w-0 lg:flex-[1.7]">
         <div className="grid grid-cols-3 gap-2.5">
           <div className="ie-glass-flat rounded-[14px] px-3 py-3 text-center"><div className="font-mono text-[19px] font-bold text-ink">{active.length}</div><div className="text-[11px] font-medium text-t3">Aktif alarm</div></div>
-          <div className="ie-glass-flat rounded-[14px] px-3 py-3 text-center"><div className="font-mono text-[19px] font-bold text-up">{todayTriggered.length}</div><div className="text-[11px] font-medium text-t3">Bugün tetiklenen</div></div>
+          <div className="ie-glass-flat rounded-[14px] px-3 py-3 text-center"><div className="font-mono text-[19px] font-bold text-up">{todayTriggered}</div><div className="text-[11px] font-medium text-t3">Bugün tetiklenen</div></div>
           <div className="ie-glass-flat rounded-[14px] px-3 py-3 text-center"><div className="font-mono text-[19px] font-bold text-ink">{alerts.length}</div><div className="text-[11px] font-medium text-t3">Toplam</div></div>
         </div>
 

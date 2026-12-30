@@ -13,7 +13,7 @@
 
 import type { OHLCVCandle } from '@/types'
 import { endeksOzeti } from '@/lib/piyasa/endeks'
-import { fiyatDurumu, gunAy, islemGunuMu, trGun } from '@/lib/portfoy-ozet'
+import { fiyatDurumu, gunAy, islemGunuMu } from '@/lib/portfoy-ozet'
 
 export type KutuDurumu = 'tamam' | 'yok'
 
@@ -26,25 +26,31 @@ export interface EndeksKutusu {
   not: string | null
   /** `title` içinde: kaynak ve kıyas tabanı. */
   kaynak: string
+  /** Son mumun günü (YYYY-MM-DD); vitrin notundaki gün karşılaştırması için. */
+  tarih: string | null
 }
 
-const YOK = (kaynak: string): EndeksKutusu => ({ durum: 'yok', deger: null, chg: null, not: null, kaynak })
+const YOK = (kaynak: string): EndeksKutusu => ({ durum: 'yok', deger: null, chg: null, not: null, kaynak, tarih: null })
 const sonlu = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
 const gecerliGun = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s)
 
-/** XU100 / XU030 kutusu. */
-export function endeksKutusu(mumlar: readonly OHLCVCandle[], an: Date): EndeksKutusu {
+/**
+ * XU100 / XU030 kutusu. `alindi`: verinin ALINDIĞI an (ekranın şimdiki saati değil): seans içinde alınmış mum
+ * akşam ekranda "kapanış" diye etiketlenmez (D33/D35).
+ */
+export function endeksKutusu(mumlar: readonly OHLCVCandle[], alindi: Date): EndeksKutusu {
   const islemGunleri = mumlar.filter((m) => gecerliGun(m.date) && islemGunuMu(m.date))
   const o = endeksOzeti(islemGunleri)
   if (o.deger == null || !o.asOfDate) return YOK('Yahoo Finance')
-  const d = fiyatDurumu(an.toISOString(), o.asOfDate)
-  const not = d === 'seans' ? 'seans içi, gecikmeli' : d === 'seans_sonu' ? 'seans sonu, gecikmeli' : `${gunAy(o.asOfDate)} kapanış`
+  const d = fiyatDurumu(alindi.toISOString(), o.asOfDate)
+  const not = `Yahoo · ${d === 'seans' ? 'seans içi, gecikmeli' : d === 'seans_sonu' ? 'seans sonu, gecikmeli' : `${gunAy(o.asOfDate)} kapanış`}`
   return {
     durum: 'tamam',
     deger: o.deger,
     chg: o.chg,
     not,
     kaynak: `Yahoo Finance, günlük mum (${gunAy(o.asOfDate)}); değişim önceki işlem günü kapanışına göre`,
+    tarih: o.asOfDate,
   }
 }
 
@@ -75,17 +81,29 @@ export function dovizGunOzeti(mumlar: readonly OHLCVCandle[]): DovizGunOzeti {
 
 const SAAT = new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit', hour12: false })
 
+/** "14:05" → "’te", "09:00" → "’da" (dakikanın okunuşuna göre bulunma eki; :00 ise saatin okunuşu). */
+function saatEki(saat: string): string {
+  const [s, d] = saat.split(':').map(Number) as [number, number]
+  const n = d === 0 ? s : d
+  // Son hecenin ünlüsü / sert ünsüz: Türkçe sayı okunuşları (1–59).
+  const birler = ['', 'de', 'de', 'te', 'te', 'te', 'da', 'de', 'de', 'da']
+  const onlar = ['', 'da', 'de', 'da', 'ta', 'de', 'ta', 'de', 'de', 'da']
+  const ek = n === 0 ? 'da' : n % 10 !== 0 ? birler[n % 10]! : onlar[Math.floor(n / 10)]!
+  return `’${ek}`
+}
+
 /** USD/TRY kutusu; `an` = verinin alındığı an. */
 export function dovizKutusu(mumlar: readonly OHLCVCandle[], an: Date): EndeksKutusu {
   const o = dovizGunOzeti(mumlar)
   if (o.deger == null || !o.tarih) return YOK('Yahoo Finance')
   const saat = SAAT.format(an)
-  const bugun = o.tarih === trGun(an)
   return {
     durum: 'tamam',
     deger: o.deger,
     chg: o.chg,
-    not: bugun ? `Yahoo · ${gunAy(o.tarih)} ${saat}` : `Yahoo · ${gunAy(o.tarih)}, alındı ${saat}`,
-    kaynak: `Yahoo Finance, günlük mum (${gunAy(o.tarih)}); ${saat}'te alındı, gecikmeli olabilir; değişim Yahoo'daki önceki muma${o.oncekiTarih ? ` (${gunAy(o.oncekiTarih)})` : ''} göre`,
+    // Saat verinin değil alınma anının saati; BIST kapanınca uzun önbellek yüzünden saatlerce eski olabilir (İ2, görünür).
+    not: `Yahoo · ${gunAy(o.tarih)} · ${saat}${saatEki(saat)} alındı, gecikmeli olabilir`,
+    kaynak: `Yahoo Finance, günlük mum (${gunAy(o.tarih)}); değişim Yahoo'daki önceki muma${o.oncekiTarih ? ` (${gunAy(o.oncekiTarih)})` : ''} göre`,
+    tarih: o.tarih,
   }
 }

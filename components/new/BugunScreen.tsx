@@ -28,7 +28,7 @@ import type { HaberItem } from '@/app/api/haber/route';
 import type { SeritDurumu } from '@/lib/piyasa/tipler';
 import { topluKapanisGetir, type TopluKapanisSonucu } from '@/lib/toplu-kapanis';
 import {
-  bugunPortfoyKarti, bugunUstSatiri, eskiVeriGunu, radarCipi, selamAdi, selamMetni, takipSatirlari, taramaNotu, type BugunPozisyon,
+  bugunPortfoyKarti, bugunUstSatiri, eskiVeriGunu, radarCipi, selamAdi, selamMetni, takipSatirlari, taramaNotu, vitrinNotu, type BugunPozisyon,
 } from '@/lib/bugun/gorunum';
 import { dovizKutusu, endeksKutusu } from '@/lib/bugun/endeks-kutulari';
 import { bugunTetiklenenSayisi, type AlarmKaydi } from '@/lib/alarm-sayaci';
@@ -181,19 +181,20 @@ export function BugunScreen() {
     const seriler = ekFiyat ? { ...fiyat.seriler, ...ekFiyat.seriler } : fiyat.seriler;
     const satirlar = takipSatirlari(takip.liste, seriler, fiyat.alindi, genis ? takip.liste.length : 3);
     const baglam = {
-      hacimliler: veri?.hacimliler, hacimOlcumu: veri?.hacimOlcumu ?? 'olculdu', tarama,
+      hacimliler: veri?.hacimliler, hacimOlcumu: veri?.hacimOlcumu ?? 'olculdu', tarama, veriGunu: veri?.veriGunu ?? null,
       highlights: veri?.highlights ?? [], earnings: veri?.earnings, an,
     };
-    return satirlar.map((s) => ({ ...s, cip: veri ? radarCipi(s.sym, baglam) : null }));
+    return satirlar.map((s) => ({ ...s, cip: veri ? radarCipi(s.sym, baglam, s.tarih) : null }));
   }, [fiyat, ekFiyat, takip.liste, genis, veri, tarama, an]);
 
   const kutular: KutuGorunumu[] = useMemo(() => {
     const kutu = (ad: string, m: MumDurumu, hesap: (mumlar: OHLCVCandle[]) => ReturnType<typeof endeksKutusu>): KutuGorunumu =>
       m.durum === 'hazir' ? { ad, ...hesap(m.mumlar) } : { ad, durum: m.durum };
+    // Tazelik etiketi verinin ALINDIĞI andan (ekran saati değil; D33/D35).
     const simdi = an ?? new Date(0);
     return [
-      kutu('BIST 100', endeks.xu100, (x) => endeksKutusu(x, simdi)),
-      kutu('BIST 30', endeks.xu030, (x) => endeksKutusu(x, simdi)),
+      kutu('BIST 100', endeks.xu100, (x) => endeksKutusu(x, endeks.alindi ?? simdi)),
+      kutu('BIST 30', endeks.xu030, (x) => endeksKutusu(x, endeks.alindi ?? simdi)),
       kutu('USD/TRY', endeks.usd, (x) => dovizKutusu(x, endeks.alindi ?? simdi)),
     ];
   }, [endeks, an]);
@@ -221,7 +222,12 @@ export function BugunScreen() {
           <p className="mt-1 text-[14px] text-k2-t2">{ust}</p>
         </div>
 
-        <HeroKart durum={ozet.durum} parcalar={veri?.summaryParts} summary={veri?.summary ?? null} />
+        <HeroKart
+          durum={ozet.durum}
+          parcalar={veri?.summaryParts}
+          summary={veri?.summary ?? null}
+          not={vitrinNotu(notu, veri?.veriGunu ?? null, kutular[0]?.tarih ?? null)}
+        />
         <p className="pt-2 text-[12px] text-k2-t3" title={K1_METINLERI.bugun.gozlemCercevesi}>{K1_METINLERI.bugun.gozlemNotu}</p>
 
         <div className="pt-4">
@@ -229,7 +235,7 @@ export function BugunScreen() {
         </div>
 
         {(takip.durum === 'hata' || takipHazir) && (
-          <Radarim durum={takip.durum === 'hata' ? 'hata' : 'hazir'} satirlar={radarSatir} toplam={takip.liste.length} genis={genis} onGenislet={genislet} />
+          <Radarim durum={takip.durum === 'hata' ? 'hata' : 'hazir'} satirlar={radarSatir} toplam={takip.liste.length} genis={genis} onGenislet={genislet} taramaGunu={veri?.veriGunu ?? null} />
         )}
         {portfoyGoster && <PortfoyBolumu durum={portfoy.durum === 'hata' ? 'hata' : 'hazir'} kart={kart} />}
 

@@ -13,10 +13,12 @@ import { Iskelet } from './ortak';
  * Arka plan: `HERO_FOTO` (Faz A0-b) varsa sağda sabit fotoğraf + okunabilirlik örtüsü + atıf; yoksa ya da fotoğraf
  * yüklenemezse aynı yerde aynı boyutta düz K2 kart zemini.
  */
-export function HeroKart({ durum, parcalar, summary, foto = HERO_FOTO }: {
+export function HeroKart({ durum, parcalar, summary, not = null, foto = HERO_FOTO }: {
   durum: SeritDurumu;
   parcalar: readonly string[] | undefined;
   summary: string | null;
+  /** Tarama zamanı ve BIST 100 kutusuyla gün farkı (`vitrinNotu`, D8/D36). */
+  not?: string | null;
   /** Test için; varsayılan sabit vitrin fotoğrafı. */
   foto?: VitrinFotografi | null;
 }) {
@@ -47,6 +49,7 @@ export function HeroKart({ durum, parcalar, summary, foto = HERO_FOTO }: {
           <>
             <h2 className="mt-1.5 text-[19px] font-bold leading-[1.3] tracking-[-0.01em] text-k2-ink">{baslik}</h2>
             {ozet && <p className="mt-1.5 text-[14px] leading-[1.5] text-k2-t2">{ozet}</p>}
+            {not && <p className="mt-1.5 text-[11.5px] leading-[1.4] text-k2-t3">{not}</p>}
           </>
         )}
         <Link href="/makro" className="mt-3.5 inline-flex h-9 items-center gap-1.5 rounded-full border border-k2-hap-kenar bg-k2-aralik px-4 text-[13.5px] font-semibold text-k2-ink hover:brightness-110">

@@ -59,7 +59,7 @@ const bugun = {
   hacimliler: [
     { sym: 'KONTR', chg: 4.1, relVol5: 3.4 },
     { sym: 'SASA', chg: -4.6, relVol5: 2.9 },
-    { sym: 'THYAO', chg: 2.4, relVol5: 2.14 },
+    { sym: 'THYAO', chg: 2.4, relVol5: 2.6 },
   ],
   traded: [
     { sym: 'THYAO', chg: 2.4, tlHacim: 14.2e9 },

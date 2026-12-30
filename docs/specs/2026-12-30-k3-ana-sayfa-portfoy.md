@@ -448,15 +448,25 @@ Durum: rev. 6 — iki müdür (A0 DÜZELT işlendi) + güvenlik (bu bölüm işl
   `lib/alarm-sayaci.ts`, `lib/gorseller.ts` (`HERO_FOTO = null`, A0-b'de dolar), `lib/bugun/gorunum.ts` (selam, çip, rozet).
 - **Tatil mumu:** XU100/XU030 mumlarından işlem günü olmayanlar (`islemGunuMu`) `endeksOzeti`'ne vermeden önce atılır; `endeksOzeti`
   değişmedi (Piyasa ekranı etkilenmez).
-- **USD/TRY notu:** son mum bugünün mumuysa "Yahoo · 1 Oca 14:05", eski günün mumuysa "Yahoo · 26 Ara, alındı 11:00". Saat, verinin
-  istemcide alındığı andır (Yahoo günlük mumunda saat yok; CDN yüzünden gecikebilir, `title`'da yazılı).
+- **USD/TRY notu (DÜZELT 2):** her durumda görünür "Yahoo · 22 Ara · 19:00’da alındı, gecikmeli olabilir". Saat verinin değil
+  istemcide alındığı anın saati (Yahoo günlük mumunda saat yok; kapanış sonrası uzun önbellek yüzünden saatlerce eski olabilir).
+- **Endeks kutusu tazeliği (DÜZELT 1):** "kapanış / seans içi" etiketi ekranın saatinden değil verinin alındığı andan hesaplanır
+  (`endeksKutusu(x, endeks.alindi)`). **Ders adayı (ana oturum DERSLER'e D41 olarak ekleyecek):** tazelik etiketi verinin alındığı
+  andan hesaplanır; ekran açık kaldıkça ilerleyen saat, seans içinde alınmış veriyi "kapanış" yapmaz. Kutu notunda kaynak görünür:
+  "Yahoo · 22 Ara kapanış".
 - **`endeksTarihNotu` kullanılmadı (sapma):** o fonksiyon tarihi yalnız "hissenin gününden farklıysa" yazar. Kutu tarihini her zaman yazar
   ("22 Ara kapanış"; seans içinde "seans içi, gecikmeli", 18:10–18:45 arası "seans sonu, gecikmeli"). İ2 için daha sıkı.
 - **Radarım "Tümünü gör →":** `#takip-listen` bu bölümün kendisidir; bağlantı listeyi yerinde açar, ilk 3 dışındaki sembollerin fiyatı o
   anda `/api/ohlcv/toplu`'dan istenir. Liste 3 hisse ya da daha azsa bağlantı çıkmaz. Satırda fiyat yok (referans gibi); fiyatın günü
   liste notunda.
-- **Çip önceliği:** hacim katı → gözlem cümlesi → tahmini bilanço günü; tek çip. Hacim çipi yalnız tarama `kapali` iken (seans/seans sonu
-  kısmi gün, D38).
+- **Çip önceliği:** hacim katı → gözlem cümlesi → tahmini bilanço günü; tek çip. Hacim ve gözlem çipi yalnız tarama `kapali` iken
+  (D38) ve taramanın günü (`veriGunu`) satırın son kapanış günüyle aynıysa (D8/D37, DÜZELT 3). Rozet "N gözlem" yalnız hacim + gözlem
+  çiplerini sayar (bilanço tahmini hariç). Liste notu çipin ölçüsünü, tarama gününü ve `hacimNotu`'nu yazar. Bilanço günü Radarım'da
+  ve Bilançolar bölümünde aynı tabandan (TR günü; `buildEarnings` UTC gününden TR gününe çevrildi).
+- **Vitrin notu (DÜZELT 4):** kartta "Tarama özeti · <taramaNotu>"; BIST 100 kutusunun günü taramanın gününden farklıysa
+  "· BIST 100 kutusu <gün> verisini gösterir". Kaynakları birleştirmek backend işi, yapılmadı. Aynı günde iki yüzde kaynak farkı
+  yüzünden yine de farklı olabilir (özet: tarama; kutu: günlük mum).
+- **Alarmlar sekmesi:** `PortfolyoHubScreen.tsx` "Bugün tetiklenen" sayısı da `bugunTetiklenenSayisi` (TR günü; görünüm aynı).
 - **Harf dairesi:** Bugün listelerinde nötr (`bg-k2-balon` + kenar, spec madde 8 "tek renk, nötr"). Hisse Detay başlığındaki mavi daire
   (`bg-k2-logo`) değişmedi (hisse referansları sabit kalsın); birleştirme kararı ana oturumda.
 - **Bilinçli görsel sapmalar (referansa göre):** logo mevcut `Wordmark` ("Investable Edge"; spec madde 1), el sallama emojisi yok,

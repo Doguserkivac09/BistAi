@@ -10,7 +10,7 @@ import { Degisim } from '@/components/new/k2/Degisim';
  */
 export type KutuGorunumu =
   | ({ ad: string } & EndeksKutusu)
-  | { ad: string; durum: 'yukleniyor' | 'hata'; deger?: null; chg?: null; not?: null; kaynak?: string };
+  | { ad: string; durum: 'yukleniyor' | 'hata'; deger?: null; chg?: null; not?: null; kaynak?: string; tarih?: null };
 
 function Kutu({ k }: { k: KutuGorunumu }) {
   if (k.durum === 'yukleniyor') {

@@ -266,7 +266,7 @@ describe('bölümler: hata ≠ boş (render)', () => {
   // K3 Faz A: "Takip listen" → Radarım (spec tablosu). "Tümü" bağlantısı Faz C canlıya çıkana dek Takip sekmesine
   // değil, Bugün'deki tam takip listesine (#takip-listen) gider (spec kabul 9).
   it('Takip listen (Radarım): hata, boş ve "Tümünü gör" bağlantısı', () => {
-    const ortak = { genis: false, onGenislet: () => {} }
+    const ortak = { genis: false, onGenislet: () => {}, taramaGunu: null }
     assert.match(html(createElement(Radarim, { durum: 'hata', satirlar: [], toplam: 0, ...ortak })), /şu an alınamadı/)
     assert.match(html(createElement(Radarim, { durum: 'hazir', satirlar: [], toplam: 0, ...ortak })), /Takip listen boş/)
     const satirlar = takipSatirlari(['THYAO'], { THYAO: seri('2026-12-22', [300, 303]) }, KAPANIS_SONRASI.toISOString()).map((x) => ({ ...x, cip: null }))

@@ -166,6 +166,8 @@ export interface TakipSatiri {
   spark: number[]
   /** Fiyatın ne olduğu: "kapanış 22 Ara" / "seans içi, gecikmeli" / "fiyat alınamadı". */
   aciklama: string
+  /** Son kapanışın günü (YYYY-MM-DD); fiyat yoksa null. */
+  tarih: string | null
 }
 
 export const TAKIP_SPARK_GUN = 20
@@ -175,13 +177,13 @@ export function takipSatirlari(semboller: readonly string[], seriler: Seriler, a
   return semboller.slice(0, adet).map((ham) => {
     const sym = kanonikSembol(ham)
     const s = seriler[sym]
-    if (!s || s.length === 0) return { sym, fiyat: null, chg: null, spark: [], aciklama: 'fiyat alınamadı' }
+    if (!s || s.length === 0) return { sym, fiyat: null, chg: null, spark: [], aciklama: 'fiyat alınamadı', tarih: null }
     const son = s[s.length - 1]!
     const durum = fiyatDurumu(alindi, son.tarih)
     const aciklama = durum === 'seans' ? 'seans içi, gecikmeli'
       : durum === 'seans_sonu' ? 'kapanış henüz kesinleşmedi'
         : `kapanış ${gunAy(son.tarih)}`
-    return { sym, fiyat: son.kapanis, chg: gunlukDegisim(s)?.pct ?? null, spark: s.slice(-TAKIP_SPARK_GUN).map((p) => p.kapanis), aciklama }
+    return { sym, fiyat: son.kapanis, chg: gunlukDegisim(s)?.pct ?? null, spark: s.slice(-TAKIP_SPARK_GUN).map((p) => p.kapanis), aciklama, tarih: son.tarih }
   })
 }
 
@@ -190,44 +192,65 @@ export function takipSatirlari(semboller: readonly string[], seriler: Seriler, a
 export interface RadarBaglami {
   hacimliler: readonly SatirHacim[] | null | undefined
   hacimOlcumu: HacimOlcumu
-  /** Taramanın anındaki kapanış durumu; seans sürerken hacim katı kısmidir (D38). */
+  /** Taramanın anındaki kapanış durumu; seans sürerken hacim ve gözlemler kısmi günündür (D38). */
   tarama: KapanisDurumu
+  /** Taramadaki verinin günü (`/api/bugun` `veriGunu`, D37). */
+  veriGunu: string | null
   highlights: readonly Gozlem[]
   earnings: readonly YaklasanBilanco[] | null | undefined
   an: Date
 }
 
+export type RadarCipTuru = 'hacim' | 'gozlem' | 'bilanco'
+export interface RadarCipi { metin: string; tur: RadarCipTuru }
+
 const gunFarki = (a: string, b: string) => Math.round((Date.parse(`${a}T12:00:00Z`) - Date.parse(`${b}T12:00:00Z`)) / 86_400_000)
 
 /**
  * Takip satırının olay çipi — yalnız ölçülen olgu (İ1, İ7), sırayla:
- *  1. hacim katı: sembol `/api/bugun` `hacimliler` listesindeyse ve hacim katı ölçüldüyse ("Hacim 5 g. ort. ×2,1");
- *     liste dışında çip yok, "hacim normal" de denmez; yarım gün / ölçülemedi / seans sürerken yok;
+ *  1. hacim katı: sembol `/api/bugun` `hacimliler` listesindeyse ve hacim katı ölçüldüyse ("Hacim 5 g. ort. ×2,6");
+ *     liste dışında çip yok, "hacim normal" de denmez;
  *  2. piyasa geneli gözlemin cümlesi (`highlights`);
- *  3. Yahoo'nun tahmini bilanço günü ("Bilanço tahmini 4 gün sonra").
+ *  3. Yahoo'nun tahmini bilanço günü ("Bilanço tahmini 4 gün sonra"; TR günü, Bilançolar bölümüyle aynı taban).
+ * 1 ve 2 yalnız tarama kapanmış günün verisiyse (`tarama === 'kapali'`, D38) ve taramanın günü (`veriGunu`) satırın
+ * son kapanış günüyle (`satirTarihi`) aynıysa (D8/D37): aksi hâlde satırdaki değişim ile çip farklı günleri anlatır.
  * Hiçbiri yoksa null.
  */
-export function radarCipi(sembol: string, b: RadarBaglami): string | null {
+export function radarCipi(sembol: string, b: RadarBaglami, satirTarihi: string | null): RadarCipi | null {
   const sym = kanonikSembol(sembol)
-  if (b.hacimOlcumu === 'olculdu' && b.tarama === 'kapali') {
+  const ayniGun = b.tarama === 'kapali' && !!b.veriGunu && satirTarihi === b.veriGunu
+  if (ayniGun && b.hacimOlcumu === 'olculdu') {
     const h = (b.hacimliler ?? []).find((x) => x.sym === sym)
-    if (h && typeof h.relVol5 === 'number' && Number.isFinite(h.relVol5)) return `Hacim 5 g. ort. ×${sayiMetni(h.relVol5, 1)}`
+    if (h && typeof h.relVol5 === 'number' && Number.isFinite(h.relVol5)) return { metin: `Hacim 5 g. ort. ×${sayiMetni(h.relVol5, 1)}`, tur: 'hacim' }
   }
-  const g = b.highlights.find((x) => x.sym === sym)
-  if (g) return g.note
+  const g = ayniGun ? b.highlights.find((x) => x.sym === sym) : undefined
+  if (g) return { metin: g.note, tur: 'gozlem' }
   const e = (b.earnings ?? []).find((x) => x.sym === sym)
   if (e && Number.isFinite(e.ts)) {
     const n = gunFarki(trGun(new Date(e.ts)), trGun(b.an))
-    if (n === 0) return 'Bilanço tahmini bugün'
-    if (n > 0) return `Bilanço tahmini ${n} gün sonra`
+    if (n === 0) return { metin: 'Bilanço tahmini bugün', tur: 'bilanco' }
+    if (n > 0) return { metin: `Bilanço tahmini ${n} gün sonra`, tur: 'bilanco' }
   }
   return null
 }
 
-/** Radarım rozeti: çipli satır sayısı, "N gözlem" (okunma durumu tutulmadığı için "yeni" denmez); 0 → null. */
-export function radarRozeti(cipler: readonly (string | null)[]): string | null {
-  const n = cipler.filter(Boolean).length
+/**
+ * Radarım rozeti: hacim + gözlem çipli satır sayısı, "N gözlem" (tahmini bilanço günü gözlem sayılmaz; okunma
+ * durumu tutulmadığı için "yeni" denmez); 0 → null.
+ */
+export function radarRozeti(cipler: readonly (RadarCipi | null)[]): string | null {
+  const n = cipler.filter((c) => c && c.tur !== 'bilanco').length
   return n > 0 ? `${n} gözlem` : null
+}
+
+/**
+ * Vitrin kartının notu (D8/D36): özet cümleleri taramadan (`/api/bugun`), BIST 100 kutusu `/api/ohlcv`'den gelir;
+ * kaynak ayrı olduğu için tarama zamanı yazılır, kutunun günü taramanın gününden farklıysa bu da söylenir.
+ */
+export function vitrinNotu(taramaNotu: string | null, veriGunu: string | null, kutuGunu: string | null): string | null {
+  if (!taramaNotu) return null
+  const fark = veriGunu && kutuGunu && veriGunu !== kutuGunu ? ` · BIST 100 kutusu ${gunAy(kutuGunu)} verisini gösterir` : ''
+  return `Tarama özeti · ${taramaNotu}${fark}`
 }
 
 // ── Biçim ─────────────────────────────────────────────────────────────────

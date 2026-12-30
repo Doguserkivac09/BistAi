@@ -12,7 +12,8 @@ import React, { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
 import type { OHLCVCandle } from '../../types'
-import { selamMetni, selamAdi, radarCipi, radarRozeti } from '../bugun/gorunum'
+import { selamMetni, selamAdi, radarCipi, radarRozeti, vitrinNotu } from '../bugun/gorunum'
+import { buildEarnings } from '../bugun-ozet'
 import { bugunTetiklenenSayisi } from '../alarm-sayaci'
 import { endeksKutusu, dovizGunOzeti, dovizKutusu } from '../bugun/endeks-kutulari'
 import { K2_DOSYALAR, K2_YASAK_KALIPLAR, k2EkraniMi } from '../k2'
@@ -106,7 +107,8 @@ describe('endeks kutuları (XU100/XU030: lib/piyasa/endeks.ts; D8)', () => {
     assert.equal(k.durum, 'tamam')
     assert.equal(k.deger, 101.87)
     assert.ok(Math.abs(k.chg! - 1.87) < 1e-9)
-    assert.equal(k.not, '22 Ara kapanış')
+    assert.equal(k.not, 'Yahoo · 22 Ara kapanış')
+    assert.equal(k.tarih, '2026-12-22')
   })
   it('seans içinde "kapanış" yazmaz, "gecikmeli" yazar', () => {
     const k = endeksKutusu([mum('2026-12-21', 100), mum('2026-12-22', 101)], seansIci)
@@ -122,7 +124,12 @@ describe('endeks kutuları (XU100/XU030: lib/piyasa/endeks.ts; D8)', () => {
     const an = new Date('2027-01-01T14:00:00+03:00')
     const k = endeksKutusu([mum('2026-12-30', 100), mum('2026-12-31', 102), mum('2027-01-01', 102, 0)], an)
     assert.ok(Math.abs(k.chg! - 2) < 1e-9)
-    assert.equal(k.not, '31 Ara kapanış')
+    assert.equal(k.not, 'Yahoo · 31 Ara kapanış')
+  })
+  it('tazelik verinin alındığı andan (D33/D35): alındı 17:00 (seans) → "kapanış" yazmaz; ekran BU anı vermeli', () => {
+    const k = endeksKutusu([mum('2026-12-21', 100), mum('2026-12-22', 101)], new Date('2026-12-22T17:00:00+03:00'))
+    assert.ok(!/kapanış/.test(k.not!), k.not!)
+    assert.match(kod('components/new/BugunScreen.tsx'), /endeksKutusu\(x, endeks\.alindi \?\? simdi\)/)
   })
 })
 
@@ -138,11 +145,13 @@ describe('USD/TRY günü (Yahoo günü; BIST takvimi değil)', () => {
     assert.equal(o.oncekiTarih, '2026-12-25')
     assert.ok(Math.abs(o.chg! - 1) < 1e-9)
   })
-  it('kutu notu: "Yahoo · <gün saat>"; tatil günü mumu kendi gününü yazar', () => {
+  it('kutu notu: mumun günü + alınma saati + görünür "gecikmeli olabilir"; tatil günü mumu kendi gününü yazar', () => {
     const an = new Date('2027-01-01T14:05:00+03:00')
     const k = dovizKutusu([mum('2026-12-31', 35.2, 0), mum('2027-01-01', 35.27, 0)], an)
     assert.equal(k.durum, 'tamam')
-    assert.equal(k.not, 'Yahoo · 1 Oca 14:05')
+    assert.equal(k.not, 'Yahoo · 1 Oca · 14:05’te alındı, gecikmeli olabilir')
+    const eski = dovizKutusu([mum('2026-12-21', 35.2, 0), mum('2026-12-22', 35.27, 0)], new Date('2026-12-23T09:00:00+03:00'))
+    assert.equal(eski.not, 'Yahoo · 22 Ara · 09:00’da alındı, gecikmeli olabilir')
   })
   it('tek mum: değişim yok; boş: yok', () => {
     assert.equal(dovizGunOzeti([mum('2026-12-31', 35.2)]).chg, null)
@@ -153,27 +162,58 @@ describe('USD/TRY günü (Yahoo günü; BIST takvimi değil)', () => {
 // ── Kabul 7: Radarım çipleri ve rozet ────────────────────────────────────────
 describe('Radarım çipleri (ölçülen olgu) ve rozet', () => {
   const an = new Date('2026-12-22T19:00:00+03:00')
-  const temel = { hacimliler: [{ sym: 'THYAO', chg: 2.4, relVol5: 2.14 }], hacimOlcumu: 'olculdu' as const, tarama: 'kapali' as const, highlights: [], earnings: [], an }
-  it('hacimliler içinde relVol5 2,14 → "Hacim 5 g. ort. ×2,1"', () => {
-    assert.equal(radarCipi('THYAO', temel), 'Hacim 5 g. ort. ×2,1')
+  const G = '2026-12-22'
+  const temel = { hacimliler: [{ sym: 'THYAO', chg: 2.4, relVol5: 2.64 }], hacimOlcumu: 'olculdu' as const, tarama: 'kapali' as const, veriGunu: G, highlights: [], earnings: [], an }
+  const metni = (c: ReturnType<typeof radarCipi>) => c?.metin ?? null
+  it('hacimliler içinde relVol5 2,64 → "Hacim 5 g. ort. ×2,6" (tür hacim)', () => {
+    assert.deepEqual(radarCipi('THYAO', temel, G), { metin: 'Hacim 5 g. ort. ×2,6', tur: 'hacim' })
   })
   it('listede olmayan sembolde hacim çipi yok ("hacim normal" de yazılmaz)', () => {
-    assert.equal(radarCipi('ASELS', temel), null)
+    assert.equal(radarCipi('ASELS', temel, G), null)
   })
   it('hacimOlcumu olculdu değilken ya da seans sürerken hacim çipi yok (D38)', () => {
-    assert.equal(radarCipi('THYAO', { ...temel, hacimOlcumu: 'yarim_gun' }), null)
-    assert.equal(radarCipi('THYAO', { ...temel, hacimOlcumu: 'olculemedi' }), null)
-    assert.equal(radarCipi('THYAO', { ...temel, tarama: 'seans' }), null)
+    assert.equal(radarCipi('THYAO', { ...temel, hacimOlcumu: 'yarim_gun' }, G), null)
+    assert.equal(radarCipi('THYAO', { ...temel, hacimOlcumu: 'olculemedi' }, G), null)
+    assert.equal(radarCipi('THYAO', { ...temel, tarama: 'seans' }, G), null)
   })
-  it('gözlem başlığı; bilanço çipi "tahmini" sözünü taşır', () => {
-    const g = { ...temel, highlights: [{ sym: 'TUPRS', what: 'Zirve' as const, note: "52 haftanın zirvesine %0,5'ten yakın", chg: 1.4 }] }
-    assert.equal(radarCipi('TUPRS', g), "52 haftanın zirvesine %0,5'ten yakın")
+  const gozlem = { ...temel, highlights: [{ sym: 'TUPRS', what: 'Zirve' as const, note: "52 haftanın zirvesine %0,5'ten yakın", chg: 1.4 }] }
+  it('gözlem başlığı (tür gözlem); seans içi taramada gözlem çipi yok', () => {
+    assert.deepEqual(radarCipi('TUPRS', gozlem, G), { metin: "52 haftanın zirvesine %0,5'ten yakın", tur: 'gozlem' })
+    assert.equal(radarCipi('TUPRS', { ...gozlem, tarama: 'seans' }, G), null)
+    assert.equal(radarCipi('TUPRS', { ...gozlem, tarama: 'seans_sonu' }, G), null)
+  })
+  it('tarama günü (veriGunu) satırın son kapanış gününden farklıysa hacim/gözlem çipi yok (D8/D37)', () => {
+    assert.equal(radarCipi('THYAO', temel, '2026-12-21'), null)
+    assert.equal(radarCipi('TUPRS', gozlem, '2026-12-23'), null)
+    assert.equal(radarCipi('THYAO', { ...temel, veriGunu: null }, G), null)
+    assert.equal(radarCipi('THYAO', temel, null), null)
+  })
+  it('bilanço çipi "tahmini" sözünü taşır; gün tabanı TR günü (Bilançolar bölümüyle aynı)', () => {
     const b = { ...temel, earnings: [{ sym: 'FROTO', ts: Date.parse('2026-12-26T09:00:00+03:00'), date: '26 Ara', note: 'Tahmini tarih' }] }
-    assert.equal(radarCipi('FROTO', b), 'Bilanço tahmini 4 gün sonra')
+    assert.deepEqual(radarCipi('FROTO', b, null), { metin: 'Bilanço tahmini 4 gün sonra', tur: 'bilanco' })
+    // 25 Ara 22:30 UTC = 26 Ara 01:30 İstanbul: çip 4 gün, liste "26 Ara"
+    const ts = Date.parse('2026-12-25T22:30:00Z')
+    assert.equal(metni(radarCipi('FROTO', { ...temel, earnings: [{ sym: 'FROTO', ts, date: '', note: '' }] }, null)), 'Bilanço tahmini 4 gün sonra')
+    assert.equal(buildEarnings({ FROTO: { nextEarningsTs: ts / 1000 } }, Date.parse('2026-12-22T16:00:00Z'))[0]!.date, '26 Ara')
   })
-  it('rozet = çipli satır sayısı, "N gözlem"; hiç yoksa null', () => {
-    assert.equal(radarRozeti(['Hacim 5 g. ort. ×2,1', null, 'Bilanço tahmini 4 gün sonra']), '2 gözlem')
-    assert.equal(radarRozeti([null, null]), null)
+  it('rozet yalnız hacim + gözlem çiplerini sayar (bilanço tahmini hariç), "N gözlem"; hiç yoksa null', () => {
+    assert.equal(radarRozeti([{ metin: 'a', tur: 'hacim' }, null, { metin: 'b', tur: 'bilanco' }, { metin: 'c', tur: 'gozlem' }]), '2 gözlem')
+    assert.equal(radarRozeti([{ metin: 'b', tur: 'bilanco' }, null]), null)
+  })
+})
+
+// ── Vitrin kartı notu (D8/D36) ──────────────────────────────────────────────
+describe('vitrin notu: tarama zamanı ve kutuyla gün farkı', () => {
+  it('tarama notu yazılır; BIST 100 kutusu aynı gündeyse fark notu yok', () => {
+    assert.equal(vitrinNotu('gün sonu, 22 Ara', '2026-12-22', '2026-12-22'), 'Tarama özeti · gün sonu, 22 Ara')
+    assert.equal(vitrinNotu('gün sonu, 22 Ara', '2026-12-22', null), 'Tarama özeti · gün sonu, 22 Ara')
+  })
+  it('kutu başka günün verisiyse not bunu söyler', () => {
+    assert.equal(vitrinNotu('son işlem günü, 19 Ara', '2026-12-19', '2026-12-22'),
+      'Tarama özeti · son işlem günü, 19 Ara · BIST 100 kutusu 22 Ara verisini gösterir')
+  })
+  it('tarama notu yoksa null', () => {
+    assert.equal(vitrinNotu(null, null, '2026-12-22'), null)
   })
 })
 
@@ -234,6 +274,9 @@ describe('metin korumaları (İ1, İ5, İ7)', () => {
     assert.match(metin(ciz(createElement(HeroKart, { durum: 'hata', parcalar: undefined, summary: null }))), /Günün özeti şu an alınamadı\./)
     assert.match(ciz(createElement(HeroKart, { durum: 'hazir', parcalar: ['A.'], summary: null })), /href="\/makro"/)
   })
+  it('hero kart tarama notunu yazar', () => {
+    assert.match(metin(ciz(createElement(HeroKart, { durum: 'hazir', parcalar: ['A.'], summary: null, not: 'Tarama özeti · gün sonu, 22 Ara' }))), /Tarama özeti · gün sonu, 22 Ara/)
+  })
   it('vitrin fotoğrafı: yalnız /gorseller/ altından, atıf kartta; yoksa (A0-b öncesi) düz K2 zemini, <img> yok', () => {
     const ile = ciz(createElement(HeroKart, { durum: 'hazir', parcalar: ['A.'], summary: null, foto: { yol: '/gorseller/vitrin.webp', atif: 'Örnek Yazar / Unsplash' } }))
     assert.match(ile, /<img[^>]*src="\/gorseller\/vitrin\.webp"/)
@@ -246,28 +289,32 @@ describe('metin korumaları (İ1, İ5, İ7)', () => {
 
 // ── Render: kutular, Radarım, başlık ────────────────────────────────────────
 describe('render', () => {
-  const tamam = { durum: 'tamam' as const, deger: 11842.3, chg: 1.87, not: '22 Ara kapanış', kaynak: 'Yahoo Finance' }
+  const tamam = { durum: 'tamam' as const, deger: 11842.3, chg: 1.87, not: 'Yahoo · 22 Ara kapanış', kaynak: 'Yahoo Finance', tarih: '2026-12-22' }
   it('XU030 boş → "veri bulunamadı"; diğer iki kutu etkilenmez', () => {
     const t = metin(ciz(createElement(EndeksKutulari, {
-      kutular: [{ ad: 'BIST 100', ...tamam }, { ad: 'BIST 30', durum: 'yok', deger: null, chg: null, not: null, kaynak: 'Yahoo Finance' }, { ad: 'USD/TRY', ...tamam, deger: 35.32, chg: 0.12, not: 'Yahoo · 22 Ara 19:00' }],
+      kutular: [{ ad: 'BIST 100', ...tamam }, { ad: 'BIST 30', durum: 'yok', deger: null, chg: null, not: null, kaynak: 'Yahoo Finance', tarih: null }, { ad: 'USD/TRY', ...tamam, deger: 35.32, chg: 0.12, not: 'Yahoo · 22 Ara 19:00' }],
     })))
-    assert.match(t, /BIST 100 11\.842,30 ▲ \+%1,87 22 Ara kapanış/)
+    assert.match(t, /BIST 100 11\.842,30 ▲ \+%1,87 Yahoo · 22 Ara kapanış/)
     assert.match(t, /BIST 30 veri bulunamadı/)
     assert.match(t, /USD\/TRY 35,32 ▲ \+%0,12/)
   })
   it('Radarım: rozet mavi "N gözlem"; boş ve hata metinleri; "Tümünü gör" yalnız listede 3\'ten fazla hisse varsa', () => {
-    const satir = (sym: string, cip: string | null) => ({ sym, fiyat: 10, chg: 1.2, spark: [1, 2, 3], aciklama: 'kapanış 22 Ara', cip })
-    const h = ciz(createElement(Radarim, { durum: 'hazir', satirlar: [satir('THYAO', 'Hacim 5 g. ort. ×2,1'), satir('ASELS', null)], toplam: 4, genis: false, onGenislet: () => {} }))
+    const satir = (sym: string, cip: { metin: string; tur: 'hacim' | 'gozlem' | 'bilanco' } | null) => ({ sym, fiyat: 10, chg: 1.2, spark: [1, 2, 3], aciklama: 'kapanış 22 Ara', tarih: '2026-12-22', cip })
+    const h = ciz(createElement(Radarim, { durum: 'hazir', satirlar: [satir('THYAO', { metin: 'Hacim 5 g. ort. ×2,1', tur: 'hacim' }), satir('ASELS', null)], toplam: 4, genis: false, onGenislet: () => {}, taramaGunu: '2026-12-22' }))
     assert.match(metin(h), /Radarım 1 gözlem/)
     assert.match(h, /bg-k2-logo[^"]*"[^>]*>1 gözlem/)
     assert.ok(!/k2-kirmizi[^"]*"[^>]*>1 gözlem/.test(h))
     assert.match(metin(h), /Tümünü gör/)
     assert.match(metin(h), /THYAO Hacim 5 g\. ort\. ×2,1/)
     assert.match(metin(h), /ASELS kapanış 22 Ara/)
-    const az = ciz(createElement(Radarim, { durum: 'hazir', satirlar: [satir('THYAO', null)], toplam: 1, genis: false, onGenislet: () => {} }))
+    // Liste notu: çipin ölçüsü, tarama günü ve hacmin yön bilgisi vermediği
+    assert.match(metin(h), /hacim katı: son günün hacmi ÷ önceki 5 günün ortalaması/)
+    assert.match(metin(h), /tarama günü 22 Ara/)
+    assert.match(metin(h), /Yüksek hacim yalnız ilginin arttığını gösterir; fiyatın yönü hakkında bilgi vermez\./)
+    const az = ciz(createElement(Radarim, { durum: 'hazir', satirlar: [satir('THYAO', null)], toplam: 1, genis: false, onGenislet: () => {}, taramaGunu: null }))
     assert.ok(!/Tümünü gör/.test(metin(az)))
-    assert.match(metin(ciz(createElement(Radarim, { durum: 'hazir', satirlar: [], toplam: 0, genis: false, onGenislet: () => {} }))), /Takip listen boş\./)
-    assert.match(metin(ciz(createElement(Radarim, { durum: 'hata', satirlar: [], toplam: 0, genis: false, onGenislet: () => {} }))), /Takip listen şu an alınamadı\./)
+    assert.match(metin(ciz(createElement(Radarim, { durum: 'hazir', satirlar: [], toplam: 0, genis: false, onGenislet: () => {}, taramaGunu: null }))), /Takip listen boş\./)
+    assert.match(metin(ciz(createElement(Radarim, { durum: 'hata', satirlar: [], toplam: 0, genis: false, onGenislet: () => {}, taramaGunu: null }))), /Takip listen şu an alınamadı\./)
   })
   it('ana başlık: yalnız mobilde; zil rozeti 2 / 0 yok; 401 → "Giriş yap"; avatar düz img no-referrer + onError', () => {
     const iki = ciz(createElement(AnaBaslik, { profil: { durum: 'hazir', ad: 'Ayşe', avatar: null }, zil: 2 }))
@@ -327,5 +374,13 @@ describe('kontrast (vitrin kartı ve rozetler)', () => {
     assert.ok(kontrast('ink', 'logo') >= 4.5)
     assert.ok(kontrast('ink', 'balon') >= 4.5)
     assert.ok(kontrast('ink', 'aralik') >= 4.5)
+  })
+})
+
+describe('Alarmlar sekmesi de aynı sayaç (TR günü)', () => {
+  it('PortfolyoHubScreen toDateString kullanmaz, bugunTetiklenenSayisi kullanır', () => {
+    const t = kod('components/new/PortfolyoHubScreen.tsx')
+    assert.ok(!/toDateString/.test(t))
+    assert.match(t, /bugunTetiklenenSayisi\(/)
   })
 })
