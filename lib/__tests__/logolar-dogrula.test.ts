@@ -205,7 +205,12 @@ describe('kaldirmaUygula (tek komutla kaldırma)', () => {
     assert.equal(t.yontem, 'yok')
     assert.equal(t.neden, 'kaldirildi')
     assert.equal(t.kaynakUrl, undefined)
-    assert.deepEqual(s.onay.THYAO, { durum: 'red', neden: 'kaldırma talebi' })
+    // A0-b onay.json biçimi: durum + kural + neden + tarih (YYYY-MM-DD); kaldırma kalıcıdır (onayla.ts korur).
+    const k = s.onay.THYAO!
+    assert.equal(k.durum, 'red')
+    assert.equal(k.kural, 'kaldirildi')
+    assert.equal(k.neden, 'kaldırma talebi')
+    assert.match(k.tarih ?? '', /^\d{4}-\d{2}-\d{2}$/)
     assert.deepEqual(s.onay.AKBNK, { durum: 'onay' })
     assert.equal(raporDogrula(s.rapor, BIST).ok, true)
   })

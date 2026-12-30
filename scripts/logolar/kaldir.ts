@@ -4,7 +4,7 @@
  *   npx tsx scripts/logolar/kaldir.ts <SEMBOL>
  *
  * `public/logolar/<SEMBOL>.webp` silinir, `lib/logolar.ts` kalan dosyalardan yeniden üretilir,
- * `scripts/logolar/rapor.json` satırı "yok / kaldirildi" olur, `onay.json` kaydı "red: kaldırma talebi" olur.
+ * `scripts/logolar/rapor.json` satırı "yok / kaldirildi" olur, `onay.json` kaydı "red / kaldirildi" olur (onayla.ts yeniden koşuda bu kaydı korur).
  * Sembol o andan itibaren harf dairesiyle görünür.
  */
 
@@ -16,7 +16,7 @@ import { logolarTsUret, raporDogrula } from './dogrula.mjs'
 
 interface RaporSatiri { sembol: string; yontem: string; tarih: string; [alan: string]: unknown }
 interface Rapor { surum: number; uretildi: string; satirlar: RaporSatiri[] }
-type Onay = Record<string, { durum: string; neden?: string }>
+type Onay = Record<string, { durum: string; kural?: string; neden?: string; tarih?: string; [alan: string]: unknown }>
 
 const BIST = new Set<string>(BIST_SYMBOLS)
 
@@ -33,7 +33,7 @@ export function kaldirmaUygula(rapor: Rapor, onay: Onay, sembol: string): { rapo
   })
   return {
     rapor: { ...rapor, satirlar },
-    onay: { ...onay, [sembol]: { durum: 'red', neden: 'kaldırma talebi' } },
+    onay: { ...onay, [sembol]: { durum: 'red', kural: 'kaldirildi', neden: 'kaldırma talebi', tarih: tarih.slice(0, 10) } },
   }
 }
 
