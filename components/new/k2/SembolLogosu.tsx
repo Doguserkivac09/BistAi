@@ -26,13 +26,13 @@ interface Props {
   kutuSinifi: string;
   /** Yalnız harf dairesinde: zemin ve yazı (tek renk, sembolden bağımsız). */
   harfSinifi: string;
-  /** Yalnız logoda: zemin (ör. şeffaf logonun arkası). */
+  /** Yalnız logoda: zemin. Varsayılan `bg-k2-ink` — onay betiğinin kontrastı ölçtüğü zemin (scripts/logolar/kontrast-saf.ts). */
   logoSinifi?: string;
   /** Test için; varsayılan üretilmiş liste. */
   liste?: ReadonlySet<string>;
 }
 
-export function SembolLogosu({ sembol, boyut, kutuSinifi, harfSinifi, logoSinifi = '', liste = LOGOLU_SEMBOLLER }: Props) {
+export function SembolLogosu({ sembol, boyut, kutuSinifi, harfSinifi, logoSinifi = 'bg-k2-ink', liste = LOGOLU_SEMBOLLER }: Props) {
   const [hataliSembol, setHataliSembol] = useState<string | null>(null);
 
   if (!logoGosterilsinMi(sembol, liste, hataliSembol)) {

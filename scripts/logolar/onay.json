@@ -1,0 +1,4462 @@
+{
+  "A1CAP": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://a1capital.b-cdn.net/wp-content/uploads/2024/08/cropped-cropped-favicon-a1-192x192-1.png",
+    "alanAdi": "www.a1capital.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "A1YEN": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://a1yen.com.tr/wp-content/uploads/2025/05/cropped-icon_Calisma-Yuzeyi-1-180x180.png",
+    "alanAdi": "a1yen.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "AAGYO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "agaoglugyo.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ACSEL": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://aciselsan.com.tr/wp-content/uploads/2024/09/cropped-acipayam-fav-180x180.jpg",
+    "alanAdi": "www.aciselsan.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ADEL": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "ag-hata",
+    "alanAdi": "www.adel.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ADESE": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.adese.com.tr/images/adese%20logo%20footer-header.svg",
+    "alanAdi": "www.adese.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ADGYO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.adragyo.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "AEFES": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://anadoluefes.com.tr/Content/favicon/apple-icon-180x180.png",
+    "alanAdi": "www.anadoluefes.com",
+    "tarih": "2026-12-30"
+  },
+  "AFYON": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.afyoncimento.com",
+    "tarih": "2026-12-30"
+  },
+  "AGESA": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.agesa.com.tr/i/assets/images/svg/logo.svg",
+    "alanAdi": "www.agesa.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "AGHOL": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.anadolugroup.com",
+    "tarih": "2026-12-30"
+  },
+  "AGROT": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "www.agrotech.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "AGYO": {
+    "durum": "red",
+    "kural": "kontrast",
+    "neden": "liste zemininde soluk (ayırt edilen piksel %3.6 < %4.5)",
+    "kaynakUrl": "https://www.atakulegyo.com.tr/wp-content/uploads/2026/03/Asset-3.svg",
+    "alanAdi": "www.atakulegyo.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "AHGAZ": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "www.ahlatcidogalgaz.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "AHSGY": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://ahesgyo.com/wp-content/uploads/2023/11/cropped-icon-ahes-180x180.png",
+    "alanAdi": "ahesgyo.com",
+    "tarih": "2026-12-30"
+  },
+  "AKBNK": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.akbank.com/SiteAssets/img/logo.svg",
+    "alanAdi": "www.akbank.com",
+    "tarih": "2026-12-30"
+  },
+  "AKCNS": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "www.akcansa.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "AKENR": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.akenerji.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "AKFGY": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.akfengyo.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "AKFIS": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.akfeninsaat.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "AKFYE": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "akfenren.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "AKGRT": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.aksigorta.com.tr/images/logo/logo-white.svg",
+    "alanAdi": "www.aksigorta.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "AKHAN": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.akhanun.com.tr/images/logo/logo3x.png",
+    "alanAdi": "www.akhanun.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "AKMGY": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "www.akmgyo.com",
+    "tarih": "2026-12-30"
+  },
+  "AKSA": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.aksa.com/dist/images/favico/apple-icon-180x180.png",
+    "alanAdi": "www.aksa.com",
+    "tarih": "2026-12-30"
+  },
+  "AKSEN": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.aksaenerji.com.tr/dist/img/logo-aksa-enerji.svg",
+    "alanAdi": "www.aksaenerji.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "AKSGY": {
+    "durum": "red",
+    "kural": "elle-red",
+    "neden": "yazı açık zeminde görünmüyor, yalnız simge parçası kalıyor (gözle kontrol, 2026-12-30)",
+    "kaynakUrl": "https://www.akisgyo.com/wp-content/uploads/2021/12/akis-logo-disi.svg",
+    "alanAdi": "www.akisgyo.com",
+    "tarih": "2026-12-30"
+  },
+  "AKSUE": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "aksuenerji.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "AKYHO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.akdenizyh.com",
+    "tarih": "2026-12-30"
+  },
+  "ALARK": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.alarko.com.tr/assets/images/clockwork-logo.svg",
+    "alanAdi": "www.alarko.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ALBRK": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.albaraka.com.tr/_assets/img/albaraka-logo.svg",
+    "alanAdi": "www.albaraka.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ALCAR": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "www.alarko-carrier.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ALCTL": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.alcatel-lucent.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ALFAS": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.alfasolarenerji.com/wp-content/uploads/2024/01/cropped-fav-icon-180x180.png",
+    "alanAdi": "www.alfasolarenerji.com",
+    "tarih": "2026-12-30"
+  },
+  "ALGYO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.alarkoyatirim.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ALKA": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "www.alkimkagit.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ALKIM": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.alkim.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ALKLC": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://altinkilic.com/storage/media/public/logo-brand-red-sfergmyv-1793907165.svg",
+    "alanAdi": "altinkilic.com",
+    "tarih": "2026-12-30"
+  },
+  "ALTNY": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://altinaysavunma.com/frontend/manifest/images/apple-icon-180x180.png",
+    "alanAdi": "altinaysavunma.com",
+    "tarih": "2026-12-30"
+  },
+  "ALVES": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.alveskablo.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ANELE": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "anelgroup.com",
+    "tarih": "2026-12-30"
+  },
+  "ANGEN": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.anatoliageneworks.com",
+    "tarih": "2026-12-30"
+  },
+  "ANHYT": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.anadoluhayat.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ANSGR": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.anadolusigorta.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ARASE": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "doguaras.com",
+    "tarih": "2026-12-30"
+  },
+  "ARCLK": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.arcelikglobal.com/media/ldvdiqf3/apple-icon-120x120.png",
+    "alanAdi": "www.arcelikglobal.com",
+    "tarih": "2026-12-30"
+  },
+  "ARDYZ": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.ardinformatics.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ARENA": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.arena.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ARFYE": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.arfbio.com",
+    "tarih": "2026-12-30"
+  },
+  "ARMGD": {
+    "durum": "red",
+    "kural": "kontrast",
+    "neden": "liste zemininde soluk (ayırt edilen piksel %3.4 < %4.5)",
+    "kaynakUrl": "https://armadafoods.com/img/site/fav/fav-icon-180x180.png",
+    "alanAdi": "armadafoods.com",
+    "tarih": "2026-12-30"
+  },
+  "ARSAN": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://arsanholding.com.tr/wp-content/uploads/2026/02/ARSAN-SEMBOLARSANLOGO.png",
+    "alanAdi": "arsanholding.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ARTMS": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "www.artemishali.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ARZUM": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.arzum.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ASELS": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.aselsan.com/apple-touch-icon.png",
+    "alanAdi": "www.aselsan.com",
+    "tarih": "2026-12-30"
+  },
+  "ASGYO": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.ascegyo.com.tr/assets/icons/logo.svg",
+    "alanAdi": "www.ascegyo.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ASTOR": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "astoras.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ASUZU": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "anadoluisuzu.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ATAGY": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.atagyo.com.tr/wp-content/themes/porto/images/logo/apple-touch-icon_152x152.png",
+    "alanAdi": "www.atagyo.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ATAKP": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "atakey.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ATATP": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.atptech.com/wp-content/uploads/favicon.png",
+    "alanAdi": "www.atptech.com",
+    "tarih": "2026-12-30"
+  },
+  "ATATR": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "ataturizm.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ATEKS": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.akintekstil.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ATLAS": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.atlasyo.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ATSYH": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.atlantisholding.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "AVGYO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.avrasyagyo.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "AVHOL": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://avrupayatirim.com.tr/site-icon-min.png",
+    "alanAdi": "avrupayatirim.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "AVOD": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.avod.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "AVPGY": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.avrupakentgyo.com",
+    "tarih": "2026-12-30"
+  },
+  "AVTUR": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.avtur.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "AYCES": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.altinyunus.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "AYDEM": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.aydemyenilenebilir.com.tr/upload/custom/default/logo-tr.svg",
+    "alanAdi": "www.aydemyenilenebilir.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "AYEN": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.ayen.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "AYES": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.ayescelik.com",
+    "tarih": "2026-12-30"
+  },
+  "AYGAZ": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.aygaz.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "AZTEK": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.aztekteknoloji.com/favicon/apple-touch-icon.png",
+    "alanAdi": "www.aztekteknoloji.com",
+    "tarih": "2026-12-30"
+  },
+  "BAGFS": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.bagfas.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "BAHKM": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.bahadirkimya.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "BAKAB": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.bakambalaj.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "BALAT": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://balatacilar.com/wp-content/uploads/2026/04/cropped-Rank-Math-Logo-Kare23-180x180.png",
+    "alanAdi": "www.balatacilar.com",
+    "tarih": "2026-12-30"
+  },
+  "BALSU": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.balsugida.com/wp-content/uploads/2022/12/balsu_logo_svg.svg",
+    "alanAdi": "www.balsugida.com",
+    "tarih": "2026-12-30"
+  },
+  "BANVT": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "www.banvit.com",
+    "tarih": "2026-12-30"
+  },
+  "BARMA": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "www.baremambalaj.com",
+    "tarih": "2026-12-30"
+  },
+  "BASCM": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.bastas.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "BASGZ": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.baskentdogalgaz.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "BAYRK": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://bayrakebt.com.tr/wp-content/uploads/2020/05/cropped-bayrak-ebt-icon-1-180x180.png",
+    "alanAdi": "bayrakebt.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "BEGYO": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.batiegegyo.com.tr/assets/modules/Theme/images/logo.svg",
+    "alanAdi": "www.batiegegyo.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "BERA": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.beraholding.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "BESLR": {
+    "durum": "red",
+    "kural": "elle-red",
+    "neden": "kare tuvalde yazı logosu, küçük boyutta okunmuyor (gözle kontrol, 2026-12-30, tur 2)",
+    "kaynakUrl": "https://i0.wp.com/besler.com.tr/wp-content/uploads/2026/12/cropped-besler-logo-2.png?fit=180%2C180&",
+    "alanAdi": "www.besler.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "BESTE": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://bestbrandsenerji.com/wp-content/uploads/2024/07/cropped-logo-180x180.png",
+    "alanAdi": "www.bestbrandsenerji.com",
+    "tarih": "2026-12-30"
+  },
+  "BEYAZ": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.beyazfilo.com",
+    "tarih": "2026-12-30"
+  },
+  "BFREN": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.boschfren.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "BIENY": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.bienseramik.com.tr/apple-icon-180x180.png",
+    "alanAdi": "www.bienseramik.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "BIGCH": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://bigchefs.com.tr/wp-content/uploads/2025/11/cropped-big-chefs-favicon-180x180.jpg",
+    "alanAdi": "www.bigchefs.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "BIGEN": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://birlesimgrupenerji.com/themes/bileener/assets/img/ico/apple-touch-icon.png",
+    "alanAdi": "birlesimgrupenerji.com",
+    "tarih": "2026-12-30"
+  },
+  "BIGTK": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "bigmedia.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "BIMAS": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.bim.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "BINBN": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.binbin.tech/wp-content/themes/binbin//assets/image/logo-white.svg",
+    "alanAdi": "www.binbin.tech",
+    "tarih": "2026-12-30"
+  },
+  "BINHO": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://1000.com.tr/wp-content/themes/1000-yatirimlar/assets/image/trademark/logo-new.svg",
+    "alanAdi": "1000.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "BIOEN": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.biotrendenerji.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "BIZIM": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.bizimtoptan.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "BJKAS": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.bjk.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "BLCYT": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.biliciyatirim.com/upload/favicon.png",
+    "alanAdi": "www.biliciyatirim.com",
+    "tarih": "2026-12-30"
+  },
+  "BLUME": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots",
+    "alanAdi": "www.blume.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "BMSCH": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.bmsch.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "BMSTL": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://bmstel.com.tr/media/2026/12/1/bms-logo.svg",
+    "alanAdi": "www.bmstel.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "BNTAS": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.bantas.com.tr/wp-content/uploads/2024/07/cropped-baslikkk-180x180.jpg",
+    "alanAdi": "www.bantas.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "BOBET": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "bogazicibeton.com",
+    "tarih": "2026-12-30"
+  },
+  "BORLS": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "www.borlease.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "BORSK": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.borseker.com",
+    "tarih": "2026-12-30"
+  },
+  "BOSSA": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "www.bossa.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "BRISA": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.brisa.com.tr/assets/images/brisa-logo.svg",
+    "alanAdi": "www.brisa.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "BRKO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.birko.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "BRKSN": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.berkosan.com/Themes/Berkosan/Content/img/logo/logo-berkosan.svg",
+    "alanAdi": "www.berkosan.com",
+    "tarih": "2026-12-30"
+  },
+  "BRKVY": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.birikimvarlik.com.tr/favicon/apple-touch-icon.png",
+    "alanAdi": "www.birikimvarlik.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "BRLSM": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.birlesim.com/themes/birlesim/assets/img/ico/apple-touch-icon.png",
+    "alanAdi": "www.birlesim.com",
+    "tarih": "2026-12-30"
+  },
+  "BRMEN": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.birlikmensucat.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "BRSAN": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://borusanboru.com/Content/assets/images/logoDark.svg",
+    "alanAdi": "borusanboru.com",
+    "tarih": "2026-12-30"
+  },
+  "BRYAT": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.borusanyatirim.com",
+    "tarih": "2026-12-30"
+  },
+  "BSOKE": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.batisoke.com.tr/build/img/logo.3c812bfb.svg",
+    "alanAdi": "www.batisoke.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "BTCIM": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.baticim.com.tr/build/img/logo.35d13aa4.svg",
+    "alanAdi": "www.baticim.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "BUCIM": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.bursacimento.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "BULGS": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://bullsgirisim.com/apple-icon-180x180.png",
+    "alanAdi": "bullsgirisim.com",
+    "tarih": "2026-12-30"
+  },
+  "BURCE": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.burcelik.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "BURVA": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "burcelikvana.com",
+    "tarih": "2026-12-30"
+  },
+  "BVSAN": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "http-hata",
+    "alanAdi": "www.bvs.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "BYDNR": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.baydoner.com/Assets/Img/apple-touch-icon.png",
+    "alanAdi": "www.baydoner.com",
+    "tarih": "2026-12-30"
+  },
+  "CANTE": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.can2termik.com.tr/assets/images/logo.svg",
+    "alanAdi": "www.can2termik.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "CASA": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.casaemtia.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "CATES": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.cates.com.tr/assets/img/logo.svg",
+    "alanAdi": "www.cates.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "CCOLA": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "ag-hata",
+    "alanAdi": "www.cci.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "CELHA": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.celikhalat.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "CEMAS": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "cemas.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "CEMTS": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.cemtas.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "CEMZY": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.cemzeytin.com.tr/site/images/cem_zeytin_yeni_logo_disil1.svg",
+    "alanAdi": "www.cemzeytin.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "CEOEM": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.ceoevent.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "CGCAM": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.cagdascam.com/wp-content/themes/cagdas-cam//assets/image/favicon/apple-touch-icon.png",
+    "alanAdi": "www.cagdascam.com",
+    "tarih": "2026-12-30"
+  },
+  "CIMSA": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "cimsa.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "CLEBI": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "www.celebiaviation.com",
+    "tarih": "2026-12-30"
+  },
+  "CMBTN": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.cimbeton.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "CMENT": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.cimentas.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "CONSE": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.consusenerji.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "COSMO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.cosmosholding.com",
+    "tarih": "2026-12-30"
+  },
+  "CRDFA": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.creditwest.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "CRFSA": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.carrefoursa.com",
+    "tarih": "2026-12-30"
+  },
+  "CUSAN": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.cuhadaroglu.com",
+    "tarih": "2026-12-30"
+  },
+  "CVKMD": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "cvkmadencilik.com",
+    "tarih": "2026-12-30"
+  },
+  "CWENE": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "cw-enerji.com",
+    "tarih": "2026-12-30"
+  },
+  "DAGI": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "www.dagiunderwear.com",
+    "tarih": "2026-12-30"
+  },
+  "DAPGM": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.dapgayrimenkulgelistirme.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "DARDL": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.dardanel.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "DCTTR": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.dcttrading.com.tr/asset/favicon/apple-touch-icon.png",
+    "alanAdi": "www.dcttrading.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "DENGE": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.dengeholding.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "DERHL": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.derluks.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "DERIM": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "www.derimod.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "DESA": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.desa.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "DESPC": {
+    "durum": "red",
+    "kural": "elle-red",
+    "neden": "yanlış şirket: bayi/dağıtıcı sitesinde HP logosu (gözle kontrol, 2026-12-30)",
+    "kaynakUrl": "https://www.despec.com.tr/Content/assets/images/logos/hp.svg",
+    "alanAdi": "www.despec.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "DEVA": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://deva.com.tr/assets/eastpharma-logo.svg",
+    "alanAdi": "www.deva.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "DGATE": {
+    "durum": "red",
+    "kural": "elle-red",
+    "neden": "yanlış şirket: dağıtıcı sitesinde Samsung logosu (gözle kontrol, 2026-12-30)",
+    "kaynakUrl": "https://datagate.com.tr/Content/assets/images/logos/samsung.svg",
+    "alanAdi": "datagate.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "DGGYO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.dogusgyo.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "DGNMO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.doganlarmobilyagrubu.com",
+    "tarih": "2026-12-30"
+  },
+  "DIRIT": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.diriteks.com",
+    "tarih": "2026-12-30"
+  },
+  "DITAS": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.ditas.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "DMRGD": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "dmrunlumamuller.com",
+    "tarih": "2026-12-30"
+  },
+  "DMSAS": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://demisas.com/Assets/Favicon/apple-touch-icon.png",
+    "alanAdi": "demisas.com",
+    "tarih": "2026-12-30"
+  },
+  "DNISI": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.dinamik-izmir.com/favicon.svg",
+    "alanAdi": "www.dinamik-izmir.com",
+    "tarih": "2026-12-30"
+  },
+  "DOAS": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.dogusotomotiv.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "DOCO": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.doco.com/wp-content/uploads/2019/05/logo_small_black.png",
+    "alanAdi": "www.doco.com",
+    "tarih": "2026-12-30"
+  },
+  "DOFER": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://dofer.com.tr/wp-content/uploads/2023/11/cropped-ico-180x180.png",
+    "alanAdi": "www.dofer.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "DOFRB": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.dofrobotics.com/apple-icon.png?apple-icon.3p2auqgbji0qc.png",
+    "alanAdi": "dofrobotics.com",
+    "tarih": "2026-12-30"
+  },
+  "DOGUB": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.dogusanas.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "DOHOL": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.doganholding.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "DOKTA": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "www.doktas.com",
+    "tarih": "2026-12-30"
+  },
+  "DSTKF": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.destekfaktoring.com.tr/images/favicon.svg",
+    "alanAdi": "www.destekfaktoring.com",
+    "tarih": "2026-12-30"
+  },
+  "DUNYH": {
+    "durum": "red",
+    "kural": "elle-red",
+    "neden": "kare tuvalde yazı logosu, okunmuyor (gözle kontrol, 2026-12-30, tur 2)",
+    "kaynakUrl": "https://dunyaholding.com.tr/apple-icon-180x180.png",
+    "alanAdi": "dunyaholding.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "DURDO": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.durandogan.com/wp-content/uploads/2021/08/cropped-newlogodd-180x180.png",
+    "alanAdi": "www.durandogan.com",
+    "tarih": "2026-12-30"
+  },
+  "DURKN": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.durukan.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "DYOBY": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.dyo.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "DZGYO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.denizgyo.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "EBEBK": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://kurumsal.ebebek.com/themes/frontend/img/system/ebebek-header-logo.svg",
+    "alanAdi": "kurumsal.ebebek.com",
+    "tarih": "2026-12-30"
+  },
+  "ECILC": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.eis.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ECOGR": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "ecogreenenerji.com",
+    "tarih": "2026-12-30"
+  },
+  "ECZYT": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "eyh.eczacibasi.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "EDATA": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "e-data.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "EDIP": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.edip.com",
+    "tarih": "2026-12-30"
+  },
+  "EFOR": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.eforcay.com/storage/logo/logo-cliEp5ONs6.svg",
+    "alanAdi": "www.eforcay.com",
+    "tarih": "2026-12-30"
+  },
+  "EGEEN": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.egeendustri.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "EGEGY": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://egeyapigyo.com/assets/images/favicon.svg",
+    "alanAdi": "egeyapigyo.com",
+    "tarih": "2026-12-30"
+  },
+  "EGEPO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.egepolhastanesi.com",
+    "tarih": "2026-12-30"
+  },
+  "EGGUB": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.egegubre.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "EGPRO": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.egeprofil.com.tr/img/logo-egeprofil.svg",
+    "alanAdi": "www.egeprofil.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "EGSER": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.egeseramik.com/application/themes/mediaclick/assets/img/ege-seramik-logo-small.svg",
+    "alanAdi": "www.egeseramik.com",
+    "tarih": "2026-12-30"
+  },
+  "EKDMR": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "ag-hata",
+    "alanAdi": "www.ekinciler.com",
+    "tarih": "2026-12-30"
+  },
+  "EKGYO": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.emlakkonut.com.tr/img/favicon-144.png",
+    "alanAdi": "www.emlakkonut.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "EKIZ": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.ekizkimya.com",
+    "tarih": "2026-12-30"
+  },
+  "EKOS": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://ekoselectric.com/assets/fbrfg/apple-touch-icon.png",
+    "alanAdi": "www.ekoselectric.com",
+    "tarih": "2026-12-30"
+  },
+  "EKSUN": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.eksun.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ELITE": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://elitenaturel.com/wp-content/uploads/2024/08/cropped-favicon-180x180.png",
+    "alanAdi": "elitenaturel.com",
+    "tarih": "2026-12-30"
+  },
+  "EMKEL": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.emek.com.tr/Content/assets/apple-touch-icon.png",
+    "alanAdi": "www.emek.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "EMNIS": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "eminis.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "EMPAE": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "empa.com",
+    "tarih": "2026-12-30"
+  },
+  "ENDAE": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots",
+    "alanAdi": "www.endaenerji.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ENERY": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.enerya.com.tr/media/2tqp5ky5/logo-colors.svg",
+    "alanAdi": "www.enerya.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ENJSA": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.enerjisa.com.tr/assets/enerjisa-logo.B8mXbKl1.svg",
+    "alanAdi": "www.enerjisa.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ENKAI": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.enka.com/wp-content/themes/enka-70/assets/img/logo-color-h-en.svg?ver=1798553534",
+    "alanAdi": "www.enka.com",
+    "tarih": "2026-12-30"
+  },
+  "ENPRA": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.enpara.com/images/default-source/general/enpara-bank-2026-logo.svg?sfvrsn=5415b26b_1&v=2",
+    "alanAdi": "www.enpara.com",
+    "tarih": "2026-12-30"
+  },
+  "ENSRI": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://ensariyatirimlar.com/assets/apple-touch-icon.png?v=20261125-portfolio",
+    "alanAdi": "www.ensariyatirimlar.com",
+    "tarih": "2026-12-30"
+  },
+  "ENTRA": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://cms.icenterra.com.tr/storage/images/logos/site_favicon_tr_1701870778.png",
+    "alanAdi": "www.icenterra.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "EPLAS": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://egeplast.com.tr/wp-content/uploads/2023/10/cropped-egeplst_fav-180x180.jpg",
+    "alanAdi": "www.egeplast.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ERBOS": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.erbosan.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ERCB": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "erciyasboru.com",
+    "tarih": "2026-12-30"
+  },
+  "EREGL": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.erdemir.com.tr/img/erdemir-logo-inv.svg",
+    "alanAdi": "www.erdemir.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ERSU": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.ersu.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ESCAR": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.escar.com.tr/wp-content/uploads/2021/04/escar-logo-wtext.svg",
+    "alanAdi": "www.escar.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ESCOM": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.escort.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ESEN": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.esenbogaelektrik.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ETILR": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.etilermarmaris.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ETYAT": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "eurotrendyo.com",
+    "tarih": "2026-12-30"
+  },
+  "EUHOL": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://euroyatirim.com.tr/wp-content/uploads/2020/07/cropped-LOGO_Calisma-Yuzeyi-1-scaled-1-180x180.png",
+    "alanAdi": "www.euroyatirim.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "EUKYO": {
+    "durum": "red",
+    "kural": "ayni-gorsel",
+    "neden": "aynı görsel başka bir şirkette (grup/holding logosu)",
+    "kaynakUrl": "https://eurokapitalyo.com/wp-content/uploads/2024/06/cropped-favicon2-1-180x180.png",
+    "alanAdi": "www.eurokapitalyo.com",
+    "tarih": "2026-12-30"
+  },
+  "EUPWR": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "http-hata",
+    "alanAdi": "www.europowerenerji.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "EUREN": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "europen.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "EUYO": {
+    "durum": "red",
+    "kural": "ayni-gorsel",
+    "neden": "aynı görsel başka bir şirkette (grup/holding logosu)",
+    "kaynakUrl": "https://euroyatirimortakligi.com/wp-content/uploads/2024/06/cropped-favicon2-1-180x180.png",
+    "alanAdi": "www.euroyatirimortakligi.com",
+    "tarih": "2026-12-30"
+  },
+  "EYGYO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "eyggyo.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "FADE": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.fadefood.com",
+    "tarih": "2026-12-30"
+  },
+  "FENER": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.fenerbahce.org",
+    "tarih": "2026-12-30"
+  },
+  "FLAP": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.flaptour.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "FMIZP": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.fmizp.com/wp-content/uploads/2021/10/fm-icon-2.png",
+    "alanAdi": "www.fmizp.com",
+    "tarih": "2026-12-30"
+  },
+  "FONET": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.fonetbt.com/assets/img/fonet_logo_sade.png",
+    "alanAdi": "www.fonetbt.com",
+    "tarih": "2026-12-30"
+  },
+  "FORMT": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.formetcelikkapi.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "FORTE": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.forte.com.tr/forte-20-logo.svg?dpl=036ae4480ecc27321787328a7d64681ba43c07c6",
+    "alanAdi": "www.forte.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "FRIGO": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.frigo-pak.com.tr/wp-content/uploads/2022/06/fv.png",
+    "alanAdi": "www.frigo-pak.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "FRMPL": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "www.formul.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "FROTO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.fordotosan.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "FZLGY": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.fuzulgyo.com.tr/assets/favicon/apple-icon-180x180.png",
+    "alanAdi": "www.fuzulgyo.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "GARAN": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.garantibbva.com.tr/content/experience-fragments/public-website/tr/site/header/master1/_jcr_content/root/header/headerdesktop/image.coreimg.svg/1782192398335/logo.svg",
+    "alanAdi": "www.garantibbva.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "GARFA": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.garantibbvafactoring.com",
+    "tarih": "2026-12-30"
+  },
+  "GATEG": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.senkronguvenlik.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "GEDIK": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.gedik.com",
+    "tarih": "2026-12-30"
+  },
+  "GEDZA": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.gedizambalaj.com",
+    "tarih": "2026-12-30"
+  },
+  "GENIL": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "www.genilac.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "GENKM": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://gentaskimya.com/wp-content/uploads/2025/10/favicon-300x300.png",
+    "alanAdi": "www.gentaskimya.com",
+    "tarih": "2026-12-30"
+  },
+  "GENTS": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.gentas.com.tr/wp-content/uploads/2024/07/seo-ajansi-hamarad-logo-svg.svg",
+    "alanAdi": "www.gentas.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "GEREL": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://gersan.com.tr/wp-content/uploads/2025/09/favicon.webp",
+    "alanAdi": "gersan.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "GESAN": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.girisimelk.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "GIPTA": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.gipta.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "GLBMD": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.global.com.tr/images/apple-touch-icon.png",
+    "alanAdi": "www.global.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "GLCVY": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.gelecekvarlik.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "GLDTR": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "website-yok",
+    "tarih": "2026-12-30"
+  },
+  "GLRMK": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.gulermak.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "GLRYH": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://gulerholding.com.tr/wp-content/uploads/2022/02/guler-holding-fav.png",
+    "alanAdi": "www.gulerholding.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "GLYHO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "globalyatirim.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "GMSTR": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "website-yok",
+    "tarih": "2026-12-30"
+  },
+  "GMTAS": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "website-yok",
+    "tarih": "2026-12-30"
+  },
+  "GOKNR": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.goknur.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "GOLTS": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.goltas.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "GOODY": {
+    "durum": "red",
+    "kural": "unvan-farkli",
+    "neden": "unvan ya da kod değişmiş (eski logo riski)",
+    "kaynakUrl": "https://www.goodyear.eu/content/dam/goodyear/consumer/common/favicons/apple-touch-icon-180x180.png",
+    "alanAdi": "www.goodyear.eu",
+    "tarih": "2026-12-30"
+  },
+  "GOZDE": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://gozdegirisim.com.tr/wp-content/uploads/2026/09/gozde-logo.svg",
+    "alanAdi": "www.gozdegirisim.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "GRNYO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.gyo.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "GRSEL": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "www.gurseltur.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "GRTHO": {
+    "durum": "red",
+    "kural": "kontrast",
+    "neden": "liste zemininde soluk (ayırt edilen piksel %0.0 < %4.5)",
+    "kaynakUrl": "https://grainturk.com/wp-content/uploads/2023/04/icon-simge-logo-light.png",
+    "alanAdi": "www.grainturk.com",
+    "tarih": "2026-12-30"
+  },
+  "GSDDE": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.gsdmarin.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "GSDHO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.gsdholding.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "GSRAY": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "sportif.galatasaray.org",
+    "tarih": "2026-12-30"
+  },
+  "GUBRF": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.gubretas.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "GUNDG": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.gundogdugida.com",
+    "tarih": "2026-12-30"
+  },
+  "GWIND": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.galatawindenerji.com/images/logo.svg",
+    "alanAdi": "www.galatawindenerji.com",
+    "tarih": "2026-12-30"
+  },
+  "GZNMI": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.gezinomi.com/images/logos/logo.svg",
+    "alanAdi": "www.gezinomi.com",
+    "tarih": "2026-12-30"
+  },
+  "HALKB": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.halkbank.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "HATEK": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.hateks.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "HATSN": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.hat-san.com.tr/apple-touch-icon.png",
+    "alanAdi": "www.hat-san.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "HDFGS": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://hedefgirisim.com.tr/favicon.svg",
+    "alanAdi": "hedefgirisim.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "HEDEF": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://hedefholding.com/Content/assets/images/logos/companies/hedef-girisim.svg",
+    "alanAdi": "hedefholding.com",
+    "tarih": "2026-12-30"
+  },
+  "HEKTS": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "hektas.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "HKTM": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.hktm.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "HLGYO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.halkgyo.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "HOROZ": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.horoz.com.tr/_assets/images/logo/horoz-logo-color.svg",
+    "alanAdi": "www.horoz.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "HRKET": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.hareket.com",
+    "tarih": "2026-12-30"
+  },
+  "HTTBT": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://hitit.com/themes/custom/hitit2026/img/logo-white.svg",
+    "alanAdi": "hitit.com",
+    "tarih": "2026-12-30"
+  },
+  "HUBVC": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://hubgsyo.com/wp-content/uploads/2019/12/cropped-gsyo-180x180.png",
+    "alanAdi": "hubgsyo.com",
+    "tarih": "2026-12-30"
+  },
+  "HUNER": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.hunyenilenebilirenerji.com/assets/icons/apple-touch-icon.png",
+    "alanAdi": "www.hunyenilenebilirenerji.com",
+    "tarih": "2026-12-30"
+  },
+  "HURGZ": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.hurriyetkurumsal.com",
+    "tarih": "2026-12-30"
+  },
+  "ICBCT": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.icbc.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ICUGS": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "website-yok",
+    "tarih": "2026-12-30"
+  },
+  "IDGYO": {
+    "durum": "red",
+    "kural": "elle-red",
+    "neden": "yanlış kurum: SPK mührü, şirket logosu değil (gözle kontrol, 2026-12-30)",
+    "kaynakUrl": "https://www.idealistgyo.com/logo/kurumlar/spk.svg",
+    "alanAdi": "www.idealistgyo.com",
+    "tarih": "2026-12-30"
+  },
+  "IEYHO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.isiklarenerjiyapiholding.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "IHAAS": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "www.iha.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "IHEVA": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.iea.com.tr/assets/img/logo.svg",
+    "alanAdi": "www.iea.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "IHGZT": {
+    "durum": "red",
+    "kural": "ayni-gorsel",
+    "neden": "aynı görsel başka bir şirkette (grup/holding logosu)",
+    "kaynakUrl": "https://www.ihlasgazetecilik.com.tr/wp-content/uploads/2026/03/favicon-300x300.png",
+    "alanAdi": "www.ihlasgazetecilik.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "IHLAS": {
+    "durum": "red",
+    "kural": "ayni-gorsel",
+    "neden": "aynı görsel başka bir şirkette (grup/holding logosu)",
+    "kaynakUrl": "https://ihlas.com.tr/wp-content/uploads/2026/03/cropped-favicon-180x180.png",
+    "alanAdi": "www.ihlas.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "IHLGM": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.ihlasgayrimenkul.com/wp-content/uploads/2026/03/ihlasGayrimenkulLogo.svg",
+    "alanAdi": "www.ihlasgayrimenkul.com",
+    "tarih": "2026-12-30"
+  },
+  "IHYAY": {
+    "durum": "red",
+    "kural": "ayni-gorsel",
+    "neden": "aynı görsel başka bir şirkette (grup/holding logosu)",
+    "kaynakUrl": "https://www.ihlasyayinholding.com.tr/wp-content/uploads/2026/03/favicon-300x300.png",
+    "alanAdi": "www.ihlasyayinholding.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "IMASM": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.imas.com.tr/content/img/logo-home.svg",
+    "alanAdi": "www.imas.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "INDES": {
+    "durum": "red",
+    "kural": "elle-red",
+    "neden": "yanlış şirket: dağıtıcı sitesinde HP logosu (gözle kontrol, 2026-12-30)",
+    "kaynakUrl": "https://www.index.com.tr/Content/assets/images/logos/hp.svg",
+    "alanAdi": "www.index.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "INFO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "ag-hata",
+    "alanAdi": "www.infoyatirim.com",
+    "tarih": "2026-12-30"
+  },
+  "INGRM": {
+    "durum": "red",
+    "kural": "elle-red",
+    "neden": "logonun yalnız bir parçası (gözle kontrol, 2026-12-30)",
+    "kaynakUrl": "https://tr.ingrammicro.eu/1IMv2/ext/icons/144x144.png",
+    "alanAdi": "tr.ingrammicro.eu",
+    "tarih": "2026-12-30"
+  },
+  "INTEK": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.innosateknoloji.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "INTEM": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.intema.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "INVEO": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://inveo.com.tr/website/img/logo.svg",
+    "alanAdi": "www.inveo.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "INVES": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "investco.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ISATR": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.isbank.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ISBIR": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.isbir.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ISBTR": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.isbank.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ISCTR": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.isbank.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ISDMR": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.isdemir.com.tr/img/isdemir-logo-inv.svg",
+    "alanAdi": "www.isdemir.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ISFIN": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.isleasing.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ISGLK": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "website-yok",
+    "tarih": "2026-12-30"
+  },
+  "ISGSY": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.isgirisim.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ISGYO": {
+    "durum": "red",
+    "kural": "elle-red",
+    "neden": "yıldönümü rozeti (25 yıl), şirketi tanıtmıyor (gözle kontrol, 2026-12-30)",
+    "kaynakUrl": "https://www.isgyo.com.tr/images/25-yil.svg",
+    "alanAdi": "www.isgyo.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ISKPL": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.isikplastik.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ISKUR": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.isbank.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ISMEN": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "ag-hata",
+    "alanAdi": "www.isyatirim.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ISSEN": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.isbirsentetik.com",
+    "tarih": "2026-12-30"
+  },
+  "ISYAT": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.isyatort.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "IZENR": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.izdemirenerji.com",
+    "tarih": "2026-12-30"
+  },
+  "IZFAS": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.izmirfirca.com.tr/wp-content/uploads/2022/04/izmir-firca-logo.svg",
+    "alanAdi": "www.izmirfirca.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "IZINV": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.izyatirimholding.com",
+    "tarih": "2026-12-30"
+  },
+  "IZMDC": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.izdemir.com.tr/assets/svg/logotype-color.svg",
+    "alanAdi": "www.izdemir.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "JANTS": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.jantsa.com",
+    "tarih": "2026-12-30"
+  },
+  "KAPLM": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.kaplaminambalaj.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "KAREL": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.karel.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "KARSN": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "www.karsan.com",
+    "tarih": "2026-12-30"
+  },
+  "KARTN": {
+    "durum": "red",
+    "kural": "elle-red",
+    "neden": "kırpık: simgenin sağında yarım harf (gözle kontrol, 2026-12-30, tur 2)",
+    "kaynakUrl": "https://www.kartonsan.com.tr/apple-icon.png?5d4c3a84b8fcaeaa",
+    "alanAdi": "www.kartonsan.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "KATMR": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "www.katmerciler.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "KAYSE": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.kayseriseker.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "KBORU": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.kuzeyboru.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "KCAER": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.kocaersteel.com",
+    "tarih": "2026-12-30"
+  },
+  "KCHOL": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.koc.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "KENT": {
+    "durum": "red",
+    "kural": "elle-red",
+    "neden": "yanlış şirket: ana şirket Mondelez logosu (gözle kontrol, 2026-12-30)",
+    "kaynakUrl": "https://www.mondelezinternational.com/icons/icon-512x512.png?v=af2d837f687754a78d28edb596b45c6c",
+    "alanAdi": "www.mondelezinternational.com",
+    "tarih": "2026-12-30"
+  },
+  "KERVN": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.kervansarayholding.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "KFEIN": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.kafein.com.tr/kf_logo.svg",
+    "alanAdi": "www.kafein.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "KGYO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.yapikredikoray.com",
+    "tarih": "2026-12-30"
+  },
+  "KIMMR": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.kimmarket.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "KLGYO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.kilergyo.com",
+    "tarih": "2026-12-30"
+  },
+  "KLKIM": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.kalekim.com",
+    "tarih": "2026-12-30"
+  },
+  "KLMSN": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "www.klimasan.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "KLNMA": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.kalkinma.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "KLRHO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.kilerholding.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "KLSER": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.kale.com.tr/_assets/images/logo.svg?v=E9M4BHr8iS9ym9t65i4BxqNSJOD4BBarGik00tDVOLU",
+    "alanAdi": "www.kale.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "KLSYN": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.koleksiyondesign.com/assets/favicon/apple-touch-icon.png",
+    "alanAdi": "www.koleksiyondesign.com",
+    "tarih": "2026-12-30"
+  },
+  "KLYPV": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.kalyonpv.com",
+    "tarih": "2026-12-30"
+  },
+  "KMPUR": {
+    "durum": "red",
+    "kural": "alan-adi-uyumsuz",
+    "neden": "alan adı şirket adıyla uyuşmuyor (yanlış şirket riski)",
+    "kaynakUrl": "https://kimpur.com/wp-content/uploads/2024/03/kimpur_fav.png",
+    "alanAdi": "kimpur.com",
+    "tarih": "2026-12-30"
+  },
+  "KNFRT": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.konfrut.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "KOCMT": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.kocmetalurji.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "KONKA": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.konyakagit.com.tr/img/logo.svg",
+    "alanAdi": "www.konyakagit.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "KONTR": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.kontrolmatik.com",
+    "tarih": "2026-12-30"
+  },
+  "KONYA": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.konyacimento.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "KOPOL": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "kozapolyester.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "KORDS": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://kordsa.com/kordsa/assets/img/logo.svg",
+    "alanAdi": "kordsa.com",
+    "tarih": "2026-12-30"
+  },
+  "KOTON": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.koton.com",
+    "tarih": "2026-12-30"
+  },
+  "KRDMA": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.kardemir.com",
+    "tarih": "2026-12-30"
+  },
+  "KRDMB": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.kardemir.com",
+    "tarih": "2026-12-30"
+  },
+  "KRDMD": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.kardemir.com",
+    "tarih": "2026-12-30"
+  },
+  "KRGYO": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.korfezgyo.com.tr/media/3c0bunml/desk-stripedlogo.svg",
+    "alanAdi": "www.korfezgyo.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "KRONT": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "krontech.com",
+    "tarih": "2026-12-30"
+  },
+  "KRPLS": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "www.koroplast.com",
+    "tarih": "2026-12-30"
+  },
+  "KRSTL": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.kristalkola.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "KRTEK": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.karsu.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "KRVGD": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "kervangida.com",
+    "tarih": "2026-12-30"
+  },
+  "KSTUR": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "www.kusturclub.com",
+    "tarih": "2026-12-30"
+  },
+  "KTLEV": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "www.katilimevim.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "KTSKR": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.kutahyaseker.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "KUTPO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "ag-hata",
+    "alanAdi": "kurumsal.kutahyaporselen.com",
+    "tarih": "2026-12-30"
+  },
+  "KUVVA": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.serve.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "KUYAS": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://kuyas.com.tr/wp-content/uploads/2023/01/fav-300x300.png",
+    "alanAdi": "www.kuyas.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "KZBGY": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://kizilbukgyo.com/assets/images/img/footer-logo.svg",
+    "alanAdi": "kizilbukgyo.com",
+    "tarih": "2026-12-30"
+  },
+  "KZGYO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "website-yok",
+    "tarih": "2026-12-30"
+  },
+  "LIDER": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.liderfilo.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "LIDFA": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.liderfaktoring.com.tr/logo.png",
+    "alanAdi": "www.liderfaktoring.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "LILAK": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://lilakagit.com/wp-content/uploads/2021/04/favicon.svg",
+    "alanAdi": "lilakagit.com",
+    "tarih": "2026-12-30"
+  },
+  "LINK": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "link.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "LKMNH": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "www.lokmanhekim.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "LMKDC": {
+    "durum": "red",
+    "kural": "elle-red",
+    "neden": "grup (Limak) logosu iştirakte (gözle kontrol, 2026-12-30)",
+    "kaynakUrl": "https://www.limakdoguanadolucimento.com/handlers/AppIcon.ashx?f=apple-touch-icon.png&v=3b34aeab92",
+    "alanAdi": "www.limakdoguanadolucimento.com",
+    "tarih": "2026-12-30"
+  },
+  "LOGO": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.logo.com.tr/logo.svg",
+    "alanAdi": "www.logo.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "LRSHO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.lorasholding.com",
+    "tarih": "2026-12-30"
+  },
+  "LUKSK": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.lukskadife.com.tr/assets/images/logo/white.svg",
+    "alanAdi": "www.lukskadife.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "LXGYO": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://luxera.com.tr/images/now-is-media.svg",
+    "alanAdi": "luxera.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "LYDHO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.lydiaholding.com",
+    "tarih": "2026-12-30"
+  },
+  "LYDYE": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.lydiayesilenerji.com",
+    "tarih": "2026-12-30"
+  },
+  "MAALT": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.mares.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "MACKO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.mackolik.com",
+    "tarih": "2026-12-30"
+  },
+  "MAGEN": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.margunenerji.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "MAKIM": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "makim.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "MAKTK": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://makinatakim.com.tr/wp-content/uploads/2025/12/logo.svg",
+    "alanAdi": "www.makinatakim.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "MANAS": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.manas.com.tr/img/logo.svg",
+    "alanAdi": "www.manas.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "MARBL": {
+    "durum": "red",
+    "kural": "kontrast",
+    "neden": "liste zemininde soluk (ayırt edilen piksel %0.0 < %4.5)",
+    "kaynakUrl": "https://www.marblesystemstureks.com.tr/wp-content/uploads/2024/09/cropped-tr-ms-logo-2-180x180.png",
+    "alanAdi": "www.marblesystemstureks.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "MARKA": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "yahoo-hata",
+    "tarih": "2026-12-30"
+  },
+  "MARMR": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.marmaraholding.net",
+    "tarih": "2026-12-30"
+  },
+  "MARTI": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://yatirimci.marti.com.tr/wp-content/uploads/2025/02/cropped-favicon-180x180.png",
+    "alanAdi": "yatirimci.marti.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "MAVI": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.mavicompany.com",
+    "tarih": "2026-12-30"
+  },
+  "MCARD": {
+    "durum": "red",
+    "kural": "alan-adi-uyumsuz",
+    "neden": "alan adı şirket adıyla uyuşmuyor (yanlış şirket riski)",
+    "kaynakUrl": "https://cdn.metropolcard.com/wp-content/uploads/2022/05/metropol-logo-new.svg",
+    "alanAdi": "www.metropolcard.com",
+    "tarih": "2026-12-30"
+  },
+  "MEDTR": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.meditera.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "MEGAP": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.mega-pol.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "MEGMT": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.megametal.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "MEKAG": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "mekaglobal.com",
+    "tarih": "2026-12-30"
+  },
+  "MEPET": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.metropetrol.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "MERCN": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.mercankimya.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "MERIT": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "www.meritturizm.com",
+    "tarih": "2026-12-30"
+  },
+  "MERKO": {
+    "durum": "red",
+    "kural": "kontrast",
+    "neden": "liste zemininde soluk (ayırt edilen piksel %0.0 < %4.5)",
+    "kaynakUrl": "https://www.merko.com.tr/wp-content/uploads/2022/09/merko-logo-64x200-1-200x200.png",
+    "alanAdi": "www.merko.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "METRO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.metroholding.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "MEYSU": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://meysu.com.tr/wp-content/uploads/2026/04/favicon.png",
+    "alanAdi": "www.meysu.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "MGROS": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.migroskurumsal.com/dist/images/migros-kurumsal-logo.svg?v=7aMBKOglg1EX-kzWyaiy-Y99ju3Xt_z-n-IOKYLK6AI",
+    "alanAdi": "www.migroskurumsal.com",
+    "tarih": "2026-12-30"
+  },
+  "MHRGY": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://mhrgyo.com.tr/images/logo-white.svg",
+    "alanAdi": "mhrgyo.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "MIATK": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.miateknoloji.com/images/ico_mia_256px.jpg",
+    "alanAdi": "www.miateknoloji.com",
+    "tarih": "2026-12-30"
+  },
+  "MMCAS": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.mmcyatirim.com/wp-content/uploads/2023/08/Modern-Letter-M-Logo-300x300.png",
+    "alanAdi": "www.mmcyatirim.com",
+    "tarih": "2026-12-30"
+  },
+  "MNDRS": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.menderes.com",
+    "tarih": "2026-12-30"
+  },
+  "MNDTR": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.mondigroup.com.tr/apple-touch-icon.png",
+    "alanAdi": "www.mondigroup.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "MOBTL": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.mobiltel.com.tr/file/2026/04/mobiltel-favicon.png",
+    "alanAdi": "www.mobiltel.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "MOGAN": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "mogan.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "MOPAS": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.mopas.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "MPARK": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.mlpcare.com/images/MLP-Care-Logo-White.svg",
+    "alanAdi": "www.mlpcare.com",
+    "tarih": "2026-12-30"
+  },
+  "MRGYO": {
+    "durum": "red",
+    "kural": "elle-red",
+    "neden": "işaretsiz düz disk; şirketi tanıtmıyor (gözle kontrol, 2026-12-30)",
+    "kaynakUrl": "https://martigyo.com.tr/wp-content/uploads/2025/01/cropped-favicon-16x16-1-180x180.png",
+    "alanAdi": "www.martigyo.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "MRSHL": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.marshallboya.com/assets/images/logos/corporate/akzoNobel-wordmark-rgb-white.svg",
+    "alanAdi": "www.marshallboya.com",
+    "tarih": "2026-12-30"
+  },
+  "MSGYO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "ag-hata",
+    "alanAdi": "www.mistralgyo.com",
+    "tarih": "2026-12-30"
+  },
+  "MTRKS": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.matriksdata.com",
+    "tarih": "2026-12-30"
+  },
+  "MTRYO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.metroyo.com",
+    "tarih": "2026-12-30"
+  },
+  "MZHLD": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.mazharzorlu.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "NATEN": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.naturelenerji.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "NETAS": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "ag-hata",
+    "alanAdi": "www.netas.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "NETCD": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "www.netcad.com",
+    "tarih": "2026-12-30"
+  },
+  "NIBAS": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.nigbas.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "NTGAZ": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://naturelgaz.com/wp-content/themes/businesslounge-child/assets/media/images/favicons/apple-touch-icon.png",
+    "alanAdi": "www.naturelgaz.com",
+    "tarih": "2026-12-30"
+  },
+  "NTHOL": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "www.netholding.com",
+    "tarih": "2026-12-30"
+  },
+  "NUGYO": {
+    "durum": "red",
+    "kural": "elle-red",
+    "neden": "grup (Nurol) amblemi iştirakte; LMKDC/VKGYO ile tutarlı (gözle kontrol, 2026-12-30, tur 2)",
+    "kaynakUrl": "https://www.nurolgyo.com/a/i/apple-touch-icon.png",
+    "alanAdi": "www.nurolgyo.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "NUHCM": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.nuhcimento.com.tr/wp-content/uploads/favicon_2x.png",
+    "alanAdi": "www.nuhcimento.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "OBAMS": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.obamakarna.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "OBASE": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.obase.com",
+    "tarih": "2026-12-30"
+  },
+  "ODAS": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.odas.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ODINE": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://odine.com/wp-content/uploads/cropped-favicon-180x180.png",
+    "alanAdi": "odine.com",
+    "tarih": "2026-12-30"
+  },
+  "OFSYM": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.ofisyem.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ONCSM": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://oncosem.com/wp-content/uploads/2023/04/cropped-oncosem-favicon-180x180.png",
+    "alanAdi": "www.oncosem.com",
+    "tarih": "2026-12-30"
+  },
+  "ONRYT": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.onur.net/wp-content/uploads/2024/01/favicon-300x300.png",
+    "alanAdi": "www.onur.net",
+    "tarih": "2026-12-30"
+  },
+  "OPTGY": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "website-yok",
+    "tarih": "2026-12-30"
+  },
+  "ORCAY": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://orcay.com.tr/apple-touch-icon.png?v=1795078360",
+    "alanAdi": "orcay.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ORGE": {
+    "durum": "red",
+    "kural": "elle-red",
+    "neden": "yanlış marka: site eklentisinin (Visual Portfolio) logosu (gözle kontrol, 2026-12-30)",
+    "kaynakUrl": "https://www.orge.com.tr/wp-content/plugins/visual-portfolio/assets/images/logo-dark.svg",
+    "alanAdi": "www.orge.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ORMA": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.orma.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "OSMEN": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.osmanlimenkul.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "OSTIM": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.ostimyatirim.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "OTKAR": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.otokar.com.tr/assets/img/site-logo.svg",
+    "alanAdi": "www.otokar.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "OTTO": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://ottoholding.com.tr/wp-content/uploads/2023/10/cropped-cropped-oie_620651VAC0smNX-180x180.webp",
+    "alanAdi": "www.ottoholding.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "OYAKC": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.oyakcimento.com",
+    "tarih": "2026-12-30"
+  },
+  "OYAYO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.oyakyatirimortakligi.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "OYLUM": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.oylum.com/wp-content/uploads/2025/04/oylum-icon-300x300.png",
+    "alanAdi": "www.oylum.com",
+    "tarih": "2026-12-30"
+  },
+  "OYYAT": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.oyakyatirim.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "OZATD": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.ozatadenizcilik.com",
+    "tarih": "2026-12-30"
+  },
+  "OZGYO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.ozdericigyo.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "OZKGY": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.ozakgyo.com/assets/images/logo.svg",
+    "alanAdi": "www.ozakgyo.com",
+    "tarih": "2026-12-30"
+  },
+  "OZRDN": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.ozerden.com/assets/img/logo-animate.svg",
+    "alanAdi": "www.ozerden.com",
+    "tarih": "2026-12-30"
+  },
+  "OZSUB": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://ozsubalik.com.tr/wp-content/themes/ozsubalik-2026/assets/images/favicon/apple-touch-icon.png?v=1.2",
+    "alanAdi": "ozsubalik.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "OZYSR": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.ozyasar.com.tr/assets/svg/brand-logo-white.svg",
+    "alanAdi": "www.ozyasar.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "PAGYO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.panoragyo.com",
+    "tarih": "2026-12-30"
+  },
+  "PAHOL": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "pasifik.com",
+    "tarih": "2026-12-30"
+  },
+  "PAMEL": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.pamel.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "PAPIL": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "ag-hata",
+    "alanAdi": "www.papilon.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "PARSN": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "www.parsan.com",
+    "tarih": "2026-12-30"
+  },
+  "PASEU": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.pasifikeurasia.com.tr/Content/assets/images/logo.svg",
+    "alanAdi": "www.pasifikeurasia.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "PATEK": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "pasifikteknoloji.com",
+    "tarih": "2026-12-30"
+  },
+  "PCILT": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.pciletisimmedya.com",
+    "tarih": "2026-12-30"
+  },
+  "PEKGY": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.pekergyo.com",
+    "tarih": "2026-12-30"
+  },
+  "PENGD": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.penguen.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "PENTA": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.penta.com.tr/Content/images/penta-logo.svg",
+    "alanAdi": "www.penta.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "PETKM": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.petkim.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "PETUN": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "yatirim.pinaret.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "PGSUS": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "www.flypgs.com",
+    "tarih": "2026-12-30"
+  },
+  "PINSU": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.pinarsu.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "PKART": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "plastkart.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "PKENT": {
+    "durum": "red",
+    "kural": "elle-red",
+    "neden": "bulanık ve sağdan kesik (gözle kontrol, 2026-12-30, tur 2)",
+    "kaynakUrl": "https://www.petrokent.com.tr/images/favicon/apple-icon-180x180.png",
+    "alanAdi": "www.petrokent.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "PLTUR": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://platformturizm.com/images/platform-favicon.png",
+    "alanAdi": "platformturizm.com",
+    "tarih": "2026-12-30"
+  },
+  "PNLSN": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "ag-hata",
+    "alanAdi": "www.panelsan.com",
+    "tarih": "2026-12-30"
+  },
+  "PNSUT": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.pinar.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "POLHO": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.polisanholding.com/assets/images/logo-polisan-holding.svg",
+    "alanAdi": "www.polisanholding.com",
+    "tarih": "2026-12-30"
+  },
+  "POLTK": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.pm.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "PRDGS": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://pardusgirisim.com/wp-content/uploads/2022/05/cropped-Pardus-Giris%CC%A7im-Logo-fav-icon-01-180x180.png",
+    "alanAdi": "pardusgirisim.com",
+    "tarih": "2026-12-30"
+  },
+  "PRKAB": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "tr.prysmian.com",
+    "tarih": "2026-12-30"
+  },
+  "PRKME": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.parkelektrik.com.tr/wp-content/uploads/2022/10/apple-touch-icon.png",
+    "alanAdi": "www.parkelektrik.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "PRZMA": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.prizmapress.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "PSDTC": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.psdisticaret.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "PSGYO": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.pasifikgyo.com.tr/Content/assets/images/logo.svg",
+    "alanAdi": "www.pasifikgyo.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "QNBFK": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "www.qnbleasing.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "QNBTR": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.qnb.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "QUAGR": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "qua.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "RALYH": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.ralyatirim.com/images/Ral_Logotype.svg",
+    "alanAdi": "www.ralyatirim.com",
+    "tarih": "2026-12-30"
+  },
+  "RAYSG": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.raysigorta.com.tr/Cms_Data/Sites/RaySigorta/Files/RaySigortaResources/dist/apple-touch-icon.png",
+    "alanAdi": "www.raysigorta.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "REEDR": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "reeder.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "RGYAS": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "www.rgy.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "RNPOL": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.rainbowpc.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "RODRG": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "rodrigo.com",
+    "tarih": "2026-12-30"
+  },
+  "ROYAL": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "yahoo-hata",
+    "tarih": "2026-12-30"
+  },
+  "RTALB": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.rtalabs.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "RUBNS": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.rubenis.com",
+    "tarih": "2026-12-30"
+  },
+  "RUZYE": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://ruzymadencilik.com.tr/wp-content/themes/ruzy/assets/images/logo-light.svg",
+    "alanAdi": "ruzymadencilik.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "RYGYO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "www.reysasgyo.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "RYSAS": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://reysas.com/sitedesign/images/logo-2026.svg",
+    "alanAdi": "www.reysas.com",
+    "tarih": "2026-12-30"
+  },
+  "SAFKR": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.safkar.com",
+    "tarih": "2026-12-30"
+  },
+  "SAHOL": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.sabanci.com/tr/images/logo/sabanci_logo1.svg",
+    "alanAdi": "www.sabanci.com",
+    "tarih": "2026-12-30"
+  },
+  "SAMAT": {
+    "durum": "red",
+    "kural": "elle-red",
+    "neden": "kare tuvalde yazı logosu ve adres, okunmuyor (gözle kontrol, 2026-12-30, tur 2)",
+    "kaynakUrl": "https://saraymatbaa.com.tr/wp-content/uploads/2026/12/cropped-resim1453-180x180.jpeg",
+    "alanAdi": "www.saraymatbaa.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "SANEL": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.san-el.com",
+    "tarih": "2026-12-30"
+  },
+  "SANFM": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.sanifoam.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "SANKO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.sankopazarlama.com",
+    "tarih": "2026-12-30"
+  },
+  "SARKY": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.sarkuysan.com",
+    "tarih": "2026-12-30"
+  },
+  "SASA": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.sasa.com.tr/Themes/sasa/assets/sasa-images/erdemoglulogo.svg",
+    "alanAdi": "www.sasa.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "SAYAS": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://sayyatirimciiliskileri.com/wp-content/uploads/2023/11/Ekran-Resmi-2023-11-01-16.40.34.png",
+    "alanAdi": "www.sayyatirimciiliskileri.com",
+    "tarih": "2026-12-30"
+  },
+  "SDTTR": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.sdt.com.tr/frontend/manifest/images/apple-touch-icon-180x180.png",
+    "alanAdi": "www.sdt.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "SEGMN": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.segmen.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "SEGYO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.sekergyo.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "SEKFK": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.sekerleasing.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "SEKUR": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "sekuro.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "SELEC": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.selcukecza.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "SELVA": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.selva.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "SERNT": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "www.seranit.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "SEYKM": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.seyitler.com",
+    "tarih": "2026-12-30"
+  },
+  "SILVR": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.silverline.com",
+    "tarih": "2026-12-30"
+  },
+  "SISE": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "www.sisecam.com",
+    "tarih": "2026-12-30"
+  },
+  "SKBNK": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.sekerbank.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "SKTAS": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.soktas.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "SKYLP": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://cdn.skyalp.com.tr/skyalp/images/white-logo.svg",
+    "alanAdi": "www.skyalp.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "SKYMD": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.sekeryatirim.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "SMART": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "http-hata",
+    "alanAdi": "www.smartiks.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "SMRTG": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.smartsolar.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "SMRVA": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.sumervarlik.com.tr/content/img/favicon.png",
+    "alanAdi": "www.sumervarlik.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "SNGYO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.sinpas.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "SNICA": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.sanicaisi.com.tr/wp-content/uploads/2021/01/SANICA-logo-2.png",
+    "alanAdi": "www.sanicaisi.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "SNPAM": {
+    "durum": "red",
+    "kural": "elle-red",
+    "neden": "yanlış şirket: ana şirket Sönmez Holding logosu (gözle kontrol, 2026-12-30)",
+    "kaynakUrl": "https://www.sonmezholding.com.tr/wp-content/uploads/2021/08/cropped-sonmezico-180x180.jpg",
+    "alanAdi": "www.sonmezholding.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "SODSN": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "sodas.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "SOKE": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "soke.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "SOKM": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://kurumsal.sokmarket.com.tr/apple-touch-icon.png",
+    "alanAdi": "kurumsal.sokmarket.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "SONME": {
+    "durum": "red",
+    "kural": "elle-red",
+    "neden": "ana şirket Sönmez Holding logosu, SNPAM ile aynı görsel (gözle kontrol, 2026-12-30)",
+    "kaynakUrl": "https://www.sonmezholding.com.tr/wp-content/uploads/2021/08/cropped-sonmezico-180x180.jpg",
+    "alanAdi": "www.sonmezholding.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "SRVGY": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.servetgyo.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "SUMAS": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.sumas.com.tr/favicon.png?v=2",
+    "alanAdi": "www.sumas.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "SUNTK": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.suntekstil.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "SURGY": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.surtatilevlerigyo.com.tr/dosyalar/site_resim/ayar/1561710.png",
+    "alanAdi": "www.surtatilevlerigyo.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "SUWEN": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://suwencompany.com/wp-content/plugins/pwa-for-wp/images/logo-512x512.png",
+    "alanAdi": "suwencompany.com",
+    "tarih": "2026-12-30"
+  },
+  "SVGYO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "savurgyo.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "TABGD": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.tabgida.com.tr/assets/img/apple-icon-precomposed.png",
+    "alanAdi": "www.tabgida.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "TARKM": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.tarkimbk.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "TATEN": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "www.tatlipinarenerji.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "TATGD": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.tatgida.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "TAVHL": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://tavairports.com/images/TAV-Airport-International-logo.svg",
+    "alanAdi": "tavairports.com",
+    "tarih": "2026-12-30"
+  },
+  "TBORG": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.turktuborg.com.tr/wp-content/themes/turktuborg/img/turk-tuborg_logo-black.svg",
+    "alanAdi": "www.turktuborg.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "TCELL": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.turkcell.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "TCKRC": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://tck.com.tr/assets/favicon/apple-icon-180x180.png",
+    "alanAdi": "tck.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "TDGYO": {
+    "durum": "red",
+    "kural": "elle-red",
+    "neden": "kırpık, okunmuyor (gözle kontrol, 2026-12-30)",
+    "kaynakUrl": "https://www.trendgyo.com.tr/wp-content/uploads/2024/02/cropped-cropped-Logo_Kisa-PhotoRoom-1.png-PhotoRoom-1-180x180.png",
+    "alanAdi": "www.trendgyo.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "TEHOL": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.terayatirimteknoloji.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "TEKTU": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.tek-artinsaat.com",
+    "tarih": "2026-12-30"
+  },
+  "TERA": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "www.terayatirim.com",
+    "tarih": "2026-12-30"
+  },
+  "TEZOL": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.tezol.com.tr/wp-content/uploads/2021/07/tezol-mobil.png",
+    "alanAdi": "www.tezol.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "TGSAS": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "tgsas.com",
+    "tarih": "2026-12-30"
+  },
+  "THYAO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.turkishairlines.com",
+    "tarih": "2026-12-30"
+  },
+  "TKFEN": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.tekfen.com.tr/assets/media/favicons/apple-touch-icon.png",
+    "alanAdi": "www.tekfen.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "TKNSA": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.teknosa.com",
+    "tarih": "2026-12-30"
+  },
+  "TLMAN": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.trabzonport.com.tr/wp-content/uploads/2020/06/icon.png",
+    "alanAdi": "www.trabzonport.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "TMPOL": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.temapol.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "TMSN": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.tumosan.com.tr/assets/img/logo.svg",
+    "alanAdi": "www.tumosan.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "TNZTP": {
+    "durum": "red",
+    "kural": "alan-adi-uyumsuz",
+    "neden": "alan adı şirket adıyla uyuşmuyor (yanlış şirket riski)",
+    "kaynakUrl": "https://tinaztepe.com/assets/img/logo/favicon/apple-touch-icon.png?v=D6V6KAPXtmvd9zMACfsY_rxFrw_C_4e8QXeYvpj2BaE",
+    "alanAdi": "tinaztepe.com",
+    "tarih": "2026-12-30"
+  },
+  "TOASO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.tofas.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "TRALT": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.turkaltinisletmeleri.com",
+    "tarih": "2026-12-30"
+  },
+  "TRCAS": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.turcas.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "TRENJ": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://trdogalenerji.com/assets/images/favicon/favicon.png",
+    "alanAdi": "trdogalenerji.com",
+    "tarih": "2026-12-30"
+  },
+  "TRGYO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.torunlargyo.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "TRHOL": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "terafinansalyatirimlar.com",
+    "tarih": "2026-12-30"
+  },
+  "TRILC": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://turkilac.com.tr/uploads/logo/logo-turkilac_nw229g0o.svg",
+    "alanAdi": "www.turkilac.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "TRMET": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://tranadolumetal.com/assets/images/favicon/favicon.png",
+    "alanAdi": "tranadolumetal.com",
+    "tarih": "2026-12-30"
+  },
+  "TSGYO": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.tskbgyo.com/assets/materials/SVG/logo.svg",
+    "alanAdi": "www.tskbgyo.com",
+    "tarih": "2026-12-30"
+  },
+  "TSKB": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.tskb.com.tr/assets/svg/logotype-color.svg",
+    "alanAdi": "www.tskb.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "TSPOR": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "trabzonspor.org.tr",
+    "tarih": "2026-12-30"
+  },
+  "TTKOM": {
+    "durum": "red",
+    "kural": "alan-adi-uyumsuz",
+    "neden": "alan adı şirket adıyla uyuşmuyor (yanlış şirket riski)",
+    "kaynakUrl": "https://asset.turktelekom.com.tr/SiteAssets/images/logo-mobile.svg",
+    "alanAdi": "www.turktelekom.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "TTRAK": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.turktraktor.com.tr/getmedia/0ddbd3b1-ca05-46f3-aaa9-cc2b29d4371f/logolar-turk-traktor.svg?ext=.svg",
+    "alanAdi": "www.turktraktor.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "TUCLK": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.tugcelik.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "TUKAS": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.tukas.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "TUPRS": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.tupras.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "TUREX": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.turexturizm.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "TURGG": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "turker-gg.com",
+    "tarih": "2026-12-30"
+  },
+  "TURSG": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.turkiyesigorta.com.tr/apple_touch_icon.png",
+    "alanAdi": "www.turkiyesigorta.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "UCAYM": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.ucay.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "UFUK": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.ufukyyg.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ULAS": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.ulaslar.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ULKER": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.ulker.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ULUFA": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.ulusalfaktoring.com/wp-content/uploads/2023/04/icon-2-300x300.jpg",
+    "alanAdi": "www.ulusalfaktoring.com",
+    "tarih": "2026-12-30"
+  },
+  "ULUSE": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://www.ulusoyelektrik.com.tr/sites/other/ulusoyelektrik/assets/images/favicon/apple-icon-180x180.png",
+    "alanAdi": "www.ulusoyelektrik.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ULUUN": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.ulusoyun.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "UMPAS": {
+    "durum": "red",
+    "kural": "elle-red",
+    "neden": "yazı kesik (gözle kontrol, 2026-12-30)",
+    "kaynakUrl": "https://umpasholding.com.tr/wp-content/uploads/2026/02/cropped-Screenshot_189-180x180.png",
+    "alanAdi": "www.umpasholding.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "UNLU": {
+    "durum": "red",
+    "kural": "kurum-rozet",
+    "neden": "kaynak yolu kurum mührü, rozet ya da eklenti logosu işaret ediyor (şirketin logosu olmayabilir)",
+    "kaynakUrl": "https://www.unluco.com/media/uhendazy/u-nlu-_logo_30yil_2.svg",
+    "alanAdi": "www.unluco.com",
+    "tarih": "2026-12-30"
+  },
+  "USAK": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.usakseramik.com",
+    "tarih": "2026-12-30"
+  },
+  "VAKBN": {
+    "durum": "red",
+    "kural": "alan-adi-uyumsuz",
+    "neden": "alan adı şirket adıyla uyuşmuyor (yanlış şirket riski)",
+    "kaynakUrl": "https://www.vakifbank.com.tr/Templates/Default/assets/img/logo.svg",
+    "alanAdi": "www.vakifbank.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "VAKFA": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.vakiffaktoring.com.tr/Templates/Default/assets/img/faktoring-logo.svg",
+    "alanAdi": "vakiffaktoring.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "VAKFN": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.vakifleasing.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "VAKKO": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.vakko.com/assets/img/logo2.svg",
+    "alanAdi": "www.vakko.com",
+    "tarih": "2026-12-30"
+  },
+  "VANGD": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "www.vanet.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "VBTYZ": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://vbt.com.tr/assets/img/logo.svg",
+    "alanAdi": "www.vbt.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "VERTU": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.verusaturk.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "VERUS": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.verusa.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "VESBE": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.vestel.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "VESTL": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.vestel.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "VKFYO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.vkfyo.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "VKGYO": {
+    "durum": "red",
+    "kural": "elle-red",
+    "neden": "grup (Vakıf) logosu iştirakte (gözle kontrol, 2026-12-30)",
+    "kaynakUrl": "https://www.vakifgyo.com.tr/sites/vakifgyo/images/favicon/apple-icon-144x144.png",
+    "alanAdi": "www.vakifgyo.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "VKING": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "robots-okunamadi",
+    "alanAdi": "www.viking.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "VRGYO": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://verakonseptgyo.com.tr/favicons/apple-icon-180x180.png",
+    "alanAdi": "verakonseptgyo.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "VSNMD": {
+    "durum": "red",
+    "kural": "elle-red",
+    "neden": "kare tuvalde yazı logosu, okunmuyor (gözle kontrol, 2026-12-30, tur 2)",
+    "kaynakUrl": "https://visnemadencilik.com/images/logo-tr.webp",
+    "alanAdi": "visnemadencilik.com",
+    "tarih": "2026-12-30"
+  },
+  "YAPRK": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.yaprakciftligi.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "YATAS": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.yatasbedding.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "YAYLA": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.yayla.tc",
+    "tarih": "2026-12-30"
+  },
+  "YBTAS": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "www.yibitasyozgat.com",
+    "tarih": "2026-12-30"
+  },
+  "YEOTK": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "www.yeo.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "YESIL": {
+    "durum": "red",
+    "kural": "ayni-gorsel",
+    "neden": "aynı görsel başka bir şirkette (grup/holding logosu)",
+    "kaynakUrl": "https://www.yesilyatirimholding.com/favicon.svg",
+    "alanAdi": "www.yesilyatirimholding.com",
+    "tarih": "2026-12-30"
+  },
+  "YGGYO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.yenigimatgyo.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "YGYO": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "yahoo-hata",
+    "tarih": "2026-12-30"
+  },
+  "YIGIT": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://yigitaku.com/BackOffice/UploadImage/Brands/RIGEL5_LOGO-1.svg",
+    "alanAdi": "www.yigitaku.com",
+    "tarih": "2026-12-30"
+  },
+  "YKBNK": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.yapikredi.com.tr/assets/yapikredi-logo.svg",
+    "alanAdi": "www.yapikredi.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "YKSLN": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.yukselen.com",
+    "tarih": "2026-12-30"
+  },
+  "YONGA": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.yongamobilya.com/dosya/referans/ms.svg",
+    "alanAdi": "www.yongamobilya.com",
+    "tarih": "2026-12-30"
+  },
+  "YUNSA": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "engel",
+    "alanAdi": "www.yunsa.com",
+    "tarih": "2026-12-30"
+  },
+  "YYAPI": {
+    "durum": "red",
+    "kural": "ayni-gorsel",
+    "neden": "aynı görsel başka bir şirkette (grup/holding logosu)",
+    "kaynakUrl": "https://www.yyapi.com.tr/favicon.svg",
+    "alanAdi": "www.yyapi.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "YYLGD": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "aday-yok",
+    "alanAdi": "www.yaylaagro.com",
+    "tarih": "2026-12-30"
+  },
+  "ZEDUR": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.zedur.net/Assets/ZedurLogo.svg",
+    "alanAdi": "www.zedur.net",
+    "tarih": "2026-12-30"
+  },
+  "ZELOT": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "website-yok",
+    "tarih": "2026-12-30"
+  },
+  "ZERGY": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "gorsel-gecersiz",
+    "alanAdi": "zeraygyo.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ZGOLD": {
+    "durum": "yok",
+    "kural": "logo-yok",
+    "neden": "website-yok",
+    "tarih": "2026-12-30"
+  },
+  "ZGYO": {
+    "durum": "onay",
+    "kural": "onay",
+    "kaynakUrl": "https://zgyo.com.tr/wp-content/uploads/2025/04/cropped-yuvarlarkpngicon-180x180.png",
+    "alanAdi": "zgyo.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ZOREN": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.zorluenerji.com.tr/_assets/images/logo/logo.svg",
+    "alanAdi": "www.zorluenerji.com.tr",
+    "tarih": "2026-12-30"
+  },
+  "ZRGYO": {
+    "durum": "red",
+    "kural": "kare-degil",
+    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kaynakUrl": "https://www.ziraatgyo.com.tr/media/1jkp5msc/logo-gyo.svg",
+    "alanAdi": "www.ziraatgyo.com.tr",
+    "tarih": "2026-12-30"
+  }
+}

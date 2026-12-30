@@ -199,14 +199,19 @@ describe('yayinDiziniHazirla (J2)', () => {
 describe('kaldirmaUygula (tek komutla kaldırma)', () => {
   it('rapor satırı "yok/kaldirildi" olur, onay "red" + neden', () => {
     const rapor = { surum: 1, uretildi: tarih, satirlar: [satir('THYAO'), satir('AKBNK')] }
-    const onay = { THYAO: { durum: 'onay' }, AKBNK: { durum: 'onay' } }
+    const onay = { THYAO: { durum: 'onay' as const, kural: 'onay' as const, tarih: '2026-12-30' }, AKBNK: { durum: 'onay' as const, kural: 'onay' as const, tarih: '2026-12-30' } }
     const s = kaldirmaUygula(rapor, onay, 'THYAO')
     const t = s.rapor.satirlar.find((x: { sembol: string }) => x.sembol === 'THYAO')!
     assert.equal(t.yontem, 'yok')
     assert.equal(t.neden, 'kaldirildi')
     assert.equal(t.kaynakUrl, undefined)
-    assert.deepEqual(s.onay.THYAO, { durum: 'red', neden: 'kaldırma talebi' })
-    assert.deepEqual(s.onay.AKBNK, { durum: 'onay' })
+    // A0-b onay.json biçimi: durum + kural + neden + tarih (YYYY-MM-DD); kaldırma kalıcıdır (onayla.ts korur).
+    const k = s.onay.THYAO!
+    assert.equal(k.durum, 'red')
+    assert.equal(k.kural, 'kaldirildi')
+    assert.equal(k.neden, 'kaldırma talebi')
+    assert.match(k.tarih ?? '', /^\d{4}-\d{2}-\d{2}$/)
+    assert.deepEqual(s.onay.AKBNK, onay.AKBNK)
     assert.equal(raporDogrula(s.rapor, BIST).ok, true)
   })
   it('geçersiz sembol reddedilir', () => {

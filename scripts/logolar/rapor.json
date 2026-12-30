@@ -1,0 +1,6479 @@
+{
+  "surum": 1,
+  "uretildi": "2026-12-30T22:30:19.724Z",
+  "satirlar": [
+    {
+      "sembol": "A1CAP",
+      "alanAdi": "www.a1capital.com.tr",
+      "sirket": "A1 Capital Yatirim Menkul Degerler A.S.",
+      "kaynakUrl": "https://a1capital.b-cdn.net/wp-content/uploads/2024/08/cropped-cropped-favicon-a1-192x192-1.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 192,
+        "boy": 192,
+        "bayt": 1586
+      },
+      "tarih": "2026-12-30T22:28:51.359Z"
+    },
+    {
+      "sembol": "A1YEN",
+      "alanAdi": "a1yen.com.tr",
+      "sirket": "A1 Yenilenebilir Enerji Üretim A.S.",
+      "kaynakUrl": "https://a1yen.com.tr/wp-content/uploads/2025/05/cropped-icon_Calisma-Yuzeyi-1-180x180.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 5212
+      },
+      "tarih": "2026-12-30T22:28:56.137Z"
+    },
+    {
+      "sembol": "AAGYO",
+      "alanAdi": "agaoglugyo.com.tr",
+      "sirket": "Agaoglu Avrasya Gayrimenkul Yatirim Ortakligi Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:17:16.077Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "ACSEL",
+      "alanAdi": "www.aciselsan.com.tr",
+      "sirket": "Aciselsan Acipayam Selüloz Sanayi ve Ticaret A.S.",
+      "kaynakUrl": "https://aciselsan.com.tr/wp-content/uploads/2024/09/cropped-acipayam-fav-180x180.jpg",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 1244
+      },
+      "tarih": "2026-12-30T22:02:05.906Z"
+    },
+    {
+      "sembol": "ADEL",
+      "alanAdi": "www.adel.com.tr",
+      "sirket": "Adel Kalemcilik Ticaret ve Sanayi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:49:54.136Z",
+      "neden": "ag-hata"
+    },
+    {
+      "sembol": "ADESE",
+      "alanAdi": "www.adese.com.tr",
+      "sirket": "Adese Gayrimenkul Yatirim A.S.",
+      "kaynakUrl": "https://www.adese.com.tr/images/adese%20logo%20footer-header.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 421,
+        "boy": 133,
+        "bayt": 2964
+      },
+      "tarih": "2026-12-30T22:10:58.960Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "ADGYO",
+      "alanAdi": "www.adragyo.com.tr",
+      "sirket": "Adra Gayrimenkul Yatirim Ortakligi Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:17:18.464Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "AEFES",
+      "alanAdi": "www.anadoluefes.com",
+      "sirket": "Anadolu Efes Biracilik ve Malt Sanayii Anonim Sirketi",
+      "kaynakUrl": "https://anadoluefes.com.tr/Content/favicon/apple-icon-180x180.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 2472
+      },
+      "tarih": "2026-12-30T21:51:16.176Z"
+    },
+    {
+      "sembol": "AFYON",
+      "alanAdi": "www.afyoncimento.com",
+      "sirket": "Afyon Çimento Sanayi Türk Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:53:52.905Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "AGESA",
+      "alanAdi": "www.agesa.com.tr",
+      "sirket": "AgeSA Hayat ve Emeklilik Anonim Sirketi",
+      "kaynakUrl": "https://www.agesa.com.tr/i/assets/images/svg/logo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 4064,
+        "boy": 1086,
+        "bayt": 2054
+      },
+      "tarih": "2026-12-30T22:07:11.540Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "AGHOL",
+      "alanAdi": "www.anadolugroup.com",
+      "sirket": "AG Anadolu Grubu Holding A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:59:12.474Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "AGROT",
+      "alanAdi": "www.agrotech.com.tr",
+      "sirket": "Agrotech Yuksek Teknoloji Ve Yatirim Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:44:38.728Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "AGYO",
+      "alanAdi": "www.atakulegyo.com.tr",
+      "sirket": "Atakule Gayrimenkul Yatirim Ortakligi A.S.",
+      "kaynakUrl": "https://www.atakulegyo.com.tr/wp-content/uploads/2026/03/Asset-3.svg",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 602,
+        "boy": 602,
+        "bayt": 1756
+      },
+      "tarih": "2026-12-30T22:17:23.095Z"
+    },
+    {
+      "sembol": "AHGAZ",
+      "alanAdi": "www.ahlatcidogalgaz.com.tr",
+      "sirket": "Ahlatci Dogal Gaz Dagitim Enerji ve Yatirim A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:02:13.524Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "AHSGY",
+      "alanAdi": "ahesgyo.com",
+      "sirket": "Ahes Gayrimenkul Yatirim Ortakligi Anonim Sirketi",
+      "kaynakUrl": "https://ahesgyo.com/wp-content/uploads/2023/11/cropped-icon-ahes-180x180.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 5008
+      },
+      "tarih": "2026-12-30T22:08:22.171Z"
+    },
+    {
+      "sembol": "AKBNK",
+      "alanAdi": "www.akbank.com",
+      "sirket": "Akbank T.A.S.",
+      "kaynakUrl": "https://www.akbank.com/SiteAssets/img/logo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 333,
+        "boy": 37,
+        "bayt": 1278
+      },
+      "tarih": "2026-12-30T21:43:08.444Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "AKCNS",
+      "alanAdi": "www.akcansa.com.tr",
+      "sirket": "Akçansa Çimento Sanayi ve Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:53:50.825Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "AKENR",
+      "alanAdi": "www.akenerji.com.tr",
+      "sirket": "Akenerji Elektrik Üretim A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:46:26.824Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "AKFGY",
+      "alanAdi": "www.akfengyo.com.tr",
+      "sirket": "Akfen Gayrimenkul Yatirim Ortakligi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:56:15.171Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "AKFIS",
+      "alanAdi": "www.akfeninsaat.com.tr",
+      "sirket": "Akfen Insaat Turizm ve Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:28:59.658Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "AKFYE",
+      "alanAdi": "akfenren.com.tr",
+      "sirket": "Akfen Yenilenebilir Enerji A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:08:51.078Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "AKGRT",
+      "alanAdi": "www.aksigorta.com.tr",
+      "sirket": "Aksigorta A.S.",
+      "kaynakUrl": "https://www.aksigorta.com.tr/images/logo/logo-white.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 197,
+        "boy": 29,
+        "bayt": 958
+      },
+      "tarih": "2026-12-30T21:45:01.651Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "AKHAN",
+      "alanAdi": "www.akhanun.com.tr",
+      "sirket": "Akhan Un Fabrikasi Ve Tarim Urunleri Gida Sanayi Ticaret Anonim Sirketi",
+      "kaynakUrl": "https://www.akhanun.com.tr/images/logo/logo3x.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 184,
+        "boy": 150,
+        "bayt": 4486
+      },
+      "tarih": "2026-12-30T22:29:12.145Z"
+    },
+    {
+      "sembol": "AKMGY",
+      "alanAdi": "www.akmgyo.com",
+      "sirket": "Akmerkez Gayrimenkul Yatirim Ortakligi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:56:09.614Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "AKSA",
+      "alanAdi": "www.aksa.com",
+      "sirket": "Aksa Akrilik Kimya Sanayii A.S.",
+      "kaynakUrl": "https://www.aksa.com/dist/images/favico/apple-icon-180x180.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 3700
+      },
+      "tarih": "2026-12-30T21:46:31.441Z"
+    },
+    {
+      "sembol": "AKSEN",
+      "alanAdi": "www.aksaenerji.com.tr",
+      "sirket": "Aksa Enerji Üretim A.S.",
+      "kaynakUrl": "https://www.aksaenerji.com.tr/dist/img/logo-aksa-enerji.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 853,
+        "boy": 259,
+        "bayt": 1234
+      },
+      "tarih": "2026-12-30T21:46:23.480Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "AKSGY",
+      "alanAdi": "www.akisgyo.com",
+      "sirket": "Akis Gayrimenkul Yatirim Ortakligi A.S.",
+      "kaynakUrl": "https://www.akisgyo.com/wp-content/uploads/2021/12/akis-logo-disi.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 127,
+        "boy": 138,
+        "bayt": 2230
+      },
+      "tarih": "2026-12-30T21:56:03.932Z"
+    },
+    {
+      "sembol": "AKSUE",
+      "alanAdi": "aksuenerji.com.tr",
+      "sirket": "Aksu Enerji ve Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:29:10.282Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "AKYHO",
+      "alanAdi": "www.akdenizyh.com",
+      "sirket": "Akdeniz Yatirim Holding A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:09:00.059Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "ALARK",
+      "alanAdi": "www.alarko.com.tr",
+      "sirket": "Alarko Holding A.S.",
+      "kaynakUrl": "https://www.alarko.com.tr/assets/images/clockwork-logo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 113,
+        "boy": 16,
+        "bayt": 1378
+      },
+      "tarih": "2026-12-30T22:01:14.510Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "ALBRK",
+      "alanAdi": "www.albaraka.com.tr",
+      "sirket": "Albaraka Türk Katilim Bankasi A.S.",
+      "kaynakUrl": "https://www.albaraka.com.tr/_assets/img/albaraka-logo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 1074,
+        "boy": 321,
+        "bayt": 1898
+      },
+      "tarih": "2026-12-30T21:43:53.341Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "ALCAR",
+      "alanAdi": "www.alarko-carrier.com.tr",
+      "sirket": "Alarko Carrier Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:09:51.292Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "ALCTL",
+      "alanAdi": "www.alcatel-lucent.com.tr",
+      "sirket": "Alcatel Lucent Teletas Telekomünikasyon A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:02:17.652Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "ALFAS",
+      "alanAdi": "www.alfasolarenerji.com",
+      "sirket": "Alfa Solar Enerji Sanayi ve Ticaret A.S.",
+      "kaynakUrl": "https://www.alfasolarenerji.com/wp-content/uploads/2024/01/cropped-fav-icon-180x180.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 8390
+      },
+      "tarih": "2026-12-30T22:00:21.088Z"
+    },
+    {
+      "sembol": "ALGYO",
+      "alanAdi": "www.alarkoyatirim.com.tr",
+      "sirket": "Alarko Gayrimenkul Yatirim Ortakligi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:55:15.483Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "ALKA",
+      "alanAdi": "www.alkimkagit.com.tr",
+      "sirket": "Alkim Kagit Sanayi ve Ticaret AS",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:02:20.855Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "ALKIM",
+      "alanAdi": "www.alkim.com.tr",
+      "sirket": "Alkim Alkali Kimya A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:54:40.256Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "ALKLC",
+      "alanAdi": "altinkilic.com",
+      "sirket": "Altinkilic Gida ve Sut Sanayi Ticaret A.S.",
+      "kaynakUrl": "https://altinkilic.com/storage/media/public/logo-brand-red-sfergmyv-1793907165.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 396,
+        "boy": 149,
+        "bayt": 2968
+      },
+      "tarih": "2026-12-30T22:16:14.748Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "ALTNY",
+      "alanAdi": "altinaysavunma.com",
+      "sirket": "Altinay Savunma Teknolojileri Anonim Sirketi",
+      "kaynakUrl": "https://altinaysavunma.com/frontend/manifest/images/apple-icon-180x180.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 2904
+      },
+      "tarih": "2026-12-30T22:16:18.372Z"
+    },
+    {
+      "sembol": "ALVES",
+      "alanAdi": "www.alveskablo.com.tr",
+      "sirket": "Alves Kablo Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:14:42.100Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "ANELE",
+      "alanAdi": "anelgroup.com",
+      "sirket": "Anel Elektrik Proje Taahhüt ve Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:20:10.331Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "ANGEN",
+      "alanAdi": "www.anatoliageneworks.com",
+      "sirket": "Anatolia Tani ve Biyoteknoloji Ürünleri Ar-Ge Sanayi Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:20:12.241Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "ANHYT",
+      "alanAdi": "www.anadoluhayat.com.tr",
+      "sirket": "Anadolu Hayat Emeklilik Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:44:36.441Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "ANSGR",
+      "alanAdi": "www.anadolusigorta.com.tr",
+      "sirket": "Anadolu Anonim Türk Sigorta Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:44:55.230Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "ARASE",
+      "alanAdi": "doguaras.com",
+      "sirket": "Dogu Aras Enerji Yatirimlari AS",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:20:14.068Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "ARCLK",
+      "alanAdi": "www.arcelikglobal.com",
+      "sirket": "Arçelik Anonim Sirketi",
+      "kaynakUrl": "https://www.arcelikglobal.com/media/ldvdiqf3/apple-icon-120x120.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 120,
+        "boy": 120,
+        "bayt": 1118
+      },
+      "tarih": "2026-12-30T21:57:34.057Z"
+    },
+    {
+      "sembol": "ARDYZ",
+      "alanAdi": "www.ardinformatics.com.tr",
+      "sirket": "Ard Grup Bilisim Teknolojileri Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:51:35.624Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "ARENA",
+      "alanAdi": "www.arena.com.tr",
+      "sirket": "Arena Bilgisayar Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:20:25.805Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "ARFYE",
+      "alanAdi": "www.arfbio.com",
+      "sirket": "ARF Bio Yenilenebilir Enerji Üretim A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:20:29.802Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "ARMGD",
+      "alanAdi": "armadafoods.com",
+      "sirket": "Armada Gida Ticaret Sanayi Anonim Sirketi",
+      "kaynakUrl": "https://armadafoods.com/img/site/fav/fav-icon-180x180.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 2146
+      },
+      "tarih": "2026-12-30T22:20:35.116Z"
+    },
+    {
+      "sembol": "ARSAN",
+      "alanAdi": "arsanholding.com.tr",
+      "sirket": "Arsan Holding Anonim Sirketi",
+      "kaynakUrl": "https://arsanholding.com.tr/wp-content/uploads/2026/02/ARSAN-SEMBOLARSANLOGO.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 129,
+        "boy": 113,
+        "bayt": 7942
+      },
+      "tarih": "2026-12-30T22:20:38.262Z"
+    },
+    {
+      "sembol": "ARTMS",
+      "alanAdi": "www.artemishali.com.tr",
+      "sirket": "Artemis Hali Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:13:09.670Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "ARZUM",
+      "alanAdi": "www.arzum.com.tr",
+      "sirket": "Arzum Elektrikli Ev Aletleri Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:50:12.294Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "ASELS",
+      "alanAdi": "www.aselsan.com",
+      "sirket": "ASELSAN Elektronik Sanayi ve Ticaret Anonim Sirketi",
+      "kaynakUrl": "https://www.aselsan.com/apple-touch-icon.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 3196
+      },
+      "tarih": "2026-12-30T21:46:15.909Z"
+    },
+    {
+      "sembol": "ASGYO",
+      "alanAdi": "www.ascegyo.com.tr",
+      "sirket": "Asce Gayrimenkul Yatirim Ortakligi A.S.",
+      "kaynakUrl": "https://www.ascegyo.com.tr/assets/icons/logo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 188,
+        "boy": 85,
+        "bayt": 2258
+      },
+      "tarih": "2026-12-30T21:57:22.114Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "ASTOR",
+      "alanAdi": "astoras.com.tr",
+      "sirket": "Astor Enerji A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:51:30.894Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "ASUZU",
+      "alanAdi": "anadoluisuzu.com.tr",
+      "sirket": "Anadolu Isuzu Otomotiv Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:48:32.013Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "ATAGY",
+      "alanAdi": "www.atagyo.com.tr",
+      "sirket": "Ata Gayrimenkul Yatirim Ortakligi A.S.",
+      "kaynakUrl": "https://www.atagyo.com.tr/wp-content/themes/porto/images/logo/apple-touch-icon_152x152.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 152,
+        "boy": 152,
+        "bayt": 3426
+      },
+      "tarih": "2026-12-30T22:08:07.574Z"
+    },
+    {
+      "sembol": "ATAKP",
+      "alanAdi": "atakey.com.tr",
+      "sirket": "Atakey Patates Gida Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:08:11.925Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "ATATP",
+      "alanAdi": "www.atptech.com",
+      "sirket": "ATP Yazilim ve Teknoloji Anonim Sirketi",
+      "kaynakUrl": "https://www.atptech.com/wp-content/uploads/favicon.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 512,
+        "boy": 512,
+        "bayt": 2480
+      },
+      "tarih": "2026-12-30T22:28:36.992Z"
+    },
+    {
+      "sembol": "ATATR",
+      "alanAdi": "ataturizm.com.tr",
+      "sirket": "Ata Turizm Isletmecilik Tasimacilik Madencilik Kuyumculuk Sanayi Ve Dis Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:28:44.853Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "ATEKS",
+      "alanAdi": "www.akintekstil.com.tr",
+      "sirket": "Akin Tekstil Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:58:46.338Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "ATLAS",
+      "alanAdi": "www.atlasyo.com.tr",
+      "sirket": "Atlas Menkul Kiymetler Yatirim Ortakligi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:45:22.924Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "ATSYH",
+      "alanAdi": "www.atlantisholding.com.tr",
+      "sirket": "Atlantis Yatirim Holding A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:20:44.947Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "AVGYO",
+      "alanAdi": "www.avrasyagyo.com.tr",
+      "sirket": "Avrasya Gayrimenkul Yatirim Ortakligi Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:17:26.414Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "AVHOL",
+      "alanAdi": "avrupayatirim.com.tr",
+      "sirket": "Avrupa Yatirim Holding A.S.",
+      "kaynakUrl": "https://avrupayatirim.com.tr/site-icon-min.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 512,
+        "boy": 512,
+        "bayt": 4856
+      },
+      "tarih": "2026-12-30T22:07:15.931Z"
+    },
+    {
+      "sembol": "AVOD",
+      "alanAdi": "www.avod.com.tr",
+      "sirket": "A.V.O.D Kurutulmus Gida ve Tarim Ürünleri Sanayi Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:51:04.357Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "AVPGY",
+      "alanAdi": "www.avrupakentgyo.com",
+      "sirket": "Avrupakent Gayrimenkul Yatirim Ortakligi Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:17:29.827Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "AVTUR",
+      "alanAdi": "www.avtur.com.tr",
+      "sirket": "Avrasya Petrol ve Turistik Tesisler Yatirimlar Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:08:05.261Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "AYCES",
+      "alanAdi": "www.altinyunus.com.tr",
+      "sirket": "Altin Yunus Çesme Turistik Tesisler A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:47:12.599Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "AYDEM",
+      "alanAdi": "www.aydemyenilenebilir.com.tr",
+      "sirket": "Aydem Yenilenebilir Enerji A.S.",
+      "kaynakUrl": "https://www.aydemyenilenebilir.com.tr/upload/custom/default/logo-tr.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 894,
+        "boy": 609,
+        "bayt": 3962
+      },
+      "tarih": "2026-12-30T21:47:00.239Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "AYEN",
+      "alanAdi": "www.ayen.com.tr",
+      "sirket": "Ayen Enerji A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:47:08.707Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "AYES",
+      "alanAdi": "www.ayescelik.com",
+      "sirket": "Ayes Celik Hasir Ve Cit Sanayi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:29:17.079Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "AYGAZ",
+      "alanAdi": "www.aygaz.com.tr",
+      "sirket": "Aygaz A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:11:03.876Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "AZTEK",
+      "alanAdi": "www.aztekteknoloji.com",
+      "sirket": "Aztek Teknoloji Urunleri Ticaret Anonim Sirketi",
+      "kaynakUrl": "https://www.aztekteknoloji.com/favicon/apple-touch-icon.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 920
+      },
+      "tarih": "2026-12-30T22:16:21.813Z"
+    },
+    {
+      "sembol": "BAGFS",
+      "alanAdi": "www.bagfas.com.tr",
+      "sirket": "Bagfas Bandirma Gubre Fabrikalari A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:01:19.739Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "BAHKM",
+      "alanAdi": "www.bahadirkimya.com.tr",
+      "sirket": "Bahadir Kimya Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:08:26.820Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "BAKAB",
+      "alanAdi": "www.bakambalaj.com.tr",
+      "sirket": "Bak Ambalaj Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:02:24.479Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "BALAT",
+      "alanAdi": "www.balatacilar.com",
+      "sirket": "Balatacilar Balatacilik Sanayi Ve Ticaret A.S.",
+      "kaynakUrl": "https://balatacilar.com/wp-content/uploads/2026/04/cropped-Rank-Math-Logo-Kare23-180x180.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 3834
+      },
+      "tarih": "2026-12-30T22:12:05.174Z"
+    },
+    {
+      "sembol": "BALSU",
+      "alanAdi": "www.balsugida.com",
+      "sirket": "Balsu Gida Sanayi ve Ticaret Anonim Sirketi",
+      "kaynakUrl": "https://www.balsugida.com/wp-content/uploads/2022/12/balsu_logo_svg.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 300,
+        "boy": 63,
+        "bayt": 1142
+      },
+      "tarih": "2026-12-30T22:12:12.649Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "BANVT",
+      "alanAdi": "www.banvit.com",
+      "sirket": "Banvit Bandirma Vitaminli Yem Sanayii Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:50:52.773Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "BARMA",
+      "alanAdi": "www.baremambalaj.com",
+      "sirket": "Barem Ambalaj Sanayi ve Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:02:28.472Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "BASCM",
+      "alanAdi": "www.bastas.com.tr",
+      "sirket": "Bastas Baskent Cimento Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:15:42.745Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "BASGZ",
+      "alanAdi": "www.baskentdogalgaz.com.tr",
+      "sirket": "Baskent Dogalgaz Dagitim Gayrimenkul Yatirim Ortakligi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:47:44.725Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "BAYRK",
+      "alanAdi": "bayrakebt.com.tr",
+      "sirket": "Bayrak EBT Taban Sanayi ve Ticaret Anonim Sirketi",
+      "kaynakUrl": "https://bayrakebt.com.tr/wp-content/uploads/2020/05/cropped-bayrak-ebt-icon-1-180x180.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 4568
+      },
+      "tarih": "2026-12-30T22:02:30.946Z"
+    },
+    {
+      "sembol": "BEGYO",
+      "alanAdi": "www.batiegegyo.com.tr",
+      "sirket": "Bati Ege Gayrimenkul Yatirim Ortakligi A.S.",
+      "kaynakUrl": "https://www.batiegegyo.com.tr/assets/modules/Theme/images/logo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 412,
+        "boy": 291,
+        "bayt": 2412
+      },
+      "tarih": "2026-12-30T22:17:33.481Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "BERA",
+      "alanAdi": "www.beraholding.com.tr",
+      "sirket": "Bera Holding A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:00:24.988Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "BESLR",
+      "alanAdi": "www.besler.com.tr",
+      "sirket": "Besler Gida Ve Kimya Sanayi ve Ticaret Anonim Sirketi",
+      "kaynakUrl": "https://i0.wp.com/besler.com.tr/wp-content/uploads/2026/12/cropped-besler-logo-2.png?fit=180%2C180&",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 1114
+      },
+      "tarih": "2026-12-30T22:08:31.218Z"
+    },
+    {
+      "sembol": "BESTE",
+      "alanAdi": "www.bestbrandsenerji.com",
+      "sirket": "Best Brands Grup Enerji Yatirim A.S.",
+      "kaynakUrl": "https://bestbrandsenerji.com/wp-content/uploads/2024/07/cropped-logo-180x180.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 4978
+      },
+      "tarih": "2026-12-30T22:28:29.185Z"
+    },
+    {
+      "sembol": "BEYAZ",
+      "alanAdi": "www.beyazfilo.com",
+      "sirket": "Beyaz Mobilite A..S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:20:49.304Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "BFREN",
+      "alanAdi": "www.boschfren.com.tr",
+      "sirket": "Bosch Fren Sistemleri Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:48:37.949Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "BIENY",
+      "alanAdi": "www.bienseramik.com.tr",
+      "sirket": "Bien Yapi Urunleri Sanayi Turizm ve Ticaret A.S.",
+      "kaynakUrl": "https://www.bienseramik.com.tr/apple-icon-180x180.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 952
+      },
+      "tarih": "2026-12-30T22:20:51.247Z"
+    },
+    {
+      "sembol": "BIGCH",
+      "alanAdi": "www.bigchefs.com.tr",
+      "sirket": "Büyük Sefler Gida Turizm Tekstil Danismanlik Organizasyon Egitim Sanayi Ve Ticaret A.S.",
+      "kaynakUrl": "https://bigchefs.com.tr/wp-content/uploads/2025/11/cropped-big-chefs-favicon-180x180.jpg",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 2330
+      },
+      "tarih": "2026-12-30T22:11:08.016Z"
+    },
+    {
+      "sembol": "BIGEN",
+      "alanAdi": "birlesimgrupenerji.com",
+      "sirket": "Birlesim Grup Enerji Yatirimlari A.S.",
+      "kaynakUrl": "https://birlesimgrupenerji.com/themes/bileener/assets/img/ico/apple-touch-icon.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 1536
+      },
+      "tarih": "2026-12-30T22:20:53.725Z"
+    },
+    {
+      "sembol": "BIGTK",
+      "alanAdi": "bigmedia.com.tr",
+      "sirket": "Big Medya Teknoloji Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:20:57.500Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "BIMAS",
+      "alanAdi": "www.bim.com.tr",
+      "sirket": "BIM Birlesik Magazalar A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:49:05.351Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "BINBN",
+      "alanAdi": "www.binbin.tech",
+      "sirket": "Bin Ulasim ve Akilli Sehir Teknolojileri A.S.",
+      "kaynakUrl": "https://www.binbin.tech/wp-content/themes/binbin//assets/image/logo-white.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 148,
+        "boy": 39,
+        "bayt": 1140
+      },
+      "tarih": "2026-12-30T22:21:02.293Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "BINHO",
+      "alanAdi": "1000.com.tr",
+      "sirket": "1000 Yatirimlar Holding Anonim Sirketi",
+      "kaynakUrl": "https://1000.com.tr/wp-content/themes/1000-yatirimlar/assets/image/trademark/logo-new.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 1767,
+        "boy": 658,
+        "bayt": 2360
+      },
+      "tarih": "2026-12-30T22:21:06.304Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "BIOEN",
+      "alanAdi": "www.biotrendenerji.com.tr",
+      "sirket": "Biotrend Cevre ve Enerji Yatirimlari A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:47:17.411Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "BIZIM",
+      "alanAdi": "www.bizimtoptan.com.tr",
+      "sirket": "Bizim Toptan Satis Magazalari A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:49:41.647Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "BJKAS",
+      "alanAdi": "www.bjk.com.tr",
+      "sirket": "Besiktas Futbol Yatirimlari Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:00:03.290Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "BLCYT",
+      "alanAdi": "www.biliciyatirim.com",
+      "sirket": "Bilici Yatirim Sanayi ve Ticaret A.S.",
+      "kaynakUrl": "https://www.biliciyatirim.com/upload/favicon.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 225,
+        "boy": 225,
+        "bayt": 2412
+      },
+      "tarih": "2026-12-30T22:13:16.804Z"
+    },
+    {
+      "sembol": "BLUME",
+      "alanAdi": "www.blume.com.tr",
+      "sirket": "Blume Metal Kimya Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:21:10.970Z",
+      "neden": "robots"
+    },
+    {
+      "sembol": "BMSCH",
+      "alanAdi": "www.bmsch.com.tr",
+      "sirket": "Bms Celik Hasir Sanayi Ve Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:21:13.336Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "BMSTL",
+      "alanAdi": "www.bmstel.com.tr",
+      "sirket": "Bms Birlesik Metal Sanayi ve Ticaret A.S.",
+      "kaynakUrl": "https://bmstel.com.tr/media/2026/12/1/bms-logo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 1309,
+        "boy": 257,
+        "bayt": 1346
+      },
+      "tarih": "2026-12-30T22:14:44.130Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "BNTAS",
+      "alanAdi": "www.bantas.com.tr",
+      "sirket": "Bantas Bandirma Ambalaj Sanayi ve Ticaret A.S.",
+      "kaynakUrl": "https://www.bantas.com.tr/wp-content/uploads/2024/07/cropped-baslikkk-180x180.jpg",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 1952
+      },
+      "tarih": "2026-12-30T22:02:36.011Z"
+    },
+    {
+      "sembol": "BOBET",
+      "alanAdi": "bogazicibeton.com",
+      "sirket": "Bogazici Beton Sanayi Ve Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:21:16.539Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "BORLS",
+      "alanAdi": "www.borlease.com.tr",
+      "sirket": "Borlease Otomotiv A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:02:40.627Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "BORSK",
+      "alanAdi": "www.borseker.com",
+      "sirket": "Bor Seker A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:21:28.290Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "BOSSA",
+      "alanAdi": "www.bossa.com.tr",
+      "sirket": "Bossa Ticaret ve Sanayi Isletmeleri T.A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:58:52.011Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "BRISA",
+      "alanAdi": "www.brisa.com.tr",
+      "sirket": "Brisa Bridgestone Sabanci Lastik Sanayi ve Ticaret A.S.",
+      "kaynakUrl": "https://www.brisa.com.tr/assets/images/brisa-logo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 129,
+        "boy": 35,
+        "bayt": 1858
+      },
+      "tarih": "2026-12-30T21:57:43.895Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "BRKO",
+      "alanAdi": "www.birko.com.tr",
+      "sirket": "Birko Birlesik Koyunlulular Mensucat Ticaret ve Sanayi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:21:31.358Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "BRKSN",
+      "alanAdi": "www.berkosan.com",
+      "sirket": "Berkosan Yalitim Ve Tecrit Maddeleri Üretim Ve Ticaret A.S.",
+      "kaynakUrl": "https://www.berkosan.com/Themes/Berkosan/Content/img/logo/logo-berkosan.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 333,
+        "boy": 107,
+        "bayt": 2134
+      },
+      "tarih": "2026-12-30T22:21:34.863Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "BRKVY",
+      "alanAdi": "www.birikimvarlik.com.tr",
+      "sirket": "Birikim Varlik Yonetim Anonim Sirketi",
+      "kaynakUrl": "https://www.birikimvarlik.com.tr/favicon/apple-touch-icon.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 72,
+        "boy": 72,
+        "bayt": 1236
+      },
+      "tarih": "2026-12-30T22:21:40.047Z"
+    },
+    {
+      "sembol": "BRLSM",
+      "alanAdi": "www.birlesim.com",
+      "sirket": "Birlesim Mühendislik Isitma Sogutma Havalandirma Sanayi ve Ticaret Anonim Sirketi",
+      "kaynakUrl": "https://www.birlesim.com/themes/birlesim/assets/img/ico/apple-touch-icon.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 152,
+        "boy": 152,
+        "bayt": 1802
+      },
+      "tarih": "2026-12-30T22:21:53.164Z"
+    },
+    {
+      "sembol": "BRMEN",
+      "alanAdi": "www.birlikmensucat.com.tr",
+      "sirket": "Birlik Mensucat Ticaret ve Sanayi Isletmesi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:02:42.823Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "BRSAN",
+      "alanAdi": "borusanboru.com",
+      "sirket": "Borusan Birlesik Boru Fabrikalari Sanayi ve Ticaret A.S.",
+      "kaynakUrl": "https://borusanboru.com/Content/assets/images/logoDark.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 275,
+        "boy": 75,
+        "bayt": 2058
+      },
+      "tarih": "2026-12-30T21:53:17.520Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "BRYAT",
+      "alanAdi": "www.borusanyatirim.com",
+      "sirket": "Borusan Yatirim ve Pazarlama A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:21:57.524Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "BSOKE",
+      "alanAdi": "www.batisoke.com.tr",
+      "sirket": "Batisöke Söke Çimento Sanayii T.A.S.",
+      "kaynakUrl": "https://www.batisoke.com.tr/build/img/logo.3c812bfb.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 153,
+        "boy": 32,
+        "bayt": 1950
+      },
+      "tarih": "2026-12-30T21:54:11.418Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "BTCIM",
+      "alanAdi": "www.baticim.com.tr",
+      "sirket": "Batiçim Bati Anadolu Çimento Sanayii Anonim Sirketi",
+      "kaynakUrl": "https://www.baticim.com.tr/build/img/logo.35d13aa4.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 127,
+        "boy": 35,
+        "bayt": 2016
+      },
+      "tarih": "2026-12-30T22:00:28.695Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "BUCIM",
+      "alanAdi": "www.bursacimento.com.tr",
+      "sirket": "Bursa Cimento Fabrikasi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:00:32.743Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "BULGS",
+      "alanAdi": "bullsgirisim.com",
+      "sirket": "Bulls Girisim Sermayesi Yatirim Ortakligi A.S.",
+      "kaynakUrl": "https://bullsgirisim.com/apple-icon-180x180.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 1508
+      },
+      "tarih": "2026-12-30T22:22:01.073Z"
+    },
+    {
+      "sembol": "BURCE",
+      "alanAdi": "www.burcelik.com.tr",
+      "sirket": "Burçelik Bursa Çelik Döküm Sanayii A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:54:27.086Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "BURVA",
+      "alanAdi": "burcelikvana.com",
+      "sirket": "Burçelik Vana Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:54:04.276Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "BVSAN",
+      "alanAdi": "www.bvs.com.tr",
+      "sirket": "Bulbuloglu Vinc Sanayi ve Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:02:45.162Z",
+      "neden": "http-hata"
+    },
+    {
+      "sembol": "BYDNR",
+      "alanAdi": "www.baydoner.com",
+      "sirket": "Baydoner Restoranlari A.S.",
+      "kaynakUrl": "https://www.baydoner.com/Assets/Img/apple-touch-icon.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 152,
+        "boy": 152,
+        "bayt": 948
+      },
+      "tarih": "2026-12-30T22:15:45.668Z"
+    },
+    {
+      "sembol": "CANTE",
+      "alanAdi": "www.can2termik.com.tr",
+      "sirket": "Çan2 Termik A.S.",
+      "kaynakUrl": "https://www.can2termik.com.tr/assets/images/logo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 484,
+        "boy": 76,
+        "bayt": 1452
+      },
+      "tarih": "2026-12-30T22:02:50.660Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "CASA",
+      "alanAdi": "www.casaemtia.com.tr",
+      "sirket": "Casa Emtia Petrol Kimyevi ve Turevleri San. Tic. A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:12:20.278Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "CATES",
+      "alanAdi": "www.cates.com.tr",
+      "sirket": "Çates Elektrik Üretim Anonim Sirketi",
+      "kaynakUrl": "https://www.cates.com.tr/assets/img/logo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 277,
+        "boy": 77,
+        "bayt": 2836
+      },
+      "tarih": "2026-12-30T22:22:03.810Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "CCOLA",
+      "alanAdi": "www.cci.com.tr",
+      "sirket": "Coca-Cola Içecek Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:49:18.329Z",
+      "neden": "ag-hata"
+    },
+    {
+      "sembol": "CELHA",
+      "alanAdi": "www.celikhalat.com.tr",
+      "sirket": "Çelik Halat ve Tel Sanayii A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:14:49.660Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "CEMAS",
+      "alanAdi": "cemas.com.tr",
+      "sirket": "Çemas Döküm Sanayi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:00:36.404Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "CEMTS",
+      "alanAdi": "www.cemtas.com.tr",
+      "sirket": "Çemtas Çelik Makina Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:53:21.983Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "CEMZY",
+      "alanAdi": "www.cemzeytin.com.tr",
+      "sirket": "Cem Zeytin Anonim Sirketi",
+      "kaynakUrl": "https://www.cemzeytin.com.tr/site/images/cem_zeytin_yeni_logo_disil1.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 263,
+        "boy": 96,
+        "bayt": 1562
+      },
+      "tarih": "2026-12-30T22:15:47.735Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "CEOEM",
+      "alanAdi": "www.ceoevent.com.tr",
+      "sirket": "Ceo Event Medya A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:22:07.988Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "CGCAM",
+      "alanAdi": "www.cagdascam.com",
+      "sirket": "Cagdas Cam Sanayi ve Ticaret A.S.",
+      "kaynakUrl": "https://www.cagdascam.com/wp-content/themes/cagdas-cam//assets/image/favicon/apple-touch-icon.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 838
+      },
+      "tarih": "2026-12-30T22:22:10.636Z"
+    },
+    {
+      "sembol": "CIMSA",
+      "alanAdi": "cimsa.com.tr",
+      "sirket": "Çimsa Çimento Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:53:39.174Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "CLEBI",
+      "alanAdi": "www.celebiaviation.com",
+      "sirket": "Çelebi Hava Servisi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:59:04.710Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "CMBTN",
+      "alanAdi": "www.cimbeton.com.tr",
+      "sirket": "Cimbeton Hazir Beton ve Prefabrik Yapi Elemanlari Sanayi ve Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:15:50.965Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "CMENT",
+      "alanAdi": "www.cimentas.com.tr",
+      "sirket": "Çimentas Izmir Çimento Fabrikasi Türk A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:54:15.876Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "CONSE",
+      "alanAdi": "www.consusenerji.com.tr",
+      "sirket": "Consus Enerji Isletmeciligi ve Hizmetleri A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:02:53.857Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "COSMO",
+      "alanAdi": "www.cosmosholding.com",
+      "sirket": "Cosmos Yatirim Holding Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:54:44.608Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "CRDFA",
+      "alanAdi": "www.creditwest.com.tr",
+      "sirket": "Creditwest Faktoring Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:16:25.204Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "CRFSA",
+      "alanAdi": "www.carrefoursa.com",
+      "sirket": "CarrefourSA Carrefour Sabanci Ticaret Merkezi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:50:10.304Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "CUSAN",
+      "alanAdi": "www.cuhadaroglu.com",
+      "sirket": "Cuhadaroglu Metal Sanayi ve Pazarlama A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:50:55.311Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "CVKMD",
+      "alanAdi": "cvkmadencilik.com",
+      "sirket": "CVK Maden Isletmeleri Sanayi ve Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:14:53.682Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "CWENE",
+      "alanAdi": "cw-enerji.com",
+      "sirket": "CW Enerji Mühendislik Ticaret ve Sanayi Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:47:36.956Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "DAGI",
+      "alanAdi": "www.dagiunderwear.com",
+      "sirket": "Dagi Giyim Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:58:41.002Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "DAPGM",
+      "alanAdi": "www.dapgayrimenkulgelistirme.com.tr",
+      "sirket": "DAP Gayrimenkul Gelistirme A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:02:55.838Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "DARDL",
+      "alanAdi": "www.dardanel.com.tr",
+      "sirket": "Dardanel Onentas Gida Sanayi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:17:37.265Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "DCTTR",
+      "alanAdi": "www.dcttrading.com.tr",
+      "sirket": "DCT Trading Dis Ticaret Anonim Sirketi",
+      "kaynakUrl": "https://www.dcttrading.com.tr/asset/favicon/apple-touch-icon.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 152,
+        "boy": 152,
+        "bayt": 4132
+      },
+      "tarih": "2026-12-30T22:13:20.578Z"
+    },
+    {
+      "sembol": "DENGE",
+      "alanAdi": "www.dengeholding.com.tr",
+      "sirket": "Denge Yatirim Holding A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:03:00.659Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "DERHL",
+      "alanAdi": "www.derluks.com.tr",
+      "sirket": "Derluks Yatirim Holding Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:22:16.921Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "DERIM",
+      "alanAdi": "www.derimod.com.tr",
+      "sirket": "Derimod Konfeksiyon Ayakkabi Deri Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:03:05.857Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "DESA",
+      "alanAdi": "www.desa.com.tr",
+      "sirket": "Desa Deri Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:58:54.571Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "DESPC",
+      "alanAdi": "www.despec.com.tr",
+      "sirket": "Despec Bilgisayar Pazarlama ve Ticaret Anonim Sirketi",
+      "kaynakUrl": "https://www.despec.com.tr/Content/assets/images/logos/hp.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 59,
+        "boy": 59,
+        "bayt": 2922
+      },
+      "tarih": "2026-12-30T22:22:20.696Z",
+      "supheli": [
+        "ayni-gorsel"
+      ]
+    },
+    {
+      "sembol": "DEVA",
+      "alanAdi": "www.deva.com.tr",
+      "sirket": "Deva Holding A.S.",
+      "kaynakUrl": "https://deva.com.tr/assets/eastpharma-logo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 439,
+        "boy": 103,
+        "bayt": 1422
+      },
+      "tarih": "2026-12-30T21:59:42.186Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "DGATE",
+      "alanAdi": "datagate.com.tr",
+      "sirket": "Datagate Bilgisayar Malzemeleri Ticaret Anonim Sriketi",
+      "kaynakUrl": "https://datagate.com.tr/Content/assets/images/logos/samsung.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 120,
+        "boy": 18,
+        "bayt": 1338
+      },
+      "tarih": "2026-12-30T21:52:03.375Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "DGGYO",
+      "alanAdi": "www.dogusgyo.com.tr",
+      "sirket": "Dogus Gayrimenkul Yatirim Ortakligi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:56:46.248Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "DGNMO",
+      "alanAdi": "www.doganlarmobilyagrubu.com",
+      "sirket": "Doganlar Mobilya Grubu Imalat Sanayi ve Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:17:41.590Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "DIRIT",
+      "alanAdi": "www.diriteks.com",
+      "sirket": "Diriteks Dirilis Tekstil Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:52:09.151Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "DITAS",
+      "alanAdi": "www.ditas.com.tr",
+      "sirket": "Ditas BDY Yedek Parca Imalat and Teknik A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:48:41.353Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "DMRGD",
+      "alanAdi": "dmrunlumamuller.com",
+      "sirket": "Dmr Unlu Mamuller Uretim Gida Toptan Perakende Ihracat A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:22:26.568Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "DMSAS",
+      "alanAdi": "demisas.com",
+      "sirket": "Demisas Döküm Emaye Mamülleri Sanayi Anonim Sirketi",
+      "kaynakUrl": "https://demisas.com/Assets/Favicon/apple-touch-icon.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 1556
+      },
+      "tarih": "2026-12-30T21:48:47.457Z"
+    },
+    {
+      "sembol": "DNISI",
+      "alanAdi": "www.dinamik-izmir.com",
+      "sirket": "Dinamik Isi Makina Yalitim Malzemeleri Sanayi Ve Ticaret Anonim Sirketi",
+      "kaynakUrl": "https://www.dinamik-izmir.com/favicon.svg",
+      "yontem": "icon",
+      "boyut": {
+        "en": 85,
+        "boy": 85,
+        "bayt": 1694
+      },
+      "tarih": "2026-12-30T21:59:59.228Z"
+    },
+    {
+      "sembol": "DOAS",
+      "alanAdi": "www.dogusotomotiv.com.tr",
+      "sirket": "Dogus Otomotiv Servis ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:48:09.338Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "DOCO",
+      "alanAdi": "www.doco.com",
+      "sirket": "DO & CO Aktiengesellschaft",
+      "kaynakUrl": "https://www.doco.com/wp-content/uploads/2019/05/logo_small_black.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 72,
+        "boy": 88,
+        "bayt": 4292
+      },
+      "tarih": "2026-12-30T22:14:56.269Z"
+    },
+    {
+      "sembol": "DOFER",
+      "alanAdi": "www.dofer.com.tr",
+      "sirket": "Dofer Yapi Malzemeleri Sanayi ve Ticaret A.S.",
+      "kaynakUrl": "https://dofer.com.tr/wp-content/uploads/2023/11/cropped-ico-180x180.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 3434
+      },
+      "tarih": "2026-12-30T22:22:29.890Z"
+    },
+    {
+      "sembol": "DOFRB",
+      "alanAdi": "dofrobotics.com",
+      "sirket": "Dof Robotik Sanayi Anonim Sirketi",
+      "kaynakUrl": "https://www.dofrobotics.com/apple-icon.png?apple-icon.3p2auqgbji0qc.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 1278
+      },
+      "tarih": "2026-12-30T22:22:35.629Z"
+    },
+    {
+      "sembol": "DOGUB",
+      "alanAdi": "www.dogusanas.com.tr",
+      "sirket": "Dogusan Boru Sanayii ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:22:39.002Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "DOHOL",
+      "alanAdi": "www.doganholding.com.tr",
+      "sirket": "Dogan Sirketler Grubu Holding A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:45:36.464Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "DOKTA",
+      "alanAdi": "www.doktas.com",
+      "sirket": "Döktas Dökümcülük Ticaret ve Sanayi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:53:29.505Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "DSTKF",
+      "alanAdi": "www.destekfaktoring.com",
+      "sirket": "Destek Finans Faktoring A.S.",
+      "kaynakUrl": "https://www.destekfaktoring.com.tr/images/favicon.svg",
+      "yontem": "icon",
+      "boyut": {
+        "en": 40,
+        "boy": 40,
+        "bayt": 1842
+      },
+      "tarih": "2026-12-30T22:29:19.764Z"
+    },
+    {
+      "sembol": "DUNYH",
+      "alanAdi": "dunyaholding.com.tr",
+      "sirket": "Dünya Holding Anonim Sirketi",
+      "kaynakUrl": "https://dunyaholding.com.tr/apple-icon-180x180.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 5010
+      },
+      "tarih": "2026-12-30T22:22:42.516Z"
+    },
+    {
+      "sembol": "DURDO",
+      "alanAdi": "www.durandogan.com",
+      "sirket": "Duran Dogan Basim ve Ambalaj Sanayi A.S.",
+      "kaynakUrl": "https://www.durandogan.com/wp-content/uploads/2021/08/cropped-newlogodd-180x180.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 5906
+      },
+      "tarih": "2026-12-30T22:22:46.801Z"
+    },
+    {
+      "sembol": "DURKN",
+      "alanAdi": "www.durukan.com.tr",
+      "sirket": "Durukan Sekerleme Sanayi ve Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:22:48.814Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "DYOBY",
+      "alanAdi": "www.dyo.com.tr",
+      "sirket": "DYO Boya Fabrikalari Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:03:09.469Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "DZGYO",
+      "alanAdi": "www.denizgyo.com.tr",
+      "sirket": "Deniz Gayrimenkul Yatirim Ortakligi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:57:08.660Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "EBEBK",
+      "alanAdi": "kurumsal.ebebek.com",
+      "sirket": "Ebebek Magazacilik Anonim Sirketi",
+      "kaynakUrl": "https://kurumsal.ebebek.com/themes/frontend/img/system/ebebek-header-logo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 237,
+        "boy": 53,
+        "bayt": 2400
+      },
+      "tarih": "2026-12-30T22:22:51.850Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "ECILC",
+      "alanAdi": "www.eis.com.tr",
+      "sirket": "EIS Eczacibasi Ilaç, Sinai ve Finansal Yatirimlar Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:00:39.103Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "ECOGR",
+      "alanAdi": "ecogreenenerji.com",
+      "sirket": "Ecogreen Enerji Holding Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:22:55.367Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "ECZYT",
+      "alanAdi": "eyh.eczacibasi.com.tr",
+      "sirket": "Eczacibasi Yatirim Holding Ortakligi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:54:46.929Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "EDATA",
+      "alanAdi": "e-data.com.tr",
+      "sirket": "E-Data Teknoloji Pazarlama Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:13:25.333Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "EDIP",
+      "alanAdi": "www.edip.com",
+      "sirket": "Edip Gayrimenkul Yatirim Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:58:42.996Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "EFOR",
+      "alanAdi": "www.eforcay.com",
+      "sirket": "Efor Yatirim Sanayi Ticaret Anonim Sirketi",
+      "kaynakUrl": "https://www.eforcay.com/storage/logo/logo-cliEp5ONs6.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 149,
+        "boy": 81,
+        "bayt": 2042
+      },
+      "tarih": "2026-12-30T22:16:36.410Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "EGEEN",
+      "alanAdi": "www.egeendustri.com.tr",
+      "sirket": "Ege Endüstri ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:57:59.027Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "EGEGY",
+      "alanAdi": "egeyapigyo.com",
+      "sirket": "Egeyapi Avrupa Gayrimenkul Yatirim Ortakligi A.S.",
+      "kaynakUrl": "https://egeyapigyo.com/assets/images/favicon.svg",
+      "yontem": "icon",
+      "boyut": {
+        "en": 67,
+        "boy": 67,
+        "bayt": 586
+      },
+      "tarih": "2026-12-30T21:47:39.209Z"
+    },
+    {
+      "sembol": "EGEPO",
+      "alanAdi": "www.egepolhastanesi.com",
+      "sirket": "Nasmed Özel Saglik Hizmetleri Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:22:57.124Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "EGGUB",
+      "alanAdi": "www.egegubre.com.tr",
+      "sirket": "Ege Gübre Sanayii A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:23:01.598Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "EGPRO",
+      "alanAdi": "www.egeprofil.com.tr",
+      "sirket": "Ege Profil Ticaret ve Sanayi Anonim Sirketi",
+      "kaynakUrl": "https://www.egeprofil.com.tr/img/logo-egeprofil.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 564,
+        "boy": 148,
+        "bayt": 1888
+      },
+      "tarih": "2026-12-30T22:23:09.752Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "EGSER",
+      "alanAdi": "www.egeseramik.com",
+      "sirket": "Ege Seramik Sanayi ve Ticaret A.S.",
+      "kaynakUrl": "https://www.egeseramik.com/application/themes/mediaclick/assets/img/ege-seramik-logo-small.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 221,
+        "boy": 49,
+        "bayt": 1482
+      },
+      "tarih": "2026-12-30T22:03:12.792Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "EKDMR",
+      "alanAdi": "www.ekinciler.com",
+      "sirket": "Ekinciler Demir ve Celik Sanayi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:29:23.998Z",
+      "neden": "ag-hata"
+    },
+    {
+      "sembol": "EKGYO",
+      "alanAdi": "www.emlakkonut.com.tr",
+      "sirket": "Emlak Konut Gayrimenkul Yatirim Ortakligi A.S.",
+      "kaynakUrl": "https://www.emlakkonut.com.tr/img/favicon-144.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 144,
+        "boy": 144,
+        "bayt": 5178
+      },
+      "tarih": "2026-12-30T21:55:04.226Z"
+    },
+    {
+      "sembol": "EKIZ",
+      "alanAdi": "www.ekizkimya.com",
+      "sirket": "Ekiz Kimya Sanayi ve Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:23:13.174Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "EKOS",
+      "alanAdi": "www.ekoselectric.com",
+      "sirket": "Ekos Teknoloji ve Elektrik Anonim Sirketi",
+      "kaynakUrl": "https://ekoselectric.com/assets/fbrfg/apple-touch-icon.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 1328
+      },
+      "tarih": "2026-12-30T22:13:29.682Z"
+    },
+    {
+      "sembol": "EKSUN",
+      "alanAdi": "www.eksun.com.tr",
+      "sirket": "Eksun Gida Tarim Sanayi Ve Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:23:16.630Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "ELITE",
+      "alanAdi": "elitenaturel.com",
+      "sirket": "Elite Naturel Organik Gida Sanayi ve Ticaret A.S.",
+      "kaynakUrl": "https://elitenaturel.com/wp-content/uploads/2024/08/cropped-favicon-180x180.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 3630
+      },
+      "tarih": "2026-12-30T22:03:16.985Z"
+    },
+    {
+      "sembol": "EMKEL",
+      "alanAdi": "www.emek.com.tr",
+      "sirket": "Emek Elektrik Endustrisi Anonim Sirketi",
+      "kaynakUrl": "https://www.emek.com.tr/Content/assets/apple-touch-icon.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 1916
+      },
+      "tarih": "2026-12-30T21:48:56.229Z"
+    },
+    {
+      "sembol": "EMNIS",
+      "alanAdi": "eminis.com.tr",
+      "sirket": "Eminis Ambalaj Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:03:21.191Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "EMPAE",
+      "alanAdi": "empa.com",
+      "sirket": "Empa Elektronik Sanayi Ve Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:23:19.414Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "ENDAE",
+      "alanAdi": "www.endaenerji.com.tr",
+      "sirket": "Enda Enerji Holding A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:23:21.883Z",
+      "neden": "robots"
+    },
+    {
+      "sembol": "ENERY",
+      "alanAdi": "www.enerya.com.tr",
+      "sirket": "Enerya Enerji Anonim Sirketi",
+      "kaynakUrl": "https://www.enerya.com.tr/media/2tqp5ky5/logo-colors.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 320,
+        "boy": 104,
+        "bayt": 1426
+      },
+      "tarih": "2026-12-30T22:09:01.835Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "ENJSA",
+      "alanAdi": "www.enerjisa.com.tr",
+      "sirket": "Enerjisa Enerji A.S.",
+      "kaynakUrl": "https://www.enerjisa.com.tr/assets/enerjisa-logo.B8mXbKl1.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 1384,
+        "boy": 285,
+        "bayt": 2000
+      },
+      "tarih": "2026-12-30T21:46:50.171Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "ENKAI",
+      "alanAdi": "www.enka.com",
+      "sirket": "Enka Insaat ve Sanayi A.S.",
+      "kaynakUrl": "https://www.enka.com/wp-content/themes/enka-70/assets/img/logo-color-h-en.svg?ver=1798553534",
+      "yontem": "svg",
+      "boyut": {
+        "en": 990,
+        "boy": 165,
+        "bayt": 1366
+      },
+      "tarih": "2026-12-30T21:46:39.101Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "ENPRA",
+      "alanAdi": "www.enpara.com",
+      "sirket": "Enpara Bank A.S.",
+      "kaynakUrl": "https://www.enpara.com/images/default-source/general/enpara-bank-2026-logo.svg?sfvrsn=5415b26b_1&v=2",
+      "yontem": "svg",
+      "boyut": {
+        "en": 225,
+        "boy": 114,
+        "bayt": 3548
+      },
+      "tarih": "2026-12-30T22:09:05.787Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "ENSRI",
+      "alanAdi": "www.ensariyatirimlar.com",
+      "sirket": "Ensari Sinai Yatirimlar Anonim Sirketi",
+      "kaynakUrl": "https://ensariyatirimlar.com/assets/apple-touch-icon.png?v=20261125-portfolio",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 1344
+      },
+      "tarih": "2026-12-30T22:09:09.725Z"
+    },
+    {
+      "sembol": "ENTRA",
+      "alanAdi": "www.icenterra.com.tr",
+      "sirket": "IC Enterra Yenilenebilir Enerji A.S.",
+      "kaynakUrl": "https://cms.icenterra.com.tr/storage/images/logos/site_favicon_tr_1701870778.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 488,
+        "boy": 481,
+        "bayt": 13444
+      },
+      "tarih": "2026-12-30T22:09:13.561Z"
+    },
+    {
+      "sembol": "EPLAS",
+      "alanAdi": "www.egeplast.com.tr",
+      "sirket": "Egeplast Ege Plastik Ticaret ve Sanayi Anonim Sirketi",
+      "kaynakUrl": "https://egeplast.com.tr/wp-content/uploads/2023/10/cropped-egeplst_fav-180x180.jpg",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 2968
+      },
+      "tarih": "2026-12-30T22:09:56.116Z"
+    },
+    {
+      "sembol": "ERBOS",
+      "alanAdi": "www.erbosan.com.tr",
+      "sirket": "Erbosan Erciyas Boru Sanayii ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:48:51.843Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "ERCB",
+      "alanAdi": "erciyasboru.com",
+      "sirket": "Erciyas Çelik Boru Sanayi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:15:00.105Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "EREGL",
+      "alanAdi": "www.erdemir.com.tr",
+      "sirket": "Eregli Demir ve Çelik Fabrikalari T.A.S.",
+      "kaynakUrl": "https://www.erdemir.com.tr/img/erdemir-logo-inv.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 120,
+        "boy": 64,
+        "bayt": 3402
+      },
+      "tarih": "2026-12-30T21:53:04.192Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "ERSU",
+      "alanAdi": "www.ersu.com.tr",
+      "sirket": "Ersu Meyve ve Gida Sanayii A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:50:59.466Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "ESCAR",
+      "alanAdi": "www.escar.com.tr",
+      "sirket": "Escar Filo Kiralama Hizmetleri A.S.",
+      "kaynakUrl": "https://www.escar.com.tr/wp-content/uploads/2021/04/escar-logo-wtext.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 276,
+        "boy": 93,
+        "bayt": 2394
+      },
+      "tarih": "2026-12-30T22:16:39.525Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "ESCOM",
+      "alanAdi": "www.escort.com.tr",
+      "sirket": "Escort Teknoloji Yatirim A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:13:35.887Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "ESEN",
+      "alanAdi": "www.esenbogaelektrik.com.tr",
+      "sirket": "Esenboga Elektrik Üretim A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:03:32.842Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "ETILR",
+      "alanAdi": "www.etilermarmaris.com.tr",
+      "sirket": "Etiler Gida Ve Ticari Yatirimlar Sanayi Ve Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:16:45.202Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "ETYAT",
+      "alanAdi": "eurotrendyo.com",
+      "sirket": "Euro Trend Yatirim Ortakligi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:12:23.902Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "EUHOL",
+      "alanAdi": "www.euroyatirim.com.tr",
+      "sirket": "Euro Yatirim Holding A.S.",
+      "kaynakUrl": "https://euroyatirim.com.tr/wp-content/uploads/2020/07/cropped-LOGO_Calisma-Yuzeyi-1-scaled-1-180x180.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 10526
+      },
+      "tarih": "2026-12-30T22:07:20.299Z"
+    },
+    {
+      "sembol": "EUKYO",
+      "alanAdi": "www.eurokapitalyo.com",
+      "sirket": "Euro Kapital Yatirim Ortakligi Anonim Sirketi",
+      "kaynakUrl": "https://eurokapitalyo.com/wp-content/uploads/2024/06/cropped-favicon2-1-180x180.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 8704
+      },
+      "tarih": "2026-12-30T22:09:19.815Z",
+      "supheli": [
+        "ayni-gorsel"
+      ]
+    },
+    {
+      "sembol": "EUPWR",
+      "alanAdi": "www.europowerenerji.com.tr",
+      "sirket": "Europower Enerji ve Otomasyon Teknolojileri Sanayi Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:47:29.141Z",
+      "neden": "http-hata"
+    },
+    {
+      "sembol": "EUREN",
+      "alanAdi": "europen.com.tr",
+      "sirket": "Europen Endustri Insaat Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:09:27.312Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "EUYO",
+      "alanAdi": "www.euroyatirimortakligi.com",
+      "sirket": "Euro Menkul Kiymet Yatirim Ortakligi Anonim Sirketi",
+      "kaynakUrl": "https://euroyatirimortakligi.com/wp-content/uploads/2024/06/cropped-favicon2-1-180x180.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 8704
+      },
+      "tarih": "2026-12-30T22:17:53.058Z",
+      "supheli": [
+        "ayni-gorsel"
+      ]
+    },
+    {
+      "sembol": "EYGYO",
+      "alanAdi": "eyggyo.com.tr",
+      "sirket": "Eyg Gayrimenkul Yatirim Ortakligi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:57:02.815Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "FADE",
+      "alanAdi": "www.fadefood.com",
+      "sirket": "Fade Gida Yatirim Sanayi Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:03:35.238Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "FENER",
+      "alanAdi": "www.fenerbahce.org",
+      "sirket": "Fenerbahçe Futbol A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:00:04.926Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "FLAP",
+      "alanAdi": "www.flaptour.com.tr",
+      "sirket": "Flap Kongre Toplanti Hizmetleri Otomotiv ve Turizm A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:03:38.684Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "FMIZP",
+      "alanAdi": "www.fmizp.com",
+      "sirket": "Federal-Mogul Izmit Piston Ve Pim Üretim Tesisleri A.S.",
+      "kaynakUrl": "https://www.fmizp.com/wp-content/uploads/2021/10/fm-icon-2.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 128,
+        "boy": 128,
+        "bayt": 3846
+      },
+      "tarih": "2026-12-30T22:23:24.242Z"
+    },
+    {
+      "sembol": "FONET",
+      "alanAdi": "www.fonetbt.com",
+      "sirket": "Fonet Bilgi Teknolojileri A.S.",
+      "kaynakUrl": "https://www.fonetbt.com/assets/img/fonet_logo_sade.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 123,
+        "boy": 123,
+        "bayt": 3512
+      },
+      "tarih": "2026-12-30T21:52:13.174Z"
+    },
+    {
+      "sembol": "FORMT",
+      "alanAdi": "www.formetcelikkapi.com.tr",
+      "sirket": "Formet Metal ve Cam Sanayi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:03:40.984Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "FORTE",
+      "alanAdi": "www.forte.com.tr",
+      "sirket": "Forte Bilgi Iletisim Teknolojileri ve Savunma Sanayi A.S.",
+      "kaynakUrl": "https://www.forte.com.tr/forte-20-logo.svg?dpl=036ae4480ecc27321787328a7d64681ba43c07c6",
+      "yontem": "svg",
+      "boyut": {
+        "en": 211,
+        "boy": 314,
+        "bayt": 4476
+      },
+      "tarih": "2026-12-30T22:23:29.174Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "FRIGO",
+      "alanAdi": "www.frigo-pak.com.tr",
+      "sirket": "Frigo-Pak Gida Maddeleri Sanayi ve Ticaret A.S.",
+      "kaynakUrl": "https://www.frigo-pak.com.tr/wp-content/uploads/2022/06/fv.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 104,
+        "boy": 104,
+        "bayt": 636
+      },
+      "tarih": "2026-12-30T22:23:33.161Z"
+    },
+    {
+      "sembol": "FRMPL",
+      "alanAdi": "www.formul.com.tr",
+      "sirket": "Formul Plastik A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:23:41.081Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "FROTO",
+      "alanAdi": "www.fordotosan.com.tr",
+      "sirket": "Ford Otomotiv Sanayi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:47:55.797Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "FZLGY",
+      "alanAdi": "www.fuzulgyo.com.tr",
+      "sirket": "Fuzul Gayrimenkul Yatirim Ortakligi Anonim Sirketi",
+      "kaynakUrl": "https://www.fuzulgyo.com.tr/assets/favicon/apple-icon-180x180.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 1786
+      },
+      "tarih": "2026-12-30T21:57:12.584Z"
+    },
+    {
+      "sembol": "GARAN",
+      "alanAdi": "www.garantibbva.com.tr",
+      "sirket": "Turkiye Garanti Bankasi A.S.",
+      "kaynakUrl": "https://www.garantibbva.com.tr/content/experience-fragments/public-website/tr/site/header/master1/_jcr_content/root/header/headerdesktop/image.coreimg.svg/1782192398335/logo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 413,
+        "boy": 79,
+        "bayt": 1754
+      },
+      "tarih": "2026-12-30T21:43:13.985Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "GARFA",
+      "alanAdi": "www.garantibbvafactoring.com",
+      "sirket": "Garanti Faktoring A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:44:18.218Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "GATEG",
+      "alanAdi": "www.senkronguvenlik.com.tr",
+      "sirket": "Gate Group Teknoloji Medya Ve Siber Guvenlik Hizmetleri A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:17:56.951Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "GEDIK",
+      "alanAdi": "www.gedik.com",
+      "sirket": "Gedik Yatirim Menkul Degerler A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:44:06.338Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "GEDZA",
+      "alanAdi": "www.gedizambalaj.com",
+      "sirket": "Gediz Ambalaj Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:03:49.481Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "GENIL",
+      "alanAdi": "www.genilac.com.tr",
+      "sirket": "Gen Ilac Ve Saglik Urunleri Sanayi Ve Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:03:44.158Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "GENKM",
+      "alanAdi": "www.gentaskimya.com",
+      "sirket": "Gentas Kimya Sanayi ve Ticaret Pazarlama A.S.",
+      "kaynakUrl": "https://gentaskimya.com/wp-content/uploads/2025/10/favicon-300x300.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 300,
+        "boy": 300,
+        "bayt": 4772
+      },
+      "tarih": "2026-12-30T22:23:42.671Z"
+    },
+    {
+      "sembol": "GENTS",
+      "alanAdi": "www.gentas.com.tr",
+      "sirket": "Gentas Dekoratif Yuzeyler Sanayi ve Ticaret A.S.",
+      "kaynakUrl": "https://www.gentas.com.tr/wp-content/uploads/2024/07/seo-ajansi-hamarad-logo-svg.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 335,
+        "boy": 71,
+        "bayt": 896
+      },
+      "tarih": "2026-12-30T22:23:51.250Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "GEREL",
+      "alanAdi": "gersan.com.tr",
+      "sirket": "Gersan Elektrik Ticaret ve Sanayi Anonim Sirketi",
+      "kaynakUrl": "https://gersan.com.tr/wp-content/uploads/2025/09/favicon.webp",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 128,
+        "boy": 128,
+        "bayt": 2536
+      },
+      "tarih": "2026-12-30T21:58:05.086Z"
+    },
+    {
+      "sembol": "GESAN",
+      "alanAdi": "www.girisimelk.com.tr",
+      "sirket": "Girisim Elektrik Sanayi Taahhüt ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:57:52.212Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "GIPTA",
+      "alanAdi": "www.gipta.com.tr",
+      "sirket": "Gipta Ofis Kirtasiye ve Promosyon Ürünleri Imalat Sanayi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:23:56.506Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "GLBMD",
+      "alanAdi": "www.global.com.tr",
+      "sirket": "Global Menkul Degerler Anonim Sirketi",
+      "kaynakUrl": "https://www.global.com.tr/images/apple-touch-icon.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 3814
+      },
+      "tarih": "2026-12-30T21:52:37.867Z"
+    },
+    {
+      "sembol": "GLCVY",
+      "alanAdi": "www.gelecekvarlik.com.tr",
+      "sirket": "Gelecek Varlik Yönetimi Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:17:59.711Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "GLDTR",
+      "sirket": "Istanbul Gold Type B Gold ETF",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:24:07.396Z",
+      "neden": "website-yok"
+    },
+    {
+      "sembol": "GLRMK",
+      "alanAdi": "www.gulermak.com.tr",
+      "sirket": "Gulermak Aglr Sanayi Insaat ve Taahhut A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:24:08.725Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "GLRYH",
+      "alanAdi": "www.gulerholding.com.tr",
+      "sirket": "Güler Yatirim Holding A.S.",
+      "kaynakUrl": "https://gulerholding.com.tr/wp-content/uploads/2022/02/guler-holding-fav.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 100,
+        "boy": 100,
+        "bayt": 4660
+      },
+      "tarih": "2026-12-30T22:03:51.622Z"
+    },
+    {
+      "sembol": "GLYHO",
+      "alanAdi": "globalyatirim.com.tr",
+      "sirket": "Global Yatirim Holding A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:00:43.441Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "GMSTR",
+      "sirket": "Finans Asset Management Silver Exchange Traded Fund",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:24:12.243Z",
+      "neden": "website-yok"
+    },
+    {
+      "sembol": "GMTAS",
+      "sirket": "Gimat Magazacilik Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:53:31.504Z",
+      "neden": "website-yok"
+    },
+    {
+      "sembol": "GOKNR",
+      "alanAdi": "www.goknur.com.tr",
+      "sirket": "Göknur Gida Maddeleri Enerji Imalat Ithalat Ihracat Ticaret ve Sanayi Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:24:14.005Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "GOLTS",
+      "alanAdi": "www.goltas.com.tr",
+      "sirket": "Göltas Göller Bölgesi Cimento Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:03:57.591Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "GOODY",
+      "alanAdi": "www.goodyear.eu",
+      "sirket": "Goodyear Lastikleri T.A.S.",
+      "kaynakUrl": "https://www.goodyear.eu/content/dam/goodyear/consumer/common/favicons/apple-touch-icon-180x180.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 1900
+      },
+      "tarih": "2026-12-30T21:48:45.013Z",
+      "supheli": [
+        "unvan-farkli"
+      ]
+    },
+    {
+      "sembol": "GOZDE",
+      "alanAdi": "www.gozdegirisim.com.tr",
+      "sirket": "Gozde Girisim Sermayesi Yatirim Ortakligi A.S.",
+      "kaynakUrl": "https://gozdegirisim.com.tr/wp-content/uploads/2026/09/gozde-logo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 183,
+        "boy": 75,
+        "bayt": 2738
+      },
+      "tarih": "2026-12-30T21:45:49.297Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "GRNYO",
+      "alanAdi": "www.gyo.com.tr",
+      "sirket": "Garanti Yatirim Ortakligi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:18:01.840Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "GRSEL",
+      "alanAdi": "www.gurseltur.com.tr",
+      "sirket": "Gür-Sel Turizm Tasimacilik ve Servis Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:50:19.218Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "GRTHO",
+      "alanAdi": "www.grainturk.com",
+      "sirket": "GRAINTURK Holding A.S.",
+      "kaynakUrl": "https://grainturk.com/wp-content/uploads/2023/04/icon-simge-logo-light.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 90,
+        "boy": 90,
+        "bayt": 2536
+      },
+      "tarih": "2026-12-30T22:07:24.514Z"
+    },
+    {
+      "sembol": "GSDDE",
+      "alanAdi": "www.gsdmarin.com.tr",
+      "sirket": "GSD Denizcilik Gayrimenkul Insaat Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:44:25.989Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "GSDHO",
+      "alanAdi": "www.gsdholding.com.tr",
+      "sirket": "GSD Holding A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:44:22.906Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "GSRAY",
+      "alanAdi": "sportif.galatasaray.org",
+      "sirket": "Galatasaray Sportif Sinai ve Ticari Yatirimlar A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:00:06.412Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "GUBRF",
+      "alanAdi": "www.gubretas.com.tr",
+      "sirket": "Gübre Fabrikalari Türk Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:54:34.012Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "GUNDG",
+      "alanAdi": "www.gundogdugida.com",
+      "sirket": "Gundogdu Gida Sut Urunleri Sanayi ve Dis Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:04:00.519Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "GWIND",
+      "alanAdi": "www.galatawindenerji.com",
+      "sirket": "Galata Wind Enerji A.S.",
+      "kaynakUrl": "https://www.galatawindenerji.com/images/logo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 271,
+        "boy": 73,
+        "bayt": 2230
+      },
+      "tarih": "2026-12-30T22:09:33.315Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "GZNMI",
+      "alanAdi": "www.gezinomi.com",
+      "sirket": "Gezinomi Seyahat Turizm Ticaret Anonim Sirketi",
+      "kaynakUrl": "https://www.gezinomi.com/images/logos/logo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 285,
+        "boy": 71,
+        "bayt": 2422
+      },
+      "tarih": "2026-12-30T22:24:25.399Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "HALKB",
+      "alanAdi": "www.halkbank.com.tr",
+      "sirket": "Türkiye Halk Bankasi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:43:19.186Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "HATEK",
+      "alanAdi": "www.hateks.com.tr",
+      "sirket": "Hateks Hatay Tekstil Isletmeleri A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:58:57.401Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "HATSN",
+      "alanAdi": "www.hat-san.com.tr",
+      "sirket": "Hat-San Gemi Insaa Bakim Onarim Deniz Nakliyat Sanayi ve Ticaret Anonim Sirketi",
+      "kaynakUrl": "https://www.hat-san.com.tr/apple-touch-icon.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 2496
+      },
+      "tarih": "2026-12-30T22:12:27.094Z"
+    },
+    {
+      "sembol": "HDFGS",
+      "alanAdi": "hedefgirisim.com.tr",
+      "sirket": "Hedef Girisim Sermayesi Yatirim Ortakligi A.S.",
+      "kaynakUrl": "https://hedefgirisim.com.tr/favicon.svg",
+      "yontem": "icon",
+      "boyut": {
+        "en": 39,
+        "boy": 64,
+        "bayt": 1270
+      },
+      "tarih": "2026-12-30T22:04:02.392Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "HEDEF",
+      "alanAdi": "hedefholding.com",
+      "sirket": "Hedef Holding A.S",
+      "kaynakUrl": "https://hedefholding.com/Content/assets/images/logos/companies/hedef-girisim.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 497,
+        "boy": 148,
+        "bayt": 1118
+      },
+      "tarih": "2026-12-30T22:01:59.395Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "HEKTS",
+      "alanAdi": "hektas.com.tr",
+      "sirket": "Hektas Ticaret T.A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:44:31.616Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "HKTM",
+      "alanAdi": "www.hktm.com.tr",
+      "sirket": "Hidropar Hareket Kontrol Teknolojileri Merkezi Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:24:28.925Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "HLGYO",
+      "alanAdi": "www.halkgyo.com.tr",
+      "sirket": "Halk Gayrimenkul Yatirim Ortakligi A.S",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:55:27.524Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "HOROZ",
+      "alanAdi": "www.horoz.com.tr",
+      "sirket": "Horoz Lojistik Kargo Hizmetleri ve Ticaret Anonim Sirketi",
+      "kaynakUrl": "https://www.horoz.com.tr/_assets/images/logo/horoz-logo-color.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 229,
+        "boy": 52,
+        "bayt": 2202
+      },
+      "tarih": "2026-12-30T22:08:36.656Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "HRKET",
+      "alanAdi": "www.hareket.com",
+      "sirket": "Hareket Proje Tasimaciligi Ve Yuk Muhendisligi Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:59:18.619Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "HTTBT",
+      "alanAdi": "hitit.com",
+      "sirket": "Hitit Bilgisayar Hizmetleri A.S.",
+      "kaynakUrl": "https://hitit.com/themes/custom/hitit2026/img/logo-white.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 485,
+        "boy": 193,
+        "bayt": 1760
+      },
+      "tarih": "2026-12-30T22:04:07.802Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "HUBVC",
+      "alanAdi": "hubgsyo.com",
+      "sirket": "Hub Girisim Sermayesi Yatirim Ortakligi A.S.",
+      "kaynakUrl": "https://hubgsyo.com/wp-content/uploads/2019/12/cropped-gsyo-180x180.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 2426
+      },
+      "tarih": "2026-12-30T22:24:33.162Z"
+    },
+    {
+      "sembol": "HUNER",
+      "alanAdi": "www.hunyenilenebilirenerji.com",
+      "sirket": "Hun Yenilenebilir Enerji Üretim A.S.",
+      "kaynakUrl": "https://www.hunyenilenebilirenerji.com/assets/icons/apple-touch-icon.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 3000
+      },
+      "tarih": "2026-12-30T22:04:10.137Z"
+    },
+    {
+      "sembol": "HURGZ",
+      "alanAdi": "www.hurriyetkurumsal.com",
+      "sirket": "Hürriyet Gazetecilik ve Matbaacilik A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:59:52.267Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "ICBCT",
+      "alanAdi": "www.icbc.com.tr",
+      "sirket": "ICBC Turkey Bank A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:44:04.700Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "ICUGS",
+      "sirket": "ICU Girisim Sermayesi Yatirim Ortakligi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:24:41.496Z",
+      "neden": "website-yok"
+    },
+    {
+      "sembol": "IDGYO",
+      "alanAdi": "www.idealistgyo.com",
+      "sirket": "Idealist Gayrimenkul Yatirim Ortakligi A.S.",
+      "kaynakUrl": "https://www.idealistgyo.com/logo/kurumlar/spk.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 667,
+        "boy": 667,
+        "bayt": 7628
+      },
+      "tarih": "2026-12-30T21:57:19.628Z"
+    },
+    {
+      "sembol": "IEYHO",
+      "alanAdi": "www.isiklarenerjiyapiholding.com.tr",
+      "sirket": "Isiklar Enerji ve Yapi Holding A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:45:53.920Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "IHAAS",
+      "alanAdi": "www.iha.com.tr",
+      "sirket": "Ihlas Haber Ajansi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:24:43.327Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "IHEVA",
+      "alanAdi": "www.iea.com.tr",
+      "sirket": "Ihlas Ev Aletleri Imalat Sanayi ve Ticaret A.S.",
+      "kaynakUrl": "https://www.iea.com.tr/assets/img/logo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 455,
+        "boy": 208,
+        "bayt": 1884
+      },
+      "tarih": "2026-12-30T22:04:14.481Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "IHGZT",
+      "alanAdi": "www.ihlasgazetecilik.com.tr",
+      "sirket": "Ihlas Gazetecilik A.S.",
+      "kaynakUrl": "https://www.ihlasgazetecilik.com.tr/wp-content/uploads/2026/03/favicon-300x300.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 300,
+        "boy": 300,
+        "bayt": 3550
+      },
+      "tarih": "2026-12-30T22:04:16.624Z"
+    },
+    {
+      "sembol": "IHLAS",
+      "alanAdi": "www.ihlas.com.tr",
+      "sirket": "Ihlas Holding A.S.",
+      "kaynakUrl": "https://ihlas.com.tr/wp-content/uploads/2026/03/cropped-favicon-180x180.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 3594
+      },
+      "tarih": "2026-12-30T21:45:46.571Z"
+    },
+    {
+      "sembol": "IHLGM",
+      "alanAdi": "www.ihlasgayrimenkul.com",
+      "sirket": "Ihlas Gayrimenkul Proje Gelistirme ve Ticaret A.S.",
+      "kaynakUrl": "https://www.ihlasgayrimenkul.com/wp-content/uploads/2026/03/ihlasGayrimenkulLogo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 168,
+        "boy": 65,
+        "bayt": 2264
+      },
+      "tarih": "2026-12-30T22:04:18.754Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "IHYAY",
+      "alanAdi": "www.ihlasyayinholding.com.tr",
+      "sirket": "Ihlas Yayin Holding A.S.",
+      "kaynakUrl": "https://www.ihlasyayinholding.com.tr/wp-content/uploads/2026/03/favicon-300x300.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 300,
+        "boy": 300,
+        "bayt": 3546
+      },
+      "tarih": "2026-12-30T21:59:55.027Z"
+    },
+    {
+      "sembol": "IMASM",
+      "alanAdi": "www.imas.com.tr",
+      "sirket": "Imas Makina Sanayi A.S.",
+      "kaynakUrl": "https://www.imas.com.tr/content/img/logo-home.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 194,
+        "boy": 59,
+        "bayt": 1980
+      },
+      "tarih": "2026-12-30T22:04:21.623Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "INDES",
+      "alanAdi": "www.index.com.tr",
+      "sirket": "Indeks Bilgisayar Sistemleri Mühendislik Sanayi ve Ticaret Anonim Sirketi",
+      "kaynakUrl": "https://www.index.com.tr/Content/assets/images/logos/hp.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 59,
+        "boy": 59,
+        "bayt": 2922
+      },
+      "tarih": "2026-12-30T21:52:44.135Z",
+      "supheli": [
+        "alan-adi-uyumsuz",
+        "ayni-gorsel"
+      ]
+    },
+    {
+      "sembol": "INFO",
+      "alanAdi": "www.infoyatirim.com",
+      "sirket": "Info Yatirim Menkul Degerler A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:29:25.762Z",
+      "neden": "ag-hata"
+    },
+    {
+      "sembol": "INGRM",
+      "alanAdi": "tr.ingrammicro.eu",
+      "sirket": "Ingram Micro Bilisim Sistemleri Anonim Sirketi",
+      "kaynakUrl": "https://tr.ingrammicro.eu/1IMv2/ext/icons/144x144.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 144,
+        "boy": 144,
+        "bayt": 1328
+      },
+      "tarih": "2026-12-30T22:13:38.076Z"
+    },
+    {
+      "sembol": "INTEK",
+      "alanAdi": "www.innosateknoloji.com.tr",
+      "sirket": "Innosa Teknoloji A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:13:41.826Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "INTEM",
+      "alanAdi": "www.intema.com.tr",
+      "sirket": "Intema Insaat ve Tesisat Malzemeleri Yatirim ve Pazarlama A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:01:57.001Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "INVEO",
+      "alanAdi": "www.inveo.com.tr",
+      "sirket": "Inveo Yatirim Holding A.S.",
+      "kaynakUrl": "https://inveo.com.tr/website/img/logo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 160,
+        "boy": 32,
+        "bayt": 1098
+      },
+      "tarih": "2026-12-30T21:52:17.012Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "INVES",
+      "alanAdi": "investco.com.tr",
+      "sirket": "Investco Holding A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:13:48.418Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "ISATR",
+      "alanAdi": "www.isbank.com.tr",
+      "sirket": "Türkiye Is Bankasi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:30:00.801Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "ISBIR",
+      "alanAdi": "www.isbir.com.tr",
+      "sirket": "Isbir Holding A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:06:55.372Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "ISBTR",
+      "alanAdi": "www.isbank.com.tr",
+      "sirket": "Türkiye Is Bankasi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:30:05.968Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "ISCTR",
+      "alanAdi": "www.isbank.com.tr",
+      "sirket": "Türkiye Is Bankasi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:43:21.347Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "ISDMR",
+      "alanAdi": "www.isdemir.com.tr",
+      "sirket": "Iskenderun Demir ve Çelik A.S.",
+      "kaynakUrl": "https://www.isdemir.com.tr/img/isdemir-logo-inv.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 121,
+        "boy": 85,
+        "bayt": 2178
+      },
+      "tarih": "2026-12-30T22:15:11.502Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "ISFIN",
+      "alanAdi": "www.isleasing.com.tr",
+      "sirket": "Is Finansal Kiralama Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:45:12.986Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "ISGLK",
+      "sirket": "IS PORTFOY ALTIN KATILIM BYF",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:06:58.111Z",
+      "neden": "website-yok"
+    },
+    {
+      "sembol": "ISGSY",
+      "alanAdi": "www.isgirisim.com.tr",
+      "sirket": "Is Girisim Sermayesi Yatirim Ortakligi AS",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:07:00.185Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "ISGYO",
+      "alanAdi": "www.isgyo.com.tr",
+      "sirket": "Is Gayrimenkul Yatirim Ortakligi A.S.",
+      "kaynakUrl": "https://www.isgyo.com.tr/images/25-yil.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 99,
+        "boy": 91,
+        "bayt": 2722
+      },
+      "tarih": "2026-12-30T21:55:19.184Z"
+    },
+    {
+      "sembol": "ISKPL",
+      "alanAdi": "www.isikplastik.com.tr",
+      "sirket": "Isik Plastik Sanayi ve Dis Ticaret Pazarlama Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:52:48.598Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "ISKUR",
+      "alanAdi": "www.isbank.com.tr",
+      "sirket": "Türkiye Is Bankasi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:30:11.375Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "ISMEN",
+      "alanAdi": "www.isyatirim.com.tr",
+      "sirket": "Is Yatirim Menkul Degerler Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:44:43.350Z",
+      "neden": "ag-hata"
+    },
+    {
+      "sembol": "ISSEN",
+      "alanAdi": "www.isbirsentetik.com",
+      "sirket": "Isbir Sentetik Dokuma Sanayi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:30:15.781Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "ISYAT",
+      "alanAdi": "www.isyatort.com.tr",
+      "sirket": "Is Yatirim Ortakligi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:52:59.885Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "IZENR",
+      "alanAdi": "www.izdemirenerji.com",
+      "sirket": "IZDEMIR Enerji Elektrik Uretim A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:24:45.660Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "IZFAS",
+      "alanAdi": "www.izmirfirca.com.tr",
+      "sirket": "Izmir Firça Sanayi ve Ticaret Anonim Sirketi",
+      "kaynakUrl": "https://www.izmirfirca.com.tr/wp-content/uploads/2022/04/izmir-firca-logo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 168,
+        "boy": 61,
+        "bayt": 1970
+      },
+      "tarih": "2026-12-30T22:04:28.938Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "IZINV",
+      "alanAdi": "www.izyatirimholding.com",
+      "sirket": "Iz Yatirim Holding A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:18:03.595Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "IZMDC",
+      "alanAdi": "www.izdemir.com.tr",
+      "sirket": "Izmir Demir Çelik Sanayi Anonim Sirketi",
+      "kaynakUrl": "https://www.izdemir.com.tr/assets/svg/logotype-color.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 227,
+        "boy": 67,
+        "bayt": 2740
+      },
+      "tarih": "2026-12-30T22:24:49.918Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "JANTS",
+      "alanAdi": "www.jantsa.com",
+      "sirket": "Jantsa Jant Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:48:21.885Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "KAPLM",
+      "alanAdi": "www.kaplaminambalaj.com.tr",
+      "sirket": "Kaplamin Ambalaj Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:48:59.709Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "KAREL",
+      "alanAdi": "www.karel.com.tr",
+      "sirket": "Karel Elektronik Sanayi Ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:48:26.929Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "KARSN",
+      "alanAdi": "www.karsan.com",
+      "sirket": "Karsan Otomotiv Sanayii ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:00:47.441Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "KARTN",
+      "alanAdi": "www.kartonsan.com.tr",
+      "sirket": "Kartonsan Karton Sanayi ve Ticaret A.S.",
+      "kaynakUrl": "https://www.kartonsan.com.tr/apple-icon.png?5d4c3a84b8fcaeaa",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 2168
+      },
+      "tarih": "2026-12-30T22:01:42.358Z"
+    },
+    {
+      "sembol": "KATMR",
+      "alanAdi": "www.katmerciler.com.tr",
+      "sirket": "Katmerciler Arac Üstü Ekipman Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:48:16.196Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "KAYSE",
+      "alanAdi": "www.kayseriseker.com.tr",
+      "sirket": "Kayseri Seker Fabrikasi Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:24:56.549Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "KBORU",
+      "alanAdi": "www.kuzeyboru.com.tr",
+      "sirket": "Kuzey Boru Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:10:06.105Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "KCAER",
+      "alanAdi": "www.kocaersteel.com",
+      "sirket": "Kocaer Celik Sanayi ve Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:25:00.143Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "KCHOL",
+      "alanAdi": "www.koc.com.tr",
+      "sirket": "Koç Holding A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:45:27.204Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "KENT",
+      "alanAdi": "www.mondelezinternational.com",
+      "sirket": "Kent Gida Maddeleri Sanayii ve Ticaret A.S.",
+      "kaynakUrl": "https://www.mondelezinternational.com/icons/icon-512x512.png?v=af2d837f687754a78d28edb596b45c6c",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 512,
+        "boy": 512,
+        "bayt": 4158
+      },
+      "tarih": "2026-12-30T21:49:51.335Z",
+      "supheli": [
+        "alan-adi-uyumsuz"
+      ]
+    },
+    {
+      "sembol": "KERVN",
+      "alanAdi": "www.kervansarayholding.com.tr",
+      "sirket": "Kervansaray Yatirim Holding A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:25:01.469Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "KFEIN",
+      "alanAdi": "www.kafein.com.tr",
+      "sirket": "Kafein Yazilim Hizmetleri Ticaret A.S.",
+      "kaynakUrl": "https://www.kafein.com.tr/kf_logo.svg",
+      "yontem": "icon",
+      "boyut": {
+        "en": 268,
+        "boy": 276,
+        "bayt": 3562
+      },
+      "tarih": "2026-12-30T22:25:03.444Z"
+    },
+    {
+      "sembol": "KGYO",
+      "alanAdi": "www.yapikredikoray.com",
+      "sirket": "Koray Gayrimenkul Yatirim Ortakligi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:18:05.168Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "KIMMR",
+      "alanAdi": "www.kimmarket.com.tr",
+      "sirket": "Ersan Alisveris Hizmetleri ve Gida Sanayi Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:16:56.956Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "KLGYO",
+      "alanAdi": "www.kilergyo.com",
+      "sirket": "Kiler Gayrimenkul Yatirim Ortakligi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:55:11.973Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "KLKIM",
+      "alanAdi": "www.kalekim.com",
+      "sirket": "Kalekim Kimyevi Maddeler Sanayi Ve Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:10:08.124Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "KLMSN",
+      "alanAdi": "www.klimasan.com.tr",
+      "sirket": "Klimasan Klima Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:04:35.518Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "KLNMA",
+      "alanAdi": "www.kalkinma.com.tr",
+      "sirket": "Türkiye Kalkinma ve Yatirim Bankasi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:16:58.974Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "KLRHO",
+      "alanAdi": "www.kilerholding.com.tr",
+      "sirket": "Kiler Holding Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:07:33.927Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "KLSER",
+      "alanAdi": "www.kale.com.tr",
+      "sirket": "Kaleseramik Canakkale Kalebodur Seramik Sanayi A.S.",
+      "kaynakUrl": "https://www.kale.com.tr/_assets/images/logo.svg?v=E9M4BHr8iS9ym9t65i4BxqNSJOD4BBarGik00tDVOLU",
+      "yontem": "svg",
+      "boyut": {
+        "en": 124,
+        "boy": 40,
+        "bayt": 1188
+      },
+      "tarih": "2026-12-30T22:25:06.415Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "KLSYN",
+      "alanAdi": "www.koleksiyondesign.com",
+      "sirket": "Koleksiyon Mobilya Sanayi A.S.",
+      "kaynakUrl": "https://www.koleksiyondesign.com/assets/favicon/apple-touch-icon.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 1058
+      },
+      "tarih": "2026-12-30T22:25:10.541Z"
+    },
+    {
+      "sembol": "KLYPV",
+      "alanAdi": "www.kalyonpv.com",
+      "sirket": "Kalyon Günes Teknolojileri Üretim A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:25:12.563Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "KMPUR",
+      "alanAdi": "kimpur.com",
+      "sirket": "Kimteks Poliüretan Sanayi ve Ticaret A.S.",
+      "kaynakUrl": "https://kimpur.com/wp-content/uploads/2024/03/kimpur_fav.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 191,
+        "boy": 189,
+        "bayt": 3288
+      },
+      "tarih": "2026-12-30T21:54:50.591Z",
+      "supheli": [
+        "alan-adi-uyumsuz"
+      ]
+    },
+    {
+      "sembol": "KNFRT",
+      "alanAdi": "www.konfrut.com.tr",
+      "sirket": "Konfrut Tarim A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:49:02.955Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "KOCMT",
+      "alanAdi": "www.kocmetalurji.com.tr",
+      "sirket": "Koç Metalürji Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:16:02.665Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "KONKA",
+      "alanAdi": "www.konyakagit.com.tr",
+      "sirket": "Konya Kagit Sanayi ve Ticaret A.S.",
+      "kaynakUrl": "https://www.konyakagit.com.tr/img/logo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 334,
+        "boy": 68,
+        "bayt": 2098
+      },
+      "tarih": "2026-12-30T22:10:11.672Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "KONTR",
+      "alanAdi": "www.kontrolmatik.com",
+      "sirket": "Kontrolmatik Teknoloji Enerji Ve Muhendislik Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:46:46.619Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "KONYA",
+      "alanAdi": "www.konyacimento.com.tr",
+      "sirket": "Konya Çimento Sanayii Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:54:08.753Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "KOPOL",
+      "alanAdi": "kozapolyester.com.tr",
+      "sirket": "Koza Polyester Sanayi ve Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:10:15.489Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "KORDS",
+      "alanAdi": "kordsa.com",
+      "sirket": "Kordsa Teknik Tekstil A.S.",
+      "kaynakUrl": "https://kordsa.com/kordsa/assets/img/logo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 213,
+        "boy": 43,
+        "bayt": 1628
+      },
+      "tarih": "2026-12-30T22:01:24.856Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "KOTON",
+      "alanAdi": "www.koton.com",
+      "sirket": "Koton Magazacilik Tekstil Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:11:14.668Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "KRDMA",
+      "alanAdi": "www.kardemir.com",
+      "sirket": "Kardemir Karabük Demir Çelik Sanayi Ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:53:14.325Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "KRDMB",
+      "alanAdi": "www.kardemir.com",
+      "sirket": "Kardemir Karabük Demir Çelik Sanayi Ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:15:17.711Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "KRDMD",
+      "alanAdi": "www.kardemir.com",
+      "sirket": "Kardemir Karabük Demir Çelik Sanayi Ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:53:09.666Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "KRGYO",
+      "alanAdi": "www.korfezgyo.com.tr",
+      "sirket": "Körfez Gayrimenkul Yatirim Ortakligi A.S.",
+      "kaynakUrl": "https://www.korfezgyo.com.tr/media/3c0bunml/desk-stripedlogo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 344,
+        "boy": 80,
+        "bayt": 2252
+      },
+      "tarih": "2026-12-30T22:18:07.352Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "KRONT",
+      "alanAdi": "krontech.com",
+      "sirket": "Kron Teknoloji A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:10:20.972Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "KRPLS",
+      "alanAdi": "www.koroplast.com",
+      "sirket": "Koroplast Temizlik Ambalaj Ürünleri Sanayi ve Dis Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:25:15.268Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "KRSTL",
+      "alanAdi": "www.kristalkola.com.tr",
+      "sirket": "Kristal Kola ve Mesrubat Sanayi Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:25:25.020Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "KRTEK",
+      "alanAdi": "www.karsu.com.tr",
+      "sirket": "Karsu Tekstil Sanayii ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:25:28.521Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "KRVGD",
+      "alanAdi": "kervangida.com",
+      "sirket": "Kervan Gida Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:12:28.965Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "KSTUR",
+      "alanAdi": "www.kusturclub.com",
+      "sirket": "Kustur Kusadasi Turizm Endüstrisi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:25:31.997Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "KTLEV",
+      "alanAdi": "www.katilimevim.com.tr",
+      "sirket": "Katilimevim Tasarruf Finansman Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:25:34.908Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "KTSKR",
+      "alanAdi": "www.kutahyaseker.com.tr",
+      "sirket": "Kutahya Seker Fabrikasi Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:16:04.756Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "KUTPO",
+      "alanAdi": "kurumsal.kutahyaporselen.com",
+      "sirket": "Kütahya Porselen Sanayi Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:10:22.647Z",
+      "neden": "ag-hata"
+    },
+    {
+      "sembol": "KUVVA",
+      "alanAdi": "www.serve.com.tr",
+      "sirket": "Kuvva Gida Ticaret Ve Sanayi Yatirimlari Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:25:37.101Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "KUYAS",
+      "alanAdi": "www.kuyas.com.tr",
+      "sirket": "Kuyas Yatirim A.S.",
+      "kaynakUrl": "https://kuyas.com.tr/wp-content/uploads/2023/01/fav-300x300.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 300,
+        "boy": 300,
+        "bayt": 2432
+      },
+      "tarih": "2026-12-30T22:04:37.672Z"
+    },
+    {
+      "sembol": "KZBGY",
+      "alanAdi": "kizilbukgyo.com",
+      "sirket": "Kizilbük Gayrimenkul Yatirim Ortakligi A.S.",
+      "kaynakUrl": "https://kizilbukgyo.com/assets/images/img/footer-logo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 515,
+        "boy": 127,
+        "bayt": 1700
+      },
+      "tarih": "2026-12-30T22:18:11.545Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "KZGYO",
+      "sirket": "Kuzugrup Gayrimenkul Yatirim Ortakligi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:18:16.604Z",
+      "neden": "website-yok"
+    },
+    {
+      "sembol": "LIDER",
+      "alanAdi": "www.liderfilo.com.tr",
+      "sirket": "LDR Turizm A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:01:46.209Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "LIDFA",
+      "alanAdi": "www.liderfaktoring.com.tr",
+      "sirket": "Lider Faktoring A.S.",
+      "kaynakUrl": "https://www.liderfaktoring.com.tr/logo.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 1200,
+        "boy": 1200,
+        "bayt": 1738
+      },
+      "tarih": "2026-12-30T22:04:47.294Z"
+    },
+    {
+      "sembol": "LILAK",
+      "alanAdi": "lilakagit.com",
+      "sirket": "Lila Kagit Sanayi Ve Ticaret A.S.",
+      "kaynakUrl": "https://lilakagit.com/wp-content/uploads/2021/04/favicon.svg",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 49,
+        "boy": 43,
+        "bayt": 4172
+      },
+      "tarih": "2026-12-30T22:11:16.713Z"
+    },
+    {
+      "sembol": "LINK",
+      "alanAdi": "link.com.tr",
+      "sirket": "Link Bilgisayar Sistemleri Yazilimi ve Donanimi Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:13:57.184Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "LKMNH",
+      "alanAdi": "www.lokmanhekim.com.tr",
+      "sirket": "Lokman Hekim Engürüsag Saglik, Turizm, Egitim Hizmetleri ve Insaat Taahhüt A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:53:36.458Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "LMKDC",
+      "alanAdi": "www.limakdoguanadolucimento.com",
+      "sirket": "Limak Dogu Anadolu Cimento Sanayi ve Ticaret Anonim Sirketi",
+      "kaynakUrl": "https://www.limakdoguanadolucimento.com/handlers/AppIcon.ashx?f=apple-touch-icon.png&v=3b34aeab92",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 3288
+      },
+      "tarih": "2026-12-30T22:13:59.195Z"
+    },
+    {
+      "sembol": "LOGO",
+      "alanAdi": "www.logo.com.tr",
+      "sirket": "Logo Yazilim Sanayi ve Ticaret A.S.",
+      "kaynakUrl": "https://www.logo.com.tr/logo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 124,
+        "boy": 45,
+        "bayt": 1708
+      },
+      "tarih": "2026-12-30T21:51:33.816Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "LRSHO",
+      "alanAdi": "www.lorasholding.com",
+      "sirket": "Loras Holding A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:25:41.542Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "LUKSK",
+      "alanAdi": "www.lukskadife.com.tr",
+      "sirket": "Lüks Kadife Ticaret ve Sanayi A.S.",
+      "kaynakUrl": "https://www.lukskadife.com.tr/assets/images/logo/white.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 29,
+        "boy": 7,
+        "bayt": 1634
+      },
+      "tarih": "2026-12-30T21:53:32.776Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "LXGYO",
+      "alanAdi": "luxera.com.tr",
+      "sirket": "Luxera Gayrimenkul Yatirim Ortakligi A.S.",
+      "kaynakUrl": "https://luxera.com.tr/images/now-is-media.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 260,
+        "boy": 53,
+        "bayt": 1946
+      },
+      "tarih": "2026-12-30T22:18:18.420Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "LYDHO",
+      "alanAdi": "www.lydiaholding.com",
+      "sirket": "Lydia Holding A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:07:36.009Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "LYDYE",
+      "alanAdi": "www.lydiayesilenerji.com",
+      "sirket": "Lydia Yesil Enerji Kaynaklari A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:25:45.048Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "MAALT",
+      "alanAdi": "www.mares.com.tr",
+      "sirket": "Marmaris Altinyunus Turistik Tesisler A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:15:21.283Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "MACKO",
+      "alanAdi": "www.mackolik.com",
+      "sirket": "Mackolik Internet Hizmetleri Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:25:47.704Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "MAGEN",
+      "alanAdi": "www.margunenerji.com.tr",
+      "sirket": "Margün Enerji Üretim Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:25:50.910Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "MAKIM",
+      "alanAdi": "makim.com.tr",
+      "sirket": "Makim Makina Teknolojileri Sanayi Ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:48:30.575Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "MAKTK",
+      "alanAdi": "www.makinatakim.com.tr",
+      "sirket": "Makina Takim Endüstrisi A.S.",
+      "kaynakUrl": "https://makinatakim.com.tr/wp-content/uploads/2025/12/logo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 416,
+        "boy": 119,
+        "bayt": 1916
+      },
+      "tarih": "2026-12-30T22:04:50.453Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "MANAS",
+      "alanAdi": "www.manas.com.tr",
+      "sirket": "Manas Enerji Yonetimi Sanayi Ve Ticaret Anonim Sirketi",
+      "kaynakUrl": "https://www.manas.com.tr/img/logo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 187,
+        "boy": 56,
+        "bayt": 1994
+      },
+      "tarih": "2026-12-30T22:25:53.101Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "MARBL",
+      "alanAdi": "www.marblesystemstureks.com.tr",
+      "sirket": "Tureks Turunc Madencilik Ic ve Dis Ticaret A.S.",
+      "kaynakUrl": "https://www.marblesystemstureks.com.tr/wp-content/uploads/2024/09/cropped-tr-ms-logo-2-180x180.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 1766
+      },
+      "tarih": "2026-12-30T22:25:57.050Z"
+    },
+    {
+      "sembol": "MARKA",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:11:19.257Z",
+      "neden": "yahoo-hata"
+    },
+    {
+      "sembol": "MARMR",
+      "alanAdi": "www.marmaraholding.net",
+      "sirket": "Marmara Holding Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:16:07.412Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "MARTI",
+      "alanAdi": "yatirimci.marti.com.tr",
+      "sirket": "Marti Otel Isletmeleri A.S.",
+      "kaynakUrl": "https://yatirimci.marti.com.tr/wp-content/uploads/2025/02/cropped-favicon-180x180.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 1926
+      },
+      "tarih": "2026-12-30T21:51:56.629Z"
+    },
+    {
+      "sembol": "MAVI",
+      "alanAdi": "www.mavicompany.com",
+      "sirket": "Mavi Giyim Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:49:49.278Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "MCARD",
+      "alanAdi": "www.metropolcard.com",
+      "sirket": "Metropal Kurumsal Hizmetler A.S.",
+      "kaynakUrl": "https://cdn.metropolcard.com/wp-content/uploads/2022/05/metropol-logo-new.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 1939,
+        "boy": 541,
+        "bayt": 2760
+      },
+      "tarih": "2026-12-30T22:25:59.533Z",
+      "supheli": [
+        "alan-adi-uyumsuz",
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "MEDTR",
+      "alanAdi": "www.meditera.com.tr",
+      "sirket": "Meditera Tibbi Malzeme Sanayi ve Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:29:29.182Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "MEGAP",
+      "alanAdi": "www.mega-pol.com.tr",
+      "sirket": "Mega Polietilen Köpük Sanayi ve Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:01:31.411Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "MEGMT",
+      "alanAdi": "www.megametal.com.tr",
+      "sirket": "Mega Metal Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:26:04.543Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "MEKAG",
+      "alanAdi": "mekaglobal.com",
+      "sirket": "Meka Global Makine Imalat Sanayi ve Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:04:53.620Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "MEPET",
+      "alanAdi": "www.metropetrol.com.tr",
+      "sirket": "Mepet Metro Petrol ve Tesisleri Sanayi Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:26:07.237Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "MERCN",
+      "alanAdi": "www.mercankimya.com.tr",
+      "sirket": "Mercan Kimya Sanayi Ve Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:26:10.201Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "MERIT",
+      "alanAdi": "www.meritturizm.com",
+      "sirket": "Merit Turizm Yatirim ve Isletme Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:11:20.530Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "MERKO",
+      "alanAdi": "www.merko.com.tr",
+      "sirket": "Merko Gida Sanayi ve Ticaret A.S.",
+      "kaynakUrl": "https://www.merko.com.tr/wp-content/uploads/2022/09/merko-logo-64x200-1-200x200.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 200,
+        "boy": 200,
+        "bayt": 2674
+      },
+      "tarih": "2026-12-30T22:12:31.891Z"
+    },
+    {
+      "sembol": "METRO",
+      "alanAdi": "www.metroholding.com.tr",
+      "sirket": "Metro Ticari ve Mali Yatirimlar Holding A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:01:53.769Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "MEYSU",
+      "alanAdi": "www.meysu.com.tr",
+      "sirket": "Meysu Gida Sanayi ve Ticaret A.S.",
+      "kaynakUrl": "https://meysu.com.tr/wp-content/uploads/2026/04/favicon.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 256,
+        "boy": 256,
+        "bayt": 5630
+      },
+      "tarih": "2026-12-30T22:11:23.526Z"
+    },
+    {
+      "sembol": "MGROS",
+      "alanAdi": "www.migroskurumsal.com",
+      "sirket": "Migros Ticaret A.S.",
+      "kaynakUrl": "https://www.migroskurumsal.com/dist/images/migros-kurumsal-logo.svg?v=7aMBKOglg1EX-kzWyaiy-Y99ju3Xt_z-n-IOKYLK6AI",
+      "yontem": "svg",
+      "boyut": {
+        "en": 132,
+        "boy": 40,
+        "bayt": 2628
+      },
+      "tarih": "2026-12-30T21:49:08.725Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "MHRGY",
+      "alanAdi": "mhrgyo.com.tr",
+      "sirket": "MHR Gayrimenkul Yatirim Ortakligi Anonim Sirketi",
+      "kaynakUrl": "https://mhrgyo.com.tr/images/logo-white.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 784,
+        "boy": 131,
+        "bayt": 1646
+      },
+      "tarih": "2026-12-30T22:18:21.942Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "MIATK",
+      "alanAdi": "www.miateknoloji.com",
+      "sirket": "MIA Teknoloji Anonim Sirketi",
+      "kaynakUrl": "https://www.miateknoloji.com/images/ico_mia_256px.jpg",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 256,
+        "boy": 256,
+        "bayt": 1518
+      },
+      "tarih": "2026-12-30T22:26:12.636Z"
+    },
+    {
+      "sembol": "MMCAS",
+      "alanAdi": "www.mmcyatirim.com",
+      "sirket": "MMC Sanayi Ve Ticari Yatirimlar A.S.",
+      "kaynakUrl": "https://www.mmcyatirim.com/wp-content/uploads/2023/08/Modern-Letter-M-Logo-300x300.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 300,
+        "boy": 300,
+        "bayt": 3572
+      },
+      "tarih": "2026-12-30T22:26:15.842Z"
+    },
+    {
+      "sembol": "MNDRS",
+      "alanAdi": "www.menderes.com",
+      "sirket": "Menderes Tekstil Sanayi ve Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:58:21.419Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "MNDTR",
+      "alanAdi": "www.mondigroup.com.tr",
+      "sirket": "Mondi Tire Kutsan Kagit ve Ambalaj Sanayi A.S.",
+      "kaynakUrl": "https://www.mondigroup.com.tr/apple-touch-icon.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 2000
+      },
+      "tarih": "2026-12-30T22:10:24.339Z"
+    },
+    {
+      "sembol": "MOBTL",
+      "alanAdi": "www.mobiltel.com.tr",
+      "sirket": "Mobiltel Iletisim Hizmetleri Sanayi ve Ticaret A.S.",
+      "kaynakUrl": "https://www.mobiltel.com.tr/file/2026/04/mobiltel-favicon.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 300,
+        "boy": 300,
+        "bayt": 3094
+      },
+      "tarih": "2026-12-30T21:52:30.682Z"
+    },
+    {
+      "sembol": "MOGAN",
+      "alanAdi": "mogan.com.tr",
+      "sirket": "Mogan Enerji Yatirim Holding Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:26:19.837Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "MOPAS",
+      "alanAdi": "www.mopas.com.tr",
+      "sirket": "Mopas Marketcilik Gida Sanayi ve Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:12:36.418Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "MPARK",
+      "alanAdi": "www.mlpcare.com",
+      "sirket": "MLP Saglik Hizmetleri A.S.",
+      "kaynakUrl": "https://www.mlpcare.com/images/MLP-Care-Logo-White.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 795,
+        "boy": 207,
+        "bayt": 1154
+      },
+      "tarih": "2026-12-30T22:00:49.704Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "MRGYO",
+      "alanAdi": "www.martigyo.com.tr",
+      "sirket": "Marti Gayrimenkul Yatirim Ortakligi A.S.",
+      "kaynakUrl": "https://martigyo.com.tr/wp-content/uploads/2025/01/cropped-favicon-16x16-1-180x180.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 3786
+      },
+      "tarih": "2026-12-30T21:56:22.773Z"
+    },
+    {
+      "sembol": "MRSHL",
+      "alanAdi": "www.marshallboya.com",
+      "sirket": "Marshall Boya Ve Vernik Sanayii A.S.",
+      "kaynakUrl": "https://www.marshallboya.com/assets/images/logos/corporate/akzoNobel-wordmark-rgb-white.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 327,
+        "boy": 108,
+        "bayt": 1340
+      },
+      "tarih": "2026-12-30T21:50:21.076Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "MSGYO",
+      "alanAdi": "www.mistralgyo.com",
+      "sirket": "Mistral Gayrimenkul Yatirim Ortakligi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:57:05.897Z",
+      "neden": "ag-hata"
+    },
+    {
+      "sembol": "MTRKS",
+      "alanAdi": "www.matriksdata.com",
+      "sirket": "Matriks Finansal Teknolojiler A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:10:27.572Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "MTRYO",
+      "alanAdi": "www.metroyo.com",
+      "sirket": "Metro Yatirim Ortakligi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:57:24.620Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "MZHLD",
+      "alanAdi": "www.mazharzorlu.com.tr",
+      "sirket": "Mazhar Zorlu Holding A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:07:38.782Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "NATEN",
+      "alanAdi": "www.naturelenerji.com.tr",
+      "sirket": "Naturel Yenilenebilir Enerji Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:46:58.077Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "NETAS",
+      "alanAdi": "www.netas.com.tr",
+      "sirket": "Netas Telekomünikasyon A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:51:38.056Z",
+      "neden": "ag-hata"
+    },
+    {
+      "sembol": "NETCD",
+      "alanAdi": "www.netcad.com",
+      "sirket": "Netcad Yazilim Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:14:04.126Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "NIBAS",
+      "alanAdi": "www.nigbas.com.tr",
+      "sirket": "Nigbas Nigde Beton Sanayi Ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:55:50.229Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "NTGAZ",
+      "alanAdi": "www.naturelgaz.com",
+      "sirket": "Naturelgaz Sanayi ve Ticaret A.S.",
+      "kaynakUrl": "https://naturelgaz.com/wp-content/themes/businesslounge-child/assets/media/images/favicons/apple-touch-icon.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 1608
+      },
+      "tarih": "2026-12-30T22:04:56.051Z"
+    },
+    {
+      "sembol": "NTHOL",
+      "alanAdi": "www.netholding.com",
+      "sirket": "Net Holding A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:45:58.432Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "NUGYO",
+      "alanAdi": "www.nurolgyo.com.tr",
+      "sirket": "Nurol Gayrimenkul Yatirim Ortakligi A.S.",
+      "kaynakUrl": "https://www.nurolgyo.com/a/i/apple-touch-icon.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 1362
+      },
+      "tarih": "2026-12-30T21:56:56.700Z"
+    },
+    {
+      "sembol": "NUHCM",
+      "alanAdi": "www.nuhcimento.com.tr",
+      "sirket": "Nuh Çimento Sanayi A.S.",
+      "kaynakUrl": "https://www.nuhcimento.com.tr/wp-content/uploads/favicon_2x.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 7604
+      },
+      "tarih": "2026-12-30T21:51:11.133Z"
+    },
+    {
+      "sembol": "OBAMS",
+      "alanAdi": "www.obamakarna.com.tr",
+      "sirket": "Oba Makarnacilik Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:01:33.458Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "OBASE",
+      "alanAdi": "www.obase.com",
+      "sirket": "Obase Bilgisayar ve Danismanlik Hizmetleri Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:14:05.402Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "ODAS",
+      "alanAdi": "www.odas.com.tr",
+      "sirket": "Odas Elektrik Üretim Sanayi Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:46:43.112Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "ODINE",
+      "alanAdi": "odine.com",
+      "sirket": "Odine Solutions Teknoloji Ticaret ve Sanayi A.S.",
+      "kaynakUrl": "https://odine.com/wp-content/uploads/cropped-favicon-180x180.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 4890
+      },
+      "tarih": "2026-12-30T22:26:21.715Z"
+    },
+    {
+      "sembol": "OFSYM",
+      "alanAdi": "www.ofisyem.com.tr",
+      "sirket": "Ofis Yem Gida Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:18:26.674Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "ONCSM",
+      "alanAdi": "www.oncosem.com",
+      "sirket": "Oncosem Onkolojik Sistemler Sanayi Ve Ticaret Anonim Sirketi",
+      "kaynakUrl": "https://oncosem.com/wp-content/uploads/2023/04/cropped-oncosem-favicon-180x180.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 3240
+      },
+      "tarih": "2026-12-30T21:59:47.232Z"
+    },
+    {
+      "sembol": "ONRYT",
+      "alanAdi": "www.onur.net",
+      "sirket": "Onur Yuksek Teknoloji Anonim Sirketi",
+      "kaynakUrl": "https://www.onur.net/wp-content/uploads/2024/01/favicon-300x300.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 300,
+        "boy": 300,
+        "bayt": 1494
+      },
+      "tarih": "2026-12-30T21:59:21.696Z"
+    },
+    {
+      "sembol": "OPTGY",
+      "sirket": "Osmanli Portfoy Kar Payi Odeyen Bist Gyo Endeksi Hisse Senedi Yogun (tl) Borsa Yatirim Fonu",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:18:30.448Z",
+      "neden": "website-yok"
+    },
+    {
+      "sembol": "ORCAY",
+      "alanAdi": "orcay.com.tr",
+      "sirket": "Orçay Ortaköy Çay Sanayi ve Ticaret Anonim Sirketi",
+      "kaynakUrl": "https://orcay.com.tr/apple-touch-icon.png?v=1795078360",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 4370
+      },
+      "tarih": "2026-12-30T22:18:32.491Z"
+    },
+    {
+      "sembol": "ORGE",
+      "alanAdi": "www.orge.com.tr",
+      "sirket": "Orge Enerji Elektrik Taahhüt Anonim Sirketi",
+      "kaynakUrl": "https://www.orge.com.tr/wp-content/plugins/visual-portfolio/assets/images/logo-dark.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 27,
+        "boy": 27,
+        "bayt": 1644
+      },
+      "tarih": "2026-12-30T21:46:53.638Z"
+    },
+    {
+      "sembol": "ORMA",
+      "alanAdi": "www.orma.com.tr",
+      "sirket": "Orma Orman Mahsulleri Integre Sanayi Ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:26:25.460Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "OSMEN",
+      "alanAdi": "www.osmanlimenkul.com.tr",
+      "sirket": "Osmanli Yatirim Menkul Degerler A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:18:35.747Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "OSTIM",
+      "alanAdi": "www.ostimyatirim.com.tr",
+      "sirket": "Ostim Endüstriyel Yatirimlar ve Isletme A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:55:54.299Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "OTKAR",
+      "alanAdi": "www.otokar.com.tr",
+      "sirket": "Otokar Otomotiv ve Savunma Sanayi A.S.",
+      "kaynakUrl": "https://www.otokar.com.tr/assets/img/site-logo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 177,
+        "boy": 56,
+        "bayt": 1100
+      },
+      "tarih": "2026-12-30T21:48:03.150Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "OTTO",
+      "alanAdi": "www.ottoholding.com.tr",
+      "sirket": "Otto Holding A.S.",
+      "kaynakUrl": "https://ottoholding.com.tr/wp-content/uploads/2023/10/cropped-cropped-oie_620651VAC0smNX-180x180.webp",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 4848
+      },
+      "tarih": "2026-12-30T22:10:31.867Z"
+    },
+    {
+      "sembol": "OYAKC",
+      "alanAdi": "www.oyakcimento.com",
+      "sirket": "OYAK Çimento Fabrikalari A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:57:48.997Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "OYAYO",
+      "alanAdi": "www.oyakyatirimortakligi.com.tr",
+      "sirket": "Oyak Yatirim Ortakligi AS",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:18:41.450Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "OYLUM",
+      "alanAdi": "www.oylum.com",
+      "sirket": "Oylum Sinai Yatirimlar Anonim Sirketi",
+      "kaynakUrl": "https://www.oylum.com/wp-content/uploads/2025/04/oylum-icon-300x300.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 300,
+        "boy": 300,
+        "bayt": 2832
+      },
+      "tarih": "2026-12-30T21:55:58.256Z"
+    },
+    {
+      "sembol": "OYYAT",
+      "alanAdi": "www.oyakyatirim.com.tr",
+      "sirket": "Oyak Yatirim Menkul Degerler A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:18:47.327Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "OZATD",
+      "alanAdi": "www.ozatadenizcilik.com",
+      "sirket": "Özata Denizcilik Sanayi ve Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:15:25.222Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "OZGYO",
+      "alanAdi": "www.ozdericigyo.com.tr",
+      "sirket": "Ozderici Gayrimenkul Yatirim Ortakligi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:55:38.887Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "OZKGY",
+      "alanAdi": "www.ozakgyo.com",
+      "sirket": "Ozak Gayrimenkul Yatirim Ortakligi A.S.",
+      "kaynakUrl": "https://www.ozakgyo.com/assets/images/logo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 1546,
+        "boy": 348,
+        "bayt": 1838
+      },
+      "tarih": "2026-12-30T21:57:16.527Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "OZRDN",
+      "alanAdi": "www.ozerden.com",
+      "sirket": "Özerden Ambalaj Sanayi A.S.",
+      "kaynakUrl": "https://www.ozerden.com/assets/img/logo-animate.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 112,
+        "boy": 49,
+        "bayt": 2266
+      },
+      "tarih": "2026-12-30T22:18:51.860Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "OZSUB",
+      "alanAdi": "ozsubalik.com.tr",
+      "sirket": "Özsu Balik Üretim Anonim Sirketi",
+      "kaynakUrl": "https://ozsubalik.com.tr/wp-content/themes/ozsubalik-2026/assets/images/favicon/apple-touch-icon.png?v=1.2",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 4722
+      },
+      "tarih": "2026-12-30T22:19:01.036Z"
+    },
+    {
+      "sembol": "OZYSR",
+      "alanAdi": "www.ozyasar.com.tr",
+      "sirket": "Ozyasar Tel ve Galvanizleme Sanayi Anonim Sirketi",
+      "kaynakUrl": "https://www.ozyasar.com.tr/assets/svg/brand-logo-white.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 276,
+        "boy": 67,
+        "bayt": 1412
+      },
+      "tarih": "2026-12-30T22:19:05.367Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "PAGYO",
+      "alanAdi": "www.panoragyo.com",
+      "sirket": "Panora Gayrimenkul Yatirim Ortakligi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:55:46.537Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "PAHOL",
+      "alanAdi": "pasifik.com",
+      "sirket": "Pasifik Holding A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:07:44.535Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "PAMEL",
+      "alanAdi": "www.pamel.com.tr",
+      "sirket": "Pamukova Yenilenebilir Elektrik Uretim A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:26:30.251Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "PAPIL",
+      "alanAdi": "www.papilon.com.tr",
+      "sirket": "Papilon Savunma Teknoloji ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:26:34.345Z",
+      "neden": "ag-hata"
+    },
+    {
+      "sembol": "PARSN",
+      "alanAdi": "www.parsan.com",
+      "sirket": "Parsan Makina Parçalari Sanayii A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:53:26.480Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "PASEU",
+      "alanAdi": "www.pasifikeurasia.com.tr",
+      "sirket": "Pasifik Eurasia Lojistik Dis Ticaret A.S.",
+      "kaynakUrl": "https://www.pasifikeurasia.com.tr/Content/assets/images/logo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 219,
+        "boy": 71,
+        "bayt": 1586
+      },
+      "tarih": "2026-12-30T22:29:32.149Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "PATEK",
+      "alanAdi": "pasifikteknoloji.com",
+      "sirket": "Pasifik Teknoloji A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:05:01.737Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "PCILT",
+      "alanAdi": "www.pciletisimmedya.com",
+      "sirket": "PC Iletisim ve Medya Hizmetleri Sanayi Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:14:11.703Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "PEKGY",
+      "alanAdi": "www.pekergyo.com",
+      "sirket": "Peker Gayrimenkul Yatirim Ortakligi Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:00:52.841Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "PENGD",
+      "alanAdi": "www.penguen.com.tr",
+      "sirket": "Penguen Gida Sanayi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:50:33.676Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "PENTA",
+      "alanAdi": "www.penta.com.tr",
+      "sirket": "Penta Teknoloji Urunleri Dagitim Ticaret A.S.",
+      "kaynakUrl": "https://www.penta.com.tr/Content/images/penta-logo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 224,
+        "boy": 61,
+        "bayt": 1912
+      },
+      "tarih": "2026-12-30T22:11:38.705Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "PETKM",
+      "alanAdi": "www.petkim.com.tr",
+      "sirket": "Petkim Petrokimya Holding Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:54:37.501Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "PETUN",
+      "alanAdi": "yatirim.pinaret.com.tr",
+      "sirket": "Pinar Entegre Et ve Un Sanayii A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:50:40.622Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "PGSUS",
+      "alanAdi": "www.flypgs.com",
+      "sirket": "Pegasus Hava Tasimaciligi Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:46:14.414Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "PINSU",
+      "alanAdi": "www.pinarsu.com.tr",
+      "sirket": "Pinar Su ve Icecek Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:51:07.371Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "PKART",
+      "alanAdi": "plastkart.com.tr",
+      "sirket": "Plastikkart Akilli Kart Iletisim Sistemleri Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:52:22.907Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "PKENT",
+      "alanAdi": "www.petrokent.com.tr",
+      "sirket": "Petrokent Turizm A.S.",
+      "kaynakUrl": "https://www.petrokent.com.tr/images/favicon/apple-icon-180x180.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 5838
+      },
+      "tarih": "2026-12-30T22:11:42.929Z"
+    },
+    {
+      "sembol": "PLTUR",
+      "alanAdi": "platformturizm.com",
+      "sirket": "Platform Turizm Tasimacilik Gida Insaat Temizlik Hizmetleri Sanayi ve Ticaret Anonim Sirketi",
+      "kaynakUrl": "https://platformturizm.com/images/platform-favicon.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 3160
+      },
+      "tarih": "2026-12-30T21:52:26.072Z"
+    },
+    {
+      "sembol": "PNLSN",
+      "alanAdi": "www.panelsan.com",
+      "sirket": "Panelsan Cati Cephe Sistemleri Sanayi Ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:12:40.869Z",
+      "neden": "ag-hata"
+    },
+    {
+      "sembol": "PNSUT",
+      "alanAdi": "www.pinar.com.tr",
+      "sirket": "Pinar Süt Mamülleri Sanayii A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:12:42.417Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "POLHO",
+      "alanAdi": "www.polisanholding.com",
+      "sirket": "Polisan Holding A.S.",
+      "kaynakUrl": "https://www.polisanholding.com/assets/images/logo-polisan-holding.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 979,
+        "boy": 249,
+        "bayt": 1516
+      },
+      "tarih": "2026-12-30T21:46:01.359Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "POLTK",
+      "alanAdi": "www.pm.com.tr",
+      "sirket": "Politeknik Metal Sanayi ve Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:46:06.681Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "PRDGS",
+      "alanAdi": "pardusgirisim.com",
+      "sirket": "Pardus Girisim Sermayesi Yatirim Ortakligi Anonim Sirketi",
+      "kaynakUrl": "https://pardusgirisim.com/wp-content/uploads/2022/05/cropped-Pardus-Giris%CC%A7im-Logo-fav-icon-01-180x180.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 5278
+      },
+      "tarih": "2026-12-30T22:05:05.637Z"
+    },
+    {
+      "sembol": "PRKAB",
+      "alanAdi": "tr.prysmian.com",
+      "sirket": "Türk Prysmian Kablo ve Sistemleri Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:58:08.289Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "PRKME",
+      "alanAdi": "www.parkelektrik.com.tr",
+      "sirket": "Park Elektrik Üretim Madencilik Sanayi ve Ticaret A.S.",
+      "kaynakUrl": "https://www.parkelektrik.com.tr/wp-content/uploads/2022/10/apple-touch-icon.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 1596
+      },
+      "tarih": "2026-12-30T22:05:08.571Z"
+    },
+    {
+      "sembol": "PRZMA",
+      "alanAdi": "www.prizmapress.com.tr",
+      "sirket": "Prizma Pres Matbaacilik Yayincilik Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:05:19.569Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "PSDTC",
+      "alanAdi": "www.psdisticaret.com.tr",
+      "sirket": "Pergamon Status Dis Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:05:22.747Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "PSGYO",
+      "alanAdi": "www.pasifikgyo.com.tr",
+      "sirket": "Pasifik Gayrimenkul Yatirim Ortakligi A.S.",
+      "kaynakUrl": "https://www.pasifikgyo.com.tr/Content/assets/images/logo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 414,
+        "boy": 80,
+        "bayt": 1042
+      },
+      "tarih": "2026-12-30T22:19:07.297Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "QNBFK",
+      "alanAdi": "www.qnbleasing.com.tr",
+      "sirket": "QNB Finansal Kiralama A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:06:39.509Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "QNBTR",
+      "alanAdi": "www.qnb.com.tr",
+      "sirket": "QNB Bank A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:06:43.366Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "QUAGR",
+      "alanAdi": "qua.com.tr",
+      "sirket": "QUA Granite Hayal Yapi ve Ürünleri Sanayi Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:29:36.375Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "RALYH",
+      "alanAdi": "www.ralyatirim.com",
+      "sirket": "Ral Yatirim Holding A.S.",
+      "kaynakUrl": "https://www.ralyatirim.com/images/Ral_Logotype.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 235,
+        "boy": 74,
+        "bayt": 1468
+      },
+      "tarih": "2026-12-30T22:07:47.666Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "RAYSG",
+      "alanAdi": "www.raysigorta.com.tr",
+      "sirket": "Ray Sigorta Anonim Sirketi",
+      "kaynakUrl": "https://www.raysigorta.com.tr/Cms_Data/Sites/RaySigorta/Files/RaySigortaResources/dist/apple-touch-icon.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 1918
+      },
+      "tarih": "2026-12-30T21:45:07.887Z"
+    },
+    {
+      "sembol": "REEDR",
+      "alanAdi": "reeder.com.tr",
+      "sirket": "Reeder Teknoloji Sanayi ve Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:26:48.071Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "RGYAS",
+      "alanAdi": "www.rgy.com.tr",
+      "sirket": "Ronesans Gayrimenkul Yatirim A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:55:43.303Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "RNPOL",
+      "alanAdi": "www.rainbowpc.com.tr",
+      "sirket": "Rainbow Polikarbonat Sanayi Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:26:50.800Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "RODRG",
+      "alanAdi": "rodrigo.com",
+      "sirket": "Rodrigo Tekstil Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:52:29.287Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "ROYAL",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:05:34.670Z",
+      "neden": "yahoo-hata"
+    },
+    {
+      "sembol": "RTALB",
+      "alanAdi": "www.rtalabs.com.tr",
+      "sirket": "RTA Laboratuvarlari Biyolojik Urunler Ilac ve Makine Sanayi Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:05:36.674Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "RUBNS",
+      "alanAdi": "www.rubenis.com",
+      "sirket": "Rubenis Tekstil Sanayi Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:27:02.143Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "RUZYE",
+      "alanAdi": "ruzymadencilik.com.tr",
+      "sirket": "Ruzy Madencilik ve Enerji Yatirimlari Sanayi ve Ticaret A.S.",
+      "kaynakUrl": "https://ruzymadencilik.com.tr/wp-content/themes/ruzy/assets/images/logo-light.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 1280,
+        "boy": 403,
+        "bayt": 1242
+      },
+      "tarih": "2026-12-30T22:09:36.855Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "RYGYO",
+      "alanAdi": "www.reysasgyo.com.tr",
+      "sirket": "Reysas Gayrimenkul Yatirim Ortakligi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:56:40.935Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "RYSAS",
+      "alanAdi": "www.reysas.com",
+      "sirket": "Reysas Tasimacilik ve Lojistik Ticaret A.S.",
+      "kaynakUrl": "https://reysas.com/sitedesign/images/logo-2026.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 261,
+        "boy": 61,
+        "bayt": 2316
+      },
+      "tarih": "2026-12-30T21:59:07.819Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "SAFKR",
+      "alanAdi": "www.safkar.com",
+      "sirket": "Safkar Ege Sogutmacilik Klima Soguk Hava Tesisleri Ihracat Ithalat Sanayi ve Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:19:10.491Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "SAHOL",
+      "alanAdi": "www.sabanci.com",
+      "sirket": "Haci Ömer Sabanci Holding A.S.",
+      "kaynakUrl": "https://www.sabanci.com/tr/images/logo/sabanci_logo1.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 306,
+        "boy": 58,
+        "bayt": 1586
+      },
+      "tarih": "2026-12-30T21:45:31.020Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "SAMAT",
+      "alanAdi": "www.saraymatbaa.com.tr",
+      "sirket": "Saray Matbaacilik Kagitçilik kirtasiyecilik Ticaret Ve Sanayi A.S.",
+      "kaynakUrl": "https://saraymatbaa.com.tr/wp-content/uploads/2026/12/cropped-resim1453-180x180.jpeg",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 2254
+      },
+      "tarih": "2026-12-30T21:54:54.381Z"
+    },
+    {
+      "sembol": "SANEL",
+      "alanAdi": "www.san-el.com",
+      "sirket": "San-el Mühendislik Elektrik Taahhüt Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:58:02.927Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "SANFM",
+      "alanAdi": "www.sanifoam.com.tr",
+      "sirket": "Sanifoam Endustri ve Tuketim Urunleri Sanayi Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:27:04.761Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "SANKO",
+      "alanAdi": "www.sankopazarlama.com",
+      "sirket": "Sanko Pazarlama Ithalat Ihracat Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:17:04.242Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "SARKY",
+      "alanAdi": "www.sarkuysan.com",
+      "sirket": "Sarkuysan Elektrolitik Bakir Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:00:55.758Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "SASA",
+      "alanAdi": "www.sasa.com.tr",
+      "sirket": "Sasa Polyester Sanayi A.S.",
+      "kaynakUrl": "https://www.sasa.com.tr/Themes/sasa/assets/sasa-images/erdemoglulogo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 533,
+        "boy": 339,
+        "bayt": 4130
+      },
+      "tarih": "2026-12-30T21:47:05.304Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "SAYAS",
+      "alanAdi": "www.sayyatirimciiliskileri.com",
+      "sirket": "Say Yenilenebilir Enerji Ekipmanlari Sanayi ve Ticaret A.S.",
+      "kaynakUrl": "https://sayyatirimciiliskileri.com/wp-content/uploads/2023/11/Ekran-Resmi-2023-11-01-16.40.34.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 100,
+        "boy": 100,
+        "bayt": 2326
+      },
+      "tarih": "2026-12-30T22:05:45.657Z"
+    },
+    {
+      "sembol": "SDTTR",
+      "alanAdi": "www.sdt.com.tr",
+      "sirket": "SDT Uzay ve Savunma Teknolojileri Anonim Sirketi",
+      "kaynakUrl": "https://www.sdt.com.tr/frontend/manifest/images/apple-touch-icon-180x180.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 1130
+      },
+      "tarih": "2026-12-30T22:14:14.870Z"
+    },
+    {
+      "sembol": "SEGMN",
+      "alanAdi": "www.segmen.com.tr",
+      "sirket": "Segmen Kardesler Gida Üretim ve Ambalaj Sanayi Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:14:20.150Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "SEGYO",
+      "alanAdi": "www.sekergyo.com.tr",
+      "sirket": "Seker Gayrimenkul Yatirim Ortakligi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:19:12.941Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "SEKFK",
+      "alanAdi": "www.sekerleasing.com.tr",
+      "sirket": "Seker Finansal Kiralama A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:27:08.432Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "SEKUR",
+      "alanAdi": "sekuro.com.tr",
+      "sirket": "Sekuro Plastik Ambalaj Sanayi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:27:20.200Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "SELEC",
+      "alanAdi": "www.selcukecza.com.tr",
+      "sirket": "Selçuk Ecza Deposu Ticaret ve Sanayi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:59:33.306Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "SELVA",
+      "alanAdi": "www.selva.com.tr",
+      "sirket": "Selva Gida Sanayi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:12:45.620Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "SERNT",
+      "alanAdi": "www.seranit.com.tr",
+      "sirket": "Seranit Granit Seramik Sanayi ve Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:27:24.557Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "SEYKM",
+      "alanAdi": "www.seyitler.com",
+      "sirket": "Seyitler Kimya Sanayi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:05:52.061Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "SILVR",
+      "alanAdi": "www.silverline.com",
+      "sirket": "Silverline Endustri ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:01:36.059Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "SISE",
+      "alanAdi": "www.sisecam.com",
+      "sirket": "Türkiye Sise Ve Cam Fabrikalari A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:54:32.267Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "SKBNK",
+      "alanAdi": "www.sekerbank.com.tr",
+      "sirket": "Sekerbank T.A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:43:41.745Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "SKTAS",
+      "alanAdi": "www.soktas.com.tr",
+      "sirket": "Söktas Tekstil Sanayi Ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:58:09.848Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "SKYLP",
+      "alanAdi": "www.skyalp.com.tr",
+      "sirket": "Skyalp Finansal Teknolojiler ve Danismanlik A.S.",
+      "kaynakUrl": "https://cdn.skyalp.com.tr/skyalp/images/white-logo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 203,
+        "boy": 56,
+        "bayt": 1348
+      },
+      "tarih": "2026-12-30T22:27:28.309Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "SKYMD",
+      "alanAdi": "www.sekeryatirim.com.tr",
+      "sirket": "Seker Yatirim Menkul Degerler A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:14:23.381Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "SMART",
+      "alanAdi": "www.smartiks.com.tr",
+      "sirket": "Smartiks Yazilim A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:11:47.680Z",
+      "neden": "http-hata"
+    },
+    {
+      "sembol": "SMRTG",
+      "alanAdi": "www.smartsolar.com.tr",
+      "sirket": "Smart Günes Enerjisi Teknolojileri Arastirma ve Gelistirme Üretim Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:00:58.729Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "SMRVA",
+      "alanAdi": "www.sumervarlik.com.tr",
+      "sirket": "Sumer Varlik Yonetim A.S.",
+      "kaynakUrl": "https://www.sumervarlik.com.tr/content/img/favicon.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 162,
+        "boy": 154,
+        "bayt": 3742
+      },
+      "tarih": "2026-12-30T22:27:33.682Z"
+    },
+    {
+      "sembol": "SNGYO",
+      "alanAdi": "www.sinpas.com.tr",
+      "sirket": "Sinpas Gayrimenkul Yatirim Ortakligi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:56:30.180Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "SNICA",
+      "alanAdi": "www.sanicaisi.com.tr",
+      "sirket": "Sanica Isi Sanayi A.S.",
+      "kaynakUrl": "https://www.sanicaisi.com.tr/wp-content/uploads/2021/01/SANICA-logo-2.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 151,
+        "boy": 124,
+        "bayt": 2718
+      },
+      "tarih": "2026-12-30T22:05:55.393Z"
+    },
+    {
+      "sembol": "SNPAM",
+      "alanAdi": "www.sonmezholding.com.tr",
+      "sirket": "Sönmez Pamuklu Sanayii A.S.",
+      "kaynakUrl": "https://www.sonmezholding.com.tr/wp-content/uploads/2021/08/cropped-sonmezico-180x180.jpg",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 2494
+      },
+      "tarih": "2026-12-30T22:06:04.514Z",
+      "supheli": [
+        "ayni-gorsel"
+      ]
+    },
+    {
+      "sembol": "SODSN",
+      "alanAdi": "sodas.com.tr",
+      "sirket": "Sodas Sodyum Sanayii A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:16:10.612Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "SOKE",
+      "alanAdi": "soke.com.tr",
+      "sirket": "Söke Degirmencilik Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:11:49.354Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "SOKM",
+      "alanAdi": "kurumsal.sokmarket.com.tr",
+      "sirket": "Sok Marketler Ticaret A.S.",
+      "kaynakUrl": "https://kurumsal.sokmarket.com.tr/apple-touch-icon.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 2600
+      },
+      "tarih": "2026-12-30T21:49:12.514Z"
+    },
+    {
+      "sembol": "SONME",
+      "alanAdi": "www.sonmezholding.com.tr",
+      "sirket": "Sönmez Filament Sentetik Iplik ve Elyaf Sanayi A.S.",
+      "kaynakUrl": "https://www.sonmezholding.com.tr/wp-content/uploads/2021/08/cropped-sonmezico-180x180.jpg",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 2494
+      },
+      "tarih": "2026-12-30T21:58:31.569Z",
+      "supheli": [
+        "ayni-gorsel"
+      ]
+    },
+    {
+      "sembol": "SRVGY",
+      "alanAdi": "www.servetgyo.com.tr",
+      "sirket": "Servet Gayrimenkul Yatirim Ortakligi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:19:24.264Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "SUMAS",
+      "alanAdi": "www.sumas.com.tr",
+      "sirket": "Sumas Suni Tahta ve Mobilya Sanayi A.S.",
+      "kaynakUrl": "https://www.sumas.com.tr/favicon.png?v=2",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 350,
+        "boy": 350,
+        "bayt": 6578
+      },
+      "tarih": "2026-12-30T22:12:50.732Z"
+    },
+    {
+      "sembol": "SUNTK",
+      "alanAdi": "www.suntekstil.com.tr",
+      "sirket": "Sun Tekstil Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:27:37.172Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "SURGY",
+      "alanAdi": "www.surtatilevlerigyo.com.tr",
+      "sirket": "Sur Tatil Evleri Gayrimenkul Yatirim Ortakligi Anonim Sirketi",
+      "kaynakUrl": "https://www.surtatilevlerigyo.com.tr/dosyalar/site_resim/ayar/1561710.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 100,
+        "boy": 100,
+        "bayt": 866
+      },
+      "tarih": "2026-12-30T22:27:48.549Z"
+    },
+    {
+      "sembol": "SUWEN",
+      "alanAdi": "suwencompany.com",
+      "sirket": "Suwen Tekstil Sanayi Pazarlama A.S.",
+      "kaynakUrl": "https://suwencompany.com/wp-content/plugins/pwa-for-wp/images/logo-512x512.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 192,
+        "boy": 192,
+        "bayt": 1272
+      },
+      "tarih": "2026-12-30T21:58:25.770Z"
+    },
+    {
+      "sembol": "SVGYO",
+      "alanAdi": "savurgyo.com.tr",
+      "sirket": "Savur Gayrimenkul Yatirim Ortakligi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:19:26.812Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "TABGD",
+      "alanAdi": "www.tabgida.com.tr",
+      "sirket": "Tab Gida Sanayi ve Ticaret A.S.",
+      "kaynakUrl": "https://www.tabgida.com.tr/assets/img/apple-icon-precomposed.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 192,
+        "boy": 192,
+        "bayt": 1194
+      },
+      "tarih": "2026-12-30T22:11:51.622Z"
+    },
+    {
+      "sembol": "TARKM",
+      "alanAdi": "www.tarkimbk.com.tr",
+      "sirket": "Tarkim Bitki Koruma Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:17:09.351Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "TATEN",
+      "alanAdi": "www.tatlipinarenerji.com.tr",
+      "sirket": "Tatlipinar Enerji Uretim A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:09:41.946Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "TATGD",
+      "alanAdi": "www.tatgida.com.tr",
+      "sirket": "Tat Gida Sanayi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:49:30.484Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "TAVHL",
+      "alanAdi": "tavairports.com",
+      "sirket": "TAV Havalimanlari Holding A.S.",
+      "kaynakUrl": "https://tavairports.com/images/TAV-Airport-International-logo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 253,
+        "boy": 53,
+        "bayt": 1696
+      },
+      "tarih": "2026-12-30T21:45:40.127Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "TBORG",
+      "alanAdi": "www.turktuborg.com.tr",
+      "sirket": "Türk Tuborg Bira ve Malt Sanayii A.S.",
+      "kaynakUrl": "https://www.turktuborg.com.tr/wp-content/themes/turktuborg/img/turk-tuborg_logo-black.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 413,
+        "boy": 326,
+        "bayt": 3000
+      },
+      "tarih": "2026-12-30T22:11:57.501Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "TCELL",
+      "alanAdi": "www.turkcell.com.tr",
+      "sirket": "Turkcell Iletisim Hizmetleri A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:51:19.228Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "TCKRC",
+      "alanAdi": "tck.com.tr",
+      "sirket": "Kirac Galvaniz Telekominikasyon Metal Makine Insaat Elektrik Sanayi ve Ticaret Anonim Sirketi",
+      "kaynakUrl": "https://tck.com.tr/assets/favicon/apple-icon-180x180.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 9070
+      },
+      "tarih": "2026-12-30T22:27:52.919Z"
+    },
+    {
+      "sembol": "TDGYO",
+      "alanAdi": "www.trendgyo.com.tr",
+      "sirket": "Trend Gayrimenkul Yatirim Ortakligi A.S.",
+      "kaynakUrl": "https://www.trendgyo.com.tr/wp-content/uploads/2024/02/cropped-cropped-Logo_Kisa-PhotoRoom-1.png-PhotoRoom-1-180x180.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 4582
+      },
+      "tarih": "2026-12-30T21:57:28.554Z"
+    },
+    {
+      "sembol": "TEHOL",
+      "alanAdi": "www.terayatirimteknoloji.com.tr",
+      "sirket": "Tera Yatirim Teknoloji Holding A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:19:29.378Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "TEKTU",
+      "alanAdi": "www.tek-artinsaat.com",
+      "sirket": "Tek-Art Insaat Ticaret Turizm Sanayi ve Yatirimlar Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:02:03.252Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "TERA",
+      "alanAdi": "www.terayatirim.com",
+      "sirket": "Tera Yatirim Menkul Degerler A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:06:38.146Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "TEZOL",
+      "alanAdi": "www.tezol.com.tr",
+      "sirket": "Europap Tezol Kagit Sanayi ve Ticaret A.S.",
+      "kaynakUrl": "https://www.tezol.com.tr/wp-content/uploads/2021/07/tezol-mobil.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 150,
+        "boy": 85,
+        "bayt": 4076
+      },
+      "tarih": "2026-12-30T22:10:37.081Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "TGSAS",
+      "alanAdi": "tgsas.com",
+      "sirket": "TGS Dis Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:09:44.692Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "THYAO",
+      "alanAdi": "www.turkishairlines.com",
+      "sirket": "Türk Hava Yollari Anonim Ortakligi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:46:12.183Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "TKFEN",
+      "alanAdi": "www.tekfen.com.tr",
+      "sirket": "Tekfen Holding Anonim Sirketi",
+      "kaynakUrl": "https://www.tekfen.com.tr/assets/media/favicons/apple-touch-icon.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 1066
+      },
+      "tarih": "2026-12-30T21:45:43.073Z"
+    },
+    {
+      "sembol": "TKNSA",
+      "alanAdi": "www.teknosa.com",
+      "sirket": "Teknosa Iç ve Dis Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:52:01.546Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "TLMAN",
+      "alanAdi": "www.trabzonport.com.tr",
+      "sirket": "Trabzon Liman Isletmeciligi Anonim Sirketi",
+      "kaynakUrl": "https://www.trabzonport.com.tr/wp-content/uploads/2020/06/icon.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 151,
+        "boy": 151,
+        "bayt": 1698
+      },
+      "tarih": "2026-12-30T22:14:29.290Z"
+    },
+    {
+      "sembol": "TMPOL",
+      "alanAdi": "www.temapol.com.tr",
+      "sirket": "Temapol Polimer Plastik ve Insaat Sanayi Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:10:44.656Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "TMSN",
+      "alanAdi": "www.tumosan.com.tr",
+      "sirket": "Tümosan Motor ve Traktör Sanayi A.S.",
+      "kaynakUrl": "https://www.tumosan.com.tr/assets/img/logo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 123,
+        "boy": 87,
+        "bayt": 2374
+      },
+      "tarih": "2026-12-30T22:01:03.070Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "TNZTP",
+      "alanAdi": "tinaztepe.com",
+      "sirket": "Tapdi Oksijen Özel Saglik ve Egitim Hizmetleri Sanayi Ticaret A.S.",
+      "kaynakUrl": "https://tinaztepe.com/assets/img/logo/favicon/apple-touch-icon.png?v=D6V6KAPXtmvd9zMACfsY_rxFrw_C_4e8QXeYvpj2BaE",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 352
+      },
+      "tarih": "2026-12-30T22:12:55.623Z",
+      "supheli": [
+        "alan-adi-uyumsuz"
+      ]
+    },
+    {
+      "sembol": "TOASO",
+      "alanAdi": "www.tofas.com.tr",
+      "sirket": "Tofas Türk Otomobil Fabrikasi Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:47:58.441Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "TRALT",
+      "alanAdi": "www.turkaltinisletmeleri.com",
+      "sirket": "Turk Altin Isletmeleri A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:15:27.212Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "TRCAS",
+      "alanAdi": "www.turcas.com.tr",
+      "sirket": "Turcas Holding A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:06:08.861Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "TRENJ",
+      "alanAdi": "trdogalenerji.com",
+      "sirket": "TR Dogal Enerji Kaynaklari Arastirma ve Üretim A.S.",
+      "kaynakUrl": "https://trdogalenerji.com/assets/images/favicon/favicon.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 764,
+        "boy": 639,
+        "bayt": 3910
+      },
+      "tarih": "2026-12-30T22:27:56.413Z"
+    },
+    {
+      "sembol": "TRGYO",
+      "alanAdi": "www.torunlargyo.com.tr",
+      "sirket": "Torunlar Gayrimenkul Yatirim Ortakligi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:55:24.072Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "TRHOL",
+      "alanAdi": "terafinansalyatirimlar.com",
+      "sirket": "Tera Finansal Yatirimlar Holding A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:07:49.884Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "TRILC",
+      "alanAdi": "www.turkilac.com.tr",
+      "sirket": "Turk Ilac Ve Serum Sanayi Anonim Sirketi",
+      "kaynakUrl": "https://turkilac.com.tr/uploads/logo/logo-turkilac_nw229g0o.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 267,
+        "boy": 60,
+        "bayt": 1792
+      },
+      "tarih": "2026-12-30T22:06:30.703Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "TRMET",
+      "alanAdi": "tranadolumetal.com",
+      "sirket": "TR Anadolu Metal Madencilik Isletmeleri A.S.",
+      "kaynakUrl": "https://tranadolumetal.com/assets/images/favicon/favicon.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 1248,
+        "boy": 769,
+        "bayt": 1918
+      },
+      "tarih": "2026-12-30T22:10:46.801Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "TSGYO",
+      "alanAdi": "www.tskbgyo.com",
+      "sirket": "TSKB Gayrimenkul Yatirim Ortakligi A.S",
+      "kaynakUrl": "https://www.tskbgyo.com/assets/materials/SVG/logo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 1333,
+        "boy": 400,
+        "bayt": 1464
+      },
+      "tarih": "2026-12-30T22:19:30.956Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "TSKB",
+      "alanAdi": "www.tskb.com.tr",
+      "sirket": "Türkiye Sinai Kalkinma Bankasi A.S.",
+      "kaynakUrl": "https://www.tskb.com.tr/assets/svg/logotype-color.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 91,
+        "boy": 40,
+        "bayt": 1944
+      },
+      "tarih": "2026-12-30T21:43:58.293Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "TSPOR",
+      "alanAdi": "trabzonspor.org.tr",
+      "sirket": "Trabzonspor Sportif Yatirim ve Futbol Isletmeciligi Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:00:17.740Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "TTKOM",
+      "alanAdi": "www.turktelekom.com.tr",
+      "sirket": "Türk Telekomünikasyon Anonim Sirketi",
+      "kaynakUrl": "https://asset.turktelekom.com.tr/SiteAssets/images/logo-mobile.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 61,
+        "boy": 53,
+        "bayt": 4316
+      },
+      "tarih": "2026-12-30T21:51:22.005Z",
+      "supheli": [
+        "unvan-farkli",
+        "alan-adi-uyumsuz"
+      ]
+    },
+    {
+      "sembol": "TTRAK",
+      "alanAdi": "www.turktraktor.com.tr",
+      "sirket": "Türk Traktör ve Ziraat Makineleri A.S.",
+      "kaynakUrl": "https://www.turktraktor.com.tr/getmedia/0ddbd3b1-ca05-46f3-aaa9-cc2b29d4371f/logolar-turk-traktor.svg?ext=.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 333,
+        "boy": 109,
+        "bayt": 950
+      },
+      "tarih": "2026-12-30T21:48:11.514Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "TUCLK",
+      "alanAdi": "www.tugcelik.com.tr",
+      "sirket": "Tugçelik Alüminyum Ve Metal Mamulleri Sanayi Ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:12:57.974Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "TUKAS",
+      "alanAdi": "www.tukas.com.tr",
+      "sirket": "Tukas Gida Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:50:47.021Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "TUPRS",
+      "alanAdi": "www.tupras.com.tr",
+      "sirket": "Türkiye Petrol Rafinerileri A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:46:20.368Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "TUREX",
+      "alanAdi": "www.turexturizm.com.tr",
+      "sirket": "Tureks Turizm Tasimacilik Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:10:53.001Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "TURGG",
+      "alanAdi": "turker-gg.com",
+      "sirket": "Türker Proje Gayrimenkul ve Yatirim Gelistirme A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:14:31.921Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "TURSG",
+      "alanAdi": "www.turkiyesigorta.com.tr",
+      "sirket": "Türkiye Sigorta A.S.",
+      "kaynakUrl": "https://www.turkiyesigorta.com.tr/apple_touch_icon.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 524,
+        "boy": 524,
+        "bayt": 4242
+      },
+      "tarih": "2026-12-30T22:01:11.581Z"
+    },
+    {
+      "sembol": "UCAYM",
+      "alanAdi": "www.ucay.com.tr",
+      "sirket": "Ucay Muhendislik Enerji Ve Iklimlendirme Teknolojileri A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:15:29.801Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "UFUK",
+      "alanAdi": "www.ufukyyg.com.tr",
+      "sirket": "UFUK Yatirim Yonetim ve Gayrimenkul A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:29:38.139Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "ULAS",
+      "alanAdi": "www.ulaslar.com.tr",
+      "sirket": "Ulaslar Turizm Enerji Tarim Gida ve Insaat Yatirimlari A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:17:12.225Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "ULKER",
+      "alanAdi": "www.ulker.com.tr",
+      "sirket": "Ülker Bisküvi Sanayi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:49:16.556Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "ULUFA",
+      "alanAdi": "www.ulusalfaktoring.com",
+      "sirket": "Ulusal Faktoring A.S.",
+      "kaynakUrl": "https://www.ulusalfaktoring.com/wp-content/uploads/2023/04/icon-2-300x300.jpg",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 300,
+        "boy": 300,
+        "bayt": 3116
+      },
+      "tarih": "2026-12-30T21:59:28.450Z"
+    },
+    {
+      "sembol": "ULUSE",
+      "alanAdi": "www.ulusoyelektrik.com.tr",
+      "sirket": "Ulusoy Elektrik Imalat Taahhüt ve Ticaret A.S.",
+      "kaynakUrl": "https://www.ulusoyelektrik.com.tr/sites/other/ulusoyelektrik/assets/images/favicon/apple-icon-180x180.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 3406
+      },
+      "tarih": "2026-12-30T22:28:01.040Z"
+    },
+    {
+      "sembol": "ULUUN",
+      "alanAdi": "www.ulusoyun.com.tr",
+      "sirket": "Ulusoy Un Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:51:09.074Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "UMPAS",
+      "alanAdi": "www.umpasholding.com.tr",
+      "sirket": "Umpas Holding A.S.",
+      "kaynakUrl": "https://umpasholding.com.tr/wp-content/uploads/2026/02/cropped-Screenshot_189-180x180.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 1562
+      },
+      "tarih": "2026-12-30T22:29:39.928Z"
+    },
+    {
+      "sembol": "UNLU",
+      "alanAdi": "www.unluco.com",
+      "sirket": "ÜNLÜ Yatirim Holding A.S.",
+      "kaynakUrl": "https://www.unluco.com/media/uhendazy/u-nlu-_logo_30yil_2.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 493,
+        "boy": 90,
+        "bayt": 990
+      },
+      "tarih": "2026-12-30T22:12:02.157Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "USAK",
+      "alanAdi": "www.usakseramik.com",
+      "sirket": "Usak Seramik Sanayi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:59:01.074Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "VAKBN",
+      "alanAdi": "www.vakifbank.com.tr",
+      "sirket": "Türkiye Vakiflar Bankasi Türk Anonim Ortakligi",
+      "kaynakUrl": "https://www.vakifbank.com.tr/Templates/Default/assets/img/logo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 333,
+        "boy": 43,
+        "bayt": 1582
+      },
+      "tarih": "2026-12-30T21:43:28.536Z",
+      "supheli": [
+        "alan-adi-uyumsuz",
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "VAKFA",
+      "alanAdi": "vakiffaktoring.com.tr",
+      "sirket": "Vakif Faktoring A.S.",
+      "kaynakUrl": "https://www.vakiffaktoring.com.tr/Templates/Default/assets/img/faktoring-logo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 333,
+        "boy": 52,
+        "bayt": 1850
+      },
+      "tarih": "2026-12-30T22:06:47.185Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "VAKFN",
+      "alanAdi": "www.vakifleasing.com.tr",
+      "sirket": "Vakif Finansal Kiralama A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:44:28.924Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "VAKKO",
+      "alanAdi": "www.vakko.com",
+      "sirket": "Vakko Tekstil ve Hazir Giyim Sanayi Isletmeleri A.S.",
+      "kaynakUrl": "https://www.vakko.com/assets/img/logo2.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 994,
+        "boy": 190,
+        "bayt": 1270
+      },
+      "tarih": "2026-12-30T21:50:24.029Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "VANGD",
+      "alanAdi": "www.vanet.com.tr",
+      "sirket": "Vanet Gida Sanayi Iç Ve Dis Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:08:01.689Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "VBTYZ",
+      "alanAdi": "www.vbt.com.tr",
+      "sirket": "VBT Yazilim Anonim Sirketi",
+      "kaynakUrl": "https://vbt.com.tr/assets/img/logo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 1200,
+        "boy": 400,
+        "bayt": 1716
+      },
+      "tarih": "2026-12-30T22:14:34.620Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "VERTU",
+      "alanAdi": "www.verusaturk.com.tr",
+      "sirket": "Verusaturk Girisim Sermayesi Yatirim Ortakligi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:06:12.842Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "VERUS",
+      "alanAdi": "www.verusa.com.tr",
+      "sirket": "Verusa Holding A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:29:50.169Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "VESBE",
+      "alanAdi": "www.vestel.com.tr",
+      "sirket": "Vestel Beyaz Esya Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:57:37.726Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "VESTL",
+      "alanAdi": "www.vestel.com.tr",
+      "sirket": "Vestel Elektronik Sanayi ve Ticaret Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:57:41.503Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "VKFYO",
+      "alanAdi": "www.vkfyo.com.tr",
+      "sirket": "Vakif Menkul Kiymet Yatirim Ortakligi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:19:37.108Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "VKGYO",
+      "alanAdi": "www.vakifgyo.com.tr",
+      "sirket": "Vakif Gayrimenkul Yatirim Ortakligi AS",
+      "kaynakUrl": "https://www.vakifgyo.com.tr/sites/vakifgyo/images/favicon/apple-icon-144x144.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 144,
+        "boy": 144,
+        "bayt": 2804
+      },
+      "tarih": "2026-12-30T21:56:36.516Z"
+    },
+    {
+      "sembol": "VKING",
+      "alanAdi": "www.viking.com.tr",
+      "sirket": "Viking Kagit ve Selüloz A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:06:17.913Z",
+      "neden": "robots-okunamadi"
+    },
+    {
+      "sembol": "VRGYO",
+      "alanAdi": "verakonseptgyo.com.tr",
+      "sirket": "Vera Konsept Gayrimenkul Yatirim Ortakligi Anonim Sirketi",
+      "kaynakUrl": "https://verakonseptgyo.com.tr/favicons/apple-icon-180x180.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 2338
+      },
+      "tarih": "2026-12-30T22:19:48.575Z"
+    },
+    {
+      "sembol": "VSNMD",
+      "alanAdi": "visnemadencilik.com",
+      "sirket": "Visne Madencilik Üretim Sanayi ve Ticaret A.S.",
+      "kaynakUrl": "https://visnemadencilik.com/images/logo-tr.webp",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 1024,
+        "boy": 1024,
+        "bayt": 2540
+      },
+      "tarih": "2026-12-30T22:14:37.449Z"
+    },
+    {
+      "sembol": "YAPRK",
+      "alanAdi": "www.yaprakciftligi.com.tr",
+      "sirket": "Yaprak Süt ve Besi Çiftlikleri Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:28:06.276Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "YATAS",
+      "alanAdi": "www.yatasbedding.com.tr",
+      "sirket": "Yatas Yatak ve Yorgan Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:50:27.580Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "YAYLA",
+      "alanAdi": "www.yayla.tc",
+      "sirket": "Yayla Enerji Üretim Turizm ve Insaat Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:28:09.789Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "YBTAS",
+      "alanAdi": "www.yibitasyozgat.com",
+      "sirket": "Yibitas Yozgat Isçi Birligi Insaat Malzemeleri Ticaret ve Sanayi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:28:12.357Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "YEOTK",
+      "alanAdi": "www.yeo.com.tr",
+      "sirket": "Yeo Teknoloji Enerji Ve Endustri Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:06:19.628Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "YESIL",
+      "alanAdi": "www.yesilyatirimholding.com",
+      "sirket": "Yesil Yatirim Holding Anonim Sirketi",
+      "kaynakUrl": "https://www.yesilyatirimholding.com/favicon.svg",
+      "yontem": "icon",
+      "boyut": {
+        "en": 64,
+        "boy": 64,
+        "bayt": 1332
+      },
+      "tarih": "2026-12-30T22:28:21.791Z",
+      "supheli": [
+        "ayni-gorsel"
+      ]
+    },
+    {
+      "sembol": "YGGYO",
+      "alanAdi": "www.yenigimatgyo.com.tr",
+      "sirket": "Yeni Gimat Gayrimenkul Yatirim Ortakligi A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:19:52.132Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "YGYO",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:06:23.130Z",
+      "neden": "yahoo-hata"
+    },
+    {
+      "sembol": "YIGIT",
+      "alanAdi": "www.yigitaku.com",
+      "sirket": "Yigit Aku Malzemeleri Nakliyat Turizm Insaat Sanayi ve Ticaret A.S.",
+      "kaynakUrl": "https://yigitaku.com/BackOffice/UploadImage/Brands/RIGEL5_LOGO-1.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 2560,
+        "boy": 1440,
+        "bayt": 2246
+      },
+      "tarih": "2026-12-30T22:28:25.335Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "YKBNK",
+      "alanAdi": "www.yapikredi.com.tr",
+      "sirket": "Yapi ve Kredi Bankasi A.S.",
+      "kaynakUrl": "https://www.yapikredi.com.tr/assets/yapikredi-logo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 259,
+        "boy": 45,
+        "bayt": 1826
+      },
+      "tarih": "2026-12-30T21:43:34.901Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "YKSLN",
+      "alanAdi": "www.yukselen.com",
+      "sirket": "Yukselen Celik Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:06:24.565Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "YONGA",
+      "alanAdi": "www.yongamobilya.com",
+      "sirket": "Yonga Mobilya Sanayi ve Ticaret A.S.",
+      "kaynakUrl": "https://www.yongamobilya.com/dosya/referans/ms.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 166,
+        "boy": 90,
+        "bayt": 1988
+      },
+      "tarih": "2026-12-30T22:29:55.712Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "YUNSA",
+      "alanAdi": "www.yunsa.com",
+      "sirket": "Yünsa Yünlü Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:58:38.413Z",
+      "neden": "engel"
+    },
+    {
+      "sembol": "YYAPI",
+      "alanAdi": "www.yyapi.com.tr",
+      "sirket": "Yesil Yapi Endüstrisi A.S.",
+      "kaynakUrl": "https://www.yyapi.com.tr/favicon.svg",
+      "yontem": "icon",
+      "boyut": {
+        "en": 64,
+        "boy": 64,
+        "bayt": 1332
+      },
+      "tarih": "2026-12-30T22:19:55.299Z",
+      "supheli": [
+        "ayni-gorsel"
+      ]
+    },
+    {
+      "sembol": "YYLGD",
+      "alanAdi": "www.yaylaagro.com",
+      "sirket": "Yayla Agro Gida Sanayi ve Ticaret A.S.",
+      "yontem": "yok",
+      "tarih": "2026-12-30T21:46:09.848Z",
+      "neden": "aday-yok"
+    },
+    {
+      "sembol": "ZEDUR",
+      "alanAdi": "www.zedur.net",
+      "sirket": "Zedur Enerji Elektrik Üretim Anonim Sirketi",
+      "kaynakUrl": "https://www.zedur.net/Assets/ZedurLogo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 343,
+        "boy": 103,
+        "bayt": 1948
+      },
+      "tarih": "2026-12-30T22:19:57.923Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "ZELOT",
+      "sirket": "ZIRAAT PORTFOY BIST 50-30 HY BY",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:20:01.232Z",
+      "neden": "website-yok"
+    },
+    {
+      "sembol": "ZERGY",
+      "alanAdi": "zeraygyo.com.tr",
+      "sirket": "Zeray Gayrimenkul Yatirim Ortakligi Anonim Sirketi",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:09:46.435Z",
+      "neden": "gorsel-gecersiz"
+    },
+    {
+      "sembol": "ZGOLD",
+      "sirket": "Ziraat Portfoy Yonetimi A.S - Exchange Traded Fund (etf)",
+      "yontem": "yok",
+      "tarih": "2026-12-30T22:15:41.039Z",
+      "neden": "website-yok"
+    },
+    {
+      "sembol": "ZGYO",
+      "alanAdi": "zgyo.com.tr",
+      "sirket": "Z Gayrimenkul Yatirim Ortakligi Anonim Sirketi",
+      "kaynakUrl": "https://zgyo.com.tr/wp-content/uploads/2025/04/cropped-yuvarlarkpngicon-180x180.png",
+      "yontem": "apple-touch-icon",
+      "boyut": {
+        "en": 180,
+        "boy": 180,
+        "bayt": 3138
+      },
+      "tarih": "2026-12-30T22:20:02.995Z"
+    },
+    {
+      "sembol": "ZOREN",
+      "alanAdi": "www.zorluenerji.com.tr",
+      "sirket": "Zorlu Enerji Elektrik Üretim A.S.",
+      "kaynakUrl": "https://www.zorluenerji.com.tr/_assets/images/logo/logo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 308,
+        "boy": 29,
+        "bayt": 1148
+      },
+      "tarih": "2026-12-30T21:47:33.672Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    },
+    {
+      "sembol": "ZRGYO",
+      "alanAdi": "www.ziraatgyo.com.tr",
+      "sirket": "Ziraat Gayrimenkul Yatirim Ortakligi A.S.",
+      "kaynakUrl": "https://www.ziraatgyo.com.tr/media/1jkp5msc/logo-gyo.svg",
+      "yontem": "svg",
+      "boyut": {
+        "en": 585,
+        "boy": 123,
+        "bayt": 1480
+      },
+      "tarih": "2026-12-30T22:20:04.889Z",
+      "supheli": [
+        "kare-degil"
+      ]
+    }
+  ]
+}

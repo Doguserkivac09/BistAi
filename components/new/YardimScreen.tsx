@@ -12,6 +12,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { FORMATIONS } from '@/lib/formation-content';
 import { SIGNALS } from '@/lib/signal-content';
+import { MARKA_NOTU } from '@/lib/marka-notu';
 
 const CATS = [
   { ic: '📖', label: 'Nasıl kullanılır', sub: 'Başlangıç rehberi', href: '/yardim/nasil-kullanilir' },
@@ -159,6 +160,7 @@ export function YardimScreen() {
         <p className="mt-5 text-center text-[11px] font-medium text-t4">
           Bu rehber genel eğitim amaçlıdır. Yatırım tavsiyesi değildir.
         </p>
+        <p className="mt-2 text-center text-[11px] font-medium text-t4">{MARKA_NOTU}</p>
       </div>
     </div>
   );

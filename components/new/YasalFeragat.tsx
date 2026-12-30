@@ -5,6 +5,9 @@
 // `gorunum="k1"`: K1'e geçmiş ekranlarda kutusuz, yalnız k1-* token'larıyla (docs/specs/2026-12-27-tasarim-k1.md İ8).
 // `gorunum="k2"`: K2 ekranında (Hisse Detay) aynı metin, yalnız k2-* token'larıyla (docs/specs/2026-12-29-k2-hisse-detay.md).
 // Varsayılan görünüm geçmemiş ekranlar için değişmeden kalır.
+// Şirket logoları marka notu (K3 Faz A0-b, A0-7) tek kaynaktan: `lib/marka-notu.ts`.
+
+import { MARKA_NOTU } from '@/lib/marka-notu';
 
 function Metin({ vurgu }: { vurgu: string }) {
   return (
@@ -13,7 +16,7 @@ function Metin({ vurgu }: { vurgu: string }) {
       Bu sayfadaki skorlar, sinyaller ve analizler yalnızca bilgilendirme amaçlıdır;
       alım-satım önerisi veya kesinlik içermez. Yatırım kararları{' '}
       <span className="font-semibold">kişisel sorumluluğunuzdadır</span> ve geçmiş
-      performans gelecek getiriyi garanti etmez.
+      performans gelecek getiriyi garanti etmez. {MARKA_NOTU}
     </>
   );
 }

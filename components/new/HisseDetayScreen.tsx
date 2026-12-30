@@ -193,6 +193,7 @@ export function HisseDetayScreen({ sembol, isInWatchlist }: HisseDetayScreenProp
             boyut={44}
             kutuSinifi="h-[44px] w-[44px] rounded-full shadow-[0_0_0_2px_rgb(var(--k2-ink)/0.08)]"
             harfSinifi="bg-k2-logo text-[15px] font-bold tracking-[-0.02em] text-k2-ink"
+            logoSinifi="bg-k2-ink"
           />
           <div className="ml-3.5 min-w-0 flex-1">
             <h1 className="text-[22px] font-bold leading-[1.15] tracking-[-0.01em] text-k2-ink">{sembol}</h1>

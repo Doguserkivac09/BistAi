@@ -2,6 +2,17 @@
   "stage": "Pre-Alpha",
   "versions": [
     {
+      "version": "0.7.2",
+      "date": "2026-12-30",
+      "type": "patch",
+      "items": [
+        {
+          "category": "iyilestirme",
+          "text": "Hisse listelerinde ve hisse sayfasının başlığında 99 şirketin logosu görünüyor. Logolar şirketlerin kendi internet sitelerinden alındı; logosu bulunamayan, başka bir şirkete ait olabilecek ya da küçük boyutta okunmayan hisselerde harf dairesi kalıyor. Yasal uyarıya ve Yardım sayfasına logoların yalnız tanımlama amaçlı olduğu ve marka haklarının sahiplerine ait olduğu notu eklendi; logonun olup olmaması hisse hakkında bir değerlendirme değildir."
+        }
+      ]
+    },
+    {
       "version": "0.7.1",
       "date": "2026-12-30",
       "type": "patch",

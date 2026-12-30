@@ -1,5 +1,5 @@
 # K3: Ana Sayfa (/bugun) ve Portföy (/portfolyo) ekranlarına referans tasarım
-> 2026-12-30 · Durum: ONAYLI rev. 6 — kullanıcı kararları tamam, iki müdür + güvenlik görüşü işlendi. Faz A0-a ✅ (PR #51) · Faz A ✅ Ana Sayfa (iki müdür ONAY 2026-12-30). Sektör dili ✅ (PR #53) · Faz B ✅ Portföy (iki müdür ONAY 2026-12-30). Faz C 🔵 kodlandı (dal `claude/k3-takip`; denetçi/müdür kararı bekliyor). Sıradaki: A0-b (logo dispatch kullanıcıda) · İsteyen: kullanıcı (K2'nin devamı)
+> 2026-12-30 · Durum: ONAYLI rev. 6 — kullanıcı kararları tamam, iki müdür + güvenlik görüşü işlendi. Faz A0-a ✅ (PR #51) · Faz A ✅ Ana Sayfa (iki müdür ONAY 2026-12-30). Sektör dili ✅ (PR #53) · Faz B ✅ Portföy (iki müdür ONAY 2026-12-30). Faz C 🔵 kodlandı (dal `claude/k3-takip`; denetçi/müdür kararı bekliyor). Faz A0-b 🔵 logolar kodlandı (dal `claude/k3-logolar`; denetçi/müdür kararı bekliyor; vitrin fotoğrafı bekliyor) · İsteyen: kullanıcı (K2'nin devamı)
 > Referans: `docs/tasarim/2026-12-k2/referans.png`. Üst satırdaki 1. telefon "Ana Sayfa", alt satırdaki 1. telefon "Portföyüm".
 > Örnek spec ve geçerli talimatlar: `docs/specs/2026-12-29-k2-hisse-detay.md`.
 
@@ -682,3 +682,119 @@ Durum: rev. 6 — iki müdür (A0 DÜZELT işlendi) + güvenlik (bu bölüm işl
 - Özet sayımı satırın **yuvarlanmış** (görünen) değerinden yapılır; ham değerle sayım "%0,00" satırı yükselen sayar.
 - `alindi` = verinin kaynaktan çekildiği an olmalı; yanıt anı önbellekli veriyi taze gösterir.
 - Satıra özgü sapma (bayat gün, farklı seans durumu) ortak nota tekrarsız birleştirilince hangi satıra ait olduğu kaybolur.
+
+## A0-b uygulama notları (2026-12-30, geliştirici)
+
+🔵 Logolar kodlandı (dal `claude/k3-logolar`); denetçi ve müdür kararı bekleniyor. **Vitrin fotoğrafı (`HERO_FOTO`) bu PR'ın
+kapsamı dışında, bekliyor:** `lib/gorseller.ts` `HERO_FOTO = null`, Bugün hero kartı fotoğrafsız çizilir; A0-5 açık.
+
+- **Aday:** `logolar/aday` dalı `f65aaee` (iş akışı koşusu 52845771099): 619 rapor satırı, 238 logo adayı, 381 "yok".
+  Aday dalından yalnız `scripts/logolar/rapor.json` ve `public/logolar/*.webp` veri olarak okundu; `lib/logolar.ts` ve
+  `kontrol/` alınmadı (güvenlik DÜZELT madde 2); `lib/logolar.ts` yerelde `logolarTsUret` ile üretildi.
+- **Onay betiği (yeniden çalıştırılabilir):** `npx tsx scripts/logolar/onayla.ts <aday-kökü> [--olcum <json>]`.
+  Saf kurallar `scripts/logolar/onay-kurallari.ts`, ölçüm `scripts/logolar/kontrast-saf.ts`, gözle red listesi
+  `scripts/logolar/elle-red.json`. Çıktı: `onay.json` (619 sembolün her biri), `rapor.json`, `public/logolar/` (yalnız onaylılar),
+  `lib/logolar.ts`. Yeni bağımlılık yok (mevcut `sharp`).
+- **`onay.json` biçimi:** `sembol → { durum: onay | red | yok, kural, neden?, kaynakUrl?, alanAdi?, tarih (YYYY-MM-DD) }`.
+  `kural` ∈ logo-yok, kaldirildi, elle-red, alan-adi-uyumsuz, kurum-rozet, unvan-farkli, ayni-gorsel, kare-degil, kontrast, onay; isteğe bağlı `gozKontrolu: yeni | dosya-degisti` (depoda kalamaz — test kapısı).
+  `kaldir.ts` artık `kural: kaldirildi` + `tarih` yazar; `onayla.ts` önceki kaldırma kayıtlarını korur (kaldırılan logo yeniden koşuda geri gelmez).
+- **Kurallar (sırayla, ilk uyan) ve sonuç (238 aday → 116 onay; kapsama 116 / 619 → ana oturum MRGYO'yu elle reddetti (işaretsiz disk): 115 / 619 → A0-b DÜZELT turunda 9 elle red daha: **106 / 619**; ayrıntı aşağıda "A0-b DÜZELT turu"):**
+  - elle-red (6): DESPC, INDES (HP), DGATE (Samsung), KENT (Mondelez), SNPAM, SONME (Sönmez Holding). Ana oturumun gözle kontrolü.
+  - alan-adi-uyumsuz (5): KMPUR, MCARD, TNZTP, TTKOM, VAKBN. unvan-farkli (1): GOODY.
+  - ayni-gorsel (7): EUKYO+EUYO, YESIL+YYAPI (birebir aynı dosya, farklı şirket); IHLAS+IHGZT+IHYAY (neredeyse aynı görsel,
+    İhlas Holding logosu iştiraklerde). Aynı şirketin pay sınıfları (Yahoo şirket adı aynı) kalır; aday setinde böyle grup yok
+    (ISCTR/ISATR/ISBTR/ISKUR ve KRDMA/KRDMB/KRDMD'nin adayı yoktu).
+  - kare-degil (98; ilk kurala daha önce takılan 3'le birlikte 101 satır): yazı logosu küçük dairede okunmuyor.
+  - kontrast (5): GRTHO %0,0 · MARBL %0,0 · MERKO %0,0 · ARMGD %3,4 · AGYO %3,6.
+- **Kontrast eşiği:** logo `SembolLogosu`'nun çizildiği zemine (`logoSinifi="bg-k2-ink"`, #EEF1F8) karıştırılır; zeminden ΔE76 > 20
+  ayrılan piksel "ayırt edilir"; ölçü = ayırt edilen piksel / 128×128 tuval. Eşik **%4,5**: kalan 121 kare ikonda dağılım
+  0; 0; 0; 3,4; 3,6 | 5,3 (CGCAM); 6,6; 8,5 … (onaylıların medyanı %34). Eşik, ana oturumun soluk bulduğu dört logonun
+  (AGYO, GRTHO, MERKO, ARMGD) bulunduğu küme ile sonraki görünür logo arasındaki boşluğun ortasında. Duyarlılık: ΔE 10'da
+  AGYO %5,3 çıkıp geçerdi, ΔE 30'da aynı 5 logo elenir; ΔE 20 bu yüzden sınırda bir seçim değil ama AGYO'ya duyarlı.
+- **Neredeyse aynı görsel eşiği:** 16×16, zemine karıştırılmış RGB'de ortalama mutlak fark < 2 (0–255). İhlas üçlüsü 0,54–0,71;
+  en yakın farklı logo çifti 13,7. Yalnız kontrast eşiğini geçen logolar karşılaştırılır (soluk logolar zemine benzediği için
+  birbirine "benzer" çıkıp yanlış gruplanıyordu).
+- **Hisse Detay başlığına `logoSinifi="bg-k2-ink"` eklendi (sapma):** başlıktaki logo önceden şeffaf zeminle K2 koyu sayfanın
+  üstüne çiziliyordu; koyu logolar orada görünmezdi. Artık liste kutusuyla aynı açık zemin; kontrast ölçümü tek zemine göre (test).
+- **Marka notu (A0-7):** `MARKA_NOTU` "…şirketlerin kendi internet sitelerinden alınmıştır ve yalnız tanımlama amaçlıdır; …"
+  olarak genişledi; `YasalFeragat`'in üç görünümünde ve Yardım'ın altında çizilir (test).
+- **Boyut:** (DÜZELT turu sonrası 106 dosya, 339 330 bayt) 116 dosya, toplam 370 904 bayt (~362 KB; sınır 6 MB, test sınırı 1 MB); tek dosya en çok 13 444 bayt (ENTRA; sınır 20 KB).
+- **First Load (CI sahte env build, önce `origin/main` → sonra):** `/bugun` 124 → 125 kB (sayfa 14,6 → 15,2 kB) · `/portfolyo`
+  116 → 116 kB (11,9 → 12,5) · `/hisse/[sembol]` 157 → 157 kB (32,8 → 33,1) · `/yardim` 112 → 112 kB. Artış `lib/logolar.ts`
+  listesinden (116 sembol, istemci paketinde) ve marka notu metninden. A0-6 "logolar yüzünden değişmez" `/bugun`'da 1 kB
+  yuvarlamasıyla karşılanmadı; liste A0-a tasarımının parçası (sembol başına ağ isteği yerine paket içi küme).
+- **K1_GORSEL:** 72 referans yenilendi (fark yalnız logo kutuları ve marka notu satırları; ayrıntı `e2e/README.md`).
+- **Gözle bakılması önerilenler (kurallardan geçti ama şüpheli):** MRGYO (işaretsiz düz disk), MOBTL ve MARTI (düz turuncu şekil),
+  TKFEN (açık gri, soluk), BESLR/UMPAS/DUNYH/VSNMD (kare dosya içinde küçük yazı logosu). Gerekirse `elle-red.json`'a eklenip betik yeniden koşar.
+
+### A0-b DÜZELT turu (2026-12-30, geliştirici)
+
+- **Elle red (9; gözle kontrol, müdür DÜZELT madde 1):** IDGYO (yanlış kurum: SPK mührü) · ORGE (yanlış marka: site
+  eklentisinin, Visual Portfolio'nun logosu) · ISGYO (25. yıl rozeti) · LMKDC (Limak grup logosu iştirakte) · VKGYO (Vakıf
+  grup logosu iştirakte) · TDGYO (kırpık) · UMPAS (yazı kesik) · INGRM (logonun bir parçası) · AKSGY (yazı açık zeminde
+  görünmüyor, yalnız simge parçası). `elle-red.json` 16 kayıt. `onayla.ts` yeniden koştu: **115 → 106 / 619**
+  (düşüş %7,8, kötü koşu sınırının içinde). Kural dağılımı: onay 106 · logo-yok 381 · kare-degil 97 · elle-red 16 ·
+  ayni-gorsel 7 · alan-adi-uyumsuz 5 · kontrast 5 · unvan-farkli 1 · kurum-rozet 1. 106 dosya, 339 330 bayt.
+- **Yeni otomatik şüphe `kurum-rozet`** (`onay-kurallari.ts` `kurumRozetMi`, alan-adi-uyumsuz'dan hemen sonra): kaynak URL
+  yolunda (alan adı hariç; yol + sorgu, çözülmüş, küçük harf) SPK, BIST, Borsa İstanbul, TSPB, KAP, sertifika, ISO, ödül,
+  award, yıl/yıldönümü, anniversary ya da `/plugins/` → red. Önceki 115'te yakaladıkları: **IDGYO, ISGYO, ORGE** (üçü de
+  elle redle çakışıyor; elle-red önce geldiği için `onay.json`'da `elle-red` görünür). Bütün aday setinde ek olarak **UNLU**
+  (`..._logo_30yil_...`; önceden kare-degil, artık kurum-rozet). Kalıp verilen hâlinden iki yerde daraltıldı (yanlış pozitif,
+  gerçek logo): (1) `odul`, `yil`, `kap` sözcük başında aranır — BEGYO `/assets/modules/...` "m**odul**es" içinde yakalanıyordu
+  (gerçek Batı Ege logosu; `yildiz…`, `kapak…` de yakalanmaz, test); (2) `/plugins/` PWA eklentileri hariç — SUWEN
+  `/wp-content/plugins/pwa-for-wp/images/logo-512x512.png` sitenin ayarladığı uygulama ikonu, gözle gerçek Suwen logosu.
+  `toLocaleLowerCase('tr')` değil `toLowerCase()`: Türkçe küçültme "ISO"yu "ıso" yapıp kaçırıyordu.
+- **Kötü koşu koruması (`onayla.ts`):** onay sayısı önceki `onay.json`'a göre %10'dan fazla düşerse hiçbir dosya silinmeden/
+  yazılmadan çıkış 1 ve açık mesaj; `--dusus-kabul` ile geçilir. Önceden onaylı olmayan (`yeni`) ve önceki onaylı dosyadan
+  (`public/logolar/<S>.webp`) farklı sha256 taşıyan (`dosya-degisti`) onaylılar stdout'ta "GÖZLE KONTROL GEREKİR" altında
+  listelenir ve `onay.json`'da `gozKontrolu` alanıyla işaretlenir. Geçici bir kopyada denendi: 12 sahte elle red → 106 → 94
+  durdu (çıkış 1, dosya yazılmadı); `--dusus-kabul` ile geçti; bir dosyası değiştirilmiş sembol ve yeni onaylı listelendi.
+  Bu koşuda (106) yeni ya da dosyası değişen onaylı yok.
+- **Kaldırma kalıcılığı:** kaldırılan sembol elle-red/onay koşullarını sağlasa da `red: kaldirildi` (test); aday raporunda
+  olmayan kaldırılmış sembolün önceki kaydı aynen korunur (`eksikleriDoldur`); `rapor.json` yazımı `kaldir.ts`'nin
+  `yontem: yok / neden: kaldirildi` satırını korur (`raporaKaldirmalariUygula`) ve yazmadan önce `raporDogrula`'dan geçer.
+- **Önceki `onay.json` denetimi:** `oncekiOnayDogrula` (yapı, `durum`, `kural ∈ ONAY_KURALLARI`, `tarih`); uymazsa fırlatır.
+  `onayla.ts` ve `kaldir.ts` ikisi de kullanır; `kaldir.ts` yerel `Onay` tipi yerine `OnayKaydi`/`OnayKurali`.
+- **`SembolLogosu` `logoSinifi` varsayılanı `bg-k2-ink`** (ölçülen zemin); test `app/` ve `components/` altında `<SembolLogosu`
+  geçen tüm dosyaları tarar (verilen `logoSinifi` yalnız `bg-k2-ink` olabilir). ListeLogosu/HisseDetay'daki açık değer kaldı.
+- **Marka notu:** sonuna "Logonun olup olmaması hisse hakkında bir değerlendirme değildir." (changelog 0.7.2'de de);
+  changelog "harf kutusu" → "harf dairesi", sayı 106. K1_GORSEL: 64 referans yenilendi (yalnız metin bandı; `e2e/README.md`).
+- **Kontak sayfası:** onaylı 106 logo, koyu ve açık, gerçek bileşen zeminiyle yeniden üretildi (scratchpad, depoya girmez).
+- **Testler:** `lib/__tests__/logolar-onay-koruma.test.ts` (yeni: kurumRozetMi, kurum-rozet/kaldirildi önceliği,
+  eksikleriDoldur, raporaKaldirmalariUygula, kotuKosuDenetle, gozKontroluListesi, oncekiOnayDogrula, onayla/kaldir bağlantıları);
+  `logolar-onay.test.ts` (16 elle red, 106 logo, SembolLogosu taraması + varsayılan, marka notu son cümlesi, changelog);
+  `logolar-dogrula.test.ts` kaldırma testi girdisi geçerli `OnayKaydi` oldu (tip değişikliği; beklentiler aynı).
+
+#### Açık işler (A0-b; ayrı iş)
+
+- **Tek dosya denetimi:** `onayla.ts`'nin aday dosya denetimi `dogrula.mjs` `adayDizinDenetle`'nin alt kümesi (toplam bayt /
+  dosya sayısı sınırı yok) → düzen parametresiyle tek denetime indirilmeli.
+- **Tekrar eden mantık:** `onay-kurallari.ts` `hashGruplari` ≈ `saf.ts` `hashCakismalari`.
+- **Kullanılmayan export'lar:** `onayla.ts` `dosyaKontrasti`, `kucukVektor`; `kontrast-saf.ts` `deltaE`, `PIKSEL_DELTA_E`
+  (dışarıdan içe alan yok; export kaldırılabilir).
+- **Güvenlik NOT:** aday `rapor.json` okunurken `lstat` (sembolik bağ) ve boyut sınırı yok.
+- **Portföy yüzeyleri:** `PortfoyKartlari` (`PortfoyumScreen.tsx` içinde), `AlarmlarSekmesi` logo gösteriyor ama sayfada `YasalFeragat` / marka notu yok
+  (karar müdürde).
+- **Kabul gerekçesi yazılı olmalı:** grup/ana şirket markasıyla işlem gören şirketler (MNDTR Mondi, ULUSE Ulusoy/Eaton) —
+  şirketin kendi sitesinde kendi markası olarak kullandığı için kabul; BIGEN/BRLSM aynı grup işaretinin iki renk sürümü
+  (kabul; ayni-gorsel eşiğine takılmıyor); PKENT bulanık (gözle yeniden bakılacak).
+
+#### DERSLER adayı (`docs/DERSLER.md`'ye sıradaki numarayla)
+
+"Siteden otomatik alınan 'logo' şirketin logosu olmayabilir (SPK mührü, bayi markası, ana şirket, yıldönümü rozeti);
+otomatik kurallardan geçen her logo etiketli kontak sayfasında gözle onaylanmadan yayına girmez; dosyası değişen sembol
+yeniden gözle kontrole düşer."
+
+### A0-b tur 2 (ana oturum, 2026-12-30)
+
+- Denetim tur 2: dürüstlük TEMİZ, mimari TEMİZ (NOT: gözle kontrol işareti yayını engellemiyordu), veri DÜZELT (KARTN/PKENT kırpık; BESLR/SAMAT/VSNMD/DUNYH kare tuvale boşlukla yerleşmiş yazı logosu; NUGYO grup amblemi — LMKDC/VKGYO ile tutarlılık).
+- Yapılan: 7 elle red (toplam 23) → **99 / 619**. `kurumRozetMi`: `kap` sınırı `_` ve rakamı da kapsıyor, "kapı" yakalanmıyor; büyük Türkçe İ küçültmeden önce `i`. Test kapısı: depodaki `onay.json`'da `gozKontrolu` işaretli kayıt kalamaz (işaretli logo gözle bakılıp alan silinmeden CI geçmez).
+- Kabul edilenler (gerekçe): MNDTR (Mondi Türkiye, şirket Mondi markasıyla işlem görüyor), ULUSE ("An Eaton Brand", satın alma), ATATP (ATP logosunun eğik çizgi simgesi), AZTEK (düşük çözünürlüklü ama şirketin "a" simgesi).
+- Açık işler (ek): `kare-degil` en-boy oranına bakıyor, boşluk kırpıldıktan sonraki içerik kutusuna bakmalı (DERSLER adayı); `onay.json` yoksa kötü koşu denetimi ve kaldırma kayıtları atlanıyor → `--ilk-kosu` bayrağı; `oncekiOnayDogrula` anahtarın BIST sembolü olduğunu ve `gozKontrolu` değerini denetlemiyor; ek mühür sözcükleri (ETBİS, KVKK, TSE, MKK, Takasbank, GPTW, EFQM).
+
+### A0-b müdür kararları (2026-12-30)
+
+- **Borsa müdürü ONAY**, **Yazılım müdürü ONAY** (HEAD 35cf8e5; 99 / 619 logo).
+- Grup markası kuralı (sabit): şirketin kendi sitesinde kendi markası olarak kullandığı işaret kabul edilir; grup amblemi kabul edilmez.
+- Açık işler (ek): Portföy yüzeylerinde (PortfoyKartlari, AlarmlarSekmesi) marka notu yok → sonraki işte YasalFeragat/marka notu; TKFEN/OTTO/CGCAM okunurluk; DERSLER adayları DERSLER.md'ye işlenecek; vitrin fotoğrafı (HERO_FOTO) ayrı teslim.
+- Doğrulanamadı: oturumlu /hisse ve listelerde logo görünümü (canlıda gözle bakılacak).
