@@ -1,7 +1,7 @@
 /**
  * Service-role Supabase istemcisi — TEK paylaşılan modül (G2, M1; spec "Admin istemcisi"). Yalnız sunucuda ve RLS'in
- * yetmediği işlerde (cron, sistem tabloları) kullanılır. Bugün yalnız Dünya Gündemi cron'u kullanır; mevcut 69 kopyanın
- * buraya taşınması mimari envanterde ayrı iştir.
+ * yetmediği işlerde (cron, sistem tabloları) kullanılır. Bugün Dünya Gündemi cron'u ve `/api/chat` kota tablosu
+ * (`ai_chat_usage`) kullanır; kalan kopyaların buraya taşınması mimari envanterde ayrı iştir.
  */
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 

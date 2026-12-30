@@ -19,7 +19,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { checkRateLimit, getClientIP } from '@/lib/rate-limit';
 import { createServerClient } from '@/lib/supabase-server';
 import { isGuestUser, GUEST_BLOCKED_MESSAGE } from '@/lib/guest';
-import { createClient } from '@supabase/supabase-js';
+import { createAdminClient } from '@/lib/supabase-admin';
 import { checkAndRecordAiBudget } from '@/lib/ai-budget';
 import { DAILY_LIMITS, limitMetni, sohbetGirdisi, type SohbetMesaji } from '@/lib/sohbet/girdi';
 import { sohbetTalimati } from '@/lib/sohbet/talimat';
@@ -45,32 +45,38 @@ export interface ChatContext {
 
 // ── Günlük mesaj sayısı kontrolü ─────────────────────────────────────
 
+// Kota DB hatasında fail-open (bilinçli, değişmedi): sayım okunamazsa 0 sayılır, kayıt yazılamazsa geçilir;
+// üst sınırı global AI bütçesi (`checkAndRecordAiBudget`) koyar. Karar spec "Açık işler"de. Loga yalnız hata kodu.
+
+function kotaHatasi(islem: string, hata: unknown): void {
+  const kod = hata && typeof hata === 'object' && 'code' in hata ? String((hata as { code: unknown }).code)
+    : hata instanceof Error ? hata.name : 'bilinmiyor';
+  console.error(`[chat] kota ${islem} başarısız: ${kod}`);
+}
+
 async function getDailyCount(userId: string): Promise<number> {
   try {
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-    const serviceKey  = process.env.SUPABASE_SERVICE_ROLE_KEY!;
-    const admin = createClient(supabaseUrl, serviceKey);
-
     const today = new Date().toISOString().slice(0, 10);
-    const { count } = await admin
+    const { count, error } = await createAdminClient()
       .from('ai_chat_usage')
       .select('id', { count: 'exact', head: true })
       .eq('user_id', userId)
       .gte('created_at', `${today}T00:00:00Z`);
-
+    if (error) kotaHatasi('sayımı', error);
     return count ?? 0;
-  } catch {
+  } catch (e) {
+    kotaHatasi('sayımı', e);
     return 0;
   }
 }
 
 async function recordUsage(userId: string): Promise<void> {
   try {
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-    const serviceKey  = process.env.SUPABASE_SERVICE_ROLE_KEY!;
-    const admin = createClient(supabaseUrl, serviceKey);
-    await admin.from('ai_chat_usage').insert({ user_id: userId });
-  } catch { /* sessizce geç */ }
+    const { error } = await createAdminClient().from('ai_chat_usage').insert({ user_id: userId });
+    if (error) kotaHatasi('kaydı', error);
+  } catch (e) {
+    kotaHatasi('kaydı', e);
+  }
 }
 
 // ── Ana Handler ──────────────────────────────────────────────────────

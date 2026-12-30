@@ -11,7 +11,10 @@
 
 import { sanitizeTicker, sanitizeUserInput } from '@/lib/sanitize'
 
-/** Günlük mesaj sınırı (tier başına) — tek kaynak; ekran ve hata metni buradan türer. */
+/**
+ * Günlük mesaj sınırı (tier başına) — `/api/chat` route'u ve limit hata metni için tek kaynak (kullanıcı kararı 6).
+ * Ekranlardaki kopyalar henüz buradan türemiyor (`DashboardClient.tsx`, `app/fiyatlandirma/page.tsx`); spec "Açık işler".
+ */
 export const DAILY_LIMITS: Readonly<Record<string, number>> = { free: 7, pro: 20, premium: 50 }
 
 export const SON_MESAJ_SINIRI = 2000
