@@ -17,6 +17,7 @@ import {
   raporDogrula,
   adayDizinDenetle,
   logolarTsUret,
+  logGuvenli,
   kontrolHtmlUret,
   yayinDiziniHazirla,
 } from '../../scripts/logolar/dogrula.mjs'
@@ -221,5 +222,37 @@ describe('HOST_KALIBI tek kaynak (mimari M1)', () => {
     assert.match(dogrula, /export const HOST_KALIBI = /)
     assert.doesNotMatch(saf, /const HOST_KALIBI = \//)
     assert.match(saf, /HOST_KALIBI[^\n]*from '\.\/dogrula\.mjs'|import \{[^}]*HOST_KALIBI[^}]*\} from '\.\/dogrula\.mjs'/)
+  })
+})
+
+describe('Güvenlik NOT düzeltmeleri (A0-a denetimi)', () => {
+  it('loglanan güvenilmeyen değer tek satırdır (workflow-command enjeksiyonu yok)', () => {
+    assert.equal(logGuvenli('a\n::error::x\r\u2028y'), '"a\\n::error::x\\r\\u2028y"')
+    const d = aday(); writeFileSync(join(d, 'logolar', 'X\n::add-mask::y.webp'), webp())
+    const r = adayDizinDenetle(d, BIST)
+    assert.equal(r.ok, false)
+    for (const h of r.hatalar) assert.ok(!/[\r\n\u2028\u2029]/.test(h), h)
+    const k = raporDogrula({ surum: 1, uretildi: tarih, satirlar: [satir('THYAO', { 'a\n::set-env name=X::1': 1 })] }, BIST)
+    assert.equal(k.ok, false)
+    for (const h of k.hatalar!) assert.ok(!/[\r\n]/.test(h), h)
+    const b = aday(); writeFileSync(join(b, 'rapor.json'), '{"a":\n')
+    for (const h of adayDizinDenetle(b, BIST).hatalar) assert.ok(!/[\r\n]/.test(h), h)
+  })
+  it('bidi denetim karakterleri metin alanında reddedilir', () => {
+    for (const c of ['\u202a', '\u202b', '\u202c', '\u202d', '\u202e', '\u2066', '\u2067', '\u2068', '\u2069']) {
+      assert.equal(raporDogrula({ surum: 1, uretildi: tarih, satirlar: [satir('THYAO', { sirket: `Ornek${c}A.S.` })] }, BIST).ok, false, c.codePointAt(0)!.toString(16))
+    }
+  })
+  it('rapordaki boyut.bayt gerçek dosya boyutuyla eşleşmeli', () => {
+    const r = { surum: 1, uretildi: tarih, satirlar: [satir('THYAO'), satir('AKBNK', { boyut: { en: 180, boy: 180, bayt: 65 } })] }
+    const sonuc = adayDizinDenetle(aday(['THYAO', 'AKBNK'], r), BIST)
+    assert.equal(sonuc.ok, false)
+    assert.ok(sonuc.hatalar.some((h: string) => h.includes('AKBNK')))
+  })
+  it('kontak dosyalarının toplamı sınırlı', () => {
+    assert.ok(SINIRLAR.kontakToplamBayt <= 10 * 1024 * 1024)
+    const d = aday(); writeFileSync(join(d, 'kontak', 'kontak-2.png'), PNG)
+    assert.equal(adayDizinDenetle(d, BIST, { ...SINIRLAR, kontakToplamBayt: PNG.length + 1 }).ok, false)
+    assert.equal(adayDizinDenetle(d, BIST).ok, true)
   })
 })

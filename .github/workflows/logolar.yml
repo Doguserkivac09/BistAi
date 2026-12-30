@@ -77,5 +77,7 @@ jobs:
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
             commit -q -m "logolar: aday çıktısı (run ${GITHUB_RUN_ID})"
           git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          # Token komut satırı argümanına (ps/proc) girmez: başlık yalnız bu komutun ortamında, GIT_CONFIG_* ile.
           BASLIK="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
-          git -c http.extraheader="$BASLIK" push --force origin HEAD:refs/heads/logolar/aday
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader GIT_CONFIG_VALUE_0="$BASLIK" \
+            git push --force origin HEAD:refs/heads/logolar/aday

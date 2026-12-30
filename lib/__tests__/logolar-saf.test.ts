@@ -109,6 +109,13 @@ describe('robotsIzinVerirMi', () => {
     assert.equal(robotsIzinVerirMi(r, UA, '/a/logo.svg'), false)
     assert.equal(robotsIzinVerirMi(r, UA, '/a/logo.svg?v=1'), true)
   })
+  it('ardışık * tek joker sayılır (geri izleme patlaması yok)', () => {
+    const r = `User-agent: *\nDisallow: /a${'*'.repeat(40)}b$`
+    assert.equal(robotsIzinVerirMi(r, UA, '/axxb'), false)
+    const bas = Date.now()
+    assert.equal(robotsIzinVerirMi(r, UA, `/a${'x'.repeat(5000)}c`), true)
+    assert.ok(Date.now() - bas < 200)
+  })
   it('Disallow: / her şeyi kapatır; boş dosya her şeyi açar', () => {
     assert.equal(robotsIzinVerirMi('User-agent: *\nDisallow: /', UA, '/favicon.png'), false)
     assert.equal(robotsIzinVerirMi('', UA, '/x'), true)

@@ -24,6 +24,7 @@ export const SINIRLAR = Object.freeze({
   dosyaSayisi: 619,
   kontakBayt: 2 * 1024 * 1024,
   kontakSayisi: 10,
+  kontakToplamBayt: 10 * 1024 * 1024,
   raporBayt: 1024 * 1024,
   urlUzunluk: 300,
 })
@@ -41,7 +42,16 @@ const SEMBOL_KALIBI = /^[A-Z0-9]{1,10}$/
 export const HOST_KALIBI = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,62}$/
 const TARIH_KALIBI = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/
 // eslint-disable-next-line no-control-regex
-const KONTROL_KARAKTERI = /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/
+const KONTROL_KARAKTERI = /[\u0000-\u001f\u007f-\u009f\u200e\u200f\u2028\u2029\u202a-\u202e\u2066-\u2069]/
+
+/**
+ * Güvenilmeyen değeri loga TEK SATIR yazar: JSON dizesi + JSON'un kaçırmadığı satır/bidi karakterleri \uXXXX.
+ * Satır sonuyla `::workflow-command::` enjeksiyonu olmaz (güvenlik denetimi NOT 1).
+ */
+export function logGuvenli(v) {
+  // eslint-disable-next-line no-control-regex
+  return JSON.stringify(String(v)).replace(/[\u0085\u200e\u200f\u2028\u2029\u202a-\u202e\u2066-\u2069]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`)
+}
 export const VERCEL_JSON = '{"git":{"deploymentEnabled":false}}\n'
 
 /** `types/index.ts` kaynağından `BIST_SYMBOLS` dizisini metin olarak çıkarır (TS çalıştırmadan). */
@@ -61,7 +71,7 @@ const tamsayi = (v, en, enCok) => Number.isInteger(v) && v >= en && v <= enCok
 export function raporDogrula(girdi, bistKumesi) {
   const hatalar = []
   if (!girdi || typeof girdi !== 'object' || Array.isArray(girdi)) return { ok: false, hatalar: ['rapor nesne değil'] }
-  for (const k of Object.keys(girdi)) if (!UST_ALANLAR.has(k)) hatalar.push(`izinsiz üst alan: ${k}`)
+  for (const k of Object.keys(girdi)) if (!UST_ALANLAR.has(k)) hatalar.push(`izinsiz üst alan: ${logGuvenli(k)}`)
   if (girdi.surum !== 1) hatalar.push('surum 1 değil')
   if (typeof girdi.uretildi !== 'string' || !TARIH_KALIBI.test(girdi.uretildi)) hatalar.push('uretildi geçersiz')
   if (!Array.isArray(girdi.satirlar) || girdi.satirlar.length > SINIRLAR.dosyaSayisi) {
@@ -73,7 +83,7 @@ export function raporDogrula(girdi, bistKumesi) {
   girdi.satirlar.forEach((s, i) => {
     const yer = `satır ${i}`
     if (!s || typeof s !== 'object' || Array.isArray(s)) { hatalar.push(`${yer}: nesne değil`); return }
-    for (const k of Object.keys(s)) if (!SATIR_ALANLARI.has(k)) hatalar.push(`${yer}: izinsiz alan ${k}`)
+    for (const k of Object.keys(s)) if (!SATIR_ALANLARI.has(k)) hatalar.push(`${yer}: izinsiz alan ${logGuvenli(k)}`)
     if (typeof s.sembol !== 'string' || !SEMBOL_KALIBI.test(s.sembol) || !bistKumesi.has(s.sembol)) hatalar.push(`${yer}: sembol`)
     else if (gorulen.has(s.sembol)) hatalar.push(`${yer}: yinelenen sembol ${s.sembol}`)
     else gorulen.add(s.sembol)
@@ -122,7 +132,7 @@ export function adayDizinDenetle(dizin, bistKumesi, sinirlar = SINIRLAR) {
     const t = tur(yol)
     if (ad === 'rapor.json' && t === 'dosya') continue
     if ((ad === 'logolar' || ad === 'kontak') && t === 'dizin') continue
-    hatalar.push(`beklenmeyen yol: ${ad} (${t})`)
+    hatalar.push(`beklenmeyen yol: ${logGuvenli(ad)} (${t})`)
   }
   let toplam = 0
   const logoDizini = join(dizin, 'logolar')
@@ -130,39 +140,42 @@ export function adayDizinDenetle(dizin, bistKumesi, sinirlar = SINIRLAR) {
     for (const ad of readdirSync(logoDizini).sort()) {
       const yol = join(logoDizini, ad)
       const t = tur(yol)
-      if (t !== 'dosya') { hatalar.push(`logolar/${ad}: düzenli dosya değil (${t})`); continue }
+      if (t !== 'dosya') { hatalar.push(`logolar/${logGuvenli(ad)}: düzenli dosya değil (${t})`); continue }
       const m = ad.match(/^([A-Z0-9]{1,10})\.webp$/)
-      if (!m) { hatalar.push(`logolar/${ad}: ad kalıbı`); continue }
-      if (!bistKumesi.has(m[1])) { hatalar.push(`logolar/${ad}: BIST_SYMBOLS dışında`); continue }
+      if (!m) { hatalar.push(`logolar/${logGuvenli(ad)}: ad kalıbı`); continue }
+      if (!bistKumesi.has(m[1])) { hatalar.push(`logolar/${logGuvenli(ad)}: BIST_SYMBOLS dışında`); continue }
       const st = lstatSync(yol)
-      if (st.size > sinirlar.dosyaBayt) { hatalar.push(`logolar/${ad}: ${st.size} bayt > ${sinirlar.dosyaBayt}`); continue }
+      if (st.size > sinirlar.dosyaBayt) { hatalar.push(`logolar/${logGuvenli(ad)}: ${st.size} bayt > ${sinirlar.dosyaBayt}`); continue }
       const b = readFileSync(yol)
-      if (!webpMi(b)) { hatalar.push(`logolar/${ad}: WebP imzası yok`); continue }
+      if (!webpMi(b)) { hatalar.push(`logolar/${logGuvenli(ad)}: WebP imzası yok`); continue }
       toplam += b.length
       logolar.push({ sembol: m[1], yol, bayt: b.length, hash: createHash('sha256').update(b).digest('hex') })
     }
   }
   if (logolar.length > sinirlar.dosyaSayisi) hatalar.push(`logo sayısı ${logolar.length} > ${sinirlar.dosyaSayisi}`)
   if (toplam > sinirlar.toplamBayt) hatalar.push(`toplam ${toplam} bayt > ${sinirlar.toplamBayt}`)
+  let kontakToplam = 0
   const kontakDizini = join(dizin, 'kontak')
   if (existsSync(kontakDizini)) {
     for (const ad of readdirSync(kontakDizini).sort()) {
       const yol = join(kontakDizini, ad)
       const t = tur(yol)
-      if (t !== 'dosya' || !/^kontak-\d{1,2}\.png$/.test(ad)) { hatalar.push(`kontak/${ad}: beklenmeyen (${t})`); continue }
+      if (t !== 'dosya' || !/^kontak-\d{1,2}\.png$/.test(ad)) { hatalar.push(`kontak/${logGuvenli(ad)}: beklenmeyen (${t})`); continue }
       const st = lstatSync(yol)
-      if (st.size > sinirlar.kontakBayt) { hatalar.push(`kontak/${ad}: büyük`); continue }
-      if (!pngMi(readFileSync(yol))) { hatalar.push(`kontak/${ad}: PNG imzası yok`); continue }
+      if (st.size > sinirlar.kontakBayt) { hatalar.push(`kontak/${logGuvenli(ad)}: büyük`); continue }
+      if (!pngMi(readFileSync(yol))) { hatalar.push(`kontak/${logGuvenli(ad)}: PNG imzası yok`); continue }
+      kontakToplam += st.size
       kontaklar.push({ ad, yol })
     }
   }
+  if (kontakToplam > sinirlar.kontakToplamBayt) hatalar.push(`kontak toplamı ${kontakToplam} bayt > ${sinirlar.kontakToplamBayt}`)
   if (kontaklar.length > sinirlar.kontakSayisi) hatalar.push(`kontak sayısı ${kontaklar.length} > ${sinirlar.kontakSayisi}`)
   const raporYolu = join(dizin, 'rapor.json')
   if (!existsSync(raporYolu) || tur(raporYolu) !== 'dosya') hatalar.push('rapor.json yok')
   else if (lstatSync(raporYolu).size > sinirlar.raporBayt) hatalar.push('rapor.json büyük')
   else {
     let ham = null
-    try { ham = JSON.parse(readFileSync(raporYolu, 'utf8')) } catch (e) { hatalar.push(`rapor.json ayrıştırılamadı: ${e.message}`) }
+    try { ham = JSON.parse(readFileSync(raporYolu, 'utf8')) } catch (e) { hatalar.push(`rapor.json ayrıştırılamadı: ${logGuvenli(e.message)}`) }
     if (ham !== null) {
       const r = raporDogrula(ham, bistKumesi)
       if (!r.ok) hatalar.push(...r.hatalar.map((h) => `rapor.json ${h}`))
@@ -174,6 +187,11 @@ export function adayDizinDenetle(dizin, bistKumesi, sinirlar = SINIRLAR) {
     const dosyali = new Set(logolar.map((l) => l.sembol))
     for (const s of dosyali) if (!logolu.has(s)) hatalar.push(`${s}: dosya var, logolu rapor satırı yok`)
     for (const s of logolu) if (!dosyali.has(s)) hatalar.push(`${s}: logolu rapor satırı var, dosya yok`)
+    const satirlar = new Map(rapor.satirlar.map((s) => [s.sembol, s]))
+    for (const l of logolar) {
+      const b = satirlar.get(l.sembol)?.boyut?.bayt
+      if (b !== undefined && b !== l.bayt) hatalar.push(`${l.sembol}: rapor boyut.bayt ${b} ≠ dosya ${l.bayt}`)
+    }
   }
   return { ok: hatalar.length === 0, hatalar, logolar, kontaklar, rapor }
 }
@@ -271,7 +289,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const r = yayinDiziniHazirla(aday, cikti, types, bist30 ?? null)
   if (!r.ok) {
     console.error(`DOĞRULAMA BAŞARISIZ (${r.hatalar.length} hata):`)
-    for (const h of r.hatalar.slice(0, 200)) console.error(`- ${h}`)
+    for (const h of r.hatalar.slice(0, 200)) console.error(`- ${h.replace(/[\r\n\u0085\u2028\u2029]/g, ' ')}`)
     process.exit(1)
   }
   console.log(`Doğrulandı: ${r.logoSayisi} logo, ${r.satirSayisi} rapor satırı.`)

@@ -241,4 +241,10 @@ describe('A0-8: logolar iş akışı', () => {
     assert.match(tokenli[0]!, /git[^\n]*\bpush\b/)
     assert.ok(!j.indir!.includes('github.token'))
   })
+  it('token git komut satırı argümanına girmez; GIT_CONFIG_* ortam değişkeniyle verilir', () => {
+    assert.ok(!/git\s+-c\s+http/i.test(yaml))
+    assert.ok(!/extraheader=/i.test(yaml))
+    const pushAdimi = adimlar(j.yayinla!).find((a) => a.includes('github.token'))!
+    for (const k of [/GIT_CONFIG_COUNT=1/, /GIT_CONFIG_KEY_0=http\.https:\/\/github\.com\/\.extraheader/, /GIT_CONFIG_VALUE_0=/]) assert.match(pushAdimi, k)
+  })
 })

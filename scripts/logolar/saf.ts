@@ -134,7 +134,8 @@ interface RobotsKurali { izin: boolean; kalip: string }
 
 function kalipEslesir(kalip: string, yol: string): boolean {
   const capali = kalip.endsWith('$')
-  const govde = capali ? kalip.slice(0, -1) : kalip
+  // Ardışık `*` tek jokere iner: `.*.*.*` geri izleme patlaması olmasın (güvenlik denetimi NOT 4).
+  const govde = (capali ? kalip.slice(0, -1) : kalip).replace(/\*+/g, '*')
   const kacisli = govde.split('*').map((p) => p.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*')
   return new RegExp(`^${kacisli}${capali ? '$' : ''}`).test(yol)
 }
