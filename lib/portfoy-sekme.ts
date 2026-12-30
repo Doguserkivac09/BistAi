@@ -5,9 +5,9 @@
  * İ1: akıllı para motorunun `status`/`action` alanları (NEGATIVE…STRONG, "Avoid…Strong Watch") sicilsiz hükümdür;
  * burada hiçbir tür ya da sıra bunlardan türetilmez. Tür yalnız kuralın ölçtüğü olgudan gelir:
  *  - akilli: `smart_money_entered` (tahmini para akışı satıştan alıma döndü + hacim arttı; OHLCV'den, takas değil)
- *  - teknik: `technical_score ≥ 6` (yalnız yükseliş yönlü koşulları sayar: RSI düşük, MACD yükseliş, MA50 yukarı
- *    kesişim, hacim artışı; sicili yok). Puan ve tavanı kalite notu gibi okunduğu için yazılmaz (İ1/İ7, DÜZELT D1);
- *    bileşenler yanıtta olmadığından hangi koşulların sağlandığı da yazılamaz, yalnız kalıbın yönü tanımlanır.
+ *  - teknik: `technical_score ≥ 6` (yalnız yükseliş yönlü koşulları sayar; sicili yok). Eşik RSI ≤ 40, MACD yükseliş
+ *    ve MA50 yukarı kesişimi birlikte gerektirir; hacim artışı yalnız RSI 30–40'ta gerekir. Puan ve tavanı kalite notu
+ *    gibi okunduğu için yazılmaz (İ1/İ7, DÜZELT D1); hacmin sağlanıp sağlanmadığı yanıtta yok, "kimi zaman" denir.
  *  - hacim: `accumulation` / `distribution` (OBV + fiyat konumu kalıbı)
  * İ6: `summary` şablon ya da (ilk 20 POSITIVE/STRONG için) Haiku metni olabilir ve hangisi olduğu yanıtta yazmaz;
  * ayrıca tonu `status`'a göre süzülür. Bu yüzden gösterilmez; yerine kuralın tanımı yazılır.
@@ -63,10 +63,11 @@ export function sinyalAciklamasi(r: SinyalSonucu | null, tur: SinyalTuru | null,
   if (!r) return 'Bu hisse için taramada veri bulunamadı.'
   if (tur === 'akilli') return `${AKILLI_PARA_ETIKETI}: para akışı satıştan alıma döndü, hacim arttı.`
   if (tur === 'teknik') {
-    return 'Teknik kalıp: yükseliş yönlü koşulların birkaçı aynı anda sağlandı (RSI düşük bölgede, MACD yükseliş yönünde, MA50 yukarı kesişim, hacim artışı).'
+    // technical-score.ts: ≥ 6 için MACD (+2), MA50 kesişimi (+2) ve RSI ≤ 40 her zaman gerekli; hacim (+1) yalnız RSI 30–40'ta.
+    return 'Teknik kalıp: RSI düşük bölgede (40 ve altı), MACD yükseliş yönünde ve MA50 yukarı kesişim birlikte sağlandı; kimi zaman hacim artışı da.'
   }
   if (tur === 'hacim') {
-    if (r.flags.includes('accumulation')) return 'Hacim kalıbı: OBV yükselirken fiyat 60 günde ±%15 içinde (birikim kalıbı, OHLCV).'
+    if (r.flags.includes('accumulation')) return "Hacim kalıbı: RSI 55'in altında, OBV yükselirken fiyat 60 günde ±%15 içinde (birikim kalıbı, OHLCV)."
     const konum = typeof r.pos52 === 'number' && Number.isFinite(r.pos52) && r.pos52 > 0.7
       ? ', fiyat incelenen mum aralığının üst bölümünde (%70 üstü)'
       : ''

@@ -99,7 +99,7 @@ export function SinyalListesi({ durum, satirlar, filtre, onFiltre, onYenile, gun
       <SekmeNotu>
         {AKILLI_PARA_ETIKETI}: gerçek takas ya da kurum verisi değil, günlük fiyat ve
         hacimden (OHLCV) türetilen bir tahmindir. Bu kuralların geçmiş başarısı ölçülmedi; gözlemler al/sat önerisi değildir
-        ve tek başına yön göstermez.
+        ve tek başına yön göstermez. Teknik kalıp yalnız yükseliş tarafındaki koşulları tarar; düşüş tarafında karşılığı yok.
       </SekmeNotu>
     </>
   );

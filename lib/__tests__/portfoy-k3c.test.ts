@@ -69,7 +69,7 @@ describe('sinyal açıklaması (kural tanımı, LLM özeti değil)', () => {
     assert.ok(!a.includes('Akıllı para girişi başladı'))
     assert.match(a, /satıştan alıma/)
     // DÜZELT D1: teknik puan ve "/7" yazılmaz (yalnız yükseliş koşullarını sayar, sicili yok); kalıbın yönü yazılır
-    assert.match(sinyalAciklamasi(sonuc('A', { technical_score: 6 }), 'teknik', null), /yükseliş yönlü/)
+    assert.match(sinyalAciklamasi(sonuc('A', { technical_score: 6 }), 'teknik', null), /yükseliş yönünde/)
     assert.match(sinyalAciklamasi(sonuc('A', { flags: ['accumulation'] }), 'hacim', null), /birikim/i)
     assert.match(sinyalAciklamasi(sonuc('A', { flags: ['distribution'] }), 'hacim', null), /dağıtım/i)
   })

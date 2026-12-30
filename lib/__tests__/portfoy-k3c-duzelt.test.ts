@@ -50,9 +50,10 @@ describe('D1 teknik kalıp (puan/tavan yok)', () => {
   it('açıklamada rakam, "/7" ve "puan" yok; yükseliş yönlü koşullar tanımlanır', () => {
     for (const p of [6, 7]) {
       const a = sinyalAciklamasi(sonuc('A', { technical_score: p }), 'teknik', '29 Ara')
-      assert.ok(!/\d/.test(a.replace(/MA50/g, '')), a)
+      // Tek rakam koşulun eşiği (RSI 40 ve altı, borsa müdürü K3-C son tur); puan/tavan rakamı yok.
+      assert.ok(!/\d/.test(a.replace(/MA50/g, '').replace(/40 ve altı/, '')), a)
       assert.ok(!/puan/i.test(a), a)
-      assert.match(a, /yükseliş yönlü/)
+      assert.match(a, /yükseliş yönünde/)
       assert.match(a, /RSI/)
       assert.match(a, /MACD/)
       assert.match(a, /MA50/)
@@ -292,5 +293,40 @@ describe('A2 çizgi yönü', () => {
     const t = kod('components/new/portfoyum/TakipSekmesi.tsx')
     assert.ok(!/function cizgiYonu/.test(t))
     assert.match(t, /degisimYonu\(ilkSonYuzde\(/)
+  })
+})
+
+// ── K3-C son tur: metinler motor koşullarıyla birebir ───────────────────────
+describe('K3-C son tur: teknik/birikim metni ve tarama günü kenarları', () => {
+  it('teknik kalıp: eşik ≥ 6 için RSI ≤ 40 + MACD + MA50 birlikte gerekli; hacim kimi zaman (technical-score.ts)', () => {
+    assert.equal(
+      sinyalAciklamasi(sonuc('A', { technical_score: 6 }), 'teknik', null),
+      'Teknik kalıp: RSI düşük bölgede (40 ve altı), MACD yükseliş yönünde ve MA50 yukarı kesişim birlikte sağlandı; kimi zaman hacim artışı da.',
+    )
+    assert.ok(!/birkaçı/.test(kod('lib/portfoy-sekme.ts')))
+  })
+  it('birikim: RSI 55 altı + OBV yükselirken + fiyat 60 günde ±%15 (phase.ts)', () => {
+    assert.equal(
+      sinyalAciklamasi(sonuc('A', { flags: ['accumulation'] }), 'hacim', null),
+      "Hacim kalıbı: RSI 55'in altında, OBV yükselirken fiyat 60 günde ±%15 içinde (birikim kalıbı, OHLCV).",
+    )
+  })
+  it('not: teknik kalıbın yalnız yükseliş tarafını taradığı yazılır', () => {
+    const t = sinyalHtml(sinyalSatirlari(['THYAO'], [], [sonuc('THYAO', { technical_score: 7 })]))
+    assert.ok(t.includes('Teknik kalıp yalnız yükseliş tarafındaki koşulları tarar; düşüş tarafında karşılığı yok.'), t)
+  })
+  it('hafta sonu: Cumartesi + Cuma taraması taze, Perşembe taraması eski', () => {
+    const cumartesi = new Date('2026-12-26T09:00:00Z') // 26 Ara Cmt 12:00 TSİ
+    assert.deepEqual(sinyalTaramaGunu('2026-12-25T15:10:00Z', cumartesi), { gun: '25 Ara', eski: false })
+    assert.deepEqual(sinyalTaramaGunu('2026-12-24T15:10:00Z', cumartesi), { gun: '24 Ara', eski: true })
+  })
+  it('tatil: 1 Oca (Cuma) sonrası Cumartesi, 31 Ara taraması taze', () => {
+    assert.deepEqual(sinyalTaramaGunu('2026-12-31T15:10:00Z', new Date('2027-01-02T09:00:00Z')), { gun: '31 Ara', eski: false })
+    assert.deepEqual(sinyalTaramaGunu('2026-12-30T15:10:00Z', new Date('2027-01-02T09:00:00Z')), { gun: '30 Ara', eski: true })
+  })
+  it('19:00 TSİ sınırı: 18:59 önceki gün yeter, 19:00 bugünün taraması beklenir', () => {
+    assert.equal(sinyalTaramaGunu('2026-12-29T15:10:00Z', new Date('2026-12-30T15:59:00Z'))?.eski, false)
+    assert.equal(sinyalTaramaGunu('2026-12-29T15:10:00Z', new Date('2026-12-30T16:00:00Z'))?.eski, true)
+    assert.equal(sinyalTaramaGunu('2026-12-30T15:10:00Z', new Date('2026-12-30T16:00:00Z'))?.eski, false)
   })
 })
