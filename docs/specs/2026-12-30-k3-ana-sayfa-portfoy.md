@@ -791,3 +791,10 @@ yeniden gözle kontrole düşer."
 - Yapılan: 7 elle red (toplam 23) → **99 / 619**. `kurumRozetMi`: `kap` sınırı `_` ve rakamı da kapsıyor, "kapı" yakalanmıyor; büyük Türkçe İ küçültmeden önce `i`. Test kapısı: depodaki `onay.json`'da `gozKontrolu` işaretli kayıt kalamaz (işaretli logo gözle bakılıp alan silinmeden CI geçmez).
 - Kabul edilenler (gerekçe): MNDTR (Mondi Türkiye, şirket Mondi markasıyla işlem görüyor), ULUSE ("An Eaton Brand", satın alma), ATATP (ATP logosunun eğik çizgi simgesi), AZTEK (düşük çözünürlüklü ama şirketin "a" simgesi).
 - Açık işler (ek): `kare-degil` en-boy oranına bakıyor, boşluk kırpıldıktan sonraki içerik kutusuna bakmalı (DERSLER adayı); `onay.json` yoksa kötü koşu denetimi ve kaldırma kayıtları atlanıyor → `--ilk-kosu` bayrağı; `oncekiOnayDogrula` anahtarın BIST sembolü olduğunu ve `gozKontrolu` değerini denetlemiyor; ek mühür sözcükleri (ETBİS, KVKK, TSE, MKK, Takasbank, GPTW, EFQM).
+
+### A0-b müdür kararları (2026-12-30)
+
+- **Borsa müdürü ONAY**, **Yazılım müdürü ONAY** (HEAD 35cf8e5; 99 / 619 logo).
+- Grup markası kuralı (sabit): şirketin kendi sitesinde kendi markası olarak kullandığı işaret kabul edilir; grup amblemi kabul edilmez.
+- Açık işler (ek): Portföy yüzeylerinde (PortfoyKartlari, AlarmlarSekmesi) marka notu yok → sonraki işte YasalFeragat/marka notu; TKFEN/OTTO/CGCAM okunurluk; DERSLER adayları DERSLER.md'ye işlenecek; vitrin fotoğrafı (HERO_FOTO) ayrı teslim.
+- Doğrulanamadı: oturumlu /hisse ve listelerde logo görünümü (canlıda gözle bakılacak).
