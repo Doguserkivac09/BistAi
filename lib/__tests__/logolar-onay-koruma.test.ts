@@ -28,6 +28,12 @@ const satir = (s: Partial<OnayGirdiSatiri> & { sembol: string }): OnayGirdiSatir
 const ortak = { elleRed: {}, esik: 0.06, tarih: '2026-12-30' }
 
 describe('kurumRozetMi (saf; kaynak yolunda kurum mührü / rozet / eklenti işareti)', () => {
+  it('tur 2: "_" sınırlı kap, büyük Türkçe İ ve "kapı" sözcüğü', () => {
+    assert.ok(kurumRozetMi('https://x.com.tr/img/kap_logo.png'))
+    assert.ok(kurumRozetMi('https://x.com.tr/img/B%C4%B0ST-rozet.png'))
+    assert.ok(!kurumRozetMi('https://x.com.tr/img/kapi-logo.png'))
+    assert.ok(!kurumRozetMi('https://x.com.tr/img/kapı-logo.png'))
+  })
   it('gerçek vakalar yakalanır: SPK mührü, yıldönümü rozeti, site eklentisinin logosu', () => {
     assert.ok(kurumRozetMi('https://www.idealistgyo.com/logo/kurumlar/spk.svg'))
     assert.ok(kurumRozetMi('https://www.isgyo.com.tr/images/25-yil.svg'))

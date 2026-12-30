@@ -192,8 +192,8 @@ describe('onay.json ↔ public/logolar ↔ lib/logolar.ts (A0-1, A0-4)', () => {
       assert.equal(onay[s]?.kural, 'elle-red', s)
     }
   })
-  it('onaylı set A0-b DÜZELT turu sonrası 106 logo (115 − 9 elle red)', () => {
-    assert.equal(LOGOLU_SEMBOLLER.size, 106)
+  it('onaylı set A0-b tur 2 sonrası 99 logo (106 − 7 elle red)', () => {
+    assert.equal(LOGOLU_SEMBOLLER.size, 99)
   })
   it('onaylı sembolün rapor satırında alan-adi-uyumsuz, unvan-farkli ya da kare-degil şüphesi yok', () => {
     const satirlar = new Map(rapor.satirlar.map((x) => [x.sembol, x]))
@@ -241,5 +241,16 @@ describe('Marka notu görünür (A0-7)', () => {
     const kod = oku('components/new/YardimScreen.tsx')
     assert.match(kod, /import \{ MARKA_NOTU \} from '@\/lib\/marka-notu'/)
     assert.match(kod, /\{MARKA_NOTU\}/)
+  })
+})
+
+describe('gözle kontrol kapısı (A0-b tur 2)', () => {
+  it('depodaki onay.json\'da gozKontrolu işaretli kayıt kalamaz: işaretli logo gözle bakılıp alan silinmeden CI geçmez', () => {
+    const onay = JSON.parse(readFileSync(join(process.cwd(), 'scripts/logolar/onay.json'), 'utf8')) as Record<string, { gozKontrolu?: string }>
+    const isaretli = Object.entries(onay).filter(([, k]) => k.gozKontrolu !== undefined).map(([s]) => s)
+    assert.deepEqual(isaretli, [])
+  })
+  it('tur 2 elle redleri listede yok', () => {
+    for (const s of ['KARTN', 'PKENT', 'BESLR', 'SAMAT', 'VSNMD', 'DUNYH', 'NUGYO']) assert.ok(!LOGOLU_SEMBOLLER.has(s), s)
   })
 })

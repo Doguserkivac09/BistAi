@@ -624,8 +624,9 @@
     "tarih": "2026-12-30"
   },
   "BESLR": {
-    "durum": "onay",
-    "kural": "onay",
+    "durum": "red",
+    "kural": "elle-red",
+    "neden": "kare tuvalde yazı logosu, küçük boyutta okunmuyor (gözle kontrol, 2026-12-30, tur 2)",
     "kaynakUrl": "https://i0.wp.com/besler.com.tr/wp-content/uploads/2026/12/cropped-besler-logo-2.png?fit=180%2C180&",
     "alanAdi": "www.besler.com.tr",
     "tarih": "2026-12-30"
@@ -1240,8 +1241,9 @@
     "tarih": "2026-12-30"
   },
   "DUNYH": {
-    "durum": "onay",
-    "kural": "onay",
+    "durum": "red",
+    "kural": "elle-red",
+    "neden": "kare tuvalde yazı logosu, okunmuyor (gözle kontrol, 2026-12-30, tur 2)",
     "kaynakUrl": "https://dunyaholding.com.tr/apple-icon-180x180.png",
     "alanAdi": "dunyaholding.com.tr",
     "tarih": "2026-12-30"
@@ -2309,8 +2311,9 @@
     "tarih": "2026-12-30"
   },
   "KARTN": {
-    "durum": "onay",
-    "kural": "onay",
+    "durum": "red",
+    "kural": "elle-red",
+    "neden": "kırpık: simgenin sağında yarım harf (gözle kontrol, 2026-12-30, tur 2)",
     "kaynakUrl": "https://www.kartonsan.com.tr/apple-icon.png?5d4c3a84b8fcaeaa",
     "alanAdi": "www.kartonsan.com.tr",
     "tarih": "2026-12-30"
@@ -3035,8 +3038,9 @@
     "tarih": "2026-12-30"
   },
   "NUGYO": {
-    "durum": "onay",
-    "kural": "onay",
+    "durum": "red",
+    "kural": "elle-red",
+    "neden": "grup (Nurol) amblemi iştirakte; LMKDC/VKGYO ile tutarlı (gözle kontrol, 2026-12-30, tur 2)",
     "kaynakUrl": "https://www.nurolgyo.com/a/i/apple-touch-icon.png",
     "alanAdi": "www.nurolgyo.com.tr",
     "tarih": "2026-12-30"
@@ -3342,8 +3346,9 @@
     "tarih": "2026-12-30"
   },
   "PKENT": {
-    "durum": "onay",
-    "kural": "onay",
+    "durum": "red",
+    "kural": "elle-red",
+    "neden": "bulanık ve sağdan kesik (gözle kontrol, 2026-12-30, tur 2)",
     "kaynakUrl": "https://www.petrokent.com.tr/images/favicon/apple-icon-180x180.png",
     "alanAdi": "www.petrokent.com.tr",
     "tarih": "2026-12-30"
@@ -3550,8 +3555,9 @@
     "tarih": "2026-12-30"
   },
   "SAMAT": {
-    "durum": "onay",
-    "kural": "onay",
+    "durum": "red",
+    "kural": "elle-red",
+    "neden": "kare tuvalde yazı logosu ve adres, okunmuyor (gözle kontrol, 2026-12-30, tur 2)",
     "kaynakUrl": "https://saraymatbaa.com.tr/wp-content/uploads/2026/12/cropped-resim1453-180x180.jpeg",
     "alanAdi": "www.saraymatbaa.com.tr",
     "tarih": "2026-12-30"
@@ -4287,8 +4293,9 @@
     "tarih": "2026-12-30"
   },
   "VSNMD": {
-    "durum": "onay",
-    "kural": "onay",
+    "durum": "red",
+    "kural": "elle-red",
+    "neden": "kare tuvalde yazı logosu, okunmuyor (gözle kontrol, 2026-12-30, tur 2)",
     "kaynakUrl": "https://visnemadencilik.com/images/logo-tr.webp",
     "alanAdi": "visnemadencilik.com",
     "tarih": "2026-12-30"

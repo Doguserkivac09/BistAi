@@ -696,7 +696,7 @@ kapsamı dışında, bekliyor:** `lib/gorseller.ts` `HERO_FOTO = null`, Bugün h
   `scripts/logolar/elle-red.json`. Çıktı: `onay.json` (619 sembolün her biri), `rapor.json`, `public/logolar/` (yalnız onaylılar),
   `lib/logolar.ts`. Yeni bağımlılık yok (mevcut `sharp`).
 - **`onay.json` biçimi:** `sembol → { durum: onay | red | yok, kural, neden?, kaynakUrl?, alanAdi?, tarih (YYYY-MM-DD) }`.
-  `kural` ∈ logo-yok, kaldirildi, elle-red, alan-adi-uyumsuz, unvan-farkli, ayni-gorsel, kare-degil, kontrast, onay.
+  `kural` ∈ logo-yok, kaldirildi, elle-red, alan-adi-uyumsuz, kurum-rozet, unvan-farkli, ayni-gorsel, kare-degil, kontrast, onay; isteğe bağlı `gozKontrolu: yeni | dosya-degisti` (depoda kalamaz — test kapısı).
   `kaldir.ts` artık `kural: kaldirildi` + `tarih` yazar; `onayla.ts` önceki kaldırma kayıtlarını korur (kaldırılan logo yeniden koşuda geri gelmez).
 - **Kurallar (sırayla, ilk uyan) ve sonuç (238 aday → 116 onay; kapsama 116 / 619 → ana oturum MRGYO'yu elle reddetti (işaretsiz disk): 115 / 619 → A0-b DÜZELT turunda 9 elle red daha: **106 / 619**; ayrıntı aşağıda "A0-b DÜZELT turu"):**
   - elle-red (6): DESPC, INDES (HP), DGATE (Samsung), KENT (Mondelez), SNPAM, SONME (Sönmez Holding). Ana oturumun gözle kontrolü.
@@ -784,3 +784,10 @@ kapsamı dışında, bekliyor:** `lib/gorseller.ts` `HERO_FOTO = null`, Bugün h
 "Siteden otomatik alınan 'logo' şirketin logosu olmayabilir (SPK mührü, bayi markası, ana şirket, yıldönümü rozeti);
 otomatik kurallardan geçen her logo etiketli kontak sayfasında gözle onaylanmadan yayına girmez; dosyası değişen sembol
 yeniden gözle kontrole düşer."
+
+### A0-b tur 2 (ana oturum, 2026-12-30)
+
+- Denetim tur 2: dürüstlük TEMİZ, mimari TEMİZ (NOT: gözle kontrol işareti yayını engellemiyordu), veri DÜZELT (KARTN/PKENT kırpık; BESLR/SAMAT/VSNMD/DUNYH kare tuvale boşlukla yerleşmiş yazı logosu; NUGYO grup amblemi — LMKDC/VKGYO ile tutarlılık).
+- Yapılan: 7 elle red (toplam 23) → **99 / 619**. `kurumRozetMi`: `kap` sınırı `_` ve rakamı da kapsıyor, "kapı" yakalanmıyor; büyük Türkçe İ küçültmeden önce `i`. Test kapısı: depodaki `onay.json`'da `gozKontrolu` işaretli kayıt kalamaz (işaretli logo gözle bakılıp alan silinmeden CI geçmez).
+- Kabul edilenler (gerekçe): MNDTR (Mondi Türkiye, şirket Mondi markasıyla işlem görüyor), ULUSE ("An Eaton Brand", satın alma), ATATP (ATP logosunun eğik çizgi simgesi), AZTEK (düşük çözünürlüklü ama şirketin "a" simgesi).
+- Açık işler (ek): `kare-degil` en-boy oranına bakıyor, boşluk kırpıldıktan sonraki içerik kutusuna bakmalı (DERSLER adayı); `onay.json` yoksa kötü koşu denetimi ve kaldırma kayıtları atlanıyor → `--ilk-kosu` bayrağı; `oncekiOnayDogrula` anahtarın BIST sembolü olduğunu ve `gozKontrolu` değerini denetlemiyor; ek mühür sözcükleri (ETBİS, KVKK, TSE, MKK, Takasbank, GPTW, EFQM).

@@ -77,7 +77,7 @@ const NEDEN: Record<Exclude<OnayKurali, 'onay' | 'elle-red' | 'logo-yok' | 'kont
  *    kendi ayarladığı uygulama ikonu (gözle kontrolde gerçek Suwen logosu).
  */
 const KURUM_ROZET_KALIBI =
-  /spk|bist|borsaistanbul|tspb|(^|[^a-z])kap\b|sertifika|iso[-_ ]?\d|\/plugins\/(?![^/]*pwa)|award|(^|[^a-zçğıöşü])(odul|ödül)|(^|[^a-zçğıöşü])(yil|yıl)([^a-zçğıöşü]|$)|anniversary/
+  /spk|bist|borsaistanbul|tspb|(^|[^a-z0-9])kap([^a-zçğıöşü]|$)|sertifika|iso[-_ ]?\d|\/plugins\/(?![^/]*pwa)|award|(^|[^a-zçğıöşü])(odul|ödül)|(^|[^a-zçğıöşü])(yil|yıl)([^a-zçğıöşü]|$)|anniversary/
 
 export function kurumRozetMi(kaynakUrl: string | undefined): boolean {
   if (!kaynakUrl) return false
@@ -93,7 +93,8 @@ export function kurumRozetMi(kaynakUrl: string | undefined): boolean {
   } catch {
     /* yüzde kodlaması bozuksa ham yol aranır */
   }
-  return KURUM_ROZET_KALIBI.test(yol.toLowerCase())
+  // Büyük Türkçe İ önce i'ye çevrilir: toLowerCase() onu "i̇" (birleşik noktalı) yapıp kalıbı kaçırır.
+  return KURUM_ROZET_KALIBI.test(yol.replace(/İ/g, 'i').toLowerCase())
 }
 
 const sirketAnahtari = (s?: string) => (s ?? '').trim().toLocaleLowerCase('tr')
