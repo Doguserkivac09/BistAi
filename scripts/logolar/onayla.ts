@@ -2,7 +2,7 @@
  * Logo adaylarından onaylı seti kurar (K3 Faz A0-b; docs/specs/2026-12-30-k3-ana-sayfa-portfoy.md "A0-b uygulama notları").
  * Yeniden çalıştırılabilir:
  *
- *   npx tsx scripts/logolar/onayla.ts <aday-kökü> [--olcum <cikti.json>]
+ *   npx tsx scripts/logolar/onayla.ts <aday-kökü> [--olcum <cikti.json>] [--dusus-kabul]
  *
  * `<aday-kökü>`: `logolar/aday` dalının açıldığı boş dizin (`git archive <sha> | tar x -C <dizin>`); içinden yalnız
  * `scripts/logolar/rapor.json` ve `public/logolar/*.webp` okunur (veri olarak; kontrol/, lib/ ve diğerleri yok sayılır).
@@ -10,6 +10,10 @@
  * kontrast ölçümü (sharp; logo `bg-k2-ink` zeminine karıştırılır) → onay kuralları (onay-kurallari.ts) → yazım:
  * `scripts/logolar/onay.json` (619 sembol), `scripts/logolar/rapor.json`, `public/logolar/` (yalnız onaylılar, eskiler
  * silinir), `lib/logolar.ts` (dogrula.mjs `logolarTsUret`). Elle red listesi: `scripts/logolar/elle-red.json`.
+ * Korumalar (A0-b DÜZELT): önceki `onay.json` kural denetiminden geçer; onay sayısı öncekine göre %10'dan fazla düşerse
+ * hiçbir şey yazılmadan durur (`--dusus-kabul` ile geçilir); önceden onaylı olmayan ya da dosyası değişen onaylılar
+ * stdout'ta listelenir ve `onay.json`'da `gozKontrolu` ile işaretlenir — kontak sayfasında gözle onaylanmadan yayına girmez.
+ * Kaldırılan semboller (`kural: kaldirildi`) her yolda korunur (kurallar, eksik sembol, `rapor.json` satırı).
  */
 
 import { createHash } from 'node:crypto'
@@ -21,7 +25,16 @@ import sharp from 'sharp'
 import { BIST_SYMBOLS } from '../../types'
 import { logolarTsUret, raporDogrula, SINIRLAR, webpMi } from './dogrula.mjs'
 import { KONTRAST_ESIGI, LISTE_ZEMINI, YAKIN_GORSEL_ESIGI, benzerGruplar, kontrastOlc } from './kontrast-saf'
-import { onayKurallariUygula, type OnayGirdiSatiri, type OnayKaydi } from './onay-kurallari'
+import {
+  eksikleriDoldur,
+  gozKontroluListesi,
+  kotuKosuDenetle,
+  oncekiOnayDogrula,
+  onayKurallariUygula,
+  raporaKaldirmalariUygula,
+  type OnayGirdiSatiri,
+  type OnayKaydi,
+} from './onay-kurallari'
 
 sharp.cache(false)
 sharp.concurrency(1)
@@ -68,10 +81,12 @@ function elleRedOku(yol: string): Record<string, string> {
 async function calistir(argv: string[]): Promise<void> {
   const adayArg = argv[0]
   if (!adayArg) {
-    console.error('kullanım: npx tsx scripts/logolar/onayla.ts <aday-kökü> [--olcum <cikti.json>]')
+    console.error('kullanım: npx tsx scripts/logolar/onayla.ts <aday-kökü> [--olcum <cikti.json>] [--dusus-kabul]')
     process.exit(2)
   }
-  const olcumYolu = argv[1] === '--olcum' ? argv[2] : undefined
+  const olcumIndeks = argv.indexOf('--olcum')
+  const olcumYolu = olcumIndeks > 0 ? argv[olcumIndeks + 1] : undefined
+  const dususKabul = argv.includes('--dusus-kabul')
   const aday = resolve(adayArg)
   const kok = process.cwd()
   const adayLogo = join(aday, 'public/logolar')
@@ -108,34 +123,64 @@ async function calistir(argv: string[]): Promise<void> {
   const hashler = new Map([...shaGrubu].map(([s, h]) => [s, benzer.has(s) ? `benzer:${benzer.get(s)}` : `sha:${h}`]))
 
   const onayYolu = join(kok, 'scripts/logolar/onay.json')
-  const onceki = existsSync(onayYolu) ? (JSON.parse(readFileSync(onayYolu, 'utf8')) as Record<string, { kural?: string }>) : {}
-  const kaldirilan = new Set(Object.entries(onceki).filter(([, k]) => k.kural === 'kaldirildi').map(([s]) => s))
-  const onay: Record<string, OnayKaydi> = onayKurallariUygula({
-    satirlar: rapor.satirlar,
-    hashler,
-    kontrast,
-    elleRed: elleRedOku(join(kok, 'scripts/logolar/elle-red.json')),
-    esik: KONTRAST_ESIGI,
-    kaldirilan,
-    tarih: new Date().toISOString().slice(0, 10),
-  })
-  const eksik = BIST_SYMBOLS.filter((s) => !onay[s])
-  for (const s of eksik) onay[s] = { durum: 'yok', kural: 'logo-yok', neden: 'aday-raporunda-yok', tarih: new Date().toISOString().slice(0, 10) }
-
-  const onayli = Object.entries(onay).filter(([, k]) => k.durum === 'onay').map(([s]) => s).sort()
+  const raporYolu = join(kok, 'scripts/logolar/rapor.json')
   const hedef = join(kok, 'public/logolar')
+  const onceki = existsSync(onayYolu) ? oncekiOnayDogrula(JSON.parse(readFileSync(onayYolu, 'utf8'))) : {}
+  const kaldirilan = new Set(Object.entries(onceki).filter(([, k]) => k.kural === 'kaldirildi').map(([s]) => s))
+  const tarih = new Date().toISOString().slice(0, 10)
+  const onay: Record<string, OnayKaydi> = eksikleriDoldur(
+    onayKurallariUygula({
+      satirlar: rapor.satirlar,
+      hashler,
+      kontrast,
+      elleRed: elleRedOku(join(kok, 'scripts/logolar/elle-red.json')),
+      esik: KONTRAST_ESIGI,
+      kaldirilan,
+      tarih,
+    }),
+    BIST_SYMBOLS,
+    onceki,
+    tarih,
+  )
+  const onayli = Object.entries(onay).filter(([, k]) => k.durum === 'onay').map(([s]) => s).sort()
+
+  // Kötü koşu koruması: hiçbir dosya silinmeden/yazılmadan önce.
+  const oncekiOnayli = Object.entries(onceki).filter(([, k]) => k.durum === 'onay').map(([s]) => s)
+  const denetim = kotuKosuDenetle({ onceki: oncekiOnayli.length, yeni: onayli.length, dususKabul })
+  if (denetim.dur) throw new Error(denetim.mesaj)
+  if (denetim.mesaj) console.warn(denetim.mesaj)
+  const oncekiSha = new Map<string, string>()
+  for (const s of oncekiOnayli) {
+    const yol = join(hedef, `${s}.webp`)
+    if (existsSync(yol) && lstatSync(yol).isFile()) oncekiSha.set(s, createHash('sha256').update(readFileSync(yol)).digest('hex'))
+  }
+  const goz = gozKontroluListesi(oncekiSha, onayli, shaGrubu)
+  for (const s of goz.yeni) onay[s] = { ...onay[s]!, gozKontrolu: 'yeni' }
+  for (const s of goz.degisen) onay[s] = { ...onay[s]!, gozKontrolu: 'dosya-degisti' }
+
+  const oncekiRapor = existsSync(raporYolu) ? (JSON.parse(readFileSync(raporYolu, 'utf8')) as { satirlar?: unknown }) : {}
+  const oncekiSatirlar = Array.isArray(oncekiRapor.satirlar) ? (oncekiRapor.satirlar as RaporSatiri[]) : []
+  const yazilacakRapor = raporaKaldirmalariUygula(rapor, oncekiSatirlar, kaldirilan, new Date().toISOString())
+  const raporDenetimi = raporDogrula(yazilacakRapor, BIST)
+  if (!raporDenetimi.ok) throw new Error(`yazılacak rapor.json doğrulanamadı:\n${(raporDenetimi.hatalar ?? []).slice(0, 20).join('\n')}`)
+
   if (existsSync(hedef)) for (const ad of readdirSync(hedef)) if (/^[A-Z0-9]{1,10}\.webp$/.test(ad)) rmSync(join(hedef, ad))
   mkdirSync(hedef, { recursive: true })
   for (const s of onayli) copyFileSync(join(adayLogo, `${s}.webp`), join(hedef, `${s}.webp`))
 
   const sirali = Object.fromEntries(Object.keys(onay).sort().map((s) => [s, onay[s]!]))
   writeFileSync(onayYolu, `${JSON.stringify(sirali, null, 2)}\n`)
-  writeFileSync(join(kok, 'scripts/logolar/rapor.json'), `${JSON.stringify(rapor, null, 2)}\n`)
+  writeFileSync(raporYolu, `${JSON.stringify(yazilacakRapor, null, 2)}\n`)
   writeFileSync(join(kok, 'lib/logolar.ts'), logolarTsUret(onayli))
 
   const sayac: Record<string, number> = {}
   for (const k of Object.values(onay)) sayac[k.kural] = (sayac[k.kural] ?? 0) + 1
   console.log(`Onaylı: ${onayli.length} / ${BIST_SYMBOLS.length}. Kural dağılımı: ${JSON.stringify(sayac)}`)
+  if (goz.yeni.length || goz.degisen.length) {
+    console.log('GÖZLE KONTROL GEREKİR (kontak sayfasında bakılmadan yayına girmez; onay.json `gozKontrolu`):')
+    if (goz.yeni.length) console.log(`  yeni onay (${goz.yeni.length}): ${goz.yeni.join(', ')}`)
+    if (goz.degisen.length) console.log(`  dosyası değişen (${goz.degisen.length}): ${goz.degisen.join(', ')}`)
+  }
   if (olcumYolu) {
     const olcum = [...kontrast].map(([sembol, oran]) => ({ sembol, oran: Number(oran.toFixed(4)), kural: onay[sembol]?.kural })).sort((a, b) => a.oran - b.oran)
     writeFileSync(olcumYolu, `${JSON.stringify({ esik: KONTRAST_ESIGI, zemin: LISTE_ZEMINI, olcum }, null, 2)}\n`)
