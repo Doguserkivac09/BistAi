@@ -3,7 +3,7 @@ import { AiAsistanScreen } from '@/components/new/AiAsistanScreen';
 
 export const metadata: Metadata = {
   title: 'AI Asistan | bistAI',
-  description: 'Canlı piyasa verisine bağlı AI asistan — sade dille analiz. Yatırım tavsiyesi değildir.',
+  description: 'Yatırım kavramlarını, portföy kaydını ve son makro kayıtlarını (kaynak ve saatiyle) sade dille açıklayan AI asistan. Yatırım tavsiyesi değildir.',
 };
 
 export default function SohbetPage() {
