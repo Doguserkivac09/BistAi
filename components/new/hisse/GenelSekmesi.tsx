@@ -16,7 +16,7 @@ import { oranMetni, ortancaMetni, yuzdeMetni, VERI_YOK, type PeerDurumu } from '
 import { FiyatGrafigi } from './FiyatGrafigi';
 import { IstatistikKutusu } from './IstatistikKutusu';
 import { OzetKarti } from './OzetKarti';
-import { DurumKarti } from './ortak';
+import { DurumKarti } from '@/components/new/k2/ortak';
 
 type GrafikProps = Parameters<typeof FiyatGrafigi>[0];
 type IstatistikProps = Parameters<typeof IstatistikKutusu>[0];

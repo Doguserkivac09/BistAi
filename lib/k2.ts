@@ -12,7 +12,6 @@ import { K1_YASAK_KALIPLAR } from '@/lib/k1-dosyalar'
 
 export const K2_DOSYALAR: readonly string[] = [
   'components/new/HisseDetayScreen.tsx',
-  'components/new/hisse/ortak.tsx',
   'components/new/hisse/HisseSekmeleri.tsx',
   'components/new/hisse/FiyatGrafigi.tsx',
   'components/new/hisse/IstatistikKutusu.tsx',
@@ -25,7 +24,13 @@ export const K2_DOSYALAR: readonly string[] = [
   'components/new/hisse/PortfoyeEkleModal.tsx',
   'components/new/hisse/useHisseVerisi.ts',
   'components/new/hisse/HaberlerSekmesi.tsx',
+  // K2 ortak parçalar (hisse + K3)
+  'components/new/k2/ortak.tsx',
   'components/new/k2/SembolLogosu.tsx',
+  'components/new/k2/Sparkline.tsx',
+  'components/new/k2/Degisim.tsx',
+  'components/new/k2/Liste.tsx',
+  'components/new/k2/GozlemMaddesi.tsx',
 ]
 
 /** K2 dosyalarında geçmemesi gereken kalıplar: K1 yasakları + `k1-*` token adları. */

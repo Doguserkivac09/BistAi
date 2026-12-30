@@ -16,7 +16,7 @@ import { isBankSector } from '@/lib/bank-health';
 import { panelYanitiOku } from '@/lib/panel-yaniti';
 import { finansalKartlar, ALINAMADI, BANKADA_YOK, type BankaVerisi, type FinansalKart, type KarVerisi } from '@/lib/hisse/finansal';
 import { buyukSayi, oranMetni, ortancaMetni, yonSinifi, yuzdeIsaretli, yuzdeMetni, VERI_YOK, type PeerDurumu } from '@/lib/hisse/bicim';
-import { Kart, KartBasligi, BilgiSatiri, Dipnot, DurumKarti } from './ortak';
+import { Kart, KartBasligi, BilgiSatiri, Dipnot, DurumKarti } from '@/components/new/k2/ortak';
 
 interface BankaYaniti {
   available: boolean;

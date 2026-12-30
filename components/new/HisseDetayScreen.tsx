@@ -44,7 +44,7 @@ import { TakasSekmesi } from '@/components/new/hisse/TakasSekmesi';
 import { TeknikSekmesi } from '@/components/new/hisse/TeknikSekmesi';
 import { HaberlerSekmesi } from '@/components/new/hisse/HaberlerSekmesi';
 import { PortfoyeEkleModal } from '@/components/new/hisse/PortfoyeEkleModal';
-import { DurumKarti } from '@/components/new/hisse/ortak';
+import { DurumKarti } from '@/components/new/k2/ortak';
 
 interface HisseDetayScreenProps {
   sembol: string;

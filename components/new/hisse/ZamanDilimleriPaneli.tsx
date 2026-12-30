@@ -11,7 +11,7 @@ import type { ReactNode } from 'react';
 import type { MtfResponse } from '@/app/api/mtf-analiz/route';
 import { LISTE_DISI_METNI } from '@/lib/sembol-evreni';
 import { MTF_ALINAMADI, type PanelDurumu } from '@/lib/panel-yaniti';
-import { Kart, KartBasligi } from './ortak';
+import { Kart, KartBasligi } from '@/components/new/k2/ortak';
 
 export function ZamanDilimleriPaneli({
   durum,
