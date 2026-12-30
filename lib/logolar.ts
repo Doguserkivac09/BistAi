@@ -79,7 +79,6 @@ export const LOGOLU_SEMBOLLER: ReadonlySet<string> = new Set<string>([
   'MMCAS',
   'MNDTR',
   'MOBTL',
-  'MRGYO',
   'NTGAZ',
   'NUGYO',
   'NUHCM',

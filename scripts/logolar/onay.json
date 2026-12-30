@@ -2944,8 +2944,9 @@
     "tarih": "2026-12-30"
   },
   "MRGYO": {
-    "durum": "onay",
-    "kural": "onay",
+    "durum": "red",
+    "kural": "elle-red",
+    "neden": "işaretsiz düz disk; şirketi tanıtmıyor (gözle kontrol, 2026-12-30)",
     "kaynakUrl": "https://martigyo.com.tr/wp-content/uploads/2025/01/cropped-favicon-16x16-1-180x180.png",
     "alanAdi": "www.martigyo.com.tr",
     "tarih": "2026-12-30"

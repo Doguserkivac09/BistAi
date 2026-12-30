@@ -698,7 +698,7 @@ kapsamı dışında, bekliyor:** `lib/gorseller.ts` `HERO_FOTO = null`, Bugün h
 - **`onay.json` biçimi:** `sembol → { durum: onay | red | yok, kural, neden?, kaynakUrl?, alanAdi?, tarih (YYYY-MM-DD) }`.
   `kural` ∈ logo-yok, kaldirildi, elle-red, alan-adi-uyumsuz, unvan-farkli, ayni-gorsel, kare-degil, kontrast, onay.
   `kaldir.ts` artık `kural: kaldirildi` + `tarih` yazar; `onayla.ts` önceki kaldırma kayıtlarını korur (kaldırılan logo yeniden koşuda geri gelmez).
-- **Kurallar (sırayla, ilk uyan) ve sonuç (238 aday → 116 onay; kapsama 116 / 619):**
+- **Kurallar (sırayla, ilk uyan) ve sonuç (238 aday → 116 onay; kapsama 116 / 619 → ana oturum MRGYO'yu elle reddetti (işaretsiz disk): **115 / 619**):**
   - elle-red (6): DESPC, INDES (HP), DGATE (Samsung), KENT (Mondelez), SNPAM, SONME (Sönmez Holding). Ana oturumun gözle kontrolü.
   - alan-adi-uyumsuz (5): KMPUR, MCARD, TNZTP, TTKOM, VAKBN. unvan-farkli (1): GOODY.
   - ayni-gorsel (7): EUKYO+EUYO, YESIL+YYAPI (birebir aynı dosya, farklı şirket); IHLAS+IHGZT+IHYAY (neredeyse aynı görsel,
