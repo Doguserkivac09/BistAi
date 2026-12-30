@@ -63,9 +63,11 @@ karar etiketleri (İ1) ayrıca lib/ ve types/ altında ve JSX metninde (`>AL<`) 
 ## İ6 — Yapay zekâ metni de aynı kurallara tabidir
 
 LLM'e giden tüm sistem talimatları İ1–İ5'i içerir: sicilsiz AL/SAT hükmü yok, belirsizlik
-söylenir, kesinlik dili yok. Dosyalar: `lib/claude.ts`, `lib/hisse-ai-analiz.ts`,
-`lib/smart-signal/ai-summary.ts`, `lib/news-impact-ai.ts`, `lib/community-ai.ts`,
-`app/api/chat/route.ts`, `app/api/cron/gunun-secimi`, `app/api/cron/haftanin-secimi-uzun`.
+söylenir, kesinlik dili yok. Tek kaynak: `lib/ilkeler/llm-kurallari.ts` (`LLM_ILKE_BLOGU` +
+`ilkeliSistem(ozel)` sarmalayıcısı); her LLM çağrısının `system:` argümanı bundan üretilir
+(kapsam testi `lib/__tests__/llm-talimat-kapsami.test.ts`). Taşınan: `app/api/chat/route.ts`
+(`lib/sohbet/talimat.ts`, 2026-12-30). Henüz taşınmayan 15 dosya yalnız küçülen izin listesinde
+(`lib/__tests__/fixtures/llm-ilke-disi.json`); sıra `docs/specs/2026-12-30-ai-asistan-talimati.md`.
 AI metni "✦ AI" diye etiketlenir; kural tabanlı metin AI diye sunulmaz.
 
 ## İ7 — "Ne yapmalısın" değil "neye bakmalısın"

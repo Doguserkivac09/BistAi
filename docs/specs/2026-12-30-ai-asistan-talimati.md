@@ -532,3 +532,31 @@ Ayrı bir ölü kod PR'ı açılır (mimari envanter M7) ve **güvenlik denetçi
 | 14 | Ölü uçlar kapsam dışı → ayrı PR + güvenlik denetçisi | "Açık işler" bölümü |
 
 Açık sorular müdür önerileriyle güncellendi (1 c, 2 çıkar, 3 gitmesin, 4 borsa önerisi + karar kullanıcıda, 5 evet K3 sonrası, 6 ürün kararı).
+
+## PR-1a uygulama notları (2026-12-30)
+
+Durum: 🔵 KISMİ — PR-1a uygulandı (dal `claude/ai-asistan-talimati`, push yok); denetçi + müdür akışı bekliyor. PR-1b ve sonrası açık.
+
+**Dosyalar:**
+- Yeni: `lib/ilkeler/llm-kurallari.ts` (`LLM_ILKE_BLOGU`, `ILKE_BLOGU_SURUMU = '1'`, `ilkeliSistem`) · `lib/sohbet/talimat.ts` (`sohbetTalimati`) · `lib/sohbet/baglam.ts` (saf biçimleyiciler `makroSatirlari`, `portfoyBlogu`) · `lib/sohbet/baglam-veri.ts` (veri erişimi) · `lib/sohbet/girdi.ts` (G4 doğrulama, `DAILY_LIMITS`, `limitMetni`) · `lib/sohbet/akis.ts` (SSE, sabit hata metni) · `lib/__tests__/fixtures/llm-ilke-disi.json` (15 dosya).
+- Testler: `llm-kurallari`, `sohbet-talimati`, `sohbet-baglam`, `sohbet-girdi`, `sohbet-ekran`, `llm-talimat-kapsami`.
+- Değişen: `app/api/chat/route.ts` (auth, misafir kapısı, RL, günlük kota ve global bütçe sırası aynı), `components/new/AiAsistanScreen.tsx`, `app/(uygulama)/sohbet/page.tsx`, `lib/macro-data.ts` (`MacroQuote.regularMarketTime?`), `lib/k1-metinleri.ts` (yorum), belgeler, `changelog.json` 0.6.8.
+
+**Spec'ten sapmalar (gerekçeli):**
+1. **Kabul 2 / test 1(b) rakamları.** THYAO 100@300 + ASELS 50@120 + EREGL 200@35 maliyetleri 30.000 / 6.000 / 7.000 ₺ → ağırlıklar **%70 / %14 / %16**; spec'teki %60/%12/%28 bu girdiyle aritmetik olarak tutmaz (o oranlar EREGL **400** lot ile çıkar). Testler doğru aritmetiği sınar; %60/%12/%28 ayrıca EREGL 400 lot girdisiyle sınanır. Örnek veri bloğundaki satır da aynı hatayı taşır.
+2. **`baglam.ts` ikiye bölündü (M2):** saf biçim `lib/sohbet/baglam.ts`, veri erişimi `lib/sohbet/baglam-veri.ts`. Biçimleyici girdisi `formatMacroResponse` biçimidir (test planı 2); makro skor alanı hiç okunmaz.
+3. **Portföy okuma istemcisi:** service-role yerine oturumlu istemci (RLS `auth.uid() = user_id`, `/api/portfolyo` ile aynı). Üst sınır 200 satır, `count: 'exact'` ile toplam; sıra `created_at` artan. DB hatasında modele "Portföy kaydı şu an okunamadı" notu, boş portföyde "Portföyde kayıtlı pozisyon yok." gider (blok yokluğu "portföy yok" ile karışmasın; İ3). Makro alınamazsa "Makro veriler şu an alınamadı."
+4. **"Güncel veri alınamadı" kalıbı:** yalnız `hardcoded` değil, ekranla aynı tek kaynak `YEDEK_KAYNAK` (`hardcoded|error-fallback|^proxy-estimate$`) kullanıldı; bunlar da sabit değer (ör. CDS 290). Gerçek proxy (`USD/TRY volatility proxy`) "(tahmini, proxy)" etiketiyle rakamıyla kalır. CDS bağlama hiç konmadı (spec gösterge listesinde yok; Piyasa ekranı kararıyla aynı).
+5. **Sicil testi:** `SicilKaydi`'nda ölçüm (`ga`) alanı yok, `sicilDurumu` string döndürür. Test, `SICIL_DEFTERI`'nde `tur !== 'risk-uyarisi'` kayıt varsa kırılır (deftere karar kaydı yalnız `sicilDurumu === 'gecerli'` sonrası eklenir, `lib/sicil.ts`).
+6. **`messages` toplam sınırı:** 12.000 karakter, en yeniden eskiye doldurulur; geçmiş kullanıcı mesajıyla başlar (baştaki asistan mesajları düşer); temizlik sonrası boş kalan geçmiş mesajı atlanır. Asistan içeriği `sanitizeUserInput(…, 12.000)`.
+7. **Zaman biçimi:** "son işlem 30 Ara 18:05 · çekildi 30 Ara 18:12" (`trSaatMetni`, İstanbul); `updatedAt` bozuksa "çekim saati bilinmiyor".
+8. **Hata logu:** yalnız hata adı ve HTTP durumu (`[chat] model akışı başarısız: AuthenticationError (HTTP 401)`); mesaj gövdesi, kullanıcı kimliği ve SDK ayrıntısı yazılmaz.
+9. **Testi değişen mevcut dosya:** `lib/__tests__/sunucu-onbellek.test.ts` "getMacroFullOkuma yalnız okuma yollarında" listesine `lib/sohbet/baglam-veri.ts` eklendi. Gerekçe: spec madde 3 bu çağrıyı açıkça istiyor; chat bir okuma yolu (point-in-time değil) ve eskiden aynı önbellekli `/api/macro`'ya HTTP ile gidiyordu.
+10. **Ekran:** üst satır "Portföy kaydın ve son makro kayıtları (kaynak ve saatiyle) · gecikmeli veri" (yeşil "Çevrimiçi" noktası kalktı, `text-t3`); boş durum alt satırı "Canlı veriye bağlı; kural-tabanlı analizi…" yerine "Kavramları ve bu sohbete bağlı verileri sade dille açıklar; yanıtlar hata içerebilir."; alttaki tek satırlık uyarının yerine `YasalFeragat`. Ekran K1'e geçmedi (Faz 7).
+
+**Doğrulanamayanlar:**
+- Yahoo `meta.regularMarketTime`'ın gerçek yanıtta bulunması: bu oturumdan Yahoo'ya erişim yok (proxy 403). Kod alan yoksa yalnız "çekildi" yazar; preview'da `/api/macro` yanıtında `indicators.usdtry.regularMarketTime` görülmeli.
+- El ile değerlendirme seti (12 soru): gerçek anahtar yok → **doğrulanamadı**; preview'da çalıştırılıp PR açıklamasına yazılmalı.
+- Oturumlu sohbet akışı (E2E kimlik bilgisi yok). `/sohbet` boş durumu yerel üretim derlemesinde (port 3207) 1440 ve 390 genişlikte görüldü: çipler, üst satır ve `YasalFeragat` görünür; 390'da feragat alt menünün altında kalıyor, sayfa kaydırılınca görünür (ekranın `h-[calc(100vh-56px)]` yüksekliği alt menüyü hesaba katmıyor; önceden de böyleydi, Faz 7'ye not).
+
+**Koordinasyon:** `changelog.json` 0.6.8 girdisi; K3 Faz C aynı numarayı alırsa birleştirmede sıra düzeltilir.
