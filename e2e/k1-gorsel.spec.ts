@@ -242,7 +242,7 @@ for (const g of GENISLIKLER) {
         ['portfolyo-takip', 'dolu', '/portfolyo?tab=takip', 'Takip özeti'],
         ['portfolyo-alarmlar', 'dolu', '/portfolyo?tab=alarmlar', 'Bugün tetiklenen'],
         ['portfolyo-alarmlar-bos', 'bos', '/portfolyo?tab=alarmlar', 'Henüz alarm kurmadın.'],
-        ['portfolyo-sinyal', 'dolu', '/portfolyo?tab=sinyal', 'Bugünkü gözlemler'],
+        ['portfolyo-sinyal', 'dolu', '/portfolyo?tab=sinyal', '22 Ara taraması'],
         ['portfolyo-sinyal-bos', 'bos', '/portfolyo?tab=sinyal', 'Portföyün ve takip listen boş. Hisse ekle ya da hisse detayındaki yıldız düğmesiyle takibe al.'],
       ] as const) {
         test(`${ad} — ${tema}`, async ({ page, context }) => {

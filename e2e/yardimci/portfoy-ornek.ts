@@ -64,7 +64,7 @@ const TAKIP = ['THYAO', 'ASELS', 'GARAN', 'TUPRS'].map((sembol, i) => ({ id: Str
 
 const ALARMLAR = {
   alerts: [
-    { id: 'a1', sembol: 'THYAO', target_price: 310, direction: 'above', note: null, triggered: true, triggered_at: '2026-12-22T11:20:00Z', created_at: '2026-12-10T08:00:00Z' },
+    { id: 'a1', sembol: 'THYAO', target_price: 310, direction: 'above', note: null, triggered: true, triggered_at: '2026-12-22T10:00:00Z', created_at: '2026-12-10T08:00:00Z' },
     { id: 'a2', sembol: 'TUPRS', target_price: 200, direction: 'above', note: null, triggered: false, triggered_at: null, created_at: '2026-12-10T08:00:00Z' },
   ],
 };
