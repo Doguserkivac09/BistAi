@@ -20,6 +20,7 @@ import { saatEki } from '../bugun/endeks-kutulari'
 import { K2_DOSYALAR, K2_YASAK_KALIPLAR, k2EkraniMi } from '../k2'
 import { DegerKarti, DagilimKarti, HoldingCard, AiAnalizSatiri } from '../../components/new/portfoyum/PortfoyKartlari'
 import { HubBasligi } from '../../components/new/portfoyum/HubBasligi'
+import { Degisim } from '../../components/new/k2/Degisim'
 
 ;(globalThis as { React?: typeof React }).React = React
 
@@ -347,4 +348,25 @@ describe('saatEki (bulunma eki, sayı okunuşu)', () => {
     ['14:20', '’de'], ['14:30', '’da'], ['14:40', '’ta'], ['14:50', '’de'], ['14:15', '’te'], ['14:59', '’da'],
   ]
   for (const [saat, ek] of TABLO) it(`${saat} → ${ek}`, () => assert.equal(saatEki(saat), ek))
+})
+
+describe('Degisim: ok, renk ve metin aynı yuvarlanmış değerden (D39, veri tur 2)', () => {
+  const h = (deger: number) => renderToStaticMarkup(createElement(Degisim, { deger, renkli: true, ondalik: 1 }))
+  it('+0,04 tek ondalıkta "%0,0": ok yok, renk nötr', () => {
+    const t = h(0.04)
+    assert.ok(!/▲|▼/.test(t), t)
+    assert.ok(!/k2-yesil|k2-kirmizi/.test(t), t)
+    assert.match(t, /%0,0/)
+  })
+  it('-0,04 tek ondalıkta "%0,0": ok yok, renk nötr', () => {
+    const t = h(-0.04)
+    assert.ok(!/▲|▼/.test(t), t)
+    assert.ok(!/k2-yesil|k2-kirmizi/.test(t), t)
+  })
+  it('+0,05 → "+%0,1" yeşil ▲', () => {
+    const t = h(0.05)
+    assert.match(t, /▲/)
+    assert.match(t, /k2-yesil/)
+    assert.match(t, /\+%0,1/)
+  })
 })

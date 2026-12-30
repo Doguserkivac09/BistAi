@@ -20,10 +20,10 @@ export function Degisim({
   ondalik?: number;
   className?: string;
 }) {
-  const renk = renkli ? yonSinifi(deger) : 'text-k2-t2';
+  const renk = renkli ? yonSinifi(deger, ondalik) : 'text-k2-t2';
   return (
     <span className={`whitespace-nowrap tabular-nums ${renk} ${className}`}>
-      {ok && renkli ? yonOku(deger) : ''}
+      {ok && renkli ? yonOku(deger, ondalik) : ''}
       {yuzdeIsaretli(deger, ondalik)}
     </span>
   );
