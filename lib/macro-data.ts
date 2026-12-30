@@ -16,7 +16,9 @@ export interface MacroQuote {
   changePercent: number;  // yüzde değişim
   dayHigh: number;
   dayLow: number;
-  updatedAt: string;      // ISO timestamp
+  updatedAt: string;      // ISO timestamp — ÇEKİM anı (new Date()), verinin dönemi değil
+  /** Yahoo `meta.regularMarketTime` (son işlem zamanı, ISO); yanıtta yoksa alan yok */
+  regularMarketTime?: string;
 }
 
 export interface MacroHistory {
@@ -151,6 +153,9 @@ export async function fetchMacroQuote(key: MacroSymbolKey): Promise<MacroQuote |
       dayHigh: meta.regularMarketDayHigh ?? price,
       dayLow: meta.regularMarketDayLow ?? price,
       updatedAt: new Date().toISOString(),
+      ...(typeof meta.regularMarketTime === 'number' && Number.isFinite(meta.regularMarketTime)
+        ? { regularMarketTime: new Date(meta.regularMarketTime * 1000).toISOString() }
+        : {}),
     };
 
     setMacroCache(cacheKey, quote);
@@ -342,6 +347,7 @@ interface YahooChartResponse {
         previousClose?: number;
         regularMarketDayHigh?: number;
         regularMarketDayLow?: number;
+        regularMarketTime?: number; // unix saniye
       };
       timestamp?: number[];
       indicators?: {
