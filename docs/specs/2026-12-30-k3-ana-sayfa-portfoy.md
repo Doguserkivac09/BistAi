@@ -640,6 +640,23 @@ Durum: rev. 6 — iki müdür (A0 DÜZELT işlendi) + güvenlik (bu bölüm işl
   `takipOzeti` alanı (V2), imza (gün parametresi); `bugun-k3.test.ts` Radarım örnek satırına `bayat: null`;
   `portfoy-hizi-duzelt.test.ts` kanonik kaynak metni (V6: tekilleştirmede).
 
+#### Son tur (2026-12-30, borsa müdürü merge öncesi; geliştirici)
+
+✅ Metinler motor koşullarıyla birebir (test: `portfoy-k3c-duzelt.test.ts` "K3-C son tur").
+- **Teknik kalıp:** "birkaçı aynı anda sağlandı" yanlıştı — `technical-score.ts` ile ≥ 6 için MACD (+2), MA50 kesişimi (+2) ve
+  RSI ≤ 40 her zaman gerekli (RSI < 30: 2+2+2 = 6; RSI 30–40: 1+2+2 = 5, hacim +1 şart). Yeni metin: "RSI düşük bölgede (40 ve
+  altı), MACD yükseliş yönünde ve MA50 yukarı kesişim birlikte sağlandı; kimi zaman hacim artışı da."
+- **Birikim:** "RSI 55'in altında, OBV yükselirken fiyat 60 günde ±%15 içinde" (`phase.ts`: faz 1–2 = RSI < 55, `obvTrend > 0,05`,
+  `|priceSlope60| < 15`).
+- **Not:** "Teknik kalıp yalnız yükseliş tarafındaki koşulları tarar; düşüş tarafında karşılığı yok." (dağıtım bayrağı düşüş
+  tarafını kapsadığı için yalnız teknik kalıp için).
+- `sinyalTaramaGunu` birim testleri: hafta sonu (Cmt + Cuma taraması taze, Perşembe eski), tatil (2 Oca 2027 Cmt, 31 Ara taraması
+  taze), 19:00 TSİ sınırı (18:59 / 19:00).
+- Test güncellemesi (gerekçeli): D1 testlerindeki "yükseliş yönlü" / "rakam yok" beklentisi eski metne bağlıydı; "yükseliş
+  yönünde" ve tek izinli rakam "40 ve altı" (koşul eşiği, puan değil) olarak güncellendi.
+- **K1_GORSEL:** 104/104 (eşik 0). Bilinçli yenilenen 4: `portfolyo-sinyal` (390/1440 × açık/koyu). `portfolyo-sinyal-bos`
+  (boş durumda not yok) dahil diğer 100 aynı.
+
 #### Envanter notları (sonraki işler)
 
 - `TEKNIK_ESIK`, `FiyatAlarmi`, `SinyalFiltresi` gereksiz dışa açık.
@@ -649,6 +666,16 @@ Durum: rev. 6 — iki müdür (A0 DÜZELT işlendi) + güvenlik (bu bölüm işl
   etiketi yanlış olabilir).
 - `components/AkilliPara.tsx:88` `technical_score` "/7" çubuğu — ayrı yüzey, D1 ile aynı sorun.
 - Akıllı para motorunun `status`/`action` alanları ve Haiku talimatı — AI talimatı spec'inin PR-2'sinde.
+- TSİ dakika hesabı (`+3 saat` → `getUTCHours()*60 + getUTCMinutes()`) 3 yerde tekrarlı; "beklenen son işlem günü" için tek
+  `beklenenSonGun(an, esikDk)` yardımcısı (`lib/time-align.ts`) çıkarılmalı (`sinyalTaramaGunu` bunu kullanır).
+- `PiyasaScreen` yerel `kayit` kopyası → `kayitci('piyasa')` (`lib/kisisel-oku.ts`).
+- `yonIsareti` `lib/hisse/bicim.ts`'te; çekirdek biçimleyici olduğu için `lib/bicim-cekirdek.ts`'e taşınmalı.
+- `SinyalSonucu` tipi gereksiz dışa açık.
+- `BugunScreen` fiyat isteği: tekilleştirmeden önce ilk 3 sembol alınıyor; tekrarlı sembolde 3'ten az farklı sembol istenebilir.
+- Bayat satırda değişim yine renkli (yeşil/kırmızı) — bilinçli: satırda "bayat" yazıyor, renk o günün değişimini gösterir.
+- `smart-signal` seans içinde son (kapanmamış) mumu da kullanıyor — bu işten önce de böyleydi, Faz C değiştirmedi.
+- `SinyalTakipSekmesi` açıklama `<span>`'ında `line-clamp-2 block` etkisiz (metin 3–4 satıra uzayabiliyor); ya kaldırılmalı ya
+  `-webkit-box` ile çalışır hale getirilmeli (metin kesilmemeli, kural tanımı tam okunmalı).
 
 #### DERSLER adayları (DERSLER.md'ye eklenmedi)
 
