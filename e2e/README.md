@@ -81,6 +81,13 @@ temada koyu; 1440'ta kenar çubuğu temaya uyar). `/hisse/THYAO` oturumlu: sahte
 Portföy · Daha Fazla) 390 px `yardim-*`, `piyasa-*`, `bugun-*` referanslarının **yalnız alt menü şeridi** (y 814–828)
 bilinçli olarak yenilendi; fark kutusu her dosyada bu şeritle sınırlı doğrulandı. Giriş/kayıt/karşılama ve 1440 referansları değişmedi.
 
+**K3 Faz A (Ana Sayfa, `docs/specs/2026-12-30-k3-ana-sayfa-portfoy.md`):** `/bugun` K2'ye geçti; 12 `bugun-*` referansı
+(dolu / boş / hata × 390 / 1440 × açık / koyu) bilinçli olarak yenilendi. 390'da açık ve koyu görüntü piksel piksel aynı (K2
+koyu zemin); 1440'ta yalnız kenar çubuğu temaya uyar. `e2e/yardimci/bugun-ornek.ts` endeks kutuları
+(`/api/ohlcv?symbol=XU100|XU030|USDTRY=X`), `/api/profile` ve `/api/price-alerts` **örnek** yanıtlarıyla genişledi;
+`/api/ohlcv` ile `/api/ohlcv/toplu` yol tam eşleşmesiyle ayrı bağlanır. Boş durumda BIST 30 ucu boş `candles` döner
+(kutu "veri bulunamadı"). Diğer 60 referans değişmedi (eşik 0, aynı Chromium 1243).
+
 ## CI/CD
 
 GitHub Actions için `.github/workflows/e2e.yml`:
