@@ -5,4 +5,4 @@
  */
 
 export const MARKA_NOTU =
-  'Şirket logoları şirketlerin kendi internet sitelerinden alınmıştır ve yalnız tanımlama amaçlıdır; logo sahibi şirket bu uygulamayla ilişkili değildir; marka hakları sahiplerine aittir.'
+  'Şirket logoları şirketlerin kendi internet sitelerinden alınmıştır ve yalnız tanımlama amaçlıdır; logo sahibi şirket bu uygulamayla ilişkili değildir; marka hakları sahiplerine aittir. Logonun olup olmaması hisse hakkında bir değerlendirme değildir.'

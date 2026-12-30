@@ -16,6 +16,7 @@ import { BIST_SYMBOLS } from '../../types'
 import { LOGOLU_SEMBOLLER } from '../logolar'
 import { MARKA_NOTU } from '../marka-notu'
 import YasalFeragat from '../../components/new/YasalFeragat'
+import { SembolLogosu } from '../../components/new/k2/SembolLogosu'
 import { onayKurallariUygula, ONAY_KURALLARI, type OnayGirdiSatiri } from '../../scripts/logolar/onay-kurallari'
 import { kontrastOlc, LISTE_ZEMINI, KONTRAST_ESIGI, benzerGruplar, YAKIN_GORSEL_ESIGI } from '../../scripts/logolar/kontrast-saf'
 
@@ -24,6 +25,10 @@ import { kontrastOlc, LISTE_ZEMINI, KONTRAST_ESIGI, benzerGruplar, YAKIN_GORSEL_
 const KOK = process.cwd()
 const oku = (yol: string) => readFileSync(join(KOK, yol), 'utf8')
 const LOGO_DIZINI = join(KOK, 'public/logolar')
+const kaynakDosyalari = (kokler: string[]): string[] =>
+  kokler.flatMap((k) =>
+    (readdirSync(join(KOK, k), { recursive: true }) as string[]).filter((a) => /\.tsx?$/.test(a)).map((a) => join(k, a)),
+  )
 const dosyaSembolleri = () => (existsSync(LOGO_DIZINI) ? readdirSync(LOGO_DIZINI) : []).map((a) => a.replace(/\.webp$/, '')).sort()
 
 type OnayKaydi = { durum: 'onay' | 'red' | 'yok'; kural: string; neden?: string; kaynakUrl?: string; alanAdi?: string; tarih: string }
@@ -96,13 +101,21 @@ describe('kontrastOlc (saf)', () => {
     assert.deepEqual(LISTE_ZEMINI, [238, 241, 248])
     assert.match(oku('app/globals.css'), /--k2-ink: 238 241 248;/)
   })
-  it('SembolLogosu her kullanımda logoyu ölçülen zeminde çizer (logoSinifi="bg-k2-ink")', () => {
-    for (const yol of ['components/new/k2/ListeLogosu.tsx', 'components/new/HisseDetayScreen.tsx']) {
-      const kod = oku(yol)
-      const kullanimlar = kod.match(/<SembolLogosu\b[\s\S]*?\/>/g) ?? []
+  it('SembolLogosu her kullanımda logoyu ölçülen zeminde çizer (logoSinifi verilmez ya da "bg-k2-ink"; tüm dosyalar taranır)', () => {
+    const dosyalar = kaynakDosyalari(['app', 'components']).filter((y) => /<SembolLogosu\b/.test(oku(y)))
+    for (const beklenen of ['components/new/k2/ListeLogosu.tsx', 'components/new/HisseDetayScreen.tsx']) assert.ok(dosyalar.includes(beklenen), beklenen)
+    for (const yol of dosyalar) {
+      const kullanimlar = oku(yol).match(/<SembolLogosu\b[\s\S]*?\/>/g) ?? []
       assert.ok(kullanimlar.length > 0, yol)
-      for (const k of kullanimlar) assert.match(k, /logoSinifi="bg-k2-ink"/, yol)
+      for (const k of kullanimlar) if (/logoSinifi=/.test(k)) assert.match(k, /logoSinifi="bg-k2-ink"/, yol)
     }
+  })
+  it('SembolLogosu logoSinifi varsayılanı ölçülen zemin (bg-k2-ink)', () => {
+    const html = renderToStaticMarkup(
+      React.createElement(SembolLogosu, { sembol: 'THYAO', liste: new Set(['THYAO']), boyut: 36, kutuSinifi: 'h-9 w-9', harfSinifi: 'bg-k2-logo' }),
+    )
+    assert.ok(html.includes('<img'))
+    assert.match(html, /class="[^"]*\bbg-k2-ink\b[^"]*"/)
   })
   it('şeffaf zeminde siyah şekil görünür; beyaz şekil görünmez', () => {
     const siyah = kontrastOlc(tuval(128, (x, y) => (kare(x, y) ? [0, 0, 0, 255] : [0, 0, 0, 0])), 128, 128, LISTE_ZEMINI)
@@ -169,11 +182,13 @@ describe('onay.json ↔ public/logolar ↔ lib/logolar.ts (A0-1, A0-4)', () => {
       assert.ok(statSync(join(LOGO_DIZINI, ad)).isFile(), ad)
     }
   })
-  it('elle reddedilen semboller (yanlış şirket markası) listede yok', () => {
-    for (const s of ['DESPC', 'INDES', 'DGATE', 'KENT', 'SNPAM', 'SONME']) {
+  it('elle reddedilen semboller (yanlış şirket markası, kurum mührü, rozet, kırpık/okunmayan) listede yok', () => {
+    const ELLE_RED = ['DESPC', 'INDES', 'DGATE', 'KENT', 'SNPAM', 'SONME', 'MRGYO']
+    for (const s of ELLE_RED) {
       assert.ok(!LOGOLU_SEMBOLLER.has(s), s)
       assert.ok(!existsSync(join(LOGO_DIZINI, `${s}.webp`)), s)
       assert.equal(onay[s]?.durum, 'red', s)
+      assert.equal(onay[s]?.kural, 'elle-red', s)
     }
   })
   it('onaylı sembolün rapor satırında alan-adi-uyumsuz, unvan-farkli ya da kare-degil şüphesi yok', () => {
@@ -203,6 +218,14 @@ describe('onay.json ↔ public/logolar ↔ lib/logolar.ts (A0-1, A0-4)', () => {
 
 describe('Marka notu görünür (A0-7)', () => {
   it('kaynağı (şirketlerin kendi siteleri) söyler', () => assert.match(MARKA_NOTU, /kendi internet sitelerinden/))
+  it('logonun varlığı/yokluğu hisse hakkında değerlendirme değildir (son cümle)', () =>
+    assert.match(MARKA_NOTU, /Logonun olup olmaması hisse hakkında bir değerlendirme değildir\.$/))
+  it('changelog 0.7.2 logosuz hisse için "harf dairesi" der ve onaylı sayıyı yazar', () => {
+    const giris = (JSON.parse(oku('changelog.json')) as { entries?: unknown[] } | unknown[])
+    const metin = JSON.stringify(giris)
+    assert.ok(!metin.includes('harf kutusu'))
+    assert.ok(metin.includes(`${LOGOLU_SEMBOLLER.size} şirketin logosu`))
+  })
   it('YasalFeragat her görünümde MARKA_NOTU sabitini çizer', () => {
     for (const gorunum of [undefined, 'k1', 'k2'] as const) {
       const html = renderToStaticMarkup(React.createElement(YasalFeragat, gorunum ? { gorunum } : {}))
