@@ -476,3 +476,40 @@ Durum: rev. 6 — iki müdür (A0 DÜZELT işlendi) + güvenlik (bu bölüm işl
   Takip/Tümü bağlantısı testi (kabul 9 gereği) buna göre güncellendi; davranış aynı. `bugun-k1-duzelt.test.ts` değişmedi.
 - **Gözlem çerçevesi:** kısa not `K1_METINLERI.bugun.gozlemNotu` ("Gözlem akışı · al/sat önerisi değil"); uzun cümle notun `title`'ında.
 - **Görsel kıyas:** `docs/tasarim/2026-12-k2/referans-ana-sayfa.png` kırpımı eklendi. Portföy kırpımı Faz B'de.
+
+## Faz B uygulama notları (2026-12-30, geliştirici)
+
+🔵 Faz B kodlandı (dal `claude/k3-portfoy`); denetçi ve müdür kararı bekleniyor.
+
+- **Dosyalar:** `components/new/portfoyum/{HubBasligi,PortfoyGrafigi}.tsx` (yeni), `PortfoyKartlari.tsx` ve `PortfoyumScreen.tsx`
+  K2'ye geçti; `lib/portfoy-aralik.ts` (aralık serisi, en derin düşüş, ilk alım, aralıkta alınan pozisyon, getiri notu; saf,
+  `lib/__tests__/portfoy-k3.test.ts`). `k2EkraniMi('/portfolyo')` doğru (sekmeler dahil).
+- **Sapma — saf hesaplar ayrı modülde:** spec `lib/portfoy-ozet.ts` diyor; o dosya 309 satır, eklerle 400'ü aşardı (M3).
+  `gunEkle` oradan dışa açıldı (M1).
+- **Sapma — eski sekmeler ayrı dosyada, `next/dynamic` ile:** Takip Listem, Alarmlar ve Sinyal Takip `PortfolyoHubScreen.tsx`'ten
+  `components/new/portfoyum/EskiSekmeler.tsx`'e **olduğu gibi** taşındı (görünüm/davranış aynı; 443 satır, Faz C'de yeniden
+  yazılır). Gerekçe: kullanıcının Portföy yavaşlığı şikâyeti ve "First Load artmasın" talimatı — K2 parçaları Özet'e ~7,5 kB
+  ekliyordu. Dosya Faz C'ye kadar `K2_DOSYALAR` dışında. Statik testlerin üç yolu bu dosyaya çevrildi (davranış aynı).
+- **Sapma — `OzetKutulari` (masaüstü 3 özet kutu) kalktı:** riskten ayrı ikinci bir getiri kutusu İ4'e aykırıydı; getiri yalnız
+  değer kartında, iki risk satırıyla aynı sınıfta (`OZET_SATIRI`). `portfoy-hizi-duzelt.test.ts`'teki ilgili test buna göre değişti.
+- **Paket boyutu için yaprak modüller:** `lib/bicim-cekirdek.ts` (`sayiMetni`, `degisimYonu`; `k1-bicim` yeniden dışa açar —
+  `k1-bicim` emtia tablolarını taşıyan `piyasa/buyuk-resim`'i içe aktarıyor), `k2/durum.tsx` (Iskelet/HataMetni/BosMetni;
+  mimari notu: Bugün kopyaları buraya indi, `k2/ortak` yeniden dışa açar), `k2/ListeLogosu.tsx`, `k2/BolumBasligi.tsx`
+  (`k2/Liste` yeniden dışa açar). Bugün ve Hisse içe aktarmaları çalışmaya devam eder.
+- **First Load (CI sahte env build):** `/portfolyo` 124 → **116 kB**; `/bugun` 123 → 123 kB (gzip bayt: +0,3 kB; tek K2 sparkline'a
+  eklenen alış işareti ve modül ayrımı); `/hisse/[sembol]` 156 → 157 kB (+0,2 kB gzip). İstek (K1 derlemesi, örnek veri, ekran
+  görüntüsü öncesi): API 2 → 2 (`/api/portfolyo`, `/api/ohlcv/toplu`); toplam 390 px 38 → 36, 1440 px 44 → 40 (varlık satırı
+  bağlantılarında `prefetch={false}`: yükleme sırasında bütün satırlar görünür alana girip hisse sayfalarını önceden istiyordu).
+- **Aralık hapları:** yalnız eğrinin kapsadığı aralık (başlangıçta 5 günlük hafta sonu/tatil payı); kapsanmayan kısa seride hap
+  yok, not "son 30 gündeki seyri (veri başlangıcı <gün>)". Değişim grafiğin ilk ve son noktası, tarihleri yazılı (D36).
+- **Aralıkta alınan pozisyon:** alış günü aralığın ilk noktasından sonra olan **sembol** sayısı (n/N ile aynı birim); alış günü
+  (ya da sonraki ilk işlem günü) eğride nokta. Son noktadan sonraki alış sayılır, işaretlenmez.
+- **En derin düşüş:** 1A kapsanıyorsa "son 1A", değilse "son N işlem günü"; etikette "(kısa pencere)" ve eksik fiyatta "n/N pozisyon".
+- **Kendi hedef fiyatın:** modal etiketi "Hedef fiyat" → "Kendi hedef fiyatın" (kullanıcının kendi girdisi, sistem hedefi değil;
+  K2 dosyalarındaki `Hedef\b` hüküm taramasıyla da uyumlu). 🎯 emojisi kalktı ("kendi hedefin 350 ₺ (+%12,0)").
+- **Eski sekmeler K2 zemininde:** `dark` dış sarmalayıcıda (`.dark .ie-*` seçicileri torun ister); `portfolyo-takip` ara referansı
+  okunabilirliği gösterir. Takip Listem masaüstü ızgarasındaki sütun kayması (5 öğe / 4 sütun) önceden vardı; Faz C'de.
+- **Bilinçli görsel sapmalar:** "Tümü ⌄" yerine hap sekmeler (spec madde 1); 3A/1Y/Tümü yok; varlık sınıfı halkası yerine sektör
+  halkası; kupa kartı yerine "Portföy özeti" satırı; değer bölümünde zorunlu notlar ve risk satırları referanstan uzun; masaüstünde
+  değer bölümü, halka ve özet sağ rayda.
+- **Görsel kıyas:** `docs/tasarim/2026-12-k2/referans-portfoy.png` kırpımı eklendi.
