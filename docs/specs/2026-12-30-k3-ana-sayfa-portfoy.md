@@ -592,3 +592,66 @@ Durum: rev. 6 — iki müdür (A0 DÜZELT işlendi) + güvenlik (bu bölüm işl
   (sekme adı "Sinyal Takip" `lib/portfolyo-sekmeleri.ts`'te değişmedi); `bilinen-ihlaller.json` değişmedi (eski sekmelerin
   hüküm etiketleri ilke testinin yakaladığı kalıplarda değildi, listede girdileri yoktu).
 
+
+### Faz C DÜZELT turu (2026-12-30, geliştirici)
+
+🔵 Dürüstlük/veri/mimari bulguları uygulandı; denetçi ve müdür kararı bekleniyor. Test: `lib/__tests__/portfoy-k3c-duzelt.test.ts`.
+
+- **D1 (İ1/İ7):** "Teknik puan 6/7" ve hap adı "Teknik puan" kalktı → "Teknik kalıp". `technical_score` yalnız yükseliş yönlü
+  koşulları sayıyor ve sicili yok; bileşenler `/api/smart-signal` yanıtında olmadığından (motor/API değişmedi) hangi koşulun
+  sağlandığı yazılamıyor: satırda "yükseliş yönlü koşulların birkaçı aynı anda sağlandı (RSI düşük bölgede, MACD yükseliş yönünde,
+  MA50 yukarı kesişim, hacim artışı)" — rakam/tavan yok. Sapma: "biri ya da birkaçı" yerine "birkaçı": eşik (≥ 6) en çok 2 puanlık
+  koşullarla en az üç koşul ister, "biri" yanlış olurdu.
+- **D2:** "Bugünkü gözlemler" / "bugün kural eşiğini geçen gözlem yok" → "<gün> taraması" / "<gün> taramasında …". Gün
+  `scoredAt`'in TR günü (yanıtta son mum günü yok); beklenen son taramadan (işlem gününde 19:00'dan sonra bugün, öncesinde önceki
+  işlem günü; cron 18:10 TSİ) eskiyse başlık notu "son tarama X (eski)" (`sinyalTaramaGunu`). `sinyalAciklamasi`/`sinyalOzetMetni`
+  gün parametresi alır.
+- **D3:** birikim "OBV yükselirken fiyat 60 günde ±%15 içinde"; dağıtım "OBV düşerken RSI 55 ve üstünde" + yalnız `pos52` biliniyor
+  ve > 0,7 ise "fiyat incelenen mum aralığının üst bölümünde (%70 üstü)". Sapma: `pos52` yanıtta yok, ifade şu an hiç yazılmıyor;
+  motor yorumu `pos52`'yi "52H aralığı (60-mum yaklaşığı)" diye tanımlıyor ve aralık eldeki mumların tepe/dibinden → "52 haftalık"
+  yazmak yanlış olurdu.
+- **D4/V4:** alarm koşulu cron'la aynı (`>=`/`<=`): "310,00 ₺ ve üzerinde" / "ve altında"; düğmeler "↑ ve üzeri" / "↓ ve altı".
+  Form notu `ALARM_KONTROL_NOTU`: "Fiyat hafta içi her işlem günü 13:00'te bir kez, gecikmeli Yahoo fiyatıyla kontrol edilir; gün içi
+  dokunup dönen fiyat yakalanmaz." (vercel.json `0 10 * * 1-5` = 13:00 TSİ, `bistGuard` tatilde atlar → "her gün" yerine "her işlem
+  günü"; test cron satırını da doğrular). E-posta: "alarm tetiklenince e-posta göndermeye çalışırız" (teslim canlıda doğrulanmadı).
+  Tetiklenme saati "kontrol saati 22 Ara 13:00"; not "fiyatın eşiğe ilk ulaştığı an değildir". e2e örnek alarm saati 14:20 → 13:00.
+- **V1 (D39):** `takipOzeti` satırda görünen 2 haneye yuvarlanmış değerden sayar: ortak `yonIsareti` (`lib/hisse/bicim.ts`;
+  `yonSinifi`/`yonOku` da onu kullanır).
+- **V2 (D8/D37):** `TakipSatiri.bayat` (`bayatEtiketi(son.tarih, alindi)`); bayat satırın açıklaması satır başında
+  "bayat · son fiyat 10 Ara". Özet yön sayımına yalnız taze satırlar; bayat + fiyatsız "Bayat / veri yok". Ortak not yalnız herkes için
+  aynı bilgi (`takipNotlari`: taze satırlar aynı şeyi anlatıyorsa; farklıysa her satır kendi gününü yazar). Radarım aynı türetimi
+  kullanıyor: bayat açıklaması orada da satırda (çip varsa "bayat · … · çip"). `bugun*` görüntüleri değişmedi (örnek veride bayat yok).
+- **V3 (D37/D38):** Sinyal Takip değişim sütunu **kaldırıldı** (önerilen seçenek): `scan_cache.change_percent` tarama anındaki seans içi
+  kısmi gün; Takip Listem'in kapanış değişimiyle çelişiyordu.
+- **V5:** toplu kapanışta istenen sembollerin hiçbiri gelmediyse (`hicAlinamadi`) Takip Listem hata + "Tekrar dene" ("…fiyatları şu an
+  alınamadı").
+- **V6:** `takipSatirlari` kanonik sembolle tekilleştirir (adet tekilleştirmeden sonra). **V7:** `tsiZaman` null/geçersiz/gün sınırı
+  testleri.
+- **A1 (M1):** `lib/kisisel-oku.ts` (`kisiselOku`, `kisiselGetir<T>`, `kisiselSemboller`, `kayitci`); Bugün, sekmeOrtak, Takip,
+  Sinyal Takip, Alarmlar yerel kopya taşımaz. **A2:** `ilkSonYuzde` tanımı `lib/bicim-cekirdek.ts`'e taşındı (buyuk-resim yeniden
+  dışa açar); Takip `degisimYonu(ilkSonYuzde(spark))`, Radarım aynı çekirdekten.
+- **Ölçüm (CI sahte env, aynı makinede taban HEAD 4bf5db6 ile):** `/portfolyo` 116 → 116 kB (sayfa 11,8 → 11,9 kB); `/bugun`
+  123 → 124 kB (gzip toplam +1,1 kB: Bugün ile Takip sekmesinin ortak modülleri — `gorunum`, `kisisel-oku`, `k2/Liste` — webpack'te
+  ayrı paylaşılan parçaya düştü, sayfa parçası 13,2 → 10,7 kB); `/hisse/[sembol]` 157 → 157 kB.
+- **K1_GORSEL:** 104/104 (eşik 0). Bilinçli yenilenen 16: `portfolyo-takip`, `portfolyo-alarmlar`, `portfolyo-alarmlar-bos`,
+  `portfolyo-sinyal` (390/1440 × açık/koyu). `portfolyo-sinyal-bos` ve `bugun*` dahil diğer 88 aynı. Spec bekleme metni
+  "Bugünkü gözlemler" → "22 Ara taraması".
+- **Test güncellemeleri (gerekçeli):** `portfoy-k3c.test.ts` — "6/7" beklentisi (D1), alarm koşulu metni (V4), değişim sütunu (V3),
+  `takipOzeti` alanı (V2), imza (gün parametresi); `bugun-k3.test.ts` Radarım örnek satırına `bayat: null`;
+  `portfoy-hizi-duzelt.test.ts` kanonik kaynak metni (V6: tekilleştirmede).
+
+#### Envanter notları (sonraki işler)
+
+- `TEKNIK_ESIK`, `FiyatAlarmi`, `SinyalFiltresi` gereksiz dışa açık.
+- "Tekrar dene" çağrıları (`yukle({ v: false })`) unmount korumasız.
+- `PortfoyumScreen.tsx:147` `encodeURIComponent` eksik.
+- `/api/ohlcv/toplu` `alindi` yanıt anı; önbellekten gelen verinin çekim zamanı taşınmalı (~18:45 penceresinde "kesinleşmedi"
+  etiketi yanlış olabilir).
+- `components/AkilliPara.tsx:88` `technical_score` "/7" çubuğu — ayrı yüzey, D1 ile aynı sorun.
+- Akıllı para motorunun `status`/`action` alanları ve Haiku talimatı — AI talimatı spec'inin PR-2'sinde.
+
+#### DERSLER adayları (DERSLER.md'ye eklenmedi)
+
+- Özet sayımı satırın **yuvarlanmış** (görünen) değerinden yapılır; ham değerle sayım "%0,00" satırı yükselen sayar.
+- `alindi` = verinin kaynaktan çekildiği an olmalı; yanıt anı önbellekli veriyi taze gösterir.
+- Satıra özgü sapma (bayat gün, farklı seans durumu) ortak nota tekrarsız birleştirilince hangi satıra ait olduğu kaybolur.
