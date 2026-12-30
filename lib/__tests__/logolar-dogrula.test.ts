@@ -213,3 +213,13 @@ describe('kaldirmaUygula (tek komutla kaldırma)', () => {
     assert.throws(() => kaldirmaUygula({ surum: 1, uretildi: tarih, satirlar: [] }, {}, 'AAPL'))
   })
 })
+
+describe('HOST_KALIBI tek kaynak (mimari M1)', () => {
+  it('saf.ts host kalıbını kendisi tanımlamaz; dogrula.mjs dışa açar ve saf.ts oradan alır', () => {
+    const saf = readFileSync(join(__dirname, '../../scripts/logolar/saf.ts'), 'utf8')
+    const dogrula = readFileSync(join(__dirname, '../../scripts/logolar/dogrula.mjs'), 'utf8')
+    assert.match(dogrula, /export const HOST_KALIBI = /)
+    assert.doesNotMatch(saf, /const HOST_KALIBI = \//)
+    assert.match(saf, /HOST_KALIBI[^\n]*from '\.\/dogrula\.mjs'|import \{[^}]*HOST_KALIBI[^}]*\} from '\.\/dogrula\.mjs'/)
+  })
+})

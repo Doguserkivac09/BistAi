@@ -37,7 +37,8 @@ export const SUPHELER = Object.freeze(['ayni-gorsel', 'kare-degil', 'alan-adi-uy
 const SATIR_ALANLARI = new Set(['sembol', 'alanAdi', 'sirket', 'kaynakUrl', 'yontem', 'boyut', 'tarih', 'supheli', 'neden'])
 const UST_ALANLAR = new Set(['surum', 'uretildi', 'satirlar'])
 const SEMBOL_KALIBI = /^[A-Z0-9]{1,10}$/
-const HOST_KALIBI = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,62}$/
+/** Host kalıbının tek kaynağı (saf.ts buradan alır; J2 yalnız yerleşik modülle çalışır). */
+export const HOST_KALIBI = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,62}$/
 const TARIH_KALIBI = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/
 // eslint-disable-next-line no-control-regex
 const KONTROL_KARAKTERI = /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/

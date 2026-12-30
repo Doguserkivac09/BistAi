@@ -4,6 +4,8 @@
  */
 
 import { isIP } from 'node:net'
+import { HOST_KALIBI } from './dogrula.mjs'
+
 
 /** Genel, dürüst User-Agent; kişisel bilgi/e-posta yok. */
 export const UA = 'BistAi-logo-toplayici/1.0'
@@ -96,7 +98,6 @@ export function ipEngelliMi(ip: string): boolean {
 
 export type UrlSonucu = { ok: true; url: URL } | { ok: false; neden: string }
 
-const HOST_KALIBI = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,62}$/
 
 /** https, port/userinfo yok, IP-literal yok, noktalı geçerli host, ≤ 300 karakter. */
 export function urlDenetle(girdi: string, taban?: string): UrlSonucu {

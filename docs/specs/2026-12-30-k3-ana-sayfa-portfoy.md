@@ -428,3 +428,12 @@ Durum: TASLAK rev. 5. Kullanıcı kararları tamam. Faz A0 DÜZELT'leri ve R1–
 12. A0-a PR'ında iş akışı dosyası güvenlik denetçisinden tekrar geçer.
 
 Durum: rev. 6 — iki müdür (A0 DÜZELT işlendi) + güvenlik (bu bölüm işlenirse ONAY). Geliştirme A0-a ile başlar.
+
+## A0-a uygulama notları (2026-12-30, ana oturum)
+
+- **Marka notu A0-b'ye ertelendi:** `lib/marka-notu.ts` (`MARKA_NOTU`) A0-a'da yalnız sabit; YasalFeragat Bugün ve Hisse Detay'da çizildiği için şimdi eklemek görsel referansları değiştirirdi. **A0-b kabul ölçütü:** `MARKA_NOTU` Yardım ve `YasalFeragat`'te render edilir (test).
+- **BIST 30 listesi (Ruling):** repoda resmi liste yok, uydurulmaz (İ3). R2 gereği 619 logonun tamamı gözle kontrol edildiği için BIST 30'un üstte olması kolaylıktır, koşul değildir. `scripts/logolar/bist30.json` verilmezse kontrol sayfası "BIST 30 listesi verilmedi" der. Maliyeti (yanlışsa): kontrol sırası değişir, kapsam değişmez.
+- **Manuel adım 10 doğrulandı:** `main` ruleset (`bistai-protection-branch-1`, `~DEFAULT_BRANCH`) `bypass_actors: []` — API ile okundu (2026-12-30). GitHub Actions main'e yazamaz.
+- **Sapmalar (güvenlik denetçisine sunuldu):** undici yerine `node:https` `lookup` + `agent:false` + soket uzak adres denetimi (yeni bağımlılık yok); `rapor.json`'a `sirket` (≤160, kontrol karakteri yok) ve `neden` (enum) alanları; SVG `<!` kuralı yorumları da reddeder (sonraki adaya geçilir).
+- **Mimari M1:** `HOST_KALIBI` tek kaynak (`dogrula.mjs` dışa açar, `saf.ts` alır; test).
+- Harf dairesi rengi (spec "nötr", mevcut mavi `bg-k2-logo`): görünüm değişmesin diye A0-a'da korundu; karar A0-b/A'da.
