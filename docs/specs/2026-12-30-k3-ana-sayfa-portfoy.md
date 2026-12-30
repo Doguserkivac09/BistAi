@@ -1,5 +1,5 @@
 # K3: Ana Sayfa (/bugun) ve Portföy (/portfolyo) ekranlarına referans tasarım
-> 2026-12-30 · Durum: ONAYLI rev. 6 — kullanıcı kararları tamam, iki müdür + güvenlik görüşü işlendi. Faz A0-a ✅ (PR #51) · Faz A ✅ Ana Sayfa (iki müdür ONAY 2026-12-30). Sektör dili ✅ (PR #53) · Faz B ✅ Portföy (iki müdür ONAY 2026-12-30). Sıradaki: A0-b (logo dispatch kullanıcıda) → C · İsteyen: kullanıcı (K2'nin devamı)
+> 2026-12-30 · Durum: ONAYLI rev. 6 — kullanıcı kararları tamam, iki müdür + güvenlik görüşü işlendi. Faz A0-a ✅ (PR #51) · Faz A ✅ Ana Sayfa (iki müdür ONAY 2026-12-30). Sektör dili ✅ (PR #53) · Faz B ✅ Portföy (iki müdür ONAY 2026-12-30). Faz C 🔵 kodlandı (dal `claude/k3-takip`; denetçi/müdür kararı bekliyor). Sıradaki: A0-b (logo dispatch kullanıcıda) · İsteyen: kullanıcı (K2'nin devamı)
 > Referans: `docs/tasarim/2026-12-k2/referans.png`. Üst satırdaki 1. telefon "Ana Sayfa", alt satırdaki 1. telefon "Portföyüm".
 > Örnek spec ve geçerli talimatlar: `docs/specs/2026-12-29-k2-hisse-detay.md`.
 
@@ -542,3 +542,53 @@ Durum: rev. 6 — iki müdür (A0 DÜZELT işlendi) + güvenlik (bu bölüm işl
 - **Ölçüm (DÜZELT sonrası):** CI sahte env First Load `/portfolyo` 116 kB (değişmedi), `/bugun` 123 kB, `/hisse/[sembol]` 156 kB.
   İstek (K1 derlemesi, örnek veri): API 2, toplam 390 px 36 · 1440 px 40 (değişmedi). K1_GORSEL 88/88; yalnız 4 `portfolyo-*`
   dolu referansı bilinçli yenilendi (boş/hata/takip ve diğer 72 referans aynı).
+
+## Faz C uygulama notları (2026-12-30, geliştirici)
+
+🔵 Faz C kodlandı (dal `claude/k3-takip`, `main` 55df768'den); denetçi ve müdür kararı bekleniyor.
+
+- **Dosyalar:** `components/new/portfoyum/EskiSekmeler.tsx` (443 satır) silindi; yerine `TakipSekmesi.tsx` (137),
+  `AlarmlarSekmesi.tsx` (215), `SinyalTakipSekmesi.tsx` (170), ortak `sekmeOrtak.tsx` (74; `kisiselOku` 401 → giriş,
+  hata/giriş/ray/not parçaları). Saf hesaplar `lib/portfoy-sekme.ts` (118; test `lib/__tests__/portfoy-k3c.test.ts`).
+  `PortfolyoHubScreen.tsx` K2'ye geçti (`dark`/`ie-ambient` sarmalayıcısı ve sabit renkli parıltılar kalktı) ve yeni
+  dosyalarla birlikte `K2_DOSYALAR`'a girdi. Her sekme kendi modülünden `next/dynamic` ile yalnız seçilince yüklenir.
+- **Envanter 46 (Takip Listem):** hüküm sütunu ("Güçlü İzle…Uzak Dur") ve yan karttaki hüküm sayımı kalktı. Takip Listem
+  artık `/api/smart-signal` istemez: fiyat/değişim/çizgi Bugün Radarım ile aynı `takipSatirlari`'ndan (Yahoo kapanışı,
+  önceki işlem gününe göre; ardışık değilse değişim yok), fiyatın günü ("kapanış 22 Ara" / "seans içi, gecikmeli") notta
+  tekrarsız (mobilde satır kesilince kaybolmasın, İ2). Satır `k2/Liste` `Satir` (logo, sektör, fiyat, değişim, çizgi);
+  masaüstü ızgara kayması (5 öğe / 4 sütun) ızgara kaldırılarak bitti. "Akıllı para" Takip'te yok.
+- **Envanter 47 (Sinyal Takip):** "Verdict" türü kalktı (`status === 'STRONG'` artık tür üretmez); tür yalnız kuralın ölçtüğü
+  olgudan: "Akıllı para (tahmini, OHLCV)" (`smart_money_entered`), "Teknik puan" (`technical_score ≥ 6`, "6/7"), "Hacim kalıbı"
+  (birikim/dağıtım). Motorun `summary` alanı **gösterilmiyor**: şablon ya da (ilk 20 POSITIVE/STRONG için) Haiku metni,
+  hangisi olduğu yanıtta yazmıyor ve tonu `status`'a göre süzülüyor — "✦ AI" etiketi şablonu AI gösterir, etiketsiz bırakmak
+  LLM'i gizler (İ6); yerine kuralın tanımı yazılır. Satırdaki hüküm etiketi kalktı; sıra `total_score` yerine "türü olan önce,
+  sonra alfabetik" (sicilsiz puana göre sıra "daha iyi" ima eder). Yan kart "✦ Sinyal özeti" → "Bugünkü gözlemler · Kural
+  tabanlı sayım". Fırsatlar'a (bakımda) yönlendirme kalktı. Not: "gerçek takas ya da kurum verisi değil … geçmiş başarısı
+  ölçülmedi; al/sat önerisi değildir ve tek başına yön göstermez" + `YasalFeragat`. Tarama yoksa "Taramada veri bulunamadı".
+  Performans/sicil iddiası (kazanma oranı, "başarılı") sekmede yoktu, eklenmedi.
+- **Alarmlar:** "Bugün tetiklenen" `bugunTetiklenenSayisi` ile (Faz A'da bağlanmıştı, korunuyor; yeşil renk kalktı — fiyat
+  değişimi değil). Tetiklenme saati TSİ ("22 Ara 14:20", `tsiZaman`). Form etiketi "Hedef fiyat" → "Alarm fiyatı"
+  (`Hedef\b` K2 hüküm taramasında). 🔔 emojisi yerine `ListeLogosu`.
+- **M4:** Alarmlar listesi `.catch(() => {})` → hata metni + "Tekrar dene"; alarm silme `!r.ok`'ta satır kalır ve hata
+  bildirilir (eskiden yanıta bakılmadan satır siliniyordu); her sekmede 401 → "Giriş yap" (geri dönüş aynı sekme), okuma hatası
+  ve boş ayrı metinler. **Özet:** pozisyon silme `!r.ok` artık listenin üstünde görünür hata ("Pozisyon silinemedi; tekrar
+  dene."). Toast kullanılmadı: `sonner` Özet First Load'una ~9 kB ekliyordu (ölçüldü: 116 → 125 kB); Alarmlar'da (tembel
+  modül) toast eski davranış olarak kalır.
+- **Radarım (kabul 9):** "Tümünü gör →" `/portfolyo?tab=takip`'e `Link`; Bugün'deki yerinde açma (`genis`, `onGenislet`,
+  `ekFiyat` ve ek toplu istek) kalktı — Radarım hep ilk 3. `bugun-k1`/`bugun-k3` testleri buna göre güncellendi;
+  `bugun*` görüntüleri değişmedi (eşik 0).
+- **Test yolu güncellemeleri (davranış aynı):** `portfoy-hizi.test.ts` (toplu uç) ve `portfoy-hizi-duzelt.test.ts` (kanonik
+  sembol: artık `takipSatirlari` içinde) `TakipSekmesi.tsx`'e; `portfoy-k3.test.ts` hub testleri (`dark` beklentisi ve "Faz C'ye
+  kadar dışında" beklentisi Faz C gereği tersine döndü); `bugun-k3.test.ts` Alarmlar yolu.
+- **Ölçüm (CI sahte env build):** First Load `/portfolyo` (Özet) 116 → **115 kB**; `/bugun` 123 → 123 kB (sayfa 13,0 → 13,1 kB);
+  `/hisse/[sembol]` 157 → 157 kB. Sekme yükü (seçilince inen ek gzip): önce tek `EskiSekmeler` 14,5 kB (üç sekme birlikte);
+  sonra Takip 7,4 kB · Alarmlar 13,1 kB (9,1 kB'ı `sonner`) · Sinyal Takip 4,2 kB. API istekleri: Takip 3 → 2
+  (`/api/smart-signal` kalktı; toplu kapanış artık listenin tamamı için ⌈N/25⌉ istek, eskiden ilk 15 sembol), Alarmlar 1,
+  Sinyal Takip 3 (değişmedi).
+- **K1_GORSEL:** 104/104 (eşik 0). `portfolyo-takip` 4 referansı bilinçli yenilendi; yeni 16 referans: `portfolyo-alarmlar`,
+  `portfolyo-alarmlar-bos`, `portfolyo-sinyal`, `portfolyo-sinyal-bos` (390/1440 × açık/koyu). Diğer 84 referans aynı.
+  Örnek tarama yanıtı `e2e/yardimci/portfoy-ornek.ts`'te test verisi olarak etiketli.
+- **Bilinçli sapmalar:** Takip satırında fiyatın günü satırda değil notta; Sinyal Takip başlığı "Hisselerindeki gözlemler"
+  (sekme adı "Sinyal Takip" `lib/portfolyo-sekmeleri.ts`'te değişmedi); `bilinen-ihlaller.json` değişmedi (eski sekmelerin
+  hüküm etiketleri ilke testinin yakaladığı kalıplarda değildi, listede girdileri yoktu).
+
