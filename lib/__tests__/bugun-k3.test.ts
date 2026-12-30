@@ -234,7 +234,7 @@ describe('K2 kapsamı (kabul 1, 2)', () => {
       t.split('\n').forEach((s, i) => { for (const k of K2_YASAK_KALIPLAR) assert.ok(!k.test(s), `${d}:${i + 1} ${k}`) })
       assert.ok(t.split('\n').length <= 400, d)
     }
-    assert.ok(!K2_DOSYALAR.includes('components/new/PortfolyoHubScreen.tsx'))
+    assert.ok(K2_DOSYALAR.includes('components/new/PortfolyoHubScreen.tsx')) // K3 Faz C
   })
   it('K2 sparkline lib/grafik/yol.ts üstünde; k1/Sparkline kullanılmaz', () => {
     assert.match(oku('components/new/k2/Sparkline.tsx'), /from '@\/lib\/grafik\/yol'/)
@@ -378,9 +378,9 @@ describe('kontrast (vitrin kartı ve rozetler)', () => {
 })
 
 describe('Alarmlar sekmesi de aynı sayaç (TR günü)', () => {
-  // K3 Faz B: eski sekmeler PortfolyoHubScreen'den portfoyum/EskiSekmeler.tsx'e taşındı (next/dynamic; First Load).
-  it('Alarmlar sekmesi (EskiSekmeler) toDateString kullanmaz, bugunTetiklenenSayisi kullanır', () => {
-    const t = kod('components/new/portfoyum/EskiSekmeler.tsx')
+  // K3 Faz C: Alarmlar sekmesi portfoyum/AlarmlarSekmesi.tsx (next/dynamic; First Load).
+  it('Alarmlar sekmesi toDateString kullanmaz, bugunTetiklenenSayisi kullanır', () => {
+    const t = kod('components/new/portfoyum/AlarmlarSekmesi.tsx')
     assert.ok(!/toDateString/.test(t))
     assert.match(t, /bugunTetiklenenSayisi\(/)
   })

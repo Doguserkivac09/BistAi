@@ -273,17 +273,16 @@ describe('hub başlığı', () => {
     assert.match(html, /aria-pressed="true"[^>]*>Takip Listem</)
     assert.equal((html.match(/aria-pressed="true"/g) ?? []).length, 1)
   })
-  it('hub eski alt çizgili sekme şeridini bırakıp HubBasligi kullanır; eski sekmeler koyu temada', () => {
+  // K3 Faz C: sekmeler K2'ye geçti; `dark` kapsamı kalktı (lib/__tests__/portfoy-k3c.test.ts).
+  it('hub eski alt çizgili sekme şeridini bırakıp HubBasligi kullanır', () => {
     const h = kod('components/new/PortfolyoHubScreen.tsx')
     assert.match(h, /<HubBasligi\b/)
     assert.ok(!/border-b-2/.test(h))
-    assert.match(h, /className="dark\b/)
   })
-  it('eski sekmeler ayrı modülde, yalnız seçilince yüklenir (Özet First Load; Faz C\'ye kadar K2 dışında)', () => {
+  it('sekmeler ayrı modüllerde, yalnız seçilince yüklenir (Özet First Load)', () => {
     const h = kod('components/new/PortfolyoHubScreen.tsx')
-    assert.match(h, /dynamic\(\(\) => import\('@\/components\/new\/portfoyum\/EskiSekmeler'\)/)
-    assert.ok(!/function (TakipListemTab|AlarmlarTab|SinyalTakipTab)\b/.test(h))
-    assert.ok(!K2_DOSYALAR.includes('components/new/portfoyum/EskiSekmeler.tsx'))
+    assert.match(h, /dynamic\(\(\) => import\('@\/components\/new\/portfoyum\/TakipSekmesi'\)/)
+    assert.ok(!/function (TakipSekmesi|AlarmlarSekmesi|SinyalTakipSekmesi)\b/.test(h))
   })
 })
 
@@ -295,14 +294,14 @@ describe('K2 kapsamı', () => {
     assert.equal(k2EkraniMi('/portfolyo/'), true)
     assert.equal(k2EkraniMi('/portfolyox'), false)
   })
-  it('portföy dosyaları K2 listesinde; PortfolyoHubScreen Faz C\'ye kadar dışında; yasak kalıp yok', () => {
+  it('portföy dosyaları K2 listesinde (Faz C: hub dahil); yasak kalıp yok', () => {
     for (const d of PORTFOY_DOSYALARI) {
       assert.ok(K2_DOSYALAR.includes(d), d)
       const t = oku(d)
       for (const k of K2_YASAK_KALIPLAR) assert.ok(!k.test(t), `${d}: ${k}`)
       assert.ok(t.split('\n').length <= 400, d)
     }
-    assert.ok(!K2_DOSYALAR.includes('components/new/PortfolyoHubScreen.tsx'))
+    assert.ok(K2_DOSYALAR.includes('components/new/PortfolyoHubScreen.tsx'))
   })
   it('kupa, "Bu ayki getirin" ve "çeşitlendirme iyi" yok (envanter 45)', () => {
     for (const d of PORTFOY_DOSYALARI) {
