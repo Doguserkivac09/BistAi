@@ -1,5 +1,5 @@
 # K3: Ana Sayfa (/bugun) ve Portföy (/portfolyo) ekranlarına referans tasarım
-> 2026-12-30 · Durum: TASLAK rev. 5 (kullanıcı kararları tamam; Faz A0'a iki müdürün DÜZELT maddeleri ve ana oturum kararları R1–R4 işlendi; A0 için müdür 2. görüşü + güvenlik denetçisi bekleniyor) · İsteyen: kullanıcı (K2'nin devamı)
+> 2026-12-30 · Durum: ONAYLI rev. 6 — kullanıcı kararları tamam, iki müdür + güvenlik görüşü işlendi. Faz A0-a 🔵 KISMİ (logo altyapısı; yazılım müdürü ONAY 2026-12-30). Sıradaki: dispatch → A0-b · İsteyen: kullanıcı (K2'nin devamı)
 > Referans: `docs/tasarim/2026-12-k2/referans.png`. Üst satırdaki 1. telefon "Ana Sayfa", alt satırdaki 1. telefon "Portföyüm".
 > Örnek spec ve geçerli talimatlar: `docs/specs/2026-12-29-k2-hisse-detay.md`.
 
@@ -410,7 +410,7 @@ Kaynaklar (2026-12-30 web araması):
 - **A0-1:** Şirket sitelerinden (önerilen). Logolar şirketlerin kendi sitelerinden bir kez indirilir, kendi alan adımızdan sunulur; yalnız tanımlama amaçlı, "marka hakları sahiplerine aittir" notu; kaldırma talebinde silinir. Kullanıcı küçük hukuki riski kabul etti. Gözle kontrol R2 ile genişledi: 619 logonun tamamı (BIST 30 üstte); şüpheli ya da reddedilen → harf dairesi.
 - **A0-2:** İstanbul finans silueti (önerilen). Logo/tabela içermeyen, serbest lisanslı (Unsplash/CC0) tek sabit fotoğraf; atıf kartta ve `KAYNAKLAR.md`'de.
 
-Durum: TASLAK rev. 5. Kullanıcı kararları tamam. Faz A0 DÜZELT'leri ve R1–R4 işlendi. Bekleyenler: borsa + yazılım müdürünün A0 2. görüşü ve güvenlik denetçisinin R3 (ayrı dala push) onayı.
+(Bu satır rev. 5'ten kalmıştır; güncel durum başlıkta.)
 
 ## Güvenlik denetçisi DÜZELT — Faz A0 iş akışı (2026-12-30, bu bölüm önceki A0 maddeleriyle çelişirse bu bölüm geçerlidir)
 
