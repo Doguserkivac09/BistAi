@@ -254,11 +254,12 @@ describe('metin korumaları (İ1, İ5, İ7)', () => {
       assert.ok(!/yeni gelişme|üzeri kapanış|net kâr[^\n]*arttı/i.test(t), d)
     }
   })
-  it('Radarım "Tümünü gör" Takip sekmesine gitmez; Bugün\'deki tam listeye (#takip-listen)', () => {
+  // Kabul 9, Faz C: Takip sekmesi K2'ye geçti ve hüküm sütunu kalktı; "Tümünü gör" artık oraya gider.
+  it('Radarım "Tümünü gör" Takip sekmesine gider (/portfolyo?tab=takip); yerinde açma kalktı', () => {
     const t = kod('components/new/bugun/Radarim.tsx')
-    assert.ok(!t.includes('/portfolyo?tab=takip'))
-    assert.match(t, /#takip-listen/)
-    assert.match(t, /id="takip-listen"/)
+    assert.match(t, /href="\/portfolyo\?tab=takip"/)
+    assert.ok(!t.includes('#takip-listen'))
+    assert.ok(!/onGenislet/.test(kod('components/new/BugunScreen.tsx')))
   })
   it('hero kart: "Analiz", "AI", "✦" yok; özet OZET_YASAK ve YASAK_KALIPLAR\'dan geçer', () => {
     const t = kod('components/new/bugun/HeroKart.tsx')
@@ -300,7 +301,7 @@ describe('render', () => {
   })
   it('Radarım: rozet mavi "N gözlem"; boş ve hata metinleri; "Tümünü gör" yalnız listede 3\'ten fazla hisse varsa', () => {
     const satir = (sym: string, cip: { metin: string; tur: 'hacim' | 'gozlem' | 'bilanco' } | null) => ({ sym, fiyat: 10, chg: 1.2, spark: [1, 2, 3], aciklama: 'kapanış 22 Ara', tarih: '2026-12-22', cip })
-    const h = ciz(createElement(Radarim, { durum: 'hazir', satirlar: [satir('THYAO', { metin: 'Hacim 5 g. ort. ×2,1', tur: 'hacim' }), satir('ASELS', null)], toplam: 4, genis: false, onGenislet: () => {}, taramaGunu: '2026-12-22' }))
+    const h = ciz(createElement(Radarim, { durum: 'hazir', satirlar: [satir('THYAO', { metin: 'Hacim 5 g. ort. ×2,1', tur: 'hacim' }), satir('ASELS', null)], toplam: 4, taramaGunu: '2026-12-22' }))
     assert.match(metin(h), /Radarım 1 gözlem/)
     assert.match(h, /bg-k2-logo[^"]*"[^>]*>1 gözlem/)
     assert.ok(!/k2-kirmizi[^"]*"[^>]*>1 gözlem/.test(h))
@@ -311,10 +312,10 @@ describe('render', () => {
     assert.match(metin(h), /hacim katı: son günün hacmi ÷ önceki 5 günün ortalaması/)
     assert.match(metin(h), /tarama günü 22 Ara/)
     assert.match(metin(h), /Yüksek hacim yalnız ilginin arttığını gösterir; fiyatın yönü hakkında bilgi vermez\./)
-    const az = ciz(createElement(Radarim, { durum: 'hazir', satirlar: [satir('THYAO', null)], toplam: 1, genis: false, onGenislet: () => {}, taramaGunu: null }))
+    const az = ciz(createElement(Radarim, { durum: 'hazir', satirlar: [satir('THYAO', null)], toplam: 1, taramaGunu: null }))
     assert.ok(!/Tümünü gör/.test(metin(az)))
-    assert.match(metin(ciz(createElement(Radarim, { durum: 'hazir', satirlar: [], toplam: 0, genis: false, onGenislet: () => {}, taramaGunu: null }))), /Takip listen boş\./)
-    assert.match(metin(ciz(createElement(Radarim, { durum: 'hata', satirlar: [], toplam: 0, genis: false, onGenislet: () => {}, taramaGunu: null }))), /Takip listen şu an alınamadı\./)
+    assert.match(metin(ciz(createElement(Radarim, { durum: 'hazir', satirlar: [], toplam: 0, taramaGunu: null }))), /Takip listen boş\./)
+    assert.match(metin(ciz(createElement(Radarim, { durum: 'hata', satirlar: [], toplam: 0, taramaGunu: null }))), /Takip listen şu an alınamadı\./)
   })
   it('ana başlık: yalnız mobilde; zil rozeti 2 / 0 yok; 401 → "Giriş yap"; avatar düz img no-referrer + onError', () => {
     const iki = ciz(createElement(AnaBaslik, { profil: { durum: 'hazir', ad: 'Ayşe', avatar: null }, zil: 2 }))

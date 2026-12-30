@@ -19,7 +19,7 @@
  * Hesaplar saf modüllerde: `lib/bugun/gorunum.ts`, `lib/bugun/endeks-kutulari.ts`, `lib/alarm-sayaci.ts`.
  */
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { OHLCVCandle } from '@/types';
 import type { Gozlem, HacimOlcumu, SatirHacim, SatirIslem, SektorGunluk, YaklasanBilanco } from '@/lib/bugun-ozet';
 import { borsaDurumu } from '@/lib/bugun-ozet';
@@ -105,8 +105,6 @@ export function BugunScreen() {
   const [portfoy, setPortfoy] = useState<{ durum: KisiselDurum; liste: BugunPozisyon[] }>({ durum: 'yukleniyor', liste: [] });
   const [takip, setTakip] = useState<{ durum: KisiselDurum; liste: string[] }>({ durum: 'yukleniyor', liste: [] });
   const [fiyat, setFiyat] = useState<TopluKapanisSonucu | null>(null);
-  const [ekFiyat, setEkFiyat] = useState<TopluKapanisSonucu | null>(null);
-  const [genis, setGenis] = useState(false);
   const [endeks, setEndeks] = useState<{ xu100: MumDurumu; xu030: MumDurumu; usd: MumDurumu; alindi: Date | null }>({
     xu100: MUM_YUKLENIYOR, xu030: MUM_YUKLENIYOR, usd: MUM_YUKLENIYOR, alindi: null,
   });
@@ -158,13 +156,6 @@ export function BugunScreen() {
     return () => clearInterval(t);
   }, []);
 
-  // "Tümünü gör": tam takip listesi bu ekranda açılır; ilk 3 dışındakilerin fiyatı o an istenir.
-  const genislet = useCallback(() => {
-    setGenis(true);
-    const kalan = takip.liste.slice(3);
-    if (kalan.length > 0 && !ekFiyat) void topluKapanisGetir(kalan).then(setEkFiyat);
-  }, [takip.liste, ekFiyat]);
-
   const veri = ozet.veri;
   const ust = an ? bugunUstSatiri(an, borsaDurumu(an).etiket, eskiVeriGunu(veri?.veriGunu ?? null, an)) : 'Bugün';
   const ad = profil.veri ? selamAdi(profil.veri.display_name, profil.veri.email) : null;
@@ -178,14 +169,13 @@ export function BugunScreen() {
   const tarama = taramaDurumu(veri?.asOf ?? null, veri?.veriGunu ?? null);
   const radarSatir = useMemo(() => {
     if (!fiyat || !an) return [];
-    const seriler = ekFiyat ? { ...fiyat.seriler, ...ekFiyat.seriler } : fiyat.seriler;
-    const satirlar = takipSatirlari(takip.liste, seriler, fiyat.alindi, genis ? takip.liste.length : 3);
+    const satirlar = takipSatirlari(takip.liste, fiyat.seriler, fiyat.alindi, 3);
     const baglam = {
       hacimliler: veri?.hacimliler, hacimOlcumu: veri?.hacimOlcumu ?? 'olculdu', tarama, veriGunu: veri?.veriGunu ?? null,
       highlights: veri?.highlights ?? [], earnings: veri?.earnings, an,
     };
     return satirlar.map((s) => ({ ...s, cip: veri ? radarCipi(s.sym, baglam, s.tarih) : null }));
-  }, [fiyat, ekFiyat, takip.liste, genis, veri, tarama, an]);
+  }, [fiyat, takip.liste, veri, tarama, an]);
 
   const kutular: KutuGorunumu[] = useMemo(() => {
     const kutu = (ad: string, m: MumDurumu, hesap: (mumlar: OHLCVCandle[]) => ReturnType<typeof endeksKutusu>): KutuGorunumu =>
@@ -235,7 +225,7 @@ export function BugunScreen() {
         </div>
 
         {(takip.durum === 'hata' || takipHazir) && (
-          <Radarim durum={takip.durum === 'hata' ? 'hata' : 'hazir'} satirlar={radarSatir} toplam={takip.liste.length} genis={genis} onGenislet={genislet} taramaGunu={veri?.veriGunu ?? null} />
+          <Radarim durum={takip.durum === 'hata' ? 'hata' : 'hazir'} satirlar={radarSatir} toplam={takip.liste.length} taramaGunu={veri?.veriGunu ?? null} />
         )}
         {portfoyGoster && <PortfoyBolumu durum={portfoy.durum === 'hata' ? 'hata' : 'hazir'} kart={kart} />}
 

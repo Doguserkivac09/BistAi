@@ -15,27 +15,24 @@ import { ListeNotu } from './ortak';
  * ilk 3 sembolü; satırda logo, sembol, olay çipi (`radarCipi`: yalnız ölçülen olgu — hacim katı, gözlem cümlesi,
  * tahmini bilanço günü; çip yoksa fiyatın ne olduğu), değişim % ve son 20 kapanışın çizgisi.
  * Rozet "N gözlem" (çipli satır sayısı), mavi: kırmızı yalnız düşüşte (K1 kararı 1); okunma tutulmadığı için "yeni" yok.
- * "Tümünü gör →" Faz C canlıya çıkana dek Takip sekmesine GİTMEZ (sicilsiz verdict taşıyor, İ1, envanter 46):
- * bu bölüm Bugün'deki tam takip listesidir (`#takip-listen`); bağlantı listeyi yerinde açar.
+ * "Tümünü gör →" Portföy'ün Takip Listem sekmesine gider (`/portfolyo?tab=takip`; kabul 9, Faz C: sekme K2'ye geçti,
+ * hüküm sütunu kalktı). Bu bölüm her zaman ilk 3 satırdır.
  */
 export interface RadarSatiri extends TakipSatiri {
   cip: RadarCipi | null;
 }
 
-export function Radarim({ durum, satirlar, toplam, genis, onGenislet, taramaGunu }: {
+export function Radarim({ durum, satirlar, toplam, taramaGunu }: {
   durum: 'hata' | 'hazir';
   satirlar: readonly RadarSatiri[];
   /** Takip listesindeki toplam hisse. */
   toplam: number;
-  /** Tam liste açık mı. */
-  genis: boolean;
-  onGenislet: () => void;
   /** Hacim/gözlem çiplerinin geldiği taramanın günü (`veriGunu`). */
   taramaGunu: string | null;
 }) {
   const rozet = radarRozeti(satirlar.map((s) => s.cip));
   const aciklamalar = [...new Set(satirlar.filter((s) => s.fiyat != null).map((s) => s.aciklama))];
-  const tumunuGor = !genis && toplam > satirlar.length;
+  const tumunuGor = toplam > satirlar.length;
   const turler = new Set(satirlar.map((s) => s.cip?.tur).filter(Boolean));
   const tarama = taramaGunu ? `tarama günü ${gunAy(taramaGunu)}` : null;
   const olcu = [
@@ -44,14 +41,14 @@ export function Radarim({ durum, satirlar, toplam, genis, onGenislet, taramaGunu
     turler.has('bilanco') ? 'Bilanço günü Yahoo Finance tahminidir.' : null,
   ].filter(Boolean).join(' ');
   return (
-    <section id="takip-listen" aria-labelledby="bugun-radar" className="scroll-mt-4">
+    <section aria-labelledby="bugun-radar">
       <BolumBasligi
         id="bugun-radar"
         ek={rozet && <span className="rounded-full bg-k2-logo px-2.5 py-0.5 text-[12px] font-semibold text-k2-ink">{rozet}</span>}
         not={tumunuGor && (
-          <a href="#takip-listen" onClick={onGenislet} className="text-[13.5px] font-semibold text-k2-ink hover:underline">
+          <Link href="/portfolyo?tab=takip" className="text-[13.5px] font-semibold text-k2-ink hover:underline">
             Tümünü gör <span aria-hidden>→</span>
-          </a>
+          </Link>
         )}
       >
         Radarım
@@ -80,7 +77,7 @@ export function Radarim({ durum, satirlar, toplam, genis, onGenislet, taramaGunu
           <ListeNotu>
             Değişim önceki işlem günü kapanışına göre{aciklamalar.length > 0 ? ` (${aciklamalar.join('; ')})` : ''}; çizgi son {TAKIP_SPARK_GUN} işlem
             günü kapanışı, rengi bu dönemdeki yönü. Kaynak: Yahoo Finance.
-            {genis || toplam <= satirlar.length ? ` Takip listendeki ${toplam} hissenin tamamı.` : ` İlk ${satirlar.length}; listende ${toplam} hisse var.`}
+            {toplam <= satirlar.length ? ` Takip listendeki ${toplam} hissenin tamamı.` : ` İlk ${satirlar.length}; listende ${toplam} hisse var.`}
             {olcu && ` ${olcu}`}
           </ListeNotu>
         </>
