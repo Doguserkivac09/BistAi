@@ -85,6 +85,9 @@ module.exports = {
         'k2-mor-kenar': 'rgb(var(--k2-mor-kenar) / <alpha-value>)',
         'k2-yildiz': 'rgb(var(--k2-yildiz) / <alpha-value>)',
         'k2-logo': 'rgb(var(--k2-logo) / <alpha-value>)',
+        'k2-turuncu': 'rgb(var(--k2-turuncu) / <alpha-value>)',
+        'k2-gok': 'rgb(var(--k2-gok) / <alpha-value>)',
+        'k2-sari': 'rgb(var(--k2-sari) / <alpha-value>)',
       },
       borderRadius: {
         card: '12px',

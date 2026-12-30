@@ -22,7 +22,7 @@ import {
   type KapanisNoktasi,
 } from '../portfoy-ozet'
 import { KAPANIS_OTURMA_DK, YARIM_GUN_KAPANIS_OTURMA_DK } from '../cache-headers'
-import { DegerKarti, OzetKutulari } from '../../components/new/portfoyum/PortfoyKartlari'
+import { DegerKarti } from '../../components/new/portfoyum/PortfoyKartlari'
 import type { OHLCVCandle } from '@/types'
 
 ;(globalThis as { React?: typeof React }).React = React
@@ -43,9 +43,11 @@ describe('1 — Getiri etiketi kapsam taşır', () => {
     const m = metin(renderToStaticMarkup(createElement(DegerKarti, { ozet: EKSIKLI(), fiyatYasi: null, gunlukEtiket: null })))
     assert.ok(m.includes('Getiri (2/3 pozisyon)'), m)
   })
-  it('OzetKutulari: "Getiri (2/3 pozisyon)"', () => {
-    const m = metin(renderToStaticMarkup(createElement(OzetKutulari, { ozet: EKSIKLI(), toplamMaliyet: 640 })))
-    assert.ok(m.includes('Getiri (2/3 pozisyon)'), m)
+  // K3 Faz B: masaüstü 3 özet kutusu (OzetKutulari) kalktı — riskten ayrı ikinci bir getiri kutusu İ4'e aykırıydı;
+  // getiri yalnız değer kartında, iki risk satırıyla aynı ağırlıkta (docs/specs/2026-12-30-k3-ana-sayfa-portfoy.md kabul 12).
+  it('getiri riskten ayrı ikinci bir kutuda gösterilmez (OzetKutulari yok)', () => {
+    assert.ok(!/OzetKutulari/.test(oku('components/new/PortfoyumScreen.tsx')))
+    assert.ok(!/OzetKutulari/.test(oku('components/new/portfoyum/PortfoyKartlari.tsx')))
   })
 })
 
@@ -123,7 +125,7 @@ describe('4 — kanonik anahtar', () => {
     const c = oku('components/new/PortfoyumScreen.tsx')
     assert.ok(c.includes('kanonikSembol(p.sembol)'))
     assert.ok(!/bySym\.get\(p\.sembol\)/.test(c))
-    const h = oku('components/new/PortfolyoHubScreen.tsx')
+    const h = oku('components/new/portfoyum/EskiSekmeler.tsx') // K3 Faz B: eski sekmeler buraya taşındı
     assert.ok(!/sparks\.get\(w\.sembol\)/.test(h))
     assert.ok(h.includes('kanonikSembol(w.sembol)'))
   })

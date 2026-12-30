@@ -178,7 +178,8 @@ function trDakika(d: Date): number {
   const t = trAn(d);
   return t.getUTCHours() * 60 + t.getUTCMinutes();
 }
-function gunEkle(gun: string, n: number): string {
+/** `gun` + `n` takvim günü (YYYY-MM-DD). */
+export function gunEkle(gun: string, n: number): string {
   return new Date(Date.parse(gun + 'T12:00:00Z') + n * 86_400_000).toISOString().slice(0, 10);
 }
 export function islemGunuMu(gun: string): boolean {

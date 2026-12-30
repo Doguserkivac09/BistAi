@@ -39,3 +39,10 @@ export function alanYolu(degerler: readonly number[], boyut: YolBoyutu): string 
   const taban = bir(boyut.yukseklik - pay)
   return `${sparkYolu(degerler, boyut)} L${bir(n[n.length - 1][0])} ${taban} L${bir(n[0][0])} ${taban} Z`
 }
+
+/** `i`. noktanın SVG koordinatı (çizgiyle aynı ölçek; işaret çizmek için); geçersiz sıra ya da < 2 nokta → null. */
+export function noktaKonumu(degerler: readonly number[], boyut: YolBoyutu, i: number): [number, number] | null {
+  const n = noktalar(degerler, boyut)
+  const p = n[i]
+  return p ? [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10] : null
+}

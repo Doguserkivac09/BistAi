@@ -1,14 +1,30 @@
+'use client';
+
 /**
- * Portföyüm "Özet" kartları — modül düzeyinde sunum bileşenleri (spec 2026-12-22-portfoy-hizi rev.2 C).
+ * Portföyüm "Özet" kartları — K2 referans dili (docs/specs/2026-12-30-k3-ana-sayfa-portfoy.md Faz B; referans
+ * docs/tasarim/2026-12-k2/referans-portfoy.png). Önceki sözleşme korunur (spec 2026-12-22-portfoy-hizi rev.2 C):
  *
- * Fiyatlar gelene kadar (`ozet`/`dagilim` = null) fiyata bağlı hiçbir sayı gösterilmez (iskelet).
- * Eksik fiyatta toplam maliyetle doldurulmaz; kapsam "n/N pozisyon" yazılır (İ3). Fiyatın kaynağı
- * ve yaşı değer kartında tek satırdır (İ2). Hesaplar: lib/portfoy-ozet.ts.
- * Test: lib/__tests__/portfoy-hizi.test.ts
+ * - Fiyatlar gelene kadar (`ozet`/`dagilim` = null) fiyata bağlı hiçbir sayı gösterilmez (iskelet).
+ * - Eksik fiyatta toplam maliyetle doldurulmaz; kapsam "n/N pozisyon" yazılır (İ3). Fiyatın kaynağı ve yaşı tek
+ *   satırdır (İ2).
+ * - Büyük değer + getiri (maliyete göre, brüt, nominal; D10) ve hemen yanında AYNI punto ve ağırlıkta iki risk satırı
+ *   (İ4): bugünkü pozisyonların kısa penceredeki en derin düşüşü ve en büyük sektör payı (`OZET_SATIRI`).
+ * - Grafik yalnız 1H ve 1A; aralıkta alınmış pozisyon notu ve alış işareti (`PortfoyGrafigi.tsx`).
+ * - Sektör halkası (`dagilimHesapla`); hisse/fon/nakit lejantı yok (fon/nakit verisi yok).
+ * Hesaplar: lib/portfoy-ozet.ts, lib/portfoy-aralik.ts. Testler: portfoy-hizi*.test.ts, portfoy-k3.test.ts.
  */
 
+import { useState } from 'react';
 import Link from 'next/link';
 import type { Dagilim, PortfoyOzeti } from '@/lib/portfoy-ozet';
+import { aralikGorunumu, dususOzeti, getiriNotu, type PortfoyAraligi } from '@/lib/portfoy-aralik';
+import { sayiMetni } from '@/lib/bicim-cekirdek';
+import { yonSinifi, yuzdeIsaretli } from '@/lib/hisse/bicim';
+import { BilgiSatiri, Dipnot } from '@/components/new/k2/ortak';
+import { BolumBasligi } from '@/components/new/k2/BolumBasligi';
+import { Degisim } from '@/components/new/k2/Degisim';
+import { ListeLogosu } from '@/components/new/k2/ListeLogosu';
+import { AralikHaplari, AralikNotlari, PortfoyEgrisi } from './PortfoyGrafigi';
 
 export interface Pozisyon {
   id: string;
@@ -32,28 +48,24 @@ export interface Grup {
   positions: Pozisyon[];
 }
 
-export const SECTOR_COLORS = ['#16a35b', '#6b6ff5', '#c98a00', '#9aa0ad', '#4aa84a', '#e5484d', '#3fce8a', '#8b8fff'];
+/** Sektör halkası dilimleri: ilk 5 sektör + "Diğer" (gri). Yeşil/kırmızı yok (renk yalnız fiyat değişiminde). */
+const DILIM_RENKLERI = [
+  { cizgi: 'stroke-k2-vurgu', nokta: 'bg-k2-vurgu' },
+  { cizgi: 'stroke-k2-yildiz', nokta: 'bg-k2-yildiz' },
+  { cizgi: 'stroke-k2-turuncu', nokta: 'bg-k2-turuncu' },
+  { cizgi: 'stroke-k2-gok', nokta: 'bg-k2-gok' },
+  { cizgi: 'stroke-k2-sari', nokta: 'bg-k2-sari' },
+] as const;
+const DIGER_RENK = { cizgi: 'stroke-k2-t3', nokta: 'bg-k2-t3' } as const;
 
-export const fmtTL = (v: number | null, d = 2) =>
-  v == null ? '—' : v.toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
-export const fmtPct = (v: number | null) => (v == null ? '—' : `${v >= 0 ? '+' : ''}${v.toFixed(2)}%`);
-export const pnlColor = (v: number | null) => (v == null ? '#9aa0ad' : v >= 0 ? '#16a35b' : '#e5484d');
-const isaretli = (v: number) => `${v >= 0 ? '+' : ''}${fmtTL(v, 0)}`;
+/** Getiri ve iki risk satırı: aynı font boyutu ve ağırlık (İ4, kabul 12; test sınıfları karşılaştırır). */
+const OZET_SATIRI = 'text-[15px] font-semibold leading-[1.4]';
 
-function buildSpark(vals: number[], w: number, h: number, pad = 4) {
-  if (vals.length < 2) return { line: '', area: '' };
-  const min = Math.min(...vals), max = Math.max(...vals), rng = max - min || 1;
-  const pts = vals.map((v, i) => {
-    const x = pad + (i * (w - 2 * pad)) / (vals.length - 1);
-    const y = pad + (h - 2 * pad) * (1 - (v - min) / rng);
-    return `${x.toFixed(1)} ${y.toFixed(1)}`;
-  });
-  const line = 'M' + pts.join(' L');
-  return { line, area: `${line} L ${(w - pad).toFixed(1)} ${(h - pad).toFixed(1)} L ${pad.toFixed(1)} ${(h - pad).toFixed(1)} Z` };
-}
+export const fmtTL = (v: number | null, d = 2) => (v == null ? '—' : sayiMetni(v, d));
+const isaretli = (v: number) => `${v > 0 ? '+' : v < 0 ? '-' : ''}${sayiMetni(Math.abs(v), 0)}`;
 
-/** SVG donut dilimleri — stroke-dasharray/dashoffset. */
-function makeDonut(items: { pct: number; color: string }[], r: number) {
+/** SVG halka dilimleri — stroke-dasharray/dashoffset. */
+function halkaDilimleri(items: readonly { pct: number }[], r: number) {
   const C = 2 * Math.PI * r;
   let acc = 0;
   return items.map((a) => {
@@ -61,11 +73,14 @@ function makeDonut(items: { pct: number; color: string }[], r: number) {
     const dash = frac * C;
     const offset = -acc * C;
     acc += frac;
-    return { color: a.color, dashArray: `${dash.toFixed(2)} ${(C - dash).toFixed(2)}`, offset: offset.toFixed(2) };
+    return { dashArray: `${dash.toFixed(2)} ${(C - dash).toFixed(2)}`, offset: offset.toFixed(2) };
   });
 }
 
-const Iskelet = ({ className }: { className: string }) => <span className={`block animate-pulse rounded-[6px] bg-fill ${className}`} />;
+/** Satır içi iskelet parçası (K2 kart rengi; dekoratif). */
+function Parca({ className }: { className: string }) {
+  return <span aria-hidden className={`block animate-pulse rounded-[6px] bg-k2-balon ${className}`} />;
+}
 
 /** "(8/9 pozisyon)" — tam kapsamda boş. */
 export function kapsamMetni(n: number, toplam: number): string {
@@ -78,163 +93,153 @@ function eksikMetni(eksik: string[]): string {
   return ` · ${ilk}${eksik.length > 3 ? ` +${eksik.length - 3}` : ''} fiyatı alınamadı`;
 }
 
-export function DegerKarti({ ozet, fiyatYasi, gunlukEtiket, bayatSayisi = 0 }: {
+export function DegerKarti({ ozet, fiyatYasi, gunlukEtiket, bayatSayisi = 0, dagilim = null, ilkAlim = null, alimlar = [] }: {
   ozet: PortfoyOzeti | null;
   fiyatYasi: string | null;
   gunlukEtiket: string | null;
   /** Son fiyatı beklenen son işlem gününden eski sembol sayısı; > 0 ise fiyat yaşı satırına eklenir. */
   bayatSayisi?: number;
+  /** En büyük pay satırı için (İ4). */
+  dagilim?: Dagilim | null;
+  /** En eski `alis_tarihi` (getiri notu). */
+  ilkAlim?: string | null;
+  /** Aralıkta alınmış pozisyon notu ve alış işaretleri için. */
+  alimlar?: readonly { sembol: string; alis_tarihi?: string | null }[];
 }) {
-  const kutu = 'ie-glass-feature rounded-[22px] px-5 py-[18px] lg:rounded-[20px] lg:p-[18px]';
+  const [aralik, setAralik] = useState<PortfoyAraligi | null>(null);
   if (!ozet) {
     return (
-      <div className={kutu} aria-busy="true">
-        <div className="text-[12px] font-medium text-t3">Toplam değer</div>
-        <Iskelet className="mt-1.5 h-[30px] w-[160px]" />
-        <Iskelet className="mt-3 h-[52px] w-full" />
-        <div className="mt-3 flex gap-5 border-t border-[rgba(80,90,120,0.14)] pt-3">
-          <Iskelet className="h-[30px] w-[70px]" />
-          <Iskelet className="h-[30px] w-[60px]" />
-          <Iskelet className="h-[30px] w-[70px]" />
+      <section aria-label="Portföy değeri" className="pt-1">
+        <div aria-busy="true">
+          <p className="text-[12.5px] text-k2-t2">Toplam değer</p>
+          <Parca className="mt-2 h-[30px] w-[170px]" />
+          <Parca className="mt-3 h-[16px] w-full" />
+          <Parca className="mt-2 h-[16px] w-4/5" />
+          <Parca className="mt-4 h-[27px] w-[120px]" />
         </div>
-      </div>
+      </section>
     );
   }
-  const vals = ozet.egri.map((x) => x.deger);
-  const spark = buildSpark(vals, 300, 52);
-  const curveUp = vals.length < 2 || vals[vals.length - 1]! >= vals[0]!;
   const kapsam = kapsamMetni(ozet.fiyatliPozisyon, ozet.toplamPozisyon);
   const g = ozet.gunluk;
+  const gorunum = aralikGorunumu(ozet.egri, aralik, alimlar);
+  const dusus = dususOzeti(ozet.egri);
+  const enBuyuk = dagilim?.dilimler[0] ?? null;
+  const dususKapsam = kapsam ? `; ${ozet.fiyatliPozisyon}/${ozet.toplamPozisyon} pozisyon` : '';
   return (
-    <div className={kutu}>
-      <div className="text-[12px] font-medium text-t3">
+    // Referanstaki gibi kutusuz (Hisse Detay fiyat başlığı dili); satırlar ince çizgiyle ayrılır.
+    <section aria-label="Portföy değeri" className="pt-1">
+      <p className="text-[12.5px] text-k2-t2">
         Toplam değer{kapsam}{eksikMetni(ozet.eksik)}
-      </div>
-      <div className="flex items-end justify-between">
-        <div className="mt-0.5 font-mono text-[30px] font-bold tracking-[-0.02em] text-ink lg:text-[28px]">
-          {fmtTL(ozet.toplamDeger, 0)} {ozet.toplamDeger != null && <span className="text-[16px] text-t3">₺</span>}
+      </p>
+      <div className="mt-1 flex items-center gap-3">
+        <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+          <span className="text-[28px] font-bold leading-[1.15] tracking-[-0.02em] tabular-nums text-k2-ink">
+            {fmtTL(ozet.toplamDeger, 0)}{ozet.toplamDeger != null && ' ₺'}
+          </span>
+          <span data-ozet="getiri" className={OZET_SATIRI}>
+            <Degisim deger={ozet.karPct} renkli />
+          </span>
         </div>
-        {g && (
-          <div className="text-right">
-            <div className="font-mono text-[14px] font-semibold" style={{ color: pnlColor(g.pct) }}>{fmtPct(g.pct)}</div>
-            <div className="font-mono text-[11px] font-medium text-t3">{isaretli(g.kar)} ₺ {gunlukEtiket}</div>
-            {g.kapsam < ozet.toplamPozisyon && (
-              <div className="font-mono text-[10px] font-medium text-t3">{g.kapsam}/{ozet.toplamPozisyon} pozisyon</div>
-            )}
-          </div>
-        )}
+        {gorunum && <PortfoyEgrisi gorunum={gorunum} />}
       </div>
-      {ozet.toplamDeger == null && <p className="mt-1 text-[12px] font-medium text-t3">fiyatlar şu an alınamadı</p>}
-      {spark.line ? (
+      {ozet.toplamDeger == null && <p className="mt-1 text-[13px] text-k2-t2">fiyatlar şu an alınamadı</p>}
+      <Dipnot className="mt-1">Getiri{kapsam} · {getiriNotu(ilkAlim)}</Dipnot>
+
+      <div className="mt-2.5 flex flex-col gap-1">
+        <p data-ozet="dusus" className={OZET_SATIRI}>
+          <span className="text-k2-t2">
+            {dusus ? `Bugünkü pozisyonların son ${dusus.pencere} içindeki en derin düşüşü (kısa pencere${dususKapsam}):` : 'Bugünkü pozisyonların en derin düşüşü:'}
+          </span>{' '}
+          {dusus ? <span className={`tabular-nums ${yonSinifi(dusus.pct, 1)}`}>{yuzdeIsaretli(dusus.pct, 1)}</span> : <span className="text-k2-t2">veri yok</span>}
+        </p>
+        <p data-ozet="pay" className={OZET_SATIRI}>
+          <span className="text-k2-t2">En büyük pay:</span>{' '}
+          {enBuyuk ? (
+            <span className="text-k2-ink">
+              {enBuyuk.ad} <span className="tabular-nums">%{enBuyuk.pct.toFixed(0)}</span>
+              {dagilim?.baz === 'maliyet' && <span className="text-k2-t2"> (maliyete göre)</span>}
+            </span>
+          ) : (
+            <span className="text-k2-t2">veri yok</span>
+          )}
+        </p>
+      </div>
+
+      {gorunum && (
         <>
-          <svg width="100%" height="52" viewBox="0 0 300 52" preserveAspectRatio="none" className="mt-2.5">
-            <defs>
-              <linearGradient id="pf-curve" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor={curveUp ? 'rgba(22,163,91,0.24)' : 'rgba(229,72,77,0.22)'} />
-                <stop offset="1" stopColor="rgba(22,163,91,0)" />
-              </linearGradient>
-            </defs>
-            <path d={spark.area} fill="url(#pf-curve)" />
-            <path d={spark.line} fill="none" stroke={curveUp ? '#16a35b' : '#e5484d'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          <p className="text-[10px] font-medium text-t3">bugünkü pozisyonların son 30 gündeki seyri</p>
+          <AralikHaplari gorunum={gorunum} onSec={setAralik} />
+          <AralikNotlari gorunum={gorunum} />
         </>
-      ) : (
-        <div className="mt-2.5 h-[52px]" />
       )}
-      <div className="mt-1.5 flex gap-5 border-t border-[rgba(80,90,120,0.14)] pt-3">
-        <div>
-          <div className="text-[10px] font-medium text-t3">Toplam K/Z{kapsam}</div>
-          <div className="mt-0.5 font-mono text-[14px] font-semibold" style={{ color: pnlColor(ozet.kar) }}>
-            {ozet.kar == null ? '—' : `${isaretli(ozet.kar)} ₺`}
-          </div>
-        </div>
-        <div>
-          <div className="text-[10px] font-medium text-t3">Getiri{kapsam}</div>
-          <div className="mt-0.5 font-mono text-[14px] font-semibold" style={{ color: pnlColor(ozet.karPct) }}>{fmtPct(ozet.karPct)}</div>
-        </div>
-        <div>
-          <div className="text-[10px] font-medium text-t3">Maliyet (tümü)</div>
-          <div className="mt-0.5 font-mono text-[14px] font-semibold text-ink">{fmtTL(ozet.toplamMaliyet, 0)} ₺</div>
-        </div>
+
+      <div className="mt-3 border-t border-k2-cizgi pt-1">
+        <BilgiSatiri
+          etiket={`Toplam K/Z${kapsam}`}
+          deger={ozet.kar == null ? '—' : `${isaretli(ozet.kar)} ₺`}
+          degerSinifi={yonSinifi(ozet.kar, 0)}
+        />
+        {g && (
+          <BilgiSatiri
+            etiket={`Günlük değişim · ${gunlukEtiket ?? ''}`}
+            alt={g.kapsam < ozet.toplamPozisyon ? `${g.kapsam}/${ozet.toplamPozisyon} pozisyon` : undefined}
+            deger={<><Degisim deger={g.pct} renkli ok={false} /> <span className={yonSinifi(g.pct)}>· {isaretli(g.kar)} ₺</span></>}
+          />
+        )}
+        <BilgiSatiri etiket="Maliyet (tümü)" deger={`${fmtTL(ozet.toplamMaliyet, 0)} ₺`} />
       </div>
       {fiyatYasi && (
-        <p className="mt-2.5 text-[10px] font-medium text-t3">
+        <Dipnot className="mt-1.5">
           {fiyatYasi}{bayatSayisi > 0 && ` · ${bayatSayisi} fiyat bayat`}
-        </p>
+        </Dipnot>
       )}
-      <p className="mt-0.5 text-[10px] font-medium text-t4">brüt; komisyon ve temettü hariç</p>
-    </div>
+      <Dipnot>brüt; komisyon ve temettü hariç</Dipnot>
+    </section>
   );
 }
 
-/** Masaüstü 3 özet kutu. `ozet` null → K/Z ve getiri iskelet; maliyet fiyattan bağımsız. */
-export function OzetKutulari({ ozet, toplamMaliyet }: { ozet: PortfoyOzeti | null; toplamMaliyet: number }) {
-  const kutu = 'ie-glass-flat flex-1 rounded-[14px] px-4 py-3';
-  const kapsam = ozet ? kapsamMetni(ozet.fiyatliPozisyon, ozet.toplamPozisyon) : '';
-  return (
-    <div className="hidden gap-3 lg:flex">
-      <div className={kutu}>
-        <div className="text-[11px] font-medium text-t3">Toplam K/Z{kapsam}</div>
-        {ozet ? (
-          <div className="mt-0.5 font-mono text-[18px] font-bold" style={{ color: pnlColor(ozet.kar) }}>{ozet.kar == null ? '—' : `${isaretli(ozet.kar)} ₺`}</div>
-        ) : <Iskelet className="mt-1 h-[24px] w-[90px]" />}
-      </div>
-      <div className={kutu}>
-        <div className="text-[11px] font-medium text-t3">Getiri{kapsam}</div>
-        {ozet ? (
-          <div className="mt-0.5 font-mono text-[18px] font-bold" style={{ color: pnlColor(ozet.karPct) }}>{fmtPct(ozet.karPct)}</div>
-        ) : <Iskelet className="mt-1 h-[24px] w-[70px]" />}
-      </div>
-      <div className={kutu}>
-        <div className="text-[11px] font-medium text-t3">Maliyet (tümü)</div>
-        <div className="mt-0.5 font-mono text-[18px] font-bold text-ink">{fmtTL(toplamMaliyet, 0)} ₺</div>
-      </div>
-    </div>
-  );
-}
-
-/** Sektör dağılımı. `dagilim` null → iskelet (değer bazlı yüzde fiyat gelmeden gösterilmez). */
+/** Sektör halkası (kabul 14). `dagilim` null → iskelet (değer bazlı yüzde fiyat gelmeden gösterilmez). */
 export function DagilimKarti({ dagilim }: { dagilim: Dagilim | null }) {
-  const kutu = 'ie-glass rounded-[18px] px-[17px] py-[15px]';
   if (!dagilim) {
     return (
-      <div className={kutu} aria-busy="true">
-        <div className="text-[14px] font-extrabold tracking-[-0.01em] text-ink">Dağılım</div>
-        <Iskelet className="mt-3 h-[84px] w-full" />
-      </div>
+      <section aria-busy="true" aria-labelledby="portfoy-sektor">
+        <BolumBasligi id="portfoy-sektor">Sektör dağılımı</BolumBasligi>
+        <Parca className="mt-1 h-[96px] w-full" />
+      </section>
     );
   }
   if (dagilim.dilimler.length === 0) return null;
-  const renkli = dagilim.dilimler.map((d, i) => ({ ...d, color: SECTOR_COLORS[i % SECTOR_COLORS.length]! }));
-  const donut = makeDonut(renkli, 30);
+  const ilk = dagilim.dilimler.slice(0, DILIM_RENKLERI.length);
+  const kalan = dagilim.dilimler.slice(DILIM_RENKLERI.length);
+  const dilimler = [
+    ...ilk.map((d, i) => ({ ad: d.ad, pct: d.pct, renk: DILIM_RENKLERI[i]! })),
+    ...(kalan.length > 0 ? [{ ad: `Diğer (${kalan.length} sektör)`, pct: kalan.reduce((a, d) => a + d.pct, 0), renk: DIGER_RENK }] : []),
+  ];
+  const halka = halkaDilimleri(dilimler, 34);
   return (
-    <div className={kutu}>
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="text-[14px] font-extrabold tracking-[-0.01em] text-ink">Dağılım</span>
-        <span className="text-[11px] font-medium text-t3">
-          {dagilim.baz === 'maliyet' ? 'maliyet bazlı · bazı fiyatlar alınamadı' : 'güncel değer bazlı'}
-        </span>
-      </div>
-      <div className="mt-3 flex items-center gap-4">
-        <svg width="84" height="84" viewBox="0 0 84 84" className="shrink-0">
-          {donut.map((d, i) => (
-            <circle key={i} cx="42" cy="42" r="30" fill="none" stroke={d.color} strokeWidth="11" strokeDasharray={d.dashArray} strokeDashoffset={d.offset} transform="rotate(-90 42 42)" />
+    // Referanstaki "Varlık Dağılımı" gibi bölüm başlığı + kutusuz halka ve lejant.
+    <section aria-labelledby="portfoy-sektor">
+      <BolumBasligi id="portfoy-sektor" not={dagilim.baz === 'maliyet' ? 'maliyete göre' : 'güncel değere göre'}>Sektör dağılımı</BolumBasligi>
+      <div className="mt-1 flex items-center gap-5">
+        <svg width="96" height="96" viewBox="0 0 96 96" className="shrink-0" aria-hidden focusable="false">
+          {halka.map((d, i) => (
+            <circle key={i} cx="48" cy="48" r="34" fill="none" className={dilimler[i]!.renk.cizgi} strokeWidth="14" strokeDasharray={d.dashArray} strokeDashoffset={d.offset} transform="rotate(-90 48 48)" />
           ))}
-          <text x="42" y="39" textAnchor="middle" className="fill-ink font-mono" style={{ fontSize: 15, fontWeight: 700 }}>{renkli.length}</text>
-          <text x="42" y="52" textAnchor="middle" className="fill-t3" style={{ fontSize: 8, fontWeight: 600, letterSpacing: '0.06em' }}>SEKTÖR</text>
         </svg>
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
-          {renkli.slice(0, 5).map((d) => (
-            <div key={d.ad} className="flex items-center gap-2">
-              <span className="h-2 w-2 shrink-0 rounded-[2px]" style={{ background: d.color }} />
-              <span className="min-w-0 flex-1 truncate text-[12px] font-semibold text-t2">{d.ad}</span>
-              <span className="font-mono text-[12px] font-semibold text-ink">%{d.pct.toFixed(0)}</span>
-            </div>
+        <ul className="flex min-w-0 flex-1 flex-col gap-2" aria-label="Sektör payları">
+          {dilimler.map((d) => (
+            <li key={d.ad} className="flex items-center gap-2.5">
+              <span aria-hidden className={`h-2.5 w-2.5 shrink-0 rounded-full ${d.renk.nokta}`} />
+              <span className="min-w-0 flex-1 truncate text-[13.5px] text-k2-ink">{d.ad}</span>
+              <span className="text-[13.5px] font-semibold tabular-nums text-k2-ink">%{d.pct.toFixed(0)}</span>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
-    </div>
+      {dagilim.baz === 'maliyet' && (
+        <Dipnot className="mt-2.5">Bazı fiyatlar alınamadığı için dağılım maliyet bazlı: yüzdeler maliyete göre.</Dipnot>
+      )}
+    </section>
   );
 }
 
@@ -248,64 +253,67 @@ export function HoldingCard({ g, acik, fiyatYukleniyor, bayat, onToggle, onEdit,
   onEdit: (p: Pozisyon) => void;
   onRemove: (id: string) => void;
 }) {
-  const deger = fiyatYukleniyor ? <Iskelet className="ml-auto h-[14px] w-[64px]" /> : <>{fmtTL(g.deger, 0)}{g.deger != null && ' ₺'}</>;
+  const deger = fiyatYukleniyor ? <Parca className="ml-auto h-[14px] w-[64px]" /> : <>{fmtTL(g.deger, 0)}{g.deger != null && ' ₺'}</>;
   const durum = !fiyatYukleniyor && g.price == null ? 'fiyat alınamadı' : bayat;
   return (
-    <div className="ie-glass overflow-hidden rounded-[16px]">
-      <div className="flex items-center gap-3 px-3.5 py-3 lg:px-4">
-        <Link href={`/hisse/${g.sembol}`} className="flex min-w-0 flex-1 items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] border border-white/70 bg-white/70 font-mono text-[11px] font-semibold text-ink">{g.sembol.slice(0, 2)}</span>
+    <li className="py-0.5">
+      <div className="flex items-center gap-3 py-2.5">
+        {/* prefetch kapalı: yükleme sırasında (iskelet kısa) bütün satırlar görünür alana girip hisse sayfalarını önceden
+            istemesin — Portföy istek sayısı K3 öncesinin üstüne çıkmasın (K3 Faz B ölçümü). */}
+        <Link href={`/hisse/${g.sembol}`} prefetch={false} className="flex min-w-0 flex-1 items-center gap-3 rounded-[8px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-k2-vurgu-acik">
+          <ListeLogosu sembol={g.sembol} />
           <span className="min-w-0 flex-1">
-            <span className="block text-[14px] font-bold text-ink">{g.sembol}</span>
-            <span className="block font-mono text-[11px] font-medium text-t3 lg:hidden">{fmtTL(g.totalLot, 0)} lot · ort. {fmtTL(g.avgCost)}</span>
-            <span className="hidden truncate text-[11px] font-medium text-t3 lg:block">{g.sektor}</span>
-            {durum && <span className="block text-[10px] font-semibold text-t3">{durum}</span>}
+            <span className="block text-[15px] font-bold text-k2-ink">{g.sembol}</span>
+            <span className="block text-[12.5px] tabular-nums text-k2-t2 lg:hidden">{fmtTL(g.totalLot, 0)} lot · ort. {fmtTL(g.avgCost)}</span>
+            <span className="hidden truncate text-[12.5px] text-k2-t2 lg:block">{g.sektor}</span>
+            {durum && <span className="block text-[11.5px] text-k2-t3">{durum}</span>}
           </span>
           {/* Masaüstü tablo sütunları */}
-          <span className="hidden w-[70px] text-right font-mono text-[13px] font-semibold text-t2 lg:block">{fmtTL(g.totalLot, 0)}</span>
-          <span className="hidden w-[90px] text-right font-mono text-[13px] font-semibold text-t2 lg:block">{fmtTL(g.avgCost)}</span>
-          <span className="hidden w-[110px] text-right font-mono text-[13px] font-semibold text-ink lg:block">{deger}</span>
+          <span className="hidden w-[70px] text-right text-[13.5px] tabular-nums text-k2-t2 lg:block">{fmtTL(g.totalLot, 0)}</span>
+          <span className="hidden w-[90px] text-right text-[13.5px] tabular-nums text-k2-t2 lg:block">{fmtTL(g.avgCost)}</span>
+          <span className="hidden w-[110px] text-right text-[13.5px] font-semibold tabular-nums text-k2-ink lg:block">{deger}</span>
           <span className="w-[92px] text-right">
-            <span className="block font-mono text-[13px] font-semibold text-ink lg:hidden">{deger}</span>
+            <span className="block text-[14px] font-semibold tabular-nums text-k2-ink lg:hidden">{deger}</span>
             {fiyatYukleniyor ? (
-              <Iskelet className="ml-auto mt-1 h-[14px] w-[50px]" />
+              <Parca className="ml-auto mt-1 h-[14px] w-[50px]" />
             ) : (
-              <span className="block font-mono text-[13px] font-semibold" style={{ color: pnlColor(g.karPct) }}>{fmtPct(g.karPct)}</span>
+              <Degisim deger={g.karPct} renkli ok={false} className="block text-[13px] font-semibold" />
             )}
           </span>
         </Link>
         <button
+          type="button"
           onClick={onToggle}
-          className="shrink-0 rounded-[8px] px-2 py-1 text-[16px] leading-none text-t3 hover:bg-white/60"
-          aria-label="Yönet"
+          className="shrink-0 rounded-[8px] px-2 py-1 text-[16px] leading-none text-k2-t2 hover:bg-k2-balon hover:text-k2-ink"
+          aria-label={`${g.sembol} pozisyonlarını yönet`}
           aria-expanded={acik}
         >
           ⋯
         </button>
       </div>
       {acik && (
-        <div className="border-t border-white/50 bg-white/30 px-4 py-2">
+        <div className="mb-2 rounded-[10px] border border-k2-cizgi bg-k2-balon px-3 py-1.5">
           {g.positions.map((p) => {
             const kalan = p.hedef_fiyat && g.price ? ((p.hedef_fiyat - g.price) / g.price) * 100 : null;
             return (
-              <div key={p.id} className="flex items-center justify-between gap-2 py-1.5 text-[12px]">
+              <div key={p.id} className="flex items-center justify-between gap-2 py-1.5 text-[12.5px]">
                 <span className="min-w-0">
-                  <span className="font-mono text-t2">{fmtTL(p.miktar, 0)} lot × {fmtTL(p.alis_fiyati)} ₺ · {p.alis_tarihi}</span>
+                  <span className="tabular-nums text-k2-t2">{fmtTL(p.miktar, 0)} lot × {fmtTL(p.alis_fiyati)} ₺ · {p.alis_tarihi}</span>
                   {p.hedef_fiyat && (
-                    <span className="ml-2 font-mono text-[11px] text-ai">
-                      🎯 {fmtTL(p.hedef_fiyat)} ₺{kalan != null ? ` (${kalan >= 0 ? '+' : ''}${kalan.toFixed(1)}%)` : ''}
+                    <span className="ml-2 tabular-nums text-k2-t3">
+                      kendi hedefin {fmtTL(p.hedef_fiyat)} ₺{kalan != null ? ` (${yuzdeIsaretli(kalan, 1)})` : ''}
                     </span>
                   )}
                 </span>
-                <span className="flex shrink-0 gap-2">
-                  <button onClick={() => onEdit(p)} className="font-semibold text-ai hover:underline">Düzenle</button>
-                  <button onClick={() => onRemove(p.id)} className="font-semibold text-down hover:underline">Sil</button>
+                <span className="flex shrink-0 gap-3">
+                  <button type="button" onClick={() => onEdit(p)} className="font-semibold text-k2-vurgu-acik hover:underline">Düzenle</button>
+                  <button type="button" onClick={() => onRemove(p.id)} className="font-semibold text-k2-kirmizi hover:underline">Sil</button>
                 </span>
               </div>
             );
           })}
         </div>
       )}
-    </div>
+    </li>
   );
 }

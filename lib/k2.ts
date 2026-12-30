@@ -1,6 +1,6 @@
 /**
  * K2 tasarım dili (docs/specs/2026-12-29-k2-hisse-detay.md; referans docs/tasarim/2026-12-k2/).
- * İlk ekran Hisse Detay; K3 Faz A'da Ana Sayfa (/bugun, docs/specs/2026-12-30-k3-ana-sayfa-portfoy.md).
+ * İlk ekran Hisse Detay; K3 Faz A'da Ana Sayfa (/bugun), Faz B'de Portföy (/portfolyo; docs/specs/2026-12-30-k3-ana-sayfa-portfoy.md).
  * Token'lar yalnız `.k2` kapsamında (app/globals.css); kabuk K2 rotalarında mobil üst çubuğu gizler,
  * alt menüyü ve içerik zeminini K2'ye çevirir (`k2EkraniMi`). Saf; istemci güvenli.
  *
@@ -46,13 +46,21 @@ export const K2_DOSYALAR: readonly string[] = [
   'components/new/bugun/PiyasadaBugun.tsx',
   'components/new/bugun/GozlemBolumleri.tsx',
   'components/new/bugun/ortak.tsx',
+  // K3 Faz B — Portföy (/portfolyo Özet). PortfolyoHubScreen.tsx Faz C'ye kadar bilinçli olarak dışında.
+  'components/new/portfoyum/HubBasligi.tsx',
+  'components/new/PortfoyumScreen.tsx',
+  'components/new/portfoyum/PortfoyKartlari.tsx',
+  'components/new/portfoyum/PortfoyGrafigi.tsx',
 ]
 
 /** K2 dosyalarında geçmemesi gereken kalıplar: K1 yasakları + `k1-*` token adları. */
 export const K2_YASAK_KALIPLAR: readonly RegExp[] = [...K1_YASAK_KALIPLAR, /(?<![\w-])(?:text|bg|border|from|via|to|fill|stroke)-k1-/]
 
-/** K2'ye geçmiş adresler: hisse detay (`/hisse/<sembol>`) ve Ana Sayfa (`/bugun`, K3 Faz A). */
+/**
+ * K2'ye geçmiş adresler: hisse detay (`/hisse/<sembol>`), Ana Sayfa (`/bugun`, K3 Faz A) ve Portföy (`/portfolyo`,
+ * K3 Faz B; `?tab=` sekmeleri de K2 zeminini alır, eski sekmeler Faz C'ye kadar koyu temada gömülü).
+ */
 export function k2EkraniMi(yol: string): boolean {
   const y = yol.split(/[?#]/)[0] ?? ''
-  return /^\/hisse\/[^/]+\/?$/.test(y) || /^\/bugun\/?$/.test(y)
+  return /^\/hisse\/[^/]+\/?$/.test(y) || /^\/(?:bugun|portfolyo)\/?$/.test(y)
 }
