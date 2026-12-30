@@ -20,9 +20,9 @@ export interface EgriNoktasi {
   deger: number;
 }
 
-export const PORTFOY_ARALIKLARI: readonly { key: PortfoyAraligi; gun: number; ad: string; seyir: string }[] = [
-  { key: '1H', gun: 7, ad: '1 hafta', seyir: 'son 1 haftadaki' },
-  { key: '1A', gun: 30, ad: '1 ay', seyir: 'son 30 gündeki' },
+export const PORTFOY_ARALIKLARI: readonly { key: PortfoyAraligi; gun: number; ad: string }[] = [
+  { key: '1H', gun: 7, ad: '1 hafta' },
+  { key: '1A', gun: 30, ad: '1 ay' },
 ];
 
 /** Aralık başında hafta sonu ve tatil için tolerans: ilk nokta başlangıçtan en çok bu kadar gün sonra olabilir. */
@@ -70,15 +70,25 @@ export function enDerinDusus(degerler: readonly number[]): number | null {
 }
 
 /**
- * Risk satırı (İ4): bugünkü pozisyonların kısa penceredeki en derin düşüşü. Pencere 1A kapsanıyorsa "1A",
- * kapsanmıyorsa eğrinin işlem günü sayısı (ör. "9 işlem günü"); pencere etikette yazılır.
+ * Risk satırı (İ4): bugünkü pozisyonların kısa penceredeki en derin düşüşü (1A kapsanıyorsa 1A serisi, değilse bütün
+ * eğri). Pencere etiketi serinin GERÇEK ilk ve son noktasından kurulur ("23 Kas–22 Ara"): `KAPSAM_PAYI_GUN` yüzünden
+ * 1A serisi 30 günden birkaç gün kısa olabilir, "son 1 ay" yazılmaz.
  */
 export function dususOzeti(egri: readonly EgriNoktasi[]): { pct: number; pencere: string } | null {
-  const ay = aralikSerisi(egri, '1A');
-  const seri = ay ?? (egri.length >= 2 ? egri : null);
+  const seri = aralikSerisi(egri, '1A') ?? (egri.length >= 2 ? egri : null);
   if (!seri) return null;
   const pct = enDerinDusus(seri.map((p) => p.deger));
-  return pct == null ? null : { pct, pencere: ay ? '1A' : `${seri.length} işlem günü` };
+  return pct == null ? null : { pct, pencere: `${gunAy(seri[0]!.tarih)}–${gunAy(seri[seri.length - 1]!.tarih)}` };
+}
+
+/**
+ * Fiyatı alınan pozisyonlar (`eksik` = `PortfoyOzeti.eksik`, kanonik semboller). Getiri ve eğri yalnız bunlardan
+ * hesaplandığı için ilk alım ve aralıkta alınan pozisyon da bunlardan sayılır (aynı taban).
+ */
+export function fiyatliPozisyonlar<T extends { sembol: string }>(pozisyonlar: readonly T[], eksik: readonly string[]): T[] {
+  if (eksik.length === 0) return [...pozisyonlar];
+  const dis = new Set(eksik.map(kanonikSembol));
+  return pozisyonlar.filter((p) => !dis.has(kanonikSembol(p.sembol)));
 }
 
 /** En eski geçerli alış tarihi (YYYY-MM-DD); yoksa null. */
@@ -92,9 +102,9 @@ export function tarihUzun(gun: string): string {
   return `${gunAy(gun)} ${gun.slice(0, 4)}`;
 }
 
-/** Getirinin altındaki not (kabul 11, D10). */
+/** Getirinin altındaki not (kabul 11, D10); brütün kapsamı da burada (ayrı dipnot yok). */
 export function getiriNotu(ilkAlim: string | null): string {
-  return `maliyete göre · brüt · nominal${ilkAlim ? ` · ilk alım ${tarihUzun(ilkAlim)}` : ''}`;
+  return `maliyete göre · brüt (komisyon, temettü hariç) · nominal${ilkAlim ? ` · ilk alım ${tarihUzun(ilkAlim)}` : ''}`;
 }
 
 /**
@@ -127,7 +137,7 @@ export interface AralikGorunumu {
   seri: EgriNoktasi[];
   /** Grafiğin ilk ve son noktası arasındaki değişim (D36). */
   degisim: number | null;
-  /** Grafik altındaki not (kabul 13). */
+  /** Grafik altındaki not (kabul 13): hesap yöntemi + aralıkta alınan pozisyonların varsayımı. */
   seyirNotu: string;
   alim: { sayi: number; isaretler: number[] };
 }
@@ -142,16 +152,17 @@ export function aralikGorunumu(
   const araliklar = kullanilabilirAraliklar(egri);
   const secili = istenen && araliklar.includes(istenen) ? istenen : (araliklar.at(-1) ?? null);
   const seri = secili ? aralikSerisi(egri, secili)! : [...egri];
-  const tanim = PORTFOY_ARALIKLARI.find((a) => a.key === secili);
-  // Kapsanmayan kısa seri: toplu uç son 30 günü ister, veri daha geç başlıyor (yeni halka arz) → başlangıç yazılır.
-  const seyir = tanim ? tanim.seyir : `son 30 gündeki`;
-  const ek = tanim ? '' : ` (veri başlangıcı ${gunAy(seri[0]!.tarih)})`;
+  const alim = aralikAlimlari(seri, alimlar);
+  // Grafiğin tarih aralığı notun ilk satırında (bileşen) yazılır; kısa seride (yeni halka arz) başlangıç oradan okunur.
+  const varsayim = alim.sayi > 0
+    ? `; ${alim.sayi} pozisyonun alış öncesi değeri varsayımsal${alim.isaretler.length > 0 ? ' (nokta = alış günü)' : ''}`
+    : '';
   return {
     araliklar,
     secili,
     seri,
     degisim: aralikDegisimi(seri),
-    seyirNotu: `bugünkü pozisyonların ${seyir} seyri${ek}; geçmiş alım/satım yansımaz`,
-    alim: aralikAlimlari(seri, alimlar),
+    seyirNotu: `Bugünkü lotlarla hesaplanır, geçmiş alım/satım yansımaz${varsayim}.`,
+    alim,
   };
 }

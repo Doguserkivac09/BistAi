@@ -4,8 +4,8 @@
  * Portföyüm "Özet" sekmesi — K2 referans tasarım (docs/specs/2026-12-30-k3-ana-sayfa-portfoy.md Faz B; referans
  * docs/tasarim/2026-12-k2/referans.png alt satır 1. telefon). Başlık ve sekme seçici hub'da (`portfoyum/HubBasligi`).
  * Bloklar: değer kartı (büyük değer + maliyete göre getiri + aynı ağırlıkta iki risk satırı + 1H/1A eğri; alış notu)
- * → sektör halkası → "Portföy özeti" satırı (kural tabanlı olgu metni; › "AI ile analiz et") → Varlıklarım (logo ya da
- * nötr harf dairesi, `k2/SembolLogosu`). Masaüstünde değer kartı, halka ve özet sağ rayda.
+ * → sektör halkası → ayrı, "AI" etiketli AI Asistan satırı (kural metni yok; İ6) → Varlıklarım (logo ya da nötr harf
+ * dairesi, `k2/SembolLogosu`). Masaüstünde değer kartı, halka ve AI satırı sağ rayda.
  *
  * Fiyatlar tek toplu istekle gelir (`/api/ohlcv/toplu`, 25'lik parçalar; spec 2026-12-22-portfoy-hizi). İstek sayısı
  * değişmedi: alış tarihleri zaten `/api/portfolyo` yanıtında. Değer eğrisi bugünkü pozisyonların lot × kapanış
@@ -16,23 +16,20 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
-import { ChevronRight } from 'lucide-react';
 import { getSector } from '@/lib/sectors';
 import { kanonikSembol, topluKapanisGetir, type TopluKapanisSonucu } from '@/lib/toplu-kapanis';
 import {
-  portfoyOzeti, portfoyOzetMetni, dagilimHesapla, karPctSirala, fiyatYasiSatiri, gunlukDegisimEtiketi,
+  portfoyOzeti, dagilimHesapla, karPctSirala, fiyatYasiSatiri, gunlukDegisimEtiketi,
   bayatEtiketi, bayatSayisi,
 } from '@/lib/portfoy-ozet';
-import { ilkAlimTarihi } from '@/lib/portfoy-aralik';
+import { fiyatliPozisyonlar, ilkAlimTarihi } from '@/lib/portfoy-aralik';
 import { BolumBasligi } from '@/components/new/k2/BolumBasligi';
 import { BosMetni, HataMetni, Iskelet } from '@/components/new/k2/durum';
 import {
-  DegerKarti, DagilimKarti, HoldingCard, type Grup, type Pozisyon,
+  DegerKarti, DagilimKarti, HoldingCard, AiAnalizSatiri, type Grup, type Pozisyon,
 } from '@/components/new/portfoyum/PortfoyKartlari';
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
-const AI_ANALIZ = '/sohbet?q=Portf%C3%B6y%C3%BCm%C3%BC%20detayl%C4%B1%20analiz%20et';
 
 export function PortfoyumScreen() {
   const [positions, setPositions] = useState<Pozisyon[]>([]);
@@ -108,10 +105,10 @@ export function PortfoyumScreen() {
   const fiyatYasi = fiyat ? fiyatYasiSatiri(fiyat.alindi, referansTarih) : null;
   const gunlukEtiket = fiyat && ozet?.gunluk ? gunlukDegisimEtiketi(fiyat.alindi, ozet.gunluk.tarih) : null;
 
-  // Olgu metni (kural tabanlı): yalnız tüm fiyatlar alındığında (eksik kapsamla yüzde yazılmaz).
-  const ozetMetni = useMemo(() => portfoyOzetMetni(ozet, dagilim), [ozet, dagilim]);
-  const ilkAlim = useMemo(() => ilkAlimTarihi(positions), [positions]);
-  const alimlar = useMemo(() => positions.map((p) => ({ sembol: p.sembol, alis_tarihi: p.alis_tarihi })), [positions]);
+  // İlk alım ve aralıkta alınan pozisyonlar getiriyle aynı tabandan: fiyatı alınamayan pozisyon dışarıda.
+  const fiyatli = useMemo(() => fiyatliPozisyonlar(positions, ozet?.eksik ?? []), [positions, ozet]);
+  const ilkAlim = useMemo(() => ilkAlimTarihi(fiyatli), [fiyatli]);
+  const alimlar = useMemo(() => fiyatli.map((p) => ({ sembol: p.sembol, alis_tarihi: p.alis_tarihi })), [fiyatli]);
   const bayatSay = fiyat ? bayatSayisi(fiyat.sonTarih, groups.map((g) => g.sembol), fiyat.alindi) : 0;
 
   // ── yönetim ──
@@ -188,20 +185,8 @@ export function PortfoyumScreen() {
   );
   const allocCard = groups.length > 0 && <DagilimKarti dagilim={dagilim} />;
 
-  // Referanstaki kupa + "Bu ayki getirin" kartının yerine (kullanıcı kararı 4): kural tabanlı olgu metni, › AI analizi.
-  const ozetCard = ozetMetni && (
-    <Link
-      href={AI_ANALIZ}
-      className="flex items-center gap-3 rounded-[14px] border border-k2-kenar bg-k2-kart px-4 py-3.5 transition-colors hover:border-k2-hap-kenar focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-k2-vurgu-acik"
-    >
-      <span className="min-w-0 flex-1">
-        <span className="block text-[12.5px] text-k2-t2">Portföy özeti</span>
-        <span className="mt-0.5 block text-[14px] leading-[1.5] text-k2-ink">{ozetMetni}</span>
-        <span className="mt-1.5 block text-[13px] font-semibold text-k2-vurgu-acik">AI ile analiz et</span>
-      </span>
-      <ChevronRight aria-hidden className="h-5 w-5 shrink-0 text-k2-t2" strokeWidth={1.8} />
-    </Link>
-  );
+  // Referanstaki kupa + "Bu ayki getirin" kartının yerine (kullanıcı kararı 4): ayrı, "AI" etiketli AI Asistan satırı.
+  const aiSatiri = groups.length > 0 && <AiAnalizSatiri />;
 
   const eylemler = (
     <span className="flex items-center gap-2">
@@ -222,11 +207,11 @@ export function PortfoyumScreen() {
         <div className="flex flex-col gap-4 lg:flex-row lg:gap-6">
           {/* Sol: özet (mobil) + varlıklar */}
           <div className="flex min-w-0 flex-col gap-4 lg:flex-[1.7]">
-            {/* Mobil: değer kartı → halka → özet (masaüstünde sağ rayda) */}
+            {/* Mobil: değer kartı → halka → AI satırı (masaüstünde sağ rayda) */}
             <div className="flex flex-col gap-4 lg:hidden">
               {loading ? <Iskelet yukseklik={260} /> : valueCard}
               {allocCard}
-              {ozetCard}
+              {aiSatiri}
             </div>
 
             {/* Masaüstünde ayrı getiri kutusu yok: getiri yalnız değer kartında, iki risk satırıyla aynı ağırlıkta (İ4). */}
@@ -273,11 +258,11 @@ export function PortfoyumScreen() {
             </section>
           </div>
 
-          {/* Sağ ray (masaüstü): değer kartı + halka + özet */}
+          {/* Sağ ray (masaüstü): değer kartı + halka + AI satırı */}
           <div className="hidden w-[340px] shrink-0 flex-col gap-4 pt-1 lg:flex">
             {loading ? <Iskelet yukseklik={280} /> : valueCard}
             {allocCard}
-            {ozetCard}
+            {aiSatiri}
           </div>
         </div>
       </div>

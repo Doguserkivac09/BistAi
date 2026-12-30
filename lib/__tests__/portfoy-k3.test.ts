@@ -12,12 +12,13 @@ import { renderToStaticMarkup } from 'react-dom/server'
 
 import {
   PORTFOY_ARALIKLARI, aralikSerisi, kullanilabilirAraliklar, aralikDegisimi, enDerinDusus, dususOzeti,
-  ilkAlimTarihi, aralikAlimlari, getiriNotu, tarihUzun,
+  ilkAlimTarihi, aralikAlimlari, getiriNotu, tarihUzun, aralikGorunumu, fiyatliPozisyonlar,
 } from '../portfoy-aralik'
+import { noktaKonumu } from '../grafik/yol'
 import { portfoyOzeti, dagilimHesapla, type KapanisNoktasi } from '../portfoy-ozet'
 import { saatEki } from '../bugun/endeks-kutulari'
 import { K2_DOSYALAR, K2_YASAK_KALIPLAR, k2EkraniMi } from '../k2'
-import { DegerKarti, DagilimKarti } from '../../components/new/portfoyum/PortfoyKartlari'
+import { DegerKarti, DagilimKarti, HoldingCard, AiAnalizSatiri } from '../../components/new/portfoyum/PortfoyKartlari'
 import { HubBasligi } from '../../components/new/portfoyum/HubBasligi'
 
 ;(globalThis as { React?: typeof React }).React = React
@@ -81,9 +82,13 @@ describe('en derin düşüş (zirveden dibe)', () => {
     assert.equal(enDerinDusus([100]), null)
     assert.equal(enDerinDusus([]), null)
   })
-  it('pencere: 1A kapsanıyorsa "1A", değilse işlem günü sayısı', () => {
-    assert.equal(dususOzeti(TAM)!.pencere, '1A')
-    assert.equal(dususOzeti(KISA)!.pencere, `${KISA.length} işlem günü`)
+  it('pencere etiketi gerçek ilk ve son nokta tarihinden (KAPSAM_PAYI_GUN: "son 1 ay" denmez)', () => {
+    assert.equal(dususOzeti(TAM)!.pencere, '23 Kas–22 Ara')
+    assert.equal(dususOzeti(KISA)!.pencere, '10 Ara–22 Ara')
+    // 1A başı 5 güne kadar kısa kalabilir: etiket yine ilk noktanın tarihini yazar
+    const gec = egriYap(haftaIci('2026-11-26', '2026-12-22'), (i) => 1000 - i)
+    assert.ok(aralikSerisi(gec, '1A'))
+    assert.equal(dususOzeti(gec)!.pencere, '26 Kas–22 Ara')
     assert.equal(dususOzeti([{ tarih: '2026-12-22', deger: 1 }]), null)
   })
 })
@@ -96,8 +101,19 @@ describe('alış tarihleri', () => {
   })
   it('getiri notu', () => {
     assert.equal(tarihUzun('2025-03-03'), '3 Mar 2025')
-    assert.equal(getiriNotu('2025-03-03'), 'maliyete göre · brüt · nominal · ilk alım 3 Mar 2025')
-    assert.equal(getiriNotu(null), 'maliyete göre · brüt · nominal')
+    assert.equal(getiriNotu('2025-03-03'), 'maliyete göre · brüt (komisyon, temettü hariç) · nominal · ilk alım 3 Mar 2025')
+    assert.equal(getiriNotu(null), 'maliyete göre · brüt (komisyon, temettü hariç) · nominal')
+  })
+  it('fiyatı alınamayan pozisyon alış notundan ve ilk alımdan çıkar (getiri tabanıyla aynı)', () => {
+    const poz = [
+      { sembol: 'asels.IS', alis_tarihi: '2024-01-05' },
+      { sembol: 'GARAN', alis_tarihi: '2025-03-03' },
+      { sembol: 'THYAO', alis_tarihi: '2026-12-10' },
+    ]
+    const f = fiyatliPozisyonlar(poz, ['ASELS'])
+    assert.deepEqual(f.map((p) => p.sembol), ['GARAN', 'THYAO'])
+    assert.equal(ilkAlimTarihi(f), '2025-03-03')
+    assert.deepEqual(fiyatliPozisyonlar(poz, []), poz)
   })
   it('aralıkta alınan pozisyon (sembol) sayısı ve alış işaretleri', () => {
     const seri = aralikSerisi(TAM, '1A')!
@@ -118,6 +134,29 @@ describe('alış tarihleri', () => {
     assert.deepEqual(r.isaretler, [seri.findIndex((p) => p.tarih === '2026-12-21')])
     assert.deepEqual(aralikAlimlari(seri, []), { sayi: 0, isaretler: [] })
   })
+  it('grafik notu: tek cümle; alım yoksa varsayım kısmı yok, nokta yoksa "(nokta …)" yok', () => {
+    const SABIT = 'Bugünkü lotlarla hesaplanır, geçmiş alım/satım yansımaz'
+    assert.equal(aralikGorunumu(TAM, '1A', [])!.seyirNotu, `${SABIT}.`)
+    assert.equal(
+      aralikGorunumu(TAM, '1A', [{ sembol: 'GARAN', alis_tarihi: '2026-12-10' }, { sembol: 'TUPRS', alis_tarihi: '2026-12-17' }])!.seyirNotu,
+      `${SABIT}; 2 pozisyonun alış öncesi değeri varsayımsal (nokta = alış günü).`,
+    )
+    assert.equal(aralikGorunumu(TAM, '1A', [{ sembol: 'B', alis_tarihi: '2026-12-23' }])!.seyirNotu, `${SABIT}; 1 pozisyonun alış öncesi değeri varsayımsal.`)
+  })
+})
+
+describe('noktaKonumu (alış işareti koordinatı)', () => {
+  const b = { genislik: 100, yukseklik: 20, pay: 0 }
+  it('geçerli sıra: çizgiyle aynı ölçek', () => {
+    assert.deepEqual(noktaKonumu([1, 2, 3], b, 0), [0, 20])
+    assert.deepEqual(noktaKonumu([1, 2, 3], b, 2), [100, 0])
+  })
+  it('aralık dışı sıra ve 2 noktadan az → null', () => {
+    assert.equal(noktaKonumu([1, 2, 3], b, 3), null)
+    assert.equal(noktaKonumu([1, 2, 3], b, -1), null)
+    assert.equal(noktaKonumu([5], b, 0), null)
+    assert.equal(noktaKonumu([], b, 0), null)
+  })
 })
 
 // ── Kart metinleri (kabul 11–14) ─────────────────────────────────────────────
@@ -136,14 +175,34 @@ describe('değer kartı (K2)', () => {
       ilkAlim: '2025-03-03', alimlar: [{ sembol: 'GARAN', alis_tarihi: '2026-12-10' }, { sembol: 'THYAO', alis_tarihi: '2025-03-03' }],
     }))
 
-  it('getiri notu, risk satırları, aralık notları', () => {
+  it('getiri notu, risk satırları, aralık notları (sade metin)', () => {
     const t = metin(ciz())
-    assert.ok(t.includes('maliyete göre · brüt · nominal · ilk alım 3 Mar 2025'), t)
-    assert.ok(t.includes('Bugünkü pozisyonların son 1A içindeki en derin düşüşü'), t)
+    assert.ok(t.includes('maliyete göre · brüt (komisyon, temettü hariç) · nominal · ilk alım 3 Mar 2025'), t)
+    assert.ok(!t.includes('brüt; komisyon ve temettü hariç'), 'ayrı brüt dipnotu kalktı')
+    assert.ok(t.includes('En derin düşüş · 23 Kas–22 Ara (kısa pencere):'), t)
     assert.ok(/En büyük pay: Bankacılık %71/.test(t), t)
-    assert.ok(t.includes('bugünkü pozisyonların son 30 gündeki seyri; geçmiş alım/satım yansımaz'), t)
-    assert.ok(t.includes('1 pozisyon bu aralıkta alındı; alım öncesi fiyatlar varsayımsaldır'), t)
-    assert.ok(!/Portföyünün en derin düşüşü/i.test(t), t)
+    assert.match(t, /1A: ▲ ?\+%\d+,\d\d \(23 Kas → 22 Ara\)/)
+    assert.ok(t.includes('Bugünkü lotlarla hesaplanır, geçmiş alım/satım yansımaz; 1 pozisyonun alış öncesi değeri varsayımsal (nokta = alış günü).'), t)
+    assert.ok(!/Portföyünün en derin düşüşü|bu aralıkta alındı|grafiğin ilk ve son noktası/i.test(t), t)
+  })
+  it('getiri tek ondalık (kart ve varlık satırı)', () => {
+    const html = ciz()
+    const getiri = metin(html.match(/data-ozet="getiri"[^>]*>([\s\S]*?)<\/span><\/span>/)![1]!)
+    assert.match(getiri, /^▲ ?\+%\d+,\d$/)
+    const g = { sembol: 'GARAN', sektor: 'Bankacılık', totalLot: 10, avgCost: 100, maliyet: 1000, price: 113.94, deger: 1139.4, kar: 139.4, karPct: 13.94, positions: [] }
+    const satir = metin(renderToStaticMarkup(createElement(HoldingCard, {
+      g, acik: false, fiyatYukleniyor: false, bayat: null, onToggle: () => {}, onEdit: () => {}, onRemove: () => {},
+    })))
+    assert.ok(satir.includes('+%13,9'), satir)
+    assert.ok(!satir.includes('+%13,94'), satir)
+  })
+  it('kapsam eksikse düşüş etiketinde n/N pozisyon', () => {
+    const eksikli = portfoyOzeti(
+      [{ sembol: 'GARAN', lot: 10, maliyet: 1000 }, { sembol: 'ASELS', lot: 1, maliyet: 100 }],
+      { GARAN: seri(120, 1) },
+    )
+    const t = metin(renderToStaticMarkup(createElement(DegerKarti, { ozet: eksikli, fiyatYasi: null, gunlukEtiket: null })))
+    assert.ok(t.includes('En derin düşüş · 23 Kas–22 Ara (kısa pencere; 1/2 pozisyon):'), t)
   })
   it('getiri ve iki risk satırı aynı font boyutu ve ağırlıkta (İ4)', () => {
     const html = ciz()
@@ -165,7 +224,26 @@ describe('değer kartı (K2)', () => {
     const t = metin(renderToStaticMarkup(createElement(DegerKarti, {
       ozet, fiyatYasi: null, gunlukEtiket: null, dagilim, ilkAlim: '2025-03-03', alimlar: [{ sembol: 'GARAN', alis_tarihi: '2025-03-03' }],
     })))
-    assert.ok(!t.includes('bu aralıkta alındı'), t)
+    assert.ok(!t.includes('varsayımsal'), t)
+    assert.ok(t.includes('Bugünkü lotlarla hesaplanır, geçmiş alım/satım yansımaz.'), t)
+  })
+})
+
+describe('AI analiz bağlantısı (İ6: kural metni AI yorumu sanılmaz)', () => {
+  it('ayrı satır, "AI" etiketli; içinde getiri/pay metni yok', () => {
+    const html = renderToStaticMarkup(createElement(AiAnalizSatiri))
+    assert.match(html, /^<a [^>]*href="\/sohbet\?q=/)
+    const t = metin(html)
+    assert.match(t, /^AI\b/)
+    assert.ok(t.includes('AI Asistan'), t)
+    assert.ok(!/getiri|%|sektör|en büyük pay/i.test(t), t)
+  })
+  it('ekranda "Portföy özeti" kartı ve kural metni yok; AI satırı tek bağlantı', () => {
+    const c = kod('components/new/PortfoyumScreen.tsx')
+    assert.ok(!c.includes('Portföy özeti'))
+    assert.ok(!c.includes('portfoyOzetMetni'))
+    assert.ok(!/href=\{AI_ANALIZ\}/.test(c), 'AI bağlantısı yalnız AiAnalizSatiri içinde')
+    assert.match(c, /<AiAnalizSatiri \/>/)
   })
 })
 
@@ -240,13 +318,23 @@ describe('K2 kapsamı', () => {
 
 // ── Mimari NOT'ları ──────────────────────────────────────────────────────────
 describe('K2 ortak parçalar', () => {
-  it('Iskelet / HataMetni / BosMetni tek kopya: k2/durum.tsx (k2/ortak yeniden dışa açar)', () => {
+  it('Iskelet / HataMetni / BosMetni tek kopya: k2/durum.tsx (k2/ortak yalnız Hisse\'nin kullandığı Iskelet\'i yeniden dışa açar)', () => {
     const k2 = kod('components/new/k2/durum.tsx')
     for (const ad of ['Iskelet', 'HataMetni', 'BosMetni']) assert.match(k2, new RegExp(`export function ${ad}\\b`), ad)
-    assert.match(kod('components/new/k2/ortak.tsx'), /export \{ Iskelet, HataMetni, BosMetni \} from '\.\/durum'/)
+    assert.match(kod('components/new/k2/ortak.tsx'), /export \{ Iskelet \} from '\.\/durum'/)
+    assert.match(oku('components/new/bugun/ortak.tsx'), /components\/new\/k2\/durum\.tsx/)
     const b = kod('components/new/bugun/ortak.tsx')
     for (const ad of ['Iskelet', 'HataMetni', 'BosMetni']) assert.ok(!new RegExp(`function ${ad}\\b`).test(b), ad)
     assert.ok(!/const Iskelet\b/.test(kod('components/new/portfoyum/PortfoyKartlari.tsx')))
+  })
+  it('PortfoyKartlari gereksiz dışa açma yok (fmtTL, kapsamMetni)', () => {
+    const k = kod('components/new/portfoyum/PortfoyKartlari.tsx')
+    assert.ok(!/export (const fmtTL|function kapsamMetni)\b/.test(k))
+  })
+  it('K2 yorumları "yalnız hisse" demez', () => {
+    for (const d of ['components/new/EskiEkranZemini.tsx', 'components/new/AppShell.tsx', 'components/new/k1/AltMenu.tsx']) {
+      assert.ok(!/yalnız hisse|bugün yalnız hisse detay|hisse rotasında \(`lib\/k2/.test(oku(d)), d)
+    }
   })
 })
 

@@ -51,5 +51,6 @@ export function DurumKarti({ children }: { children: ReactNode }) {
   );
 }
 
-// İskelet ve hata/boş metinleri kendi küçük modülünde (Bugün yalnız bunları içe aktarır, kart parçalarını taşımasın).
-export { Iskelet, HataMetni, BosMetni } from './durum';
+// İskelet ve hata/boş metinleri kendi küçük modülünde (`./durum`; Bugün ve Portföy doğrudan oradan alır). Hisse
+// sekmeleri Iskelet'i buradan alır.
+export { Iskelet } from './durum';

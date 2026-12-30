@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 /**
  * K2 veri durumu parçaları — iskelet, hata ve boş metin (docs/specs/2026-12-30-k3-ana-sayfa-portfoy.md "K2 ortak
  * parçalar"; K3 Faz B'de Bugün `bugun/ortak.tsx` ve Portföy kopyaları buraya indi). Hata ≠ boş: hata "şu an alınamadı"
- * (`HataMetni`, ikincil renk), boş veri dürüst boş metin (`BosMetni`). `k2/ortak.tsx` bunları yeniden dışa açar.
+ * (`HataMetni`, ikincil renk), boş veri dürüst boş metin (`BosMetni`). `k2/ortak.tsx` yalnız `Iskelet`'i yeniden dışa açar (Hisse sekmeleri).
  * Yalnız `k2-*` token'ları.
  */
 

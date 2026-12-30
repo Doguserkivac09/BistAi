@@ -3,7 +3,7 @@ import Link from 'next/link';
 /**
  * Ana Sayfa (Bugün) bölümlerinin ortak küçük parçaları — K2 dili (docs/specs/2026-12-30-k3-ana-sayfa-portfoy.md
  * Faz A). Yalnız `k2-*` token'ları. İskelet ve hata/boş metinleri (`Iskelet`, `HataMetni`, `BosMetni`) K3 Faz B'de
- * `components/new/k2/ortak.tsx`'e indi (Portföy ile ortak).
+ * `components/new/k2/durum.tsx`'e indi (Portföy ile ortak).
  */
 
 /** Bölüm içeriğini taşıyan K2 kartı (ince kenar, koyu zemin). */

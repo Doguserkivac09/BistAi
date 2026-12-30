@@ -9,8 +9,8 @@ import { Dipnot } from '@/components/new/k2/ortak';
  * Portföy değer kartının grafik parçaları (docs/specs/2026-12-30-k3-ana-sayfa-portfoy.md Faz B madde 3, kabul 13):
  * eğri (K2 sparkline; alış günleri nokta işaretli), yalnız verisi olan aralık hapları (1H, 1A) ve grafik altı notlar.
  * Eğri bugünkü lotların geçmiş kapanışlarla çarpımıdır: geçmiş alım/satım yansımaz, aralıkta alınmış pozisyonun alım
- * öncesi değeri varsayımsaldır (notta yazılı). Aralık değişimi grafiğin ilk ve son noktasından (D36); maliyete göre
- * getiriden ayrı etiketlenir. Hesap: lib/portfoy-aralik.ts. Yalnız `k2-*` token'ları.
+ * öncesi değeri varsayımsaldır (notta yazılı). Aralık değişimi grafiğin ilk ve son noktasından (D36), tarih aralığıyla;
+ * maliyete göre getiriden ayrı etiketlenir. Hesap: lib/portfoy-aralik.ts. Yalnız `k2-*` token'ları.
  */
 
 export function PortfoyEgrisi({ gorunum, genislik = 112, yukseklik = 44 }: { gorunum: AralikGorunumu; genislik?: number; yukseklik?: number }) {
@@ -54,23 +54,17 @@ export function AralikHaplari({ gorunum, onSec }: { gorunum: AralikGorunumu; onS
   );
 }
 
+/** İki satır: aralık değişimi + tarih aralığı (D36), sonra hesap yöntemi ve varsayım notu. */
 export function AralikNotlari({ gorunum }: { gorunum: AralikGorunumu }) {
   const ilk = gorunum.seri[0]!.tarih;
   const son = gorunum.seri[gorunum.seri.length - 1]!.tarih;
-  const n = gorunum.alim.sayi;
   return (
     <div className="mt-2">
       <p className="text-[13px] text-k2-t2">
-        {gorunum.secili ?? 'Grafik'} değişimi <Degisim deger={gorunum.degisim} renkli className="font-semibold" />{' '}
-        <span className="text-k2-t3">· {gunAy(ilk)} → {gunAy(son)}, grafiğin ilk ve son noktası</span>
+        {gorunum.secili ?? 'Grafik'}: <Degisim deger={gorunum.degisim} renkli className="font-semibold" />{' '}
+        <span className="text-k2-t3">({gunAy(ilk)} → {gunAy(son)})</span>
       </p>
       <Dipnot className="mt-0.5">{gorunum.seyirNotu}</Dipnot>
-      {n > 0 && (
-        <Dipnot className="mt-0.5">
-          {n} pozisyon bu aralıkta alındı; alım öncesi fiyatlar varsayımsaldır
-          {gorunum.alim.isaretler.length > 0 && <span> (eğrideki nokta: alış günü)</span>}
-        </Dipnot>
-      )}
     </div>
   );
 }

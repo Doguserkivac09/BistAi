@@ -10,7 +10,7 @@
  *
  * K1'e geçmiş ekranlarda (`k1` = `lib/k1-ekranlar.ts` `k1EkraniMi`, Faz 1c'den) içerik alanı K1
  * zeminini alır; alt boşluk dahil bütün alan K1 renginde kalır.
- * K2 ekranında (`k2` = `lib/k2.ts` `k2EkraniMi`, bugün yalnız hisse detay) içerik alanı `.k2` kapsamı ve
+ * K2 ekranında (`k2` = `lib/k2.ts` `k2EkraniMi`: hisse detay, Bugün, Portföy) içerik alanı `.k2` kapsamı ve
  * K2 zemini alır (docs/specs/2026-12-29-k2-hisse-detay.md).
  * Bütün ekranlar geçince bu dosya silinir (envanter: eski token adlarının kaldırılması).
  */

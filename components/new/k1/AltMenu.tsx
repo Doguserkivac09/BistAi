@@ -9,7 +9,7 @@ import { ALT_MENU, altMenuEtkin, type AltMenuSekme } from '@/lib/alt-menu';
  * `Ana Sayfa · Piyasalar · Keşfet · Portföy · Daha Fazla`). Etkin sekme `altMenuEtkin(pathname)`;
  * "Daha Fazla" pencere açar (`DahaPenceresi`).
  *  - K1 (varsayılan): düz yazı sekmeler, üstte ince çizgi, kutusuz; etkin sekme renk + kalınlık.
- *  - K2 (`k2`, yalnız hisse rotası — lib/k2.ts `k2EkraniMi`): referanstaki ikon + etiket, seçili mavi
+ *  - K2 (`k2`, K2 ekranları: hisse detay, Bugün, Portföy — lib/k2.ts `k2EkraniMi`): referanstaki ikon + etiket, seçili mavi
  *    (docs/specs/2026-12-29-k2-hisse-detay.md "G"). Token'lar `.k2` kapsamında.
  */
 const IKON: Record<AltMenuSekme, LucideIcon> = {

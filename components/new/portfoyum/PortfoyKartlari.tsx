@@ -7,8 +7,9 @@
  * - Fiyatlar gelene kadar (`ozet`/`dagilim` = null) fiyata bağlı hiçbir sayı gösterilmez (iskelet).
  * - Eksik fiyatta toplam maliyetle doldurulmaz; kapsam "n/N pozisyon" yazılır (İ3). Fiyatın kaynağı ve yaşı tek
  *   satırdır (İ2).
- * - Büyük değer + getiri (maliyete göre, brüt, nominal; D10) ve hemen yanında AYNI punto ve ağırlıkta iki risk satırı
- *   (İ4): bugünkü pozisyonların kısa penceredeki en derin düşüşü ve en büyük sektör payı (`OZET_SATIRI`).
+ * - Büyük değer + getiri (tek ondalık; maliyete göre, brüt, nominal; D10) ve hemen yanında AYNI punto ve ağırlıkta iki
+ *   risk satırı (İ4): kısa penceredeki en derin düşüş (pencere tarihleriyle) ve en büyük sektör payı (`OZET_SATIRI`).
+ *   En derin düşüş kırmızı: gerçekleşmiş değer değişimi (renk kuralı: yalnız gerçekleşmiş fiyat değişimi).
  * - Grafik yalnız 1H ve 1A; aralıkta alınmış pozisyon notu ve alış işareti (`PortfoyGrafigi.tsx`).
  * - Sektör halkası (`dagilimHesapla`); hisse/fon/nakit lejantı yok (fon/nakit verisi yok).
  * Hesaplar: lib/portfoy-ozet.ts, lib/portfoy-aralik.ts. Testler: portfoy-hizi*.test.ts, portfoy-k3.test.ts.
@@ -16,6 +17,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { ChevronRight } from 'lucide-react';
 import type { Dagilim, PortfoyOzeti } from '@/lib/portfoy-ozet';
 import { aralikGorunumu, dususOzeti, getiriNotu, type PortfoyAraligi } from '@/lib/portfoy-aralik';
 import { sayiMetni } from '@/lib/bicim-cekirdek';
@@ -61,7 +63,7 @@ const DIGER_RENK = { cizgi: 'stroke-k2-t3', nokta: 'bg-k2-t3' } as const;
 /** Getiri ve iki risk satırı: aynı font boyutu ve ağırlık (İ4, kabul 12; test sınıfları karşılaştırır). */
 const OZET_SATIRI = 'text-[15px] font-semibold leading-[1.4]';
 
-export const fmtTL = (v: number | null, d = 2) => (v == null ? '—' : sayiMetni(v, d));
+const fmtTL = (v: number | null, d = 2) => (v == null ? '—' : sayiMetni(v, d));
 const isaretli = (v: number) => `${v > 0 ? '+' : v < 0 ? '-' : ''}${sayiMetni(Math.abs(v), 0)}`;
 
 /** SVG halka dilimleri — stroke-dasharray/dashoffset. */
@@ -83,7 +85,7 @@ function Parca({ className }: { className: string }) {
 }
 
 /** "(8/9 pozisyon)" — tam kapsamda boş. */
-export function kapsamMetni(n: number, toplam: number): string {
+function kapsamMetni(n: number, toplam: number): string {
   return n < toplam ? ` (${n}/${toplam} pozisyon)` : '';
 }
 
@@ -138,7 +140,7 @@ export function DegerKarti({ ozet, fiyatYasi, gunlukEtiket, bayatSayisi = 0, dag
             {fmtTL(ozet.toplamDeger, 0)}{ozet.toplamDeger != null && ' ₺'}
           </span>
           <span data-ozet="getiri" className={OZET_SATIRI}>
-            <Degisim deger={ozet.karPct} renkli />
+            <Degisim deger={ozet.karPct} renkli ondalik={1} />
           </span>
         </div>
         {gorunum && <PortfoyEgrisi gorunum={gorunum} />}
@@ -149,7 +151,7 @@ export function DegerKarti({ ozet, fiyatYasi, gunlukEtiket, bayatSayisi = 0, dag
       <div className="mt-2.5 flex flex-col gap-1">
         <p data-ozet="dusus" className={OZET_SATIRI}>
           <span className="text-k2-t2">
-            {dusus ? `Bugünkü pozisyonların son ${dusus.pencere} içindeki en derin düşüşü (kısa pencere${dususKapsam}):` : 'Bugünkü pozisyonların en derin düşüşü:'}
+            {dusus ? `En derin düşüş · ${dusus.pencere} (kısa pencere${dususKapsam}):` : 'En derin düşüş:'}
           </span>{' '}
           {dusus ? <span className={`tabular-nums ${yonSinifi(dusus.pct, 1)}`}>{yuzdeIsaretli(dusus.pct, 1)}</span> : <span className="text-k2-t2">veri yok</span>}
         </p>
@@ -193,7 +195,6 @@ export function DegerKarti({ ozet, fiyatYasi, gunlukEtiket, bayatSayisi = 0, dag
           {fiyatYasi}{bayatSayisi > 0 && ` · ${bayatSayisi} fiyat bayat`}
         </Dipnot>
       )}
-      <Dipnot>brüt; komisyon ve temettü hariç</Dipnot>
     </section>
   );
 }
@@ -277,7 +278,7 @@ export function HoldingCard({ g, acik, fiyatYukleniyor, bayat, onToggle, onEdit,
             {fiyatYukleniyor ? (
               <Parca className="ml-auto mt-1 h-[14px] w-[50px]" />
             ) : (
-              <Degisim deger={g.karPct} renkli ok={false} className="block text-[13px] font-semibold" />
+              <Degisim deger={g.karPct} renkli ok={false} ondalik={1} className="block text-[13px] font-semibold" />
             )}
           </span>
         </Link>
@@ -315,5 +316,24 @@ export function HoldingCard({ g, acik, fiyatYukleniyor, bayat, onToggle, onEdit,
         </div>
       )}
     </li>
+  );
+}
+
+const AI_ANALIZ = '/sohbet?q=Portf%C3%B6y%C3%BCm%C3%BC%20detayl%C4%B1%20analiz%20et';
+
+/**
+ * AI Asistan'a geçiş — ayrı, açıkça "AI" etiketli tek satır (İ6). Kural tabanlı rakamlar bu bağlantının içinde yazılmaz:
+ * kullanıcı hesaplanan değeri AI yorumu sanmasın (K3 Faz B dürüstlük DÜZELT).
+ */
+export function AiAnalizSatiri() {
+  return (
+    <Link
+      href={AI_ANALIZ}
+      className="flex items-center gap-2.5 rounded-[14px] border border-k2-kenar bg-k2-kart px-4 py-3 transition-colors hover:border-k2-hap-kenar focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-k2-vurgu-acik"
+    >
+      <span className="shrink-0 rounded-full border border-k2-vurgu/70 px-2 py-0.5 text-[11.5px] font-bold text-k2-vurgu-acik">AI</span>
+      <span className="min-w-0 flex-1 text-[14px] font-semibold text-k2-ink">Portföyünü AI Asistan&apos;la incele</span>
+      <ChevronRight aria-hidden className="h-5 w-5 shrink-0 text-k2-t2" strokeWidth={1.8} />
+    </Link>
   );
 }

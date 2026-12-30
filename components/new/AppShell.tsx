@@ -11,9 +11,9 @@
  * "Daha Fazla" alttan kutusuz gruplu bir liste açar (`k1/DahaPenceresi`). Sekme ve liste kuralları
  * tek kaynakta: `lib/alt-menu.ts`.
  *
- * K2 (docs/specs/2026-12-29-k2-hisse-detay.md): hisse rotasında (`lib/k2.ts` `k2EkraniMi`) mobil üst bar
- * gizlenir (ekranın kendi geri/yıldız/paylaş satırı var, referanstaki gibi), alt menü ikonlu K2 görünümde,
- * içerik zemini K2. Diğer ekranlar değişmez.
+ * K2 (docs/specs/2026-12-29-k2-hisse-detay.md, 2026-12-30-k3-ana-sayfa-portfoy.md): K2 ekranlarında (`lib/k2.ts`
+ * `k2EkraniMi`: hisse detay, Bugün, Portföy) mobil üst bar gizlenir (ekranın kendi başlık satırı var, referanstaki
+ * gibi), alt menü ikonlu K2 görünümde, içerik zemini K2. Diğer ekranlar değişmez.
  *
  * İçerik alanı: K1'e geçmemiş ekranlar bugünkü zeminde kalır (`EskiEkranZemini`, geçiş dönemi);
  * K1'e geçmiş ekranlarda (`lib/k1-ekranlar.ts`) K1 zemini.
