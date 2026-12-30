@@ -96,6 +96,7 @@ Build `.env.local` olmadan sahte env ile geçer (ci.yml'deki set).
 - [ ] Supabase Google/Apple OAuth provider'ları
 - [ ] Stripe env anahtarları (hesap açılınca)
 - [ ] `scripts/fund-categories.ts BES 400` koşusu (yerel, ev IP'si)
+- [ ] (gerektiğinde) Şirket logoları: unvan/kod/logo değişikliği ya da yeni halka arzda `logolar.yml` dispatch → `npx tsx scripts/logolar/onayla.ts <aday-kökü>` → gözle kontrol; kaldırma talebi `npx tsx scripts/logolar/kaldir.ts <SEMBOL>` (spec K3 A0 madde 11)
 - [ ] Borsa İstanbul 2027 tatil duyurusu yayımlanınca `lib/time-align.ts` `TR_TATILLERI[2027]` / `TR_YARIM_GUNLER[2027]` teyidi (şu an Diyanet kaynaklı; ek idari izin/köprü günleri dahil)
 
 ## Güncel durum (ayrıntı: arşivdeki aynı adlı bölüm)

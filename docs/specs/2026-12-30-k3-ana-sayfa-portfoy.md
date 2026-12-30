@@ -1,5 +1,5 @@
 # K3: Ana Sayfa (/bugun) ve Portföy (/portfolyo) ekranlarına referans tasarım
-> 2026-12-30 · Durum: ONAYLI rev. 6 — kullanıcı kararları tamam, iki müdür + güvenlik görüşü işlendi. Faz A0-a ✅ (PR #51) · Faz A ✅ Ana Sayfa (iki müdür ONAY 2026-12-30). Sektör dili ✅ (PR #53) · Faz B ✅ Portföy (iki müdür ONAY 2026-12-30). Faz C 🔵 kodlandı (dal `claude/k3-takip`; denetçi/müdür kararı bekliyor). Sıradaki: A0-b (logo dispatch kullanıcıda) · İsteyen: kullanıcı (K2'nin devamı)
+> 2026-12-30 · Durum: ONAYLI rev. 6 — kullanıcı kararları tamam, iki müdür + güvenlik görüşü işlendi. Faz A0-a ✅ (PR #51) · Faz A ✅ Ana Sayfa (iki müdür ONAY 2026-12-30). Sektör dili ✅ (PR #53) · Faz B ✅ Portföy (iki müdür ONAY 2026-12-30). Faz C 🔵 kodlandı (dal `claude/k3-takip`; denetçi/müdür kararı bekliyor). Faz A0-b 🔵 logolar kodlandı (dal `claude/k3-logolar`; denetçi/müdür kararı bekliyor; vitrin fotoğrafı bekliyor) · İsteyen: kullanıcı (K2'nin devamı)
 > Referans: `docs/tasarim/2026-12-k2/referans.png`. Üst satırdaki 1. telefon "Ana Sayfa", alt satırdaki 1. telefon "Portföyüm".
 > Örnek spec ve geçerli talimatlar: `docs/specs/2026-12-29-k2-hisse-detay.md`.
 
@@ -682,3 +682,48 @@ Durum: rev. 6 — iki müdür (A0 DÜZELT işlendi) + güvenlik (bu bölüm işl
 - Özet sayımı satırın **yuvarlanmış** (görünen) değerinden yapılır; ham değerle sayım "%0,00" satırı yükselen sayar.
 - `alindi` = verinin kaynaktan çekildiği an olmalı; yanıt anı önbellekli veriyi taze gösterir.
 - Satıra özgü sapma (bayat gün, farklı seans durumu) ortak nota tekrarsız birleştirilince hangi satıra ait olduğu kaybolur.
+
+## A0-b uygulama notları (2026-12-30, geliştirici)
+
+🔵 Logolar kodlandı (dal `claude/k3-logolar`); denetçi ve müdür kararı bekleniyor. **Vitrin fotoğrafı (`HERO_FOTO`) bu PR'ın
+kapsamı dışında, bekliyor:** `lib/gorseller.ts` `HERO_FOTO = null`, Bugün hero kartı fotoğrafsız çizilir; A0-5 açık.
+
+- **Aday:** `logolar/aday` dalı `f65aaee` (iş akışı koşusu 52845771099): 619 rapor satırı, 238 logo adayı, 381 "yok".
+  Aday dalından yalnız `scripts/logolar/rapor.json` ve `public/logolar/*.webp` veri olarak okundu; `lib/logolar.ts` ve
+  `kontrol/` alınmadı (güvenlik DÜZELT madde 2); `lib/logolar.ts` yerelde `logolarTsUret` ile üretildi.
+- **Onay betiği (yeniden çalıştırılabilir):** `npx tsx scripts/logolar/onayla.ts <aday-kökü> [--olcum <json>]`.
+  Saf kurallar `scripts/logolar/onay-kurallari.ts`, ölçüm `scripts/logolar/kontrast-saf.ts`, gözle red listesi
+  `scripts/logolar/elle-red.json`. Çıktı: `onay.json` (619 sembolün her biri), `rapor.json`, `public/logolar/` (yalnız onaylılar),
+  `lib/logolar.ts`. Yeni bağımlılık yok (mevcut `sharp`).
+- **`onay.json` biçimi:** `sembol → { durum: onay | red | yok, kural, neden?, kaynakUrl?, alanAdi?, tarih (YYYY-MM-DD) }`.
+  `kural` ∈ logo-yok, kaldirildi, elle-red, alan-adi-uyumsuz, unvan-farkli, ayni-gorsel, kare-degil, kontrast, onay.
+  `kaldir.ts` artık `kural: kaldirildi` + `tarih` yazar; `onayla.ts` önceki kaldırma kayıtlarını korur (kaldırılan logo yeniden koşuda geri gelmez).
+- **Kurallar (sırayla, ilk uyan) ve sonuç (238 aday → 116 onay; kapsama 116 / 619):**
+  - elle-red (6): DESPC, INDES (HP), DGATE (Samsung), KENT (Mondelez), SNPAM, SONME (Sönmez Holding). Ana oturumun gözle kontrolü.
+  - alan-adi-uyumsuz (5): KMPUR, MCARD, TNZTP, TTKOM, VAKBN. unvan-farkli (1): GOODY.
+  - ayni-gorsel (7): EUKYO+EUYO, YESIL+YYAPI (birebir aynı dosya, farklı şirket); IHLAS+IHGZT+IHYAY (neredeyse aynı görsel,
+    İhlas Holding logosu iştiraklerde). Aynı şirketin pay sınıfları (Yahoo şirket adı aynı) kalır; aday setinde böyle grup yok
+    (ISCTR/ISATR/ISBTR/ISKUR ve KRDMA/KRDMB/KRDMD'nin adayı yoktu).
+  - kare-degil (98; ilk kurala daha önce takılan 3'le birlikte 101 satır): yazı logosu küçük dairede okunmuyor.
+  - kontrast (5): GRTHO %0,0 · MARBL %0,0 · MERKO %0,0 · ARMGD %3,4 · AGYO %3,6.
+- **Kontrast eşiği:** logo `SembolLogosu`'nun çizildiği zemine (`logoSinifi="bg-k2-ink"`, #EEF1F8) karıştırılır; zeminden ΔE76 > 20
+  ayrılan piksel "ayırt edilir"; ölçü = ayırt edilen piksel / 128×128 tuval. Eşik **%4,5**: kalan 121 kare ikonda dağılım
+  0; 0; 0; 3,4; 3,6 | 5,3 (CGCAM); 6,6; 8,5 … (onaylıların medyanı %34). Eşik, ana oturumun soluk bulduğu dört logonun
+  (AGYO, GRTHO, MERKO, ARMGD) bulunduğu küme ile sonraki görünür logo arasındaki boşluğun ortasında. Duyarlılık: ΔE 10'da
+  AGYO %5,3 çıkıp geçerdi, ΔE 30'da aynı 5 logo elenir; ΔE 20 bu yüzden sınırda bir seçim değil ama AGYO'ya duyarlı.
+- **Neredeyse aynı görsel eşiği:** 16×16, zemine karıştırılmış RGB'de ortalama mutlak fark < 2 (0–255). İhlas üçlüsü 0,54–0,71;
+  en yakın farklı logo çifti 13,7. Yalnız kontrast eşiğini geçen logolar karşılaştırılır (soluk logolar zemine benzediği için
+  birbirine "benzer" çıkıp yanlış gruplanıyordu).
+- **Hisse Detay başlığına `logoSinifi="bg-k2-ink"` eklendi (sapma):** başlıktaki logo önceden şeffaf zeminle K2 koyu sayfanın
+  üstüne çiziliyordu; koyu logolar orada görünmezdi. Artık liste kutusuyla aynı açık zemin; kontrast ölçümü tek zemine göre (test).
+- **Marka notu (A0-7):** `MARKA_NOTU` "…şirketlerin kendi internet sitelerinden alınmıştır ve yalnız tanımlama amaçlıdır; …"
+  olarak genişledi; `YasalFeragat`'in üç görünümünde ve Yardım'ın altında çizilir (test).
+- **Boyut:** 116 dosya, toplam 370 904 bayt (~362 KB; sınır 6 MB, test sınırı 1 MB); tek dosya en çok 13 444 bayt (ENTRA; sınır 20 KB).
+- **First Load (CI sahte env build, önce `origin/main` → sonra):** `/bugun` 124 → 125 kB (sayfa 14,6 → 15,2 kB) · `/portfolyo`
+  116 → 116 kB (11,9 → 12,5) · `/hisse/[sembol]` 157 → 157 kB (32,8 → 33,1) · `/yardim` 112 → 112 kB. Artış `lib/logolar.ts`
+  listesinden (116 sembol, istemci paketinde) ve marka notu metninden. A0-6 "logolar yüzünden değişmez" `/bugun`'da 1 kB
+  yuvarlamasıyla karşılanmadı; liste A0-a tasarımının parçası (sembol başına ağ isteği yerine paket içi küme).
+- **K1_GORSEL:** 72 referans yenilendi (fark yalnız logo kutuları ve marka notu satırları; ayrıntı `e2e/README.md`).
+- **Gözle bakılması önerilenler (kurallardan geçti ama şüpheli):** MRGYO (işaretsiz düz disk), MOBTL ve MARTI (düz turuncu şekil),
+  TKFEN (açık gri, soluk), BESLR/UMPAS/DUNYH/VSNMD (kare dosya içinde küçük yazı logosu). Gerekirse `elle-red.json`'a eklenip betik yeniden koşar.
+
