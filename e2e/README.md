@@ -102,6 +102,13 @@ listede olmadığı için başlıkta harf dairesi kaldı. Tek istisna `hisse-tek
 Yenilemeden sonra 104 referans eşik 0 ile geçti (aynı Chromium 1243; 3100 portu başka bir oturumda olduğu için geçici
 yapılandırma 3200'de koştu).
 
+**K3 Faz A0-b DÜZELT turu (marka notu cümlesi):** `MARKA_NOTU` sonuna "Logonun olup olmaması hisse hakkında bir
+değerlendirme değildir." eklendi; 64 referans bilinçli olarak yenilendi (`yardim-*`, `piyasa-*`, `bugun-*`, `portfolyo-sinyal*`,
+`hisse-*`). Fark bölgesi her birinde yalnız marka notu metin bandı: aynı boyutlu 24 görüntüde tek (gündem/390 sinyal-boş'ta iki)
+metin bandı (1 865–3 157 piksel); boyu 17–21 px uzayan 40 görüntüde üstten ve alttan hizalı satırlar birebir aynı, farklı
+bant 7–41 satır ve metin konumunda. Elle reddedilen 9 sembolün hiçbiri örnek verilerde yok (logo kutusu farkı yok). Yenilemeden
+sonra 104 referans eşik 0 ile geçti (Chromium 1243, geçici yapılandırma 3200 portunda; sonra silindi).
+
 ## CI/CD
 
 GitHub Actions için `.github/workflows/e2e.yml`:
