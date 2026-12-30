@@ -164,3 +164,11 @@ export async function topluKapanisGetir(semboller: readonly string[], f: typeof 
   sonuc.alindi = enEski ?? new Date().toISOString();
   return sonuc;
 }
+
+/** İstenen sembollerin (kanonik, tekrarsız) hiçbiri alınamadıysa true: ekran "veri yok" satırları yerine hata + "Tekrar dene" gösterir (M4). */
+export function hicAlinamadi(sonuc: Pick<TopluKapanisSonucu, 'alinamadi'>, semboller: readonly string[]): boolean {
+  const kan = kanonikSemboller(semboller);
+  if (kan.length === 0) return false;
+  const yok = new Set(sonuc.alinamadi);
+  return kan.every((s) => yok.has(s));
+}

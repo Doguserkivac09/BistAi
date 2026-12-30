@@ -19,7 +19,7 @@
  * Hesaplar saf modüllerde: `lib/bugun/gorunum.ts`, `lib/bugun/endeks-kutulari.ts`, `lib/alarm-sayaci.ts`.
  */
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { OHLCVCandle } from '@/types';
 import type { Gozlem, HacimOlcumu, SatirHacim, SatirIslem, SektorGunluk, YaklasanBilanco } from '@/lib/bugun-ozet';
 import { borsaDurumu } from '@/lib/bugun-ozet';
@@ -27,6 +27,7 @@ import { taramaDurumu } from '@/lib/bugun/zaman';
 import type { HaberItem } from '@/app/api/haber/route';
 import type { SeritDurumu } from '@/lib/piyasa/tipler';
 import { topluKapanisGetir, type TopluKapanisSonucu } from '@/lib/toplu-kapanis';
+import { kayitci, kisiselGetir, kisiselOku, kisiselSemboller } from '@/lib/kisisel-oku';
 import {
   bugunPortfoyKarti, bugunUstSatiri, eskiVeriGunu, radarCipi, selamAdi, selamMetni, takipSatirlari, taramaNotu, vitrinNotu, type BugunPozisyon,
 } from '@/lib/bugun/gorunum';
@@ -78,22 +79,7 @@ async function getir<T>(url: string): Promise<T> {
   return (await r.json()) as T;
 }
 
-/** Oturum gerektiren uç: 401 → null (oturum yok), diğer hata → fırlatır. */
-async function kisiselOku<T>(url: string): Promise<T | null> {
-  const r = await fetch(url);
-  if (r.status === 401) return null;
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  return (await r.json()) as T;
-}
-async function kisiselGetir<T>(url: string): Promise<T[] | null> {
-  const j = await kisiselOku<unknown>(url);
-  if (j === null) return null;
-  if (!Array.isArray(j)) throw new Error('beklenmeyen yanıt');
-  return j as T[];
-}
-
-const kayit = (uc: string) => (e: unknown) =>
-  console.error(`[bugun] ${uc} okunamadı`, e instanceof Error ? e.message : 'bilinmeyen');
+const kayit = kayitci('bugun');
 
 interface ProfilYaniti { display_name: string | null; avatar_url: string | null; email: string | null }
 
@@ -105,8 +91,6 @@ export function BugunScreen() {
   const [portfoy, setPortfoy] = useState<{ durum: KisiselDurum; liste: BugunPozisyon[] }>({ durum: 'yukleniyor', liste: [] });
   const [takip, setTakip] = useState<{ durum: KisiselDurum; liste: string[] }>({ durum: 'yukleniyor', liste: [] });
   const [fiyat, setFiyat] = useState<TopluKapanisSonucu | null>(null);
-  const [ekFiyat, setEkFiyat] = useState<TopluKapanisSonucu | null>(null);
-  const [genis, setGenis] = useState(false);
   const [endeks, setEndeks] = useState<{ xu100: MumDurumu; xu030: MumDurumu; usd: MumDurumu; alindi: Date | null }>({
     xu100: MUM_YUKLENIYOR, xu030: MUM_YUKLENIYOR, usd: MUM_YUKLENIYOR, alindi: null,
   });
@@ -146,8 +130,8 @@ export function BugunScreen() {
     const pf = kisiselGetir<BugunPozisyon>('/api/portfolyo')
       .then((l) => { setPortfoy(l ? { durum: 'hazir', liste: l } : { durum: 'yok', liste: [] }); return l ?? []; })
       .catch((e: unknown) => { kayit('/api/portfolyo')(e); setPortfoy({ durum: 'hata', liste: [] }); return [] as BugunPozisyon[]; });
-    const wl = kisiselGetir<{ sembol: string }>('/api/watchlist')
-      .then((l) => { const s = (l ?? []).map((x) => x.sembol); setTakip(l ? { durum: 'hazir', liste: s } : { durum: 'yok', liste: [] }); return s; })
+    const wl = kisiselSemboller('/api/watchlist')
+      .then((s) => { setTakip(s ? { durum: 'hazir', liste: s } : { durum: 'yok', liste: [] }); return s ?? []; })
       .catch((e: unknown) => { kayit('/api/watchlist')(e); setTakip({ durum: 'hata', liste: [] }); return [] as string[]; });
     void Promise.all([pf, wl]).then(async ([pozisyonlar, semboller]) => {
       const istenen = [...pozisyonlar.map((p) => p.sembol), ...semboller.slice(0, 3)];
@@ -157,13 +141,6 @@ export function BugunScreen() {
 
     return () => clearInterval(t);
   }, []);
-
-  // "Tümünü gör": tam takip listesi bu ekranda açılır; ilk 3 dışındakilerin fiyatı o an istenir.
-  const genislet = useCallback(() => {
-    setGenis(true);
-    const kalan = takip.liste.slice(3);
-    if (kalan.length > 0 && !ekFiyat) void topluKapanisGetir(kalan).then(setEkFiyat);
-  }, [takip.liste, ekFiyat]);
 
   const veri = ozet.veri;
   const ust = an ? bugunUstSatiri(an, borsaDurumu(an).etiket, eskiVeriGunu(veri?.veriGunu ?? null, an)) : 'Bugün';
@@ -178,14 +155,13 @@ export function BugunScreen() {
   const tarama = taramaDurumu(veri?.asOf ?? null, veri?.veriGunu ?? null);
   const radarSatir = useMemo(() => {
     if (!fiyat || !an) return [];
-    const seriler = ekFiyat ? { ...fiyat.seriler, ...ekFiyat.seriler } : fiyat.seriler;
-    const satirlar = takipSatirlari(takip.liste, seriler, fiyat.alindi, genis ? takip.liste.length : 3);
+    const satirlar = takipSatirlari(takip.liste, fiyat.seriler, fiyat.alindi, 3);
     const baglam = {
       hacimliler: veri?.hacimliler, hacimOlcumu: veri?.hacimOlcumu ?? 'olculdu', tarama, veriGunu: veri?.veriGunu ?? null,
       highlights: veri?.highlights ?? [], earnings: veri?.earnings, an,
     };
     return satirlar.map((s) => ({ ...s, cip: veri ? radarCipi(s.sym, baglam, s.tarih) : null }));
-  }, [fiyat, ekFiyat, takip.liste, genis, veri, tarama, an]);
+  }, [fiyat, takip.liste, veri, tarama, an]);
 
   const kutular: KutuGorunumu[] = useMemo(() => {
     const kutu = (ad: string, m: MumDurumu, hesap: (mumlar: OHLCVCandle[]) => ReturnType<typeof endeksKutusu>): KutuGorunumu =>
@@ -235,7 +211,7 @@ export function BugunScreen() {
         </div>
 
         {(takip.durum === 'hata' || takipHazir) && (
-          <Radarim durum={takip.durum === 'hata' ? 'hata' : 'hazir'} satirlar={radarSatir} toplam={takip.liste.length} genis={genis} onGenislet={genislet} taramaGunu={veri?.veriGunu ?? null} />
+          <Radarim durum={takip.durum === 'hata' ? 'hata' : 'hazir'} satirlar={radarSatir} toplam={takip.liste.length} taramaGunu={veri?.veriGunu ?? null} />
         )}
         {portfoyGoster && <PortfoyBolumu durum={portfoy.durum === 'hata' ? 'hata' : 'hazir'} kart={kart} />}
 

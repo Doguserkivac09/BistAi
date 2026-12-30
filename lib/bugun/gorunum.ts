@@ -11,7 +11,7 @@
  */
 
 import {
-  portfoyOzeti, gunAy, gunlukDegisim, gunlukDegisimEtiketi, fiyatDurumu, fiyatYasiSatiri, bayatSayisi, trGun,
+  portfoyOzeti, gunAy, gunlukDegisim, gunlukDegisimEtiketi, fiyatDurumu, fiyatYasiSatiri, bayatEtiketi, bayatSayisi, trGun,
 } from '@/lib/portfoy-ozet'
 import type { Gozlem, HacimOlcumu, SatirHacim, SektorGunluk, YaklasanBilanco } from '@/lib/bugun-ozet'
 import type { KapanisDurumu } from '@/lib/ozet-cumlesi/piyasa'
@@ -168,23 +168,50 @@ export interface TakipSatiri {
   aciklama: string
   /** Son kapanışın günü (YYYY-MM-DD); fiyat yoksa null. */
   tarih: string | null
+  /**
+   * Son fiyat beklenen son işlem gününden eskiyse "bayat · son fiyat 10 Ara" (`bayatEtiketi`, Portföy Özet ile aynı);
+   * taze ya da fiyat yoksa null. Satıra özgüdür: satırda yazılır, ortak notta değil (D8/D37).
+   */
+  bayat: string | null
 }
 
 export const TAKIP_SPARK_GUN = 20
 
-/** `alindi`: fiyatların sunucuda alındığı an (`/api/ohlcv/toplu`); etiket `fiyatDurumu` ile (Portföy ile aynı). */
+/**
+ * `alindi`: fiyatların sunucuda alındığı an (`/api/ohlcv/toplu`); etiket `fiyatDurumu` ile (Portföy ile aynı).
+ * Semboller kanonik biçimde tekilleştirilir ("thyao" ve "THYAO.IS" tek satır; React anahtarı ve sayım), `adet` sonra.
+ */
 export function takipSatirlari(semboller: readonly string[], seriler: Seriler, alindi: string, adet = 3): TakipSatiri[] {
-  return semboller.slice(0, adet).map((ham) => {
-    const sym = kanonikSembol(ham)
+  const tekil = [...new Set(semboller.map(kanonikSembol).filter(Boolean))]
+  return tekil.slice(0, adet).map((sym) => {
     const s = seriler[sym]
-    if (!s || s.length === 0) return { sym, fiyat: null, chg: null, spark: [], aciklama: 'fiyat alınamadı', tarih: null }
+    if (!s || s.length === 0) return { sym, fiyat: null, chg: null, spark: [], aciklama: 'fiyat alınamadı', tarih: null, bayat: null }
     const son = s[s.length - 1]!
     const durum = fiyatDurumu(alindi, son.tarih)
     const aciklama = durum === 'seans' ? 'seans içi, gecikmeli'
       : durum === 'seans_sonu' ? 'kapanış henüz kesinleşmedi'
         : `kapanış ${gunAy(son.tarih)}`
-    return { sym, fiyat: son.kapanis, chg: gunlukDegisim(s)?.pct ?? null, spark: s.slice(-TAKIP_SPARK_GUN).map((p) => p.kapanis), aciklama, tarih: son.tarih }
+    return { sym, fiyat: son.kapanis, chg: gunlukDegisim(s)?.pct ?? null, spark: s.slice(-TAKIP_SPARK_GUN).map((p) => p.kapanis), aciklama, tarih: son.tarih, bayat: bayatEtiketi(son.tarih, alindi) }
   })
+}
+
+/**
+ * Takip listesinin notları: ortak notta yalnız herkes için aynı bilgi (taze satırların fiyatı aynı şeyi anlatıyorsa:
+ * "kapanış 29 Ara"); satıra özgü bilgi (bayat satırın günü ya da taze satırlar farklı günleri anlatıyorsa her birinin
+ * günü) satırda. Ortak notta satıra özgü sapma kimliksizleşir (D8).
+ */
+export function takipNotlari(satirlar: readonly { sym: string; fiyat: number | null; aciklama: string; bayat: string | null }[]): {
+  ortak: string | null
+  satir: Map<string, string>
+} {
+  const taze = satirlar.filter((s) => s.fiyat != null && !s.bayat)
+  const farkli = [...new Set(taze.map((s) => s.aciklama))]
+  const satir = new Map<string, string>()
+  for (const s of satirlar) {
+    if (s.fiyat != null && s.bayat) satir.set(s.sym, s.bayat)
+    else if (s.fiyat != null && farkli.length > 1) satir.set(s.sym, s.aciklama)
+  }
+  return { ortak: farkli.length === 1 ? farkli[0]! : null, satir }
 }
 
 // ── Radarım çipleri (K3 Faz A) ───────────────────────────────────────────
