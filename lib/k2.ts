@@ -25,6 +25,7 @@ export const K2_DOSYALAR: readonly string[] = [
   'components/new/hisse/PortfoyeEkleModal.tsx',
   'components/new/hisse/useHisseVerisi.ts',
   'components/new/hisse/HaberlerSekmesi.tsx',
+  'components/new/k2/SembolLogosu.tsx',
 ]
 
 /** K2 dosyalarında geçmemesi gereken kalıplar: K1 yasakları + `k1-*` token adları. */
