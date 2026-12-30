@@ -1,5 +1,5 @@
 # K3: Ana Sayfa (/bugun) ve Portföy (/portfolyo) ekranlarına referans tasarım
-> 2026-12-30 · Durum: ONAYLI rev. 6 — kullanıcı kararları tamam, iki müdür + güvenlik görüşü işlendi. Faz A0-a 🔵 KISMİ (logo altyapısı; yazılım müdürü ONAY 2026-12-30). Sıradaki: dispatch → A0-b · İsteyen: kullanıcı (K2'nin devamı)
+> 2026-12-30 · Durum: ONAYLI rev. 6 — kullanıcı kararları tamam, iki müdür + güvenlik görüşü işlendi. Faz A0-a ✅ (PR #51) · Faz A ✅ Ana Sayfa (iki müdür ONAY 2026-12-30). Sıradaki: sektör dili küçük PR → A0-b (logo dispatch kullanıcıda) → B · İsteyen: kullanıcı (K2'nin devamı)
 > Referans: `docs/tasarim/2026-12-k2/referans.png`. Üst satırdaki 1. telefon "Ana Sayfa", alt satırdaki 1. telefon "Portföyüm".
 > Örnek spec ve geçerli talimatlar: `docs/specs/2026-12-29-k2-hisse-detay.md`.
 
@@ -329,7 +329,7 @@ Bağımlılık ya da env değişirse denetçi çalışır. Atlandığı PR özet
 6. Hero kartın metni `summaryParts`'tan gelir. `OZET_YASAK` ve `YASAK_KALIPLAR` testleri geçer. "Analiz", "AI" ve "✦" yazmaz. `/api/bugun` hata verirse kart "Günün özeti şu an alınamadı." yazar.
 7. Takip listesindeki THYAO `hacimliler` içinde relVol5 = 2,14 ile geçiyorsa çip "Hacim 5 g. ort. ×2,1" yazar. Listede değilse hacim çipi yoktur.
    `hacimOlcumu !== 'olculdu'` iken hiçbir hacim çipi çıkmaz. Bilanço çipi "tahmini" sözünü taşır ("Bilanço tahmini 4 gün sonra").
-   Rozet sayısı = çipli satır sayısıdır, mavidir, metni "N gözlem".
+   Rozet sayısı = hacim ya da gözlem çipi taşıyan satır sayısıdır (bilanço tahmini sayılmaz; çip yalnız tarama kapanmış ve tarama günü satırın günüyle aynıyken çıkar — DÜZELT 3), mavidir, metni "N gözlem".
 8. Ekranda "yeni gelişme", "üzeri kapanış", "net kâr … arttı" ifadeleri bulunmaz (statik test).
 9. Radarım "Tümünü gör →" bağlantısı Faz C canlıya çıkana dek `/portfolyo?tab=takip`'e **gitmez**; Bugün'deki tam takip listesine gider (statik test).
    Faz C PR'ı bu testi `/portfolyo?tab=takip` olarak günceller.

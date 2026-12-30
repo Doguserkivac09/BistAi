@@ -2,6 +2,25 @@
   "stage": "Pre-Alpha",
   "versions": [
     {
+      "version": "0.6.5",
+      "date": "2026-12-30",
+      "type": "patch",
+      "items": [
+        {
+          "category": "iyilestirme",
+          "text": "Ana Sayfa yeni koyu görünüme geçti. Üstte günün saatine göre selam ve bugün tetiklenen fiyat alarmlarının sayısı; altında o günün piyasa özeti (kurallarla yazılır, tarama zamanı yanında) ve BIST 100, BIST 30, USD/TRY kutuları var. Kutularda verinin kaynağı ve günü yazıyor; seans sürerken \"kapanış\" yerine \"seans içi, gecikmeli\" deniyor. USD/TRY'de verinin alındığı saat ve gecikmeli olabileceği görünüyor. Bir kutunun verisi gelmezse yalnız o kutu \"veri bulunamadı\" ya da \"şu an alınamadı\" yazıyor."
+        },
+        {
+          "category": "iyilestirme",
+          "text": "Takip listesi \"Radarım\" adıyla günlük değişim ve 20 günlük çizgiyle gösteriliyor. Satırın altında öneri değil, tek bir bilgi var: son günün hacminin 5 günlük ortalamaya katı (yalnız o günün kesinleşmiş taramasından), tarama gözlemi ya da Yahoo'nun tahmini (kesin olmayan) bilanço günü. Hacmin fiyat yönü hakkında bilgi vermediği notta yazıyor. Al/sat önerisi değildir."
+        },
+        {
+          "category": "duzeltme",
+          "text": "Yaklaşan bilanço günleri ve Portföy'deki \"bugün tetiklenen alarm\" sayısı artık Türkiye saatine göre hesaplanıyor; gece yarısına yakın saatlerde bir gün kayabiliyordu."
+        }
+      ]
+    },
+    {
       "version": "0.6.4",
       "date": "2026-12-29",
       "type": "patch",
