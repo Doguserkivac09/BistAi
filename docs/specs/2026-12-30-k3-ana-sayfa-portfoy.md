@@ -1,5 +1,5 @@
 # K3: Ana Sayfa (/bugun) ve Portföy (/portfolyo) ekranlarına referans tasarım
-> 2026-12-30 · Durum: ONAYLI rev. 6 — kullanıcı kararları tamam, iki müdür + güvenlik görüşü işlendi. Faz A0-a ✅ (PR #51) · Faz A ✅ Ana Sayfa (iki müdür ONAY 2026-12-30). Sıradaki: sektör dili küçük PR → A0-b (logo dispatch kullanıcıda) → B · İsteyen: kullanıcı (K2'nin devamı)
+> 2026-12-30 · Durum: ONAYLI rev. 6 — kullanıcı kararları tamam, iki müdür + güvenlik görüşü işlendi. Faz A0-a ✅ (PR #51) · Faz A ✅ Ana Sayfa (iki müdür ONAY 2026-12-30). Sektör dili ✅ (PR #53) · Faz B ✅ Portföy (iki müdür ONAY 2026-12-30). Sıradaki: A0-b (logo dispatch kullanıcıda) → C · İsteyen: kullanıcı (K2'nin devamı)
 > Referans: `docs/tasarim/2026-12-k2/referans.png`. Üst satırdaki 1. telefon "Ana Sayfa", alt satırdaki 1. telefon "Portföyüm".
 > Örnek spec ve geçerli talimatlar: `docs/specs/2026-12-29-k2-hisse-detay.md`.
 
