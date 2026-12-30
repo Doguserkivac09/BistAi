@@ -72,11 +72,11 @@ const bugun = {
     { id: 'holding', name: 'Holding', chg: 0.6, n: 9 },
     { id: 'enerji', name: 'Enerji', chg: -0.8, n: 8 },
   ],
-  summary: "BIST 100 son işlem gününde (22 Ara) %0,8 yükseldi. 22 Ara işlem gününde hisselerin %60'ı artıda kapandı. En güçlü sektör Bankacılık, en zayıfı Enerji oldu.",
+  summary: "BIST 100 son işlem gününde (22 Ara) %0,8 yükseldi. 22 Ara işlem gününde hisselerin %60'ı artıda kapandı. En çok yükselen sektör Bankacılık, en çok düşen Enerji oldu.",
   summaryParts: [
     'BIST 100 son işlem gününde (22 Ara) %0,8 yükseldi.',
     "22 Ara işlem gününde hisselerin %60'ı artıda kapandı.",
-    'En güçlü sektör Bankacılık, en zayıfı Enerji oldu.',
+    'En çok yükselen sektör Bankacılık, en çok düşen Enerji oldu.',
   ],
   earnings: [
     { sym: 'GARAN', ts: Date.parse('2027-01-05T09:00:00+03:00'), date: '5 Oca', note: 'Tahmini tarih' },

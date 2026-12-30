@@ -146,3 +146,21 @@ describe('sektör cümlesi: en yüksek ≤ %0 iken "en güçlü" yok', () => {
     assert.match(summaryParcalari(o(0, 0), null, Z).join(' '), /Sektör ortancaları değişmedi/)
   })
 })
+
+describe('sektör cümlesi: momentum çağrışımlı "güçlü/zayıf" yok (borsa müdürü, K3 Faz A)', () => {
+  const Z: OzetZamani = { veriGunu: '2026-12-22', taramaDurumu: 'kapali', taramaSaati: null, kapanis: 'kapali', sonIslemGunu: '2026-12-22' }
+  const o = (enYuksek: number, enDusuk: number) => ({
+    ...buildOzet([]),
+    sectors: [{ id: 'a', name: 'A', chg: enYuksek, n: 3 }, { id: 'b', name: 'B', chg: enDusuk, n: 3 }],
+  })
+  it('karışık gün → en çok yükselen / en çok düşen', () => {
+    const t = summaryParcalari(o(1.5, -0.8), null, Z).join(' ')
+    assert.ok(!/güçlü|zayıf/i.test(t), t)
+    assert.match(t, /En çok yükselen sektör A, en çok düşen B oldu\./)
+  })
+  it('hepsi artıda → en çok yükselen', () => {
+    const t = summaryParcalari(o(1.5, 0.3), null, Z).join(' ')
+    assert.ok(!/güçlü|zayıf/i.test(t), t)
+    assert.match(t, /Tüm sektörler artıdaydı; en çok yükselen A oldu\./)
+  })
+})
