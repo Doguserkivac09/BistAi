@@ -13,7 +13,8 @@
 import {
   portfoyOzeti, gunAy, gunlukDegisim, gunlukDegisimEtiketi, fiyatDurumu, fiyatYasiSatiri, bayatSayisi, trGun,
 } from '@/lib/portfoy-ozet'
-import type { SektorGunluk } from '@/lib/bugun-ozet'
+import type { Gozlem, HacimOlcumu, SatirHacim, SektorGunluk, YaklasanBilanco } from '@/lib/bugun-ozet'
+import type { KapanisDurumu } from '@/lib/ozet-cumlesi/piyasa'
 import { taramaDurumu } from '@/lib/bugun/zaman'
 import { kanonikSembol, type KapanisNoktasi } from '@/lib/toplu-kapanis'
 import { sayiMetni } from '@/lib/k1-bicim'
@@ -22,6 +23,25 @@ type Seriler = Record<string, readonly KapanisNoktasi[]>
 
 const TR_MS = 3 * 3600_000
 const AY_ADI = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık']
+
+// ── Selam (K3 Faz A) ─────────────────────────────────────────────────────
+
+/** İstanbul saatine göre: 05:00–11:59 "Günaydın", 12:00–17:59 "İyi günler", diğer saatler "İyi akşamlar". */
+export function selamMetni(simdi: Date): 'Günaydın' | 'İyi günler' | 'İyi akşamlar' {
+  const saat = new Date(simdi.getTime() + TR_MS).getUTCHours()
+  return saat >= 5 && saat < 12 ? 'Günaydın' : saat >= 12 && saat < 18 ? 'İyi günler' : 'İyi akşamlar'
+}
+
+/**
+ * Selamdaki ad: profil adı. Ad yoksa ya da kayıt tetikleyicisinin varsayılanı olan e-posta önekiyse
+ * (kullanıcı Profil'de değiştirmemiş) null — "Günaydın dogus.erk09" yazılmaz.
+ */
+export function selamAdi(ad: string | null | undefined, eposta: string | null | undefined): string | null {
+  const a = (ad ?? '').trim()
+  if (!a) return null
+  const onek = (eposta ?? '').split('@')[0]?.trim().toLocaleLowerCase('tr-TR') ?? ''
+  return onek && a.toLocaleLowerCase('tr-TR') === onek ? null : a
+}
 
 // ── Başlık ────────────────────────────────────────────────────────────────
 
@@ -163,6 +183,51 @@ export function takipSatirlari(semboller: readonly string[], seriler: Seriler, a
         : `kapanış ${gunAy(son.tarih)}`
     return { sym, fiyat: son.kapanis, chg: gunlukDegisim(s)?.pct ?? null, spark: s.slice(-TAKIP_SPARK_GUN).map((p) => p.kapanis), aciklama }
   })
+}
+
+// ── Radarım çipleri (K3 Faz A) ───────────────────────────────────────────
+
+export interface RadarBaglami {
+  hacimliler: readonly SatirHacim[] | null | undefined
+  hacimOlcumu: HacimOlcumu
+  /** Taramanın anındaki kapanış durumu; seans sürerken hacim katı kısmidir (D38). */
+  tarama: KapanisDurumu
+  highlights: readonly Gozlem[]
+  earnings: readonly YaklasanBilanco[] | null | undefined
+  an: Date
+}
+
+const gunFarki = (a: string, b: string) => Math.round((Date.parse(`${a}T12:00:00Z`) - Date.parse(`${b}T12:00:00Z`)) / 86_400_000)
+
+/**
+ * Takip satırının olay çipi — yalnız ölçülen olgu (İ1, İ7), sırayla:
+ *  1. hacim katı: sembol `/api/bugun` `hacimliler` listesindeyse ve hacim katı ölçüldüyse ("Hacim 5 g. ort. ×2,1");
+ *     liste dışında çip yok, "hacim normal" de denmez; yarım gün / ölçülemedi / seans sürerken yok;
+ *  2. piyasa geneli gözlemin cümlesi (`highlights`);
+ *  3. Yahoo'nun tahmini bilanço günü ("Bilanço tahmini 4 gün sonra").
+ * Hiçbiri yoksa null.
+ */
+export function radarCipi(sembol: string, b: RadarBaglami): string | null {
+  const sym = kanonikSembol(sembol)
+  if (b.hacimOlcumu === 'olculdu' && b.tarama === 'kapali') {
+    const h = (b.hacimliler ?? []).find((x) => x.sym === sym)
+    if (h && typeof h.relVol5 === 'number' && Number.isFinite(h.relVol5)) return `Hacim 5 g. ort. ×${sayiMetni(h.relVol5, 1)}`
+  }
+  const g = b.highlights.find((x) => x.sym === sym)
+  if (g) return g.note
+  const e = (b.earnings ?? []).find((x) => x.sym === sym)
+  if (e && Number.isFinite(e.ts)) {
+    const n = gunFarki(trGun(new Date(e.ts)), trGun(b.an))
+    if (n === 0) return 'Bilanço tahmini bugün'
+    if (n > 0) return `Bilanço tahmini ${n} gün sonra`
+  }
+  return null
+}
+
+/** Radarım rozeti: çipli satır sayısı, "N gözlem" (okunma durumu tutulmadığı için "yeni" denmez); 0 → null. */
+export function radarRozeti(cipler: readonly (string | null)[]): string | null {
+  const n = cipler.filter(Boolean).length
+  return n > 0 ? `${n} gözlem` : null
 }
 
 // ── Biçim ─────────────────────────────────────────────────────────────────
