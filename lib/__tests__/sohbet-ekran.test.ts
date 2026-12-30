@@ -28,3 +28,15 @@ describe('/sohbet ekran metinleri', () => {
     assert.ok(!/portfolyoOzet|makroOzet|sinyalOzet/.test(ekran))
   })
 })
+
+describe('/yardim → AI Asistan girişleri (PR-1a DÜZELT, dürüstlük 1-2)', () => {
+  const yardim = oku('components/new/YardimScreen.tsx')
+  it('"canlı piyasa verisine bağlı" yazmaz; asistanın kapsamını ve gecikmeli veriyi söyler', () => {
+    assert.ok(!/canlı (piyasa )?veri/i.test(yardim))
+    assert.ok(yardim.includes('Kavramları ve son makro kayıtlarını sade dille açıklar · gecikmeli veri'))
+  })
+  it('kısayol alt başlığı bağlamda olmayan "Sinyal & skorlar" değil "Kavramlar ve makro"', () => {
+    assert.ok(!yardim.includes('Sinyal & skorlar'))
+    assert.match(yardim, /label: 'AI Asistan', sub: 'Kavramlar ve makro'/)
+  })
+})
