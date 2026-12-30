@@ -183,13 +183,17 @@ describe('onay.json ↔ public/logolar ↔ lib/logolar.ts (A0-1, A0-4)', () => {
     }
   })
   it('elle reddedilen semboller (yanlış şirket markası, kurum mührü, rozet, kırpık/okunmayan) listede yok', () => {
-    const ELLE_RED = ['DESPC', 'INDES', 'DGATE', 'KENT', 'SNPAM', 'SONME', 'MRGYO']
+    const ELLE_RED = ['DESPC', 'INDES', 'DGATE', 'KENT', 'SNPAM', 'SONME', 'MRGYO',
+      'IDGYO', 'ORGE', 'ISGYO', 'LMKDC', 'VKGYO', 'TDGYO', 'UMPAS', 'INGRM', 'AKSGY']
     for (const s of ELLE_RED) {
       assert.ok(!LOGOLU_SEMBOLLER.has(s), s)
       assert.ok(!existsSync(join(LOGO_DIZINI, `${s}.webp`)), s)
       assert.equal(onay[s]?.durum, 'red', s)
       assert.equal(onay[s]?.kural, 'elle-red', s)
     }
+  })
+  it('onaylı set A0-b DÜZELT turu sonrası 106 logo (115 − 9 elle red)', () => {
+    assert.equal(LOGOLU_SEMBOLLER.size, 106)
   })
   it('onaylı sembolün rapor satırında alan-adi-uyumsuz, unvan-farkli ya da kare-degil şüphesi yok', () => {
     const satirlar = new Map(rapor.satirlar.map((x) => [x.sembol, x]))

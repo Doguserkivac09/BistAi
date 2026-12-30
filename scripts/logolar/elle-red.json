@@ -1,9 +1,18 @@
 {
+  "AKSGY": "yazı açık zeminde görünmüyor, yalnız simge parçası kalıyor (gözle kontrol, 2026-12-30)",
   "DESPC": "yanlış şirket: bayi/dağıtıcı sitesinde HP logosu (gözle kontrol, 2026-12-30)",
   "DGATE": "yanlış şirket: dağıtıcı sitesinde Samsung logosu (gözle kontrol, 2026-12-30)",
+  "IDGYO": "yanlış kurum: SPK mührü, şirket logosu değil (gözle kontrol, 2026-12-30)",
   "INDES": "yanlış şirket: dağıtıcı sitesinde HP logosu (gözle kontrol, 2026-12-30)",
+  "INGRM": "logonun yalnız bir parçası (gözle kontrol, 2026-12-30)",
+  "ISGYO": "yıldönümü rozeti (25 yıl), şirketi tanıtmıyor (gözle kontrol, 2026-12-30)",
   "KENT": "yanlış şirket: ana şirket Mondelez logosu (gözle kontrol, 2026-12-30)",
+  "LMKDC": "grup (Limak) logosu iştirakte (gözle kontrol, 2026-12-30)",
   "MRGYO": "işaretsiz düz disk; şirketi tanıtmıyor (gözle kontrol, 2026-12-30)",
+  "ORGE": "yanlış marka: site eklentisinin (Visual Portfolio) logosu (gözle kontrol, 2026-12-30)",
   "SNPAM": "yanlış şirket: ana şirket Sönmez Holding logosu (gözle kontrol, 2026-12-30)",
-  "SONME": "ana şirket Sönmez Holding logosu, SNPAM ile aynı görsel (gözle kontrol, 2026-12-30)"
+  "SONME": "ana şirket Sönmez Holding logosu, SNPAM ile aynı görsel (gözle kontrol, 2026-12-30)",
+  "TDGYO": "kırpık, okunmuyor (gözle kontrol, 2026-12-30)",
+  "UMPAS": "yazı kesik (gözle kontrol, 2026-12-30)",
+  "VKGYO": "grup (Vakıf) logosu iştirakte (gözle kontrol, 2026-12-30)"
 }

@@ -188,8 +188,9 @@
     "tarih": "2026-12-30"
   },
   "AKSGY": {
-    "durum": "onay",
-    "kural": "onay",
+    "durum": "red",
+    "kural": "elle-red",
+    "neden": "yazı açık zeminde görünmüyor, yalnız simge parçası kalıyor (gözle kontrol, 2026-12-30)",
     "kaynakUrl": "https://www.akisgyo.com/wp-content/uploads/2021/12/akis-logo-disi.svg",
     "alanAdi": "www.akisgyo.com",
     "tarih": "2026-12-30"
@@ -2029,8 +2030,9 @@
     "tarih": "2026-12-30"
   },
   "IDGYO": {
-    "durum": "onay",
-    "kural": "onay",
+    "durum": "red",
+    "kural": "elle-red",
+    "neden": "yanlış kurum: SPK mührü, şirket logosu değil (gözle kontrol, 2026-12-30)",
     "kaynakUrl": "https://www.idealistgyo.com/logo/kurumlar/spk.svg",
     "alanAdi": "www.idealistgyo.com",
     "tarih": "2026-12-30"
@@ -2113,8 +2115,9 @@
     "tarih": "2026-12-30"
   },
   "INGRM": {
-    "durum": "onay",
-    "kural": "onay",
+    "durum": "red",
+    "kural": "elle-red",
+    "neden": "logonun yalnız bir parçası (gözle kontrol, 2026-12-30)",
     "kaynakUrl": "https://tr.ingrammicro.eu/1IMv2/ext/icons/144x144.png",
     "alanAdi": "tr.ingrammicro.eu",
     "tarih": "2026-12-30"
@@ -2205,8 +2208,9 @@
     "tarih": "2026-12-30"
   },
   "ISGYO": {
-    "durum": "onay",
-    "kural": "onay",
+    "durum": "red",
+    "kural": "elle-red",
+    "neden": "yıldönümü rozeti (25 yıl), şirketi tanıtmıyor (gözle kontrol, 2026-12-30)",
     "kaynakUrl": "https://www.isgyo.com.tr/images/25-yil.svg",
     "alanAdi": "www.isgyo.com.tr",
     "tarih": "2026-12-30"
@@ -2661,8 +2665,9 @@
     "tarih": "2026-12-30"
   },
   "LMKDC": {
-    "durum": "onay",
-    "kural": "onay",
+    "durum": "red",
+    "kural": "elle-red",
+    "neden": "grup (Limak) logosu iştirakte (gözle kontrol, 2026-12-30)",
     "kaynakUrl": "https://www.limakdoguanadolucimento.com/handlers/AppIcon.ashx?f=apple-touch-icon.png&v=3b34aeab92",
     "alanAdi": "www.limakdoguanadolucimento.com",
     "tarih": "2026-12-30"
@@ -3106,8 +3111,9 @@
     "tarih": "2026-12-30"
   },
   "ORGE": {
-    "durum": "onay",
-    "kural": "onay",
+    "durum": "red",
+    "kural": "elle-red",
+    "neden": "yanlış marka: site eklentisinin (Visual Portfolio) logosu (gözle kontrol, 2026-12-30)",
     "kaynakUrl": "https://www.orge.com.tr/wp-content/plugins/visual-portfolio/assets/images/logo-dark.svg",
     "alanAdi": "www.orge.com.tr",
     "tarih": "2026-12-30"
@@ -3872,8 +3878,9 @@
     "tarih": "2026-12-30"
   },
   "TDGYO": {
-    "durum": "onay",
-    "kural": "onay",
+    "durum": "red",
+    "kural": "elle-red",
+    "neden": "kırpık, okunmuyor (gözle kontrol, 2026-12-30)",
     "kaynakUrl": "https://www.trendgyo.com.tr/wp-content/uploads/2024/02/cropped-cropped-Logo_Kisa-PhotoRoom-1.png-PhotoRoom-1-180x180.png",
     "alanAdi": "www.trendgyo.com.tr",
     "tarih": "2026-12-30"
@@ -4154,16 +4161,17 @@
     "tarih": "2026-12-30"
   },
   "UMPAS": {
-    "durum": "onay",
-    "kural": "onay",
+    "durum": "red",
+    "kural": "elle-red",
+    "neden": "yazı kesik (gözle kontrol, 2026-12-30)",
     "kaynakUrl": "https://umpasholding.com.tr/wp-content/uploads/2026/02/cropped-Screenshot_189-180x180.png",
     "alanAdi": "www.umpasholding.com.tr",
     "tarih": "2026-12-30"
   },
   "UNLU": {
     "durum": "red",
-    "kural": "kare-degil",
-    "neden": "kare ikon değil (yazı logosu küçük dairede okunmuyor)",
+    "kural": "kurum-rozet",
+    "neden": "kaynak yolu kurum mührü, rozet ya da eklenti logosu işaret ediyor (şirketin logosu olmayabilir)",
     "kaynakUrl": "https://www.unluco.com/media/uhendazy/u-nlu-_logo_30yil_2.svg",
     "alanAdi": "www.unluco.com",
     "tarih": "2026-12-30"
@@ -4257,8 +4265,9 @@
     "tarih": "2026-12-30"
   },
   "VKGYO": {
-    "durum": "onay",
-    "kural": "onay",
+    "durum": "red",
+    "kural": "elle-red",
+    "neden": "grup (Vakıf) logosu iştirakte (gözle kontrol, 2026-12-30)",
     "kaynakUrl": "https://www.vakifgyo.com.tr/sites/vakifgyo/images/favicon/apple-icon-144x144.png",
     "alanAdi": "www.vakifgyo.com.tr",
     "tarih": "2026-12-30"
