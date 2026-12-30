@@ -1,9 +1,9 @@
 import Link from 'next/link';
-import { degisimYonu, type DegisimYonu } from '@/lib/k1-bicim';
+import { degisimYonu, type DegisimYonu } from '@/lib/bicim-cekirdek';
 import { yuzdeIsaretli } from '@/lib/hisse/bicim';
 import { Degisim } from './Degisim';
 import { Sparkline } from './Sparkline';
-import { SembolLogosu } from './SembolLogosu';
+import { ListeLogosu } from './ListeLogosu';
 
 /**
  * K2 liste parçaları (docs/specs/2026-12-30-k3-ana-sayfa-portfoy.md "K2 ortak parçalar"): bölüm başlığı, satır
@@ -11,31 +11,10 @@ import { SembolLogosu } from './SembolLogosu';
  * Yalnız `k2-*` token'ları; rakamlar `tabular-nums`. Renk yalnız gerçekleşmiş fiyat değişiminde (`renkli` zorunlu).
  */
 
-/** Bölüm başlığı: h2 (yanında isteğe bağlı rozet, `ek`), sağda küçük not ya da öğe ("Tümünü gör →"). */
-export function BolumBasligi({ children, not, id, ek }: { children: React.ReactNode; not?: React.ReactNode; id?: string; ek?: React.ReactNode }) {
-  return (
-    <div className="flex items-center justify-between gap-3 pb-2 pt-7">
-      <div className="flex min-w-0 items-center gap-2.5">
-        <h2 id={id} className="text-[18px] font-bold tracking-[-0.01em] text-k2-ink">{children}</h2>
-        {ek}
-      </div>
-      {not && <span className="shrink-0 text-right text-[12px] text-k2-t3">{not}</span>}
-    </div>
-  );
-}
-
-/** Sembol logosu (yoksa nötr harf dairesi) — Bugün listelerinin ortak kutusu. */
-export function ListeLogosu({ sembol, boyut = 36 }: { sembol: string; boyut?: number }) {
-  return (
-    <SembolLogosu
-      sembol={sembol}
-      boyut={boyut}
-      kutuSinifi={boyut >= 40 ? 'h-[40px] w-[40px] rounded-[12px]' : 'h-[36px] w-[36px] rounded-[11px]'}
-      harfSinifi="border border-k2-kenar bg-k2-balon text-[12px] font-bold tracking-[-0.02em] text-k2-ink"
-      logoSinifi="bg-k2-ink"
-    />
-  );
-}
+// Bölüm başlığı ve liste logosu K3 Faz B'de kendi modüllerine taşındı (Portföy, Liste modülünü taşımadan kullansın);
+// mevcut içe aktarmalar için buradan da dışa açılır.
+export { BolumBasligi } from './BolumBasligi';
+export { ListeLogosu } from './ListeLogosu';
 
 export function SatirListe({ children, etiket }: { children: React.ReactNode; etiket?: string }) {
   return (

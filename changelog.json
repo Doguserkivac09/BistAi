@@ -2,6 +2,25 @@
   "stage": "Pre-Alpha",
   "versions": [
     {
+      "version": "0.6.7",
+      "date": "2026-12-30",
+      "type": "patch",
+      "items": [
+        {
+          "category": "iyilestirme",
+          "text": "Portföy sayfası yeni koyu görünüme geçti. Üstte toplam değer ve getiri; getirinin hemen altında maliyete göre, brüt (komisyon ve temettü hariç) ve nominal olduğu ile ilk alım tarihi yazıyor. Aynı büyüklükte iki satır daha var: grafiğin gösterdiği kısa penceredeki en derin düşüş (tarihleriyle) ve en büyük sektör payı. Fiyatı alınamayan pozisyon varsa getirinin kaç pozisyondan hesaplandığı yazıyor."
+        },
+        {
+          "category": "iyilestirme",
+          "text": "Portföy grafiği son 1 hafta ve son 1 ay seçenekleriyle gösteriliyor; yalnız verisi olan aralık seçilebiliyor. Grafik bugünkü lotlarla hesaplanıyor, geçmiş alım/satım yansımıyor; aralık içinde alınan pozisyonların alış öncesi değeri varsayımsal ve alış günü grafikte işaretli. Altında sektör dağılımı halkası var. Sayfanın ilk yükü biraz küçüldü (124 kB → 116 kB)."
+        },
+        {
+          "category": "duzeltme",
+          "text": "Masaüstündeki ikinci getiri kutusu kaldırıldı; getiri yalnız değer kartında, risk satırlarıyla aynı büyüklükte. Kurallarla yazılan portföy özeti yapay zekâ yorumuyla karışmasın diye kaldırıldı; AI Asistan'a giden bağlantı artık \"AI\" etiketli ayrı bir satır. Çok küçük bir değişim \"%0,0\" yazdığında yanında yön oku ya da renk çıkmıyor."
+        }
+      ]
+    },
+    {
       "version": "0.6.6",
       "date": "2026-12-30",
       "type": "patch",

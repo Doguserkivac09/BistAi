@@ -147,20 +147,6 @@ export function karPctSirala(a: { sembol: string; karPct: number | null }, b: { 
   return b.karPct - a.karPct || a.sembol.localeCompare(b.sembol);
 }
 
-/**
- * Portföy özeti kartı metni — olgu (İ6/İ7): getiri, sektör sayısı ve en büyük pay. Yargı
- * ("çeşitlendirme iyi", "risk yüksek") yok; kural tabanlı, AI değil. Eksik fiyat varken null.
- */
-export function portfoyOzetMetni(ozet: PortfoyOzeti | null, dagilim: Dagilim | null): string | null {
-  if (!ozet || !dagilim || ozet.eksik.length > 0 || ozet.karPct == null || dagilim.dilimler.length === 0) return null;
-  const isaret = ozet.karPct >= 0 ? '+' : '−';
-  const getiri = `Toplam getiri ${isaret}%${Math.abs(ozet.karPct).toFixed(1).replace('.', ',')} (brüt).`;
-  const top = dagilim.dilimler[0]!;
-  const n = dagilim.dilimler.length;
-  if (n === 1) return `${getiri} Tek sektör: ${top.ad}.`;
-  return `${getiri} ${n} sektör; en büyük pay ${top.ad} %${top.pct.toFixed(0)}.`;
-}
-
 // ── Tarih / seans etiketleri ────────────────────────────────────────
 
 const AYLAR = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
@@ -178,7 +164,8 @@ function trDakika(d: Date): number {
   const t = trAn(d);
   return t.getUTCHours() * 60 + t.getUTCMinutes();
 }
-function gunEkle(gun: string, n: number): string {
+/** `gun` + `n` takvim günü (YYYY-MM-DD). */
+export function gunEkle(gun: string, n: number): string {
   return new Date(Date.parse(gun + 'T12:00:00Z') + n * 86_400_000).toISOString().slice(0, 10);
 }
 export function islemGunuMu(gun: string): boolean {

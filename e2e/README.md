@@ -12,7 +12,7 @@ Playwright ile yazılmış kritik akış testleri.
 | `03-alarm.spec.ts` | Fiyat alarmı + bildirim tercihleri |
 | `04-sayfa-sagligi.spec.ts` | Smoke test (tüm sayfalar) + API sağlık |
 | `05-sayfa-gecisi.spec.ts` | Kalıcı kabuk + Edge çizgisi + azaltılmış hareket (oturumsuz, `acik-sayfalar` projesi) |
-| `k1-gorsel.spec.ts` | K1 görsel kıyas: giriş (hata durumu dahil), kayıt, karşılama, kabuk (yardım; referans Faz 1b'de yenilendi), Piyasa (Faz 1c), Bugün (Faz 2: dolu/boş/hata), Hisse Detay (K2: genel/finansal/teknik/hata); 390 + 1440×900, açık + koyu; eşik 0 (`k1-gorsel` projesi) |
+| `k1-gorsel.spec.ts` | K1 görsel kıyas: giriş (hata durumu dahil), kayıt, karşılama, kabuk (yardım; referans Faz 1b'de yenilendi), Piyasa (Faz 1c), Bugün (Faz 2: dolu/boş/hata), Hisse Detay (K2: genel/finansal/teknik/hata), Portföy (K3 Faz B: dolu/boş/hata + Takip Listem ara referansı); 390 + 1440×900, açık + koyu; eşik 0 (`k1-gorsel` projesi) |
 
 ## Çalıştırma
 

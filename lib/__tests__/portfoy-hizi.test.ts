@@ -408,10 +408,10 @@ describe('DegerKarti / DagilimKarti (Kabul 3, 4)', () => {
       ozet: o, fiyatYasi: 'Yahoo · kapanış · 18 Ara Cum', gunlukEtiket: 'son işlem günü (18 Ara)',
     })))
     assert.ok(m.includes('Toplam değer (2/3 pozisyon) · ASELS fiyatı alınamadı'), m)
-    assert.ok(m.includes('brüt; komisyon ve temettü hariç'), m)
+    assert.ok(m.includes('brüt (komisyon, temettü hariç)'), m)
     assert.ok(m.includes('Yahoo · kapanış · 18 Ara Cum'), m)
     assert.ok(m.includes('son işlem günü (18 Ara)'), m)
-    assert.ok(m.includes('bugünkü pozisyonların son 30 gündeki seyri'), m)
+    assert.ok(m.includes('Bugünkü lotlarla hesaplanır, geçmiş alım/satım yansımaz'), m)
     assert.ok(m.includes('170'), m) // 10×12 + 2×25
     assert.ok(!m.includes('670'), 'eksik pozisyonun maliyeti (500) değere eklenmemeli')
     assert.ok(m.includes('Maliyet (tümü)'), m)
@@ -447,7 +447,7 @@ describe('yapı', () => {
     assert.ok(/^export function HoldingCard/m.test(k))
   })
   it('Takip listesi toplu ucu kullanır', () => {
-    const c = oku('components/new/PortfolyoHubScreen.tsx')
+    const c = oku('components/new/portfoyum/EskiSekmeler.tsx') // K3 Faz B: eski sekmeler buraya taşındı
     assert.ok(!c.includes('/api/ohlcv?symbol'))
     assert.ok(c.includes('topluKapanisGetir'))
   })

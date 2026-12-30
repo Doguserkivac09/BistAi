@@ -2,6 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { ORNEK_AN, piyasaUclariniBagla } from './yardimci/piyasa-ornek';
 import { bugunUclariniBagla } from './yardimci/bugun-ornek';
 import { HISSE_AN, hisseUclariniBagla } from './yardimci/hisse-ornek';
+import { PORTFOY_AN, portfoyUclariniBagla } from './yardimci/portfoy-ornek';
 
 /**
  * K1 görsel kıyas — kabul 1 ve 12 (docs/specs/2026-12-27-tasarim-k1.md).
@@ -31,6 +32,10 @@ import { HISSE_AN, hisseUclariniBagla } from './yardimci/hisse-ornek';
  * bilinçli olarak yenilendi (K2 koyu zemin: açık ve koyu temada içerik aynı). Örnek yanıtlar endeks kutuları, profil ve
  * fiyat alarmı uçlarıyla genişledi (`bugun-ornek.ts`). 1440 referansı ana başlığın gizli, selam satırının görünür olduğunu
  * gösterir.
+ *
+ * K3 Faz B (aynı spec): Portföy (/portfolyo Özet) K2'ye geçti; `portfolyo`, `portfolyo-bos`, `portfolyo-hata` referansları
+ * bu fazda eklendi (örnek yanıtlar `e2e/yardimci/portfoy-ornek.ts`, sabit saat 22 Ara 19:00 TSİ). `portfolyo-takip` ARA
+ * referansıdır: eski Takip Listem sekmesi K2 zemininde (`dark` kapsamında) okunur; Faz C'de bilinçli olarak yenilenir.
  */
 
 const GENISLIKLER = [
@@ -220,6 +225,28 @@ for (const g of GENISLIKLER) {
           await page.goto('/bugun');
           await expect(page).toHaveURL(/\/bugun$/);
           await expect(page.getByText(bekle, { exact: true }).first()).toBeVisible();
+          await oturmasiniBekle(page);
+          await expect(page.locator('.animate-pulse')).toHaveCount(0);
+          await goruntu(page, `${ad}-${g.ad}-${tema}`);
+        });
+      }
+
+      // K3 Faz B — Portföy (oturumlu). Örnek yanıtlar + sabit saat (22 Ara 19:00 TSİ). Değer kartı mobil ve masaüstünde
+      // ayrı yerde çizildiği için görünür olan beklenir.
+      for (const [ad, durum, yol, bekle] of [
+        ['portfolyo', 'dolu', '/portfolyo', 'Sektör dağılımı'],
+        ['portfolyo-bos', 'bos', '/portfolyo', 'Henüz pozisyon yok. "+ Ekle" ile ilk hisseni ekle.'],
+        ['portfolyo-hata', 'hata', '/portfolyo', 'Tekrar dene'],
+        ['portfolyo-takip', 'dolu', '/portfolyo?tab=takip', 'Takip özeti'],
+      ] as const) {
+        test(`${ad} — ${tema}`, async ({ page, context }) => {
+          await page.clock.setFixedTime(PORTFOY_AN);
+          await temaKur(page, tema);
+          await context.addCookies([sahteOturumCerezi()]);
+          await portfoyUclariniBagla(page, durum);
+          await page.goto(yol);
+          await expect(page.getByRole('heading', { level: 1, name: 'Portföyüm' })).toBeVisible();
+          await expect(page.getByText(bekle, { exact: true }).filter({ visible: true }).first()).toBeVisible();
           await oturmasiniBekle(page);
           await expect(page.locator('.animate-pulse')).toHaveCount(0);
           await goruntu(page, `${ad}-${g.ad}-${tema}`);

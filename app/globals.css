@@ -109,6 +109,11 @@
   --k2-mor-kenar: 78 60 182;     /* #4E3CB6 özet kartı kenarı */
   --k2-yildiz: 192 119 254;      /* #C077FE özet kartı yıldızı */
   --k2-logo: 36 88 220;          /* #2458DC harfli logo dairesi (beyaz harf kontrastı ≥ 4,5) */
+  /* K3 Faz B — Portföy sektör halkası dilimleri (referans: mavi · mor · turuncu). Yeşil/kırmızı yok: renk yalnız
+     gerçekleşmiş fiyat değişiminde (K1 kararı 1). 1–2: vurgu ve yildiz; 6. dilim ("Diğer") t3. */
+  --k2-turuncu: 245 158 66;      /* #F59E42 3. dilim */
+  --k2-gok: 110 200 255;         /* #6EC8FF 4. dilim */
+  --k2-sari: 236 201 75;         /* #ECC94B 5. dilim */
 }
 
 /* Tema geçişini yumuşat (renk sıçraması olmasın) */

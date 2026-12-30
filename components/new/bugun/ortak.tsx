@@ -2,24 +2,13 @@ import Link from 'next/link';
 
 /**
  * Ana Sayfa (Bugün) bölümlerinin ortak küçük parçaları — K2 dili (docs/specs/2026-12-30-k3-ana-sayfa-portfoy.md
- * Faz A). Yalnız `k2-*` token'ları. Hata ≠ boş: hata "şu an alınamadı" (`HataMetni`), boş veri dürüst boş metin (`BosMetni`).
+ * Faz A). Yalnız `k2-*` token'ları. İskelet ve hata/boş metinleri (`Iskelet`, `HataMetni`, `BosMetni`) K3 Faz B'de
+ * `components/new/k2/durum.tsx`'e indi (Portföy ile ortak).
  */
-
-export function Iskelet({ yukseklik = 160 }: { yukseklik?: number }) {
-  return <div className="animate-pulse rounded-[14px] border border-k2-kenar bg-k2-kart" style={{ height: yukseklik }} aria-hidden />;
-}
 
 /** Bölüm içeriğini taşıyan K2 kartı (ince kenar, koyu zemin). */
 export function BolumKarti({ children }: { children: React.ReactNode }) {
   return <div className="rounded-[14px] border border-k2-kenar bg-k2-kart px-4 py-1.5">{children}</div>;
-}
-
-export function HataMetni({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-[14px] border border-k2-kenar bg-k2-kart px-4 py-3.5 text-[14px] text-k2-t2">{children}</p>;
-}
-
-export function BosMetni({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-[14px] border border-k2-kenar bg-k2-kart px-4 py-3.5 text-[14px] text-k2-ink">{children}</p>;
 }
 
 /** Bölüm içindeki alt liste başlığı (h3), sağda ölçü/kaynak notu. */

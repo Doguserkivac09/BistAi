@@ -7,7 +7,8 @@ import { BolumBasligi, ListeLogosu } from '@/components/new/k2/Liste';
 import { Degisim } from '@/components/new/k2/Degisim';
 import { Sparkline } from '@/components/new/k2/Sparkline';
 import Link from 'next/link';
-import { BosMetni, HataMetni, ListeNotu } from './ortak';
+import { BosMetni, HataMetni } from '@/components/new/k2/durum';
+import { ListeNotu } from './ortak';
 
 /**
  * Ana Sayfa · "Radarım" (docs/specs/2026-12-30-k3-ana-sayfa-portfoy.md Faz A madde 5, kabul 7–9): takip listesinin

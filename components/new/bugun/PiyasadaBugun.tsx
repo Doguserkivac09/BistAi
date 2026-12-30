@@ -7,7 +7,8 @@ import { goreceZaman, gundemSec, hacimKatiMetni, sektorSecimi, tlHacimMetni } fr
 import { sayiMetni } from '@/lib/k1-bicim';
 import type { HaberItem } from '@/app/api/haber/route';
 import type { SeritDurumu } from '@/lib/piyasa/tipler';
-import { AltBaslik, BolumKarti, BosMetni, HataMetni, Iskelet, ListeNotu, TumuBaglantisi } from './ortak';
+import { BosMetni, HataMetni, Iskelet } from '@/components/new/k2/durum';
+import { AltBaslik, BolumKarti, ListeNotu, TumuBaglantisi } from './ortak';
 
 /**
  * Bugün · "Piyasada bugün": (a) hacmi olağan dışı artanlar (son hacim ÷ önceki 5 günün ortalaması,

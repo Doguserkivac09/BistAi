@@ -4,7 +4,7 @@
  * "veri yok" (İ3). Saf; istemci güvenli.
  */
 
-import { sayiMetni } from '@/lib/k1-bicim'
+import { sayiMetni } from '@/lib/bicim-cekirdek'
 
 export const VERI_YOK = 'veri yok'
 

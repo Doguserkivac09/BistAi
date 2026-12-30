@@ -15,14 +15,13 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { kanonikSembol, mumlardanKapanis } from '../toplu-kapanis'
 import {
   portfoyOzeti,
-  portfoyOzetMetni,
   dagilimHesapla,
   fiyatYasiSatiri,
   bayatSayisi,
   type KapanisNoktasi,
 } from '../portfoy-ozet'
 import { KAPANIS_OTURMA_DK, YARIM_GUN_KAPANIS_OTURMA_DK } from '../cache-headers'
-import { DegerKarti, OzetKutulari } from '../../components/new/portfoyum/PortfoyKartlari'
+import { DegerKarti } from '../../components/new/portfoyum/PortfoyKartlari'
 import type { OHLCVCandle } from '@/types'
 
 ;(globalThis as { React?: typeof React }).React = React
@@ -43,43 +42,26 @@ describe('1 — Getiri etiketi kapsam taşır', () => {
     const m = metin(renderToStaticMarkup(createElement(DegerKarti, { ozet: EKSIKLI(), fiyatYasi: null, gunlukEtiket: null })))
     assert.ok(m.includes('Getiri (2/3 pozisyon)'), m)
   })
-  it('OzetKutulari: "Getiri (2/3 pozisyon)"', () => {
-    const m = metin(renderToStaticMarkup(createElement(OzetKutulari, { ozet: EKSIKLI(), toplamMaliyet: 640 })))
-    assert.ok(m.includes('Getiri (2/3 pozisyon)'), m)
+  // K3 Faz B: masaüstü 3 özet kutusu (OzetKutulari) kalktı — riskten ayrı ikinci bir getiri kutusu İ4'e aykırıydı;
+  // getiri yalnız değer kartında, iki risk satırıyla aynı ağırlıkta (docs/specs/2026-12-30-k3-ana-sayfa-portfoy.md kabul 12).
+  it('getiri riskten ayrı ikinci bir kutuda gösterilmez (OzetKutulari yok)', () => {
+    assert.ok(!/OzetKutulari/.test(oku('components/new/PortfoyumScreen.tsx')))
+    assert.ok(!/OzetKutulari/.test(oku('components/new/portfoyum/PortfoyKartlari.tsx')))
   })
 })
 
-describe('2 — Portföy özeti: olgu, AI etiketi ve yargı yok', () => {
-  const tam = () =>
-    portfoyOzeti(
-      [{ sembol: 'AKBNK', lot: 10, maliyet: 100 }, { sembol: 'THYAO', lot: 2, maliyet: 40 }],
-      { AKBNK: [n('2026-12-17', 9), n('2026-12-18', 12)], THYAO: [n('2026-12-17', 20), n('2026-12-18', 25)] },
-    )
-  it('sektör sayısı ve en büyük pay olarak yazılır', () => {
-    const d = dagilimHesapla([
-      { sektor: 'Bankacılık', maliyet: 100, deger: 120 },
-      { sektor: 'Ulaştırma', maliyet: 40, deger: 50 },
-    ])
-    const t = portfoyOzetMetni(tam(), d)!
-    assert.equal(t, 'Toplam getiri +%21,4 (brüt). 2 sektör; en büyük pay Bankacılık %71.')
-    assert.ok(!/çeşitlendirme|risk|iyi|yoğun/i.test(t), t)
-  })
-  it('tek sektör: yargısız', () => {
-    const t = portfoyOzetMetni(tam(), dagilimHesapla([{ sektor: 'Bankacılık', maliyet: 1, deger: 1 }]))!
-    assert.equal(t, 'Toplam getiri +%21,4 (brüt). Tek sektör: Bankacılık.')
-  })
-  it('eksik fiyat varken metin yok', () => {
-    assert.equal(portfoyOzetMetni(EKSIKLI(), dagilimHesapla([{ sektor: 'B', maliyet: 1, deger: null }])), null)
-    assert.equal(portfoyOzetMetni(null, null), null)
-  })
-  it('ekranda "✦ AI · Portföy notu" ve AI stili yok; "Portföy özeti" var', () => {
+// K3 Faz B dürüstlük DÜZELT (İ6): kural tabanlı "Portföy özeti" metni AI bağlantısıyla aynı tıklanabilir kartta AI yorumu
+// sanılabiliyordu ve getiri/en büyük pay değer kartında zaten aynı ağırlıkta yazılı. Kart ve `portfoyOzetMetni` kalktı;
+// AI bağlantısı ayrı, "AI" etiketli tek satır (portfoy-k3.test.ts "AI analiz bağlantısı").
+describe('2 — Portföy özeti: kural metni AI etiketiyle karışmaz', () => {
+  it('ekranda "✦ AI · Portföy notu", AI stili ve yargı yok; kural metni kartı yok', () => {
     const c = oku('components/new/PortfoyumScreen.tsx')
     assert.ok(!c.includes('✦ AI'))
     assert.ok(!c.includes('Portföy notu'))
     assert.ok(!c.includes('ie-glass-ai'))
     assert.ok(!c.includes('çeşitlendirme'))
-    assert.ok(c.includes('Portföy özeti'))
-    assert.ok(c.includes('portfoyOzetMetni'))
+    assert.ok(!c.includes('portfoyOzetMetni'))
+    assert.ok(!/export function portfoyOzetMetni/.test(oku('lib/portfoy-ozet.ts')))
   })
 })
 
@@ -123,7 +105,7 @@ describe('4 — kanonik anahtar', () => {
     const c = oku('components/new/PortfoyumScreen.tsx')
     assert.ok(c.includes('kanonikSembol(p.sembol)'))
     assert.ok(!/bySym\.get\(p\.sembol\)/.test(c))
-    const h = oku('components/new/PortfolyoHubScreen.tsx')
+    const h = oku('components/new/portfoyum/EskiSekmeler.tsx') // K3 Faz B: eski sekmeler buraya taşındı
     assert.ok(!/sparks\.get\(w\.sembol\)/.test(h))
     assert.ok(h.includes('kanonikSembol(w.sembol)'))
   })

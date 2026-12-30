@@ -5,7 +5,8 @@ import { K1_METINLERI } from '@/lib/k1-metinleri';
 import type { Gozlem, HacimOlcumu, YaklasanBilanco } from '@/lib/bugun-ozet';
 import type { KapanisDurumu } from '@/lib/ozet-cumlesi/piyasa';
 import type { SeritDurumu } from '@/lib/piyasa/tipler';
-import { BolumKarti, BosMetni, HataMetni, Iskelet, ListeNotu } from './ortak';
+import { BosMetni, HataMetni, Iskelet } from '@/components/new/k2/durum';
+import { BolumKarti, ListeNotu } from './ortak';
 
 /**
  * Bugün · "Gözlemler" (piyasa genelindeki likit hisselerden ölçülen olağan dışı hareketler,

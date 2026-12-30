@@ -1,29 +1,32 @@
 'use client';
 
 /**
- * "Portföyüm v2" ekranı (design_handoff_portfoyum, liquid glass) — hi-fi.
- * Bloklar: değer kartı (toplam değer + son işlem günü değişimi + değer eğrisi + K/Z/Getiri/Maliyet
- * şeridi) + sektör dağılımı + portföy özeti (kural tabanlı olgu metni, AI değil) + Varlıklarım
- * (mobil kart / masaüstü tablo). Pozisyonlar kanonik sembolle (`kanonikSembol`) gruplanır.
+ * Portföyüm "Özet" sekmesi — K2 referans tasarım (docs/specs/2026-12-30-k3-ana-sayfa-portfoy.md Faz B; referans
+ * docs/tasarim/2026-12-k2/referans.png alt satır 1. telefon). Başlık ve sekme seçici hub'da (`portfoyum/HubBasligi`).
+ * Bloklar: değer kartı (büyük değer + maliyete göre getiri + aynı ağırlıkta iki risk satırı + 1H/1A eğri; alış notu)
+ * → sektör halkası → ayrı, "AI" etiketli AI Asistan satırı (kural metni yok; İ6) → Varlıklarım (logo ya da nötr harf
+ * dairesi, `k2/SembolLogosu`). Masaüstünde değer kartı, halka ve AI satırı sağ rayda.
  *
- * Fiyatlar tek toplu istekle gelir (`/api/ohlcv/toplu`, 25'lik parçalar; spec 2026-12-22-portfoy-hizi).
- * Değer eğrisi, bugünkü pozisyonların lot × kapanış toplamıdır (tarihe göre hizalı; geçmiş alım/satım
- * yansımaz). Fiyatı alınamayan pozisyon toplam değere maliyetle girmez; kapsam "n/N pozisyon" yazılır.
- * Hesaplar: lib/portfoy-ozet.ts · kartlar: components/new/portfoyum/PortfoyKartlari.tsx.
- * Yönetim KORUNDU: ekle/düzenle/sil (/api/portfolyo POST/PATCH/DELETE) + CSV
- * + hedef fiyat + modal + auth durumu. Açık/karanlık tema (token sınıfları).
+ * Fiyatlar tek toplu istekle gelir (`/api/ohlcv/toplu`, 25'lik parçalar; spec 2026-12-22-portfoy-hizi). İstek sayısı
+ * değişmedi: alış tarihleri zaten `/api/portfolyo` yanıtında. Değer eğrisi bugünkü pozisyonların lot × kapanış
+ * toplamıdır (tarihe göre hizalı; geçmiş alım/satım yansımaz). Fiyatı alınamayan pozisyon toplam değere maliyetle
+ * girmez; kapsam "n/N pozisyon" yazılır. Hesaplar: lib/portfoy-ozet.ts, lib/portfoy-aralik.ts · kartlar:
+ * components/new/portfoyum/PortfoyKartlari.tsx. Yönetim KORUNDU: ekle/düzenle/sil (/api/portfolyo POST/PATCH/DELETE)
+ * + CSV + kendi hedef fiyatın + modal + auth durumu. Yalnız `k2-*` token'ları (lib/k2.ts `K2_DOSYALAR`).
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
 import { getSector } from '@/lib/sectors';
 import { kanonikSembol, topluKapanisGetir, type TopluKapanisSonucu } from '@/lib/toplu-kapanis';
 import {
-  portfoyOzeti, portfoyOzetMetni, dagilimHesapla, karPctSirala, fiyatYasiSatiri, gunlukDegisimEtiketi,
+  portfoyOzeti, dagilimHesapla, karPctSirala, fiyatYasiSatiri, gunlukDegisimEtiketi,
   bayatEtiketi, bayatSayisi,
 } from '@/lib/portfoy-ozet';
+import { fiyatliPozisyonlar, ilkAlimTarihi } from '@/lib/portfoy-aralik';
+import { BolumBasligi } from '@/components/new/k2/BolumBasligi';
+import { BosMetni, HataMetni, Iskelet } from '@/components/new/k2/durum';
 import {
-  DegerKarti, DagilimKarti, OzetKutulari, HoldingCard, type Grup, type Pozisyon,
+  DegerKarti, DagilimKarti, HoldingCard, AiAnalizSatiri, type Grup, type Pozisyon,
 } from '@/components/new/portfoyum/PortfoyKartlari';
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
@@ -93,8 +96,6 @@ export function PortfoyumScreen() {
     }).sort(karPctSirala);
   }, [positions, seriler]);
 
-  const totalMaliyet = groups.reduce((s, g) => s + g.maliyet, 0);
-
   const ozet = useMemo(
     () => (fiyat ? portfoyOzeti(groups.map((g) => ({ sembol: g.sembol, lot: g.totalLot, maliyet: g.maliyet })), fiyat.seriler) : null),
     [groups, fiyat],
@@ -104,8 +105,10 @@ export function PortfoyumScreen() {
   const fiyatYasi = fiyat ? fiyatYasiSatiri(fiyat.alindi, referansTarih) : null;
   const gunlukEtiket = fiyat && ozet?.gunluk ? gunlukDegisimEtiketi(fiyat.alindi, ozet.gunluk.tarih) : null;
 
-  // Olgu metni (kural tabanlı): yalnız tüm fiyatlar alındığında (eksik kapsamla yüzde yazılmaz).
-  const ozetMetni = useMemo(() => portfoyOzetMetni(ozet, dagilim), [ozet, dagilim]);
+  // İlk alım ve aralıkta alınan pozisyonlar getiriyle aynı tabandan: fiyatı alınamayan pozisyon dışarıda.
+  const fiyatli = useMemo(() => fiyatliPozisyonlar(positions, ozet?.eksik ?? []), [positions, ozet]);
+  const ilkAlim = useMemo(() => ilkAlimTarihi(fiyatli), [fiyatli]);
+  const alimlar = useMemo(() => fiyatli.map((p) => ({ sembol: p.sembol, alis_tarihi: p.alis_tarihi })), [fiyatli]);
   const bayatSay = fiyat ? bayatSayisi(fiyat.sonTarih, groups.map((g) => g.sembol), fiyat.alindi) : 0;
 
   // ── yönetim ──
@@ -157,11 +160,17 @@ export function PortfoyumScreen() {
     URL.revokeObjectURL(url);
   }
 
+  const kok = 'k2 relative min-h-full overflow-clip bg-k2-zemin text-[15px] leading-[1.55] text-k2-ink';
+
   if (authNeeded) {
     return (
-      <div className="ie-ambient min-h-full px-6 py-16 text-center">
-        <p className="text-[15px] font-semibold text-ink">Portföyünü görmek için giriş yap.</p>
-        <a href="/giris?redirect=/portfolyo" className="mt-3 inline-block rounded-[12px] bg-ink px-5 py-2.5 text-[14px] font-bold text-onink">Giriş yap</a>
+      <div className={kok}>
+        <div className="mx-auto w-full max-w-[1120px] px-5 pb-10 pt-4 lg:px-7">
+          <div className="rounded-[14px] border border-k2-kenar bg-k2-kart px-4 py-8 text-center">
+            <p className="text-[15px] font-semibold text-k2-ink">Portföyünü görmek için giriş yap.</p>
+            <a href="/giris?redirect=/portfolyo" className="mt-3 inline-block rounded-full border border-k2-vurgu/80 bg-k2-aralik px-5 py-2 text-[14px] font-semibold text-k2-ink">Giriş yap</a>
+          </div>
+        </div>
       </div>
     );
   }
@@ -169,119 +178,108 @@ export function PortfoyumScreen() {
   const fiyatYukleniyor = fiyat == null;
   // Boş portföyde değer kartı yok ("fiyatlar alınamadı" yanıltıcı olur).
   const valueCard = groups.length > 0 && (
-    <DegerKarti ozet={ozet} fiyatYasi={fiyatYasi} gunlukEtiket={gunlukEtiket} bayatSayisi={bayatSay} />
+    <DegerKarti
+      ozet={ozet} fiyatYasi={fiyatYasi} gunlukEtiket={gunlukEtiket} bayatSayisi={bayatSay}
+      dagilim={dagilim} ilkAlim={ilkAlim} alimlar={alimlar}
+    />
   );
   const allocCard = groups.length > 0 && <DagilimKarti dagilim={dagilim} />;
 
-  const ozetCard = ozetMetni && (
-    <div className="ie-glass flex flex-col rounded-[18px] px-[18px] py-4">
-      <span className="text-[13px] font-bold text-ink">Portföy özeti</span>
-      <p className="mt-2.5 text-[13px] font-medium leading-[1.6] text-t2">{ozetMetni}</p>
-      <Link href="/sohbet?q=Portf%C3%B6y%C3%Bcm%C3%BC%20detayl%C4%B1%20analiz%20et" className="mt-3 flex h-10 items-center justify-center rounded-[12px] border border-[#e0e4ec] text-[13px] font-bold text-ink transition-colors hover:bg-white/60">
-        AI ile analiz et
-      </Link>
-    </div>
+  // Referanstaki kupa + "Bu ayki getirin" kartının yerine (kullanıcı kararı 4): ayrı, "AI" etiketli AI Asistan satırı.
+  const aiSatiri = groups.length > 0 && <AiAnalizSatiri />;
+
+  const eylemler = (
+    <span className="flex items-center gap-2">
+      {groups.length > 0 && (
+        <button type="button" onClick={downloadCSV} className="rounded-full border border-k2-kenar px-3 py-1.5 text-[13px] font-semibold text-k2-ink hover:border-k2-hap-kenar" title="CSV indir">
+          CSV indir
+        </button>
+      )}
+      <button type="button" onClick={() => { setErr(null); setModal('add'); }} className="rounded-full border border-k2-vurgu/80 bg-k2-aralik px-3.5 py-1.5 text-[13px] font-semibold text-k2-ink">
+        + Ekle
+      </button>
+    </span>
   );
 
   return (
-    <div className="ie-ambient relative min-h-full overflow-hidden">
-      <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="absolute -left-[50px] -top-[50px] h-[250px] w-[280px] blur-[24px]" style={{ background: 'radial-gradient(circle,rgba(22,163,91,0.18),rgba(22,163,91,0) 68%)' }} />
-        <div className="absolute -right-[60px] -top-[30px] h-[230px] w-[280px] blur-[26px]" style={{ background: 'radial-gradient(circle,rgba(107,111,245,0.18),rgba(107,111,245,0) 66%)' }} />
-        <div className="absolute left-[30%] top-[40%] h-[280px] w-[280px] blur-[32px]" style={{ background: 'radial-gradient(circle,rgba(255,183,120,0.12),rgba(255,183,120,0) 70%)' }} />
-      </div>
-
-      <div className="relative px-6 py-5 lg:px-7 lg:py-[22px]">
-        {/* Başlık + aksiyonlar */}
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-[26px] font-extrabold tracking-[-0.03em] text-ink lg:text-[22px]">Portföyüm</h1>
-            {groups.length > 0 && <p className="text-[12px] font-medium text-t3 lg:hidden">{groups.length} pozisyon</p>}
-          </div>
-          <div className="flex items-center gap-2">
-            {groups.length > 0 && (
-              <button onClick={downloadCSV} className="ie-glass-flat rounded-[12px] px-3 py-2.5 text-[13px] font-bold text-ink hover:opacity-90" title="CSV indir">↓ CSV</button>
-            )}
-            <button onClick={() => { setErr(null); setModal('add'); }} className="rounded-[12px] bg-up px-4 py-2.5 text-[13px] font-bold text-white hover:opacity-95">+ Ekle</button>
-          </div>
-        </div>
-
-        <div className="mt-4 flex flex-col gap-3.5 lg:mt-5 lg:flex-row lg:gap-6">
-          {/* Sol: özet + varlıklar */}
-          <div className="flex min-w-0 flex-col gap-3.5 lg:flex-[1.7] lg:gap-4">
-            {/* Mobil: değer kartı → donut → özet (masaüstünde sağ rayda) */}
-            <div className="lg:hidden">
-              {loading ? <div className="ie-glass h-[200px] animate-pulse rounded-[22px]" /> : valueCard}
-            </div>
-            <div className="lg:hidden">{allocCard}</div>
-            <div className="lg:hidden">{ozetCard}</div>
-
-            {/* Masaüstü: 3 özet kutu */}
-            {groups.length > 0 && <OzetKutulari ozet={ozet} toplamMaliyet={totalMaliyet} />}
-
-            {/* Varlıklar başlığı */}
-            <div className="flex items-center justify-between">
-              <span className="text-[16px] font-extrabold tracking-[-0.02em] text-ink lg:text-[17px]">Varlıklarım</span>
-              <span className="text-[11px] font-semibold text-t3">K/Z&apos;ye göre</span>
+    <div className={kok}>
+      <div className="relative mx-auto w-full max-w-[1120px] px-5 pb-10 pt-2 lg:px-7">
+        <div className="flex flex-col gap-4 lg:flex-row lg:gap-6">
+          {/* Sol: özet (mobil) + varlıklar */}
+          <div className="flex min-w-0 flex-col gap-4 lg:flex-[1.7]">
+            {/* Mobil: değer kartı → halka → AI satırı (masaüstünde sağ rayda) */}
+            <div className="flex flex-col gap-4 lg:hidden">
+              {loading ? <Iskelet yukseklik={260} /> : valueCard}
+              {allocCard}
+              {aiSatiri}
             </div>
 
-            {/* Masaüstü tablo başlığı */}
-            {groups.length > 0 && (
-              <div className="hidden items-center px-4 pb-1 text-[11px] font-semibold uppercase tracking-[0.05em] text-t3 lg:flex">
-                <span className="flex-1 pl-[52px]">Sembol</span>
-                <span className="w-[70px] text-right">Lot</span>
-                <span className="w-[90px] text-right">Maliyet</span>
-                <span className="w-[110px] text-right">Değer</span>
-                <span className="w-[92px] text-right">K/Z</span>
-                <span className="w-8" />
-              </div>
-            )}
-
-            <div className="flex flex-col gap-2.5 lg:gap-1.5">
-              {loading ? (
-                [...Array(4)].map((_, i) => <div key={i} className="ie-glass h-[64px] animate-pulse rounded-[16px]" />)
-              ) : yukHata ? (
-                <div className="ie-glass rounded-[16px] px-4 py-10 text-center text-[13px] font-medium text-t2">
-                  Pozisyonlar şu an alınamadı.{' '}
-                  <button onClick={() => { setLoading(true); void loadPositions(); }} className="font-bold text-ink underline">Tekrar dene</button>
+            {/* Masaüstünde ayrı getiri kutusu yok: getiri yalnız değer kartında, iki risk satırıyla aynı ağırlıkta (İ4). */}
+            <section aria-labelledby="portfoy-varliklar" className="lg:-mt-6">
+              <BolumBasligi id="portfoy-varliklar" not={eylemler}>Varlıklarım</BolumBasligi>
+              {groups.length > 0 && (
+                <div className="flex items-center justify-between pb-2 text-[12px] text-k2-t3">
+                  <span>{groups.length} pozisyon · K/Z&apos;ye göre sıralı</span>
+                  <span className="hidden items-center lg:flex">
+                    <span className="w-[70px] text-right">Lot</span>
+                    <span className="w-[90px] text-right">Maliyet</span>
+                    <span className="w-[110px] text-right">Değer</span>
+                    <span className="w-[92px] text-right">K/Z</span>
+                    <span className="w-[34px]" />
+                  </span>
                 </div>
-              ) : groups.length === 0 ? (
-                <div className="ie-glass rounded-[16px] px-4 py-10 text-center text-[13px] font-medium text-t2">
-                  Henüz pozisyon yok. &quot;+ Ekle&quot; ile ilk hisseni ekle.
-                </div>
-              ) : (
-                groups.map((g) => (
-                  <HoldingCard
-                    key={g.sembol}
-                    g={g}
-                    acik={expanded === g.sembol}
-                    fiyatYukleniyor={fiyatYukleniyor}
-                    bayat={fiyat ? bayatEtiketi(fiyat.sonTarih[g.sembol], fiyat.alindi) : null}
-                    onToggle={() => setExpanded(expanded === g.sembol ? null : g.sembol)}
-                    onEdit={(p) => { setErr(null); setModal({ edit: p }); }}
-                    onRemove={(id) => { void remove(id); }}
-                  />
-                ))
               )}
-            </div>
+
+              {loading ? (
+                <Iskelet yukseklik={220} />
+              ) : yukHata ? (
+                <HataMetni>
+                  Pozisyonlar şu an alınamadı.{' '}
+                  <button type="button" onClick={() => { setLoading(true); void loadPositions(); }} className="font-semibold text-k2-ink underline">Tekrar dene</button>
+                </HataMetni>
+              ) : groups.length === 0 ? (
+                <BosMetni>Henüz pozisyon yok. &quot;+ Ekle&quot; ile ilk hisseni ekle.</BosMetni>
+              ) : (
+                <ul className="divide-y divide-k2-cizgi rounded-[14px] border border-k2-kenar bg-k2-kart px-4 py-1" aria-label="Varlıklarım">
+                  {groups.map((g) => (
+                    <HoldingCard
+                      key={g.sembol}
+                      g={g}
+                      acik={expanded === g.sembol}
+                      fiyatYukleniyor={fiyatYukleniyor}
+                      bayat={fiyat ? bayatEtiketi(fiyat.sonTarih[g.sembol], fiyat.alindi) : null}
+                      onToggle={() => setExpanded(expanded === g.sembol ? null : g.sembol)}
+                      onEdit={(p) => { setErr(null); setModal({ edit: p }); }}
+                      onRemove={(id) => { void remove(id); }}
+                    />
+                  ))}
+                </ul>
+              )}
+            </section>
           </div>
 
-          {/* Sağ ray (masaüstü): değer kartı + donut + özet */}
-          <div className="hidden w-[320px] shrink-0 flex-col gap-3.5 lg:flex">
-            {loading ? <div className="ie-glass h-[220px] animate-pulse rounded-[20px]" /> : valueCard}
+          {/* Sağ ray (masaüstü): değer kartı + halka + AI satırı */}
+          <div className="hidden w-[340px] shrink-0 flex-col gap-4 pt-1 lg:flex">
+            {loading ? <Iskelet yukseklik={280} /> : valueCard}
             {allocCard}
-            {ozetCard}
+            {aiSatiri}
           </div>
         </div>
       </div>
 
       {/* ── Modal: ekle / düzenle ── */}
       {modal && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-4 sm:items-center" onClick={() => !busy && setModal(null)}>
-          <div className="w-full max-w-[420px] rounded-[20px] bg-panel p-5 shadow-[0_20px_60px_-12px_rgba(15,20,30,0.4)]" onClick={(e) => e.stopPropagation()}>
-            <div className="text-[17px] font-extrabold tracking-[-0.02em] text-ink">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-k2-zemin/70 p-4 sm:items-center" onClick={() => !busy && setModal(null)}>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="portfoy-modal-baslik"
+            className="w-full max-w-[420px] rounded-[18px] border border-k2-kenar bg-k2-kart p-5 shadow-[0_20px_60px_-12px_rgb(var(--k2-zemin)/0.9)]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 id="portfoy-modal-baslik" className="text-[17px] font-bold tracking-[-0.01em] text-k2-ink">
               {modal === 'add' ? 'Pozisyon ekle' : `${modal.edit.sembol} · düzenle`}
-            </div>
+            </h2>
             <form
               className="mt-4 flex flex-col gap-3"
               onSubmit={(e) => { e.preventDefault(); modal === 'add' ? submitAdd(e.currentTarget) : submitEdit(e.currentTarget, modal.edit.id); }}
@@ -294,20 +292,20 @@ export function PortfoyumScreen() {
                     <Field name="alis_fiyati" label="Alış fiyatı ₺" type="number" step="0.01" placeholder="245.30" required defaultValue="" />
                   </div>
                   <Field name="alis_tarihi" label="Alış tarihi" type="date" required defaultValue={todayISO()} />
-                  <Field name="hedef_fiyat" label="Hedef fiyat ₺ (ops.)" type="number" step="0.01" defaultValue="" />
+                  <Field name="hedef_fiyat" label="Kendi hedef fiyatın ₺ (ops.)" type="number" step="0.01" defaultValue="" />
                   <Field name="notlar" label="Not (ops.)" defaultValue="" />
                 </>
               ) : (
                 <>
                   <Field name="miktar" label="Lot" type="number" required defaultValue={String(modal.edit.miktar)} />
-                  <Field name="hedef_fiyat" label="Hedef fiyat ₺ (ops.)" type="number" step="0.01" defaultValue={modal.edit.hedef_fiyat ? String(modal.edit.hedef_fiyat) : ''} />
+                  <Field name="hedef_fiyat" label="Kendi hedef fiyatın ₺ (ops.)" type="number" step="0.01" defaultValue={modal.edit.hedef_fiyat ? String(modal.edit.hedef_fiyat) : ''} />
                   <Field name="notlar" label="Not (ops.)" defaultValue={modal.edit.notlar ?? ''} />
                 </>
               )}
-              {err && <p className="text-[12px] font-medium text-down">{err}</p>}
+              {err && <p className="text-[13px] text-k2-kirmizi">{err}</p>}
               <div className="mt-1 flex gap-2">
-                <button type="button" disabled={busy} onClick={() => setModal(null)} className="flex-1 rounded-[12px] bg-fill px-4 py-2.5 text-[14px] font-bold text-ink disabled:opacity-50">Vazgeç</button>
-                <button type="submit" disabled={busy} className="flex-1 rounded-[12px] bg-ink px-4 py-2.5 text-[14px] font-bold text-onink disabled:opacity-50">{busy ? '...' : 'Kaydet'}</button>
+                <button type="button" disabled={busy} onClick={() => setModal(null)} className="flex-1 rounded-full border border-k2-kenar px-4 py-2.5 text-[14px] font-semibold text-k2-ink disabled:opacity-50">Vazgeç</button>
+                <button type="submit" disabled={busy} className="flex-1 rounded-full border border-k2-vurgu/80 bg-k2-aralik px-4 py-2.5 text-[14px] font-semibold text-k2-ink disabled:opacity-50">{busy ? '...' : 'Kaydet'}</button>
               </div>
             </form>
           </div>
@@ -322,10 +320,10 @@ function Field({ name, label, defaultValue, type = 'text', placeholder, required
 }) {
   return (
     <label className="flex flex-1 flex-col gap-1">
-      <span className="text-[11px] font-semibold text-t3">{label}</span>
+      <span className="text-[12px] text-k2-t2">{label}</span>
       <input
         name={name} type={type} placeholder={placeholder} required={required} step={step} defaultValue={defaultValue}
-        className="rounded-[11px] border border-hairline bg-fill px-3 py-2.5 font-mono text-[14px] text-ink outline-none focus:border-ink"
+        className="rounded-[11px] border border-k2-kenar bg-k2-balon px-3 py-2.5 text-[14px] tabular-nums text-k2-ink outline-none [color-scheme:dark] placeholder:text-k2-t3 focus:border-k2-hap-kenar"
       />
     </label>
   );

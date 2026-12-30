@@ -1,5 +1,5 @@
 # K3: Ana Sayfa (/bugun) ve Portföy (/portfolyo) ekranlarına referans tasarım
-> 2026-12-30 · Durum: ONAYLI rev. 6 — kullanıcı kararları tamam, iki müdür + güvenlik görüşü işlendi. Faz A0-a ✅ (PR #51) · Faz A ✅ Ana Sayfa (iki müdür ONAY 2026-12-30). Sıradaki: sektör dili küçük PR → A0-b (logo dispatch kullanıcıda) → B · İsteyen: kullanıcı (K2'nin devamı)
+> 2026-12-30 · Durum: ONAYLI rev. 6 — kullanıcı kararları tamam, iki müdür + güvenlik görüşü işlendi. Faz A0-a ✅ (PR #51) · Faz A ✅ Ana Sayfa (iki müdür ONAY 2026-12-30). Sektör dili ✅ (PR #53) · Faz B ✅ Portföy (iki müdür ONAY 2026-12-30). Sıradaki: A0-b (logo dispatch kullanıcıda) → C · İsteyen: kullanıcı (K2'nin devamı)
 > Referans: `docs/tasarim/2026-12-k2/referans.png`. Üst satırdaki 1. telefon "Ana Sayfa", alt satırdaki 1. telefon "Portföyüm".
 > Örnek spec ve geçerli talimatlar: `docs/specs/2026-12-29-k2-hisse-detay.md`.
 
@@ -476,3 +476,69 @@ Durum: rev. 6 — iki müdür (A0 DÜZELT işlendi) + güvenlik (bu bölüm işl
   Takip/Tümü bağlantısı testi (kabul 9 gereği) buna göre güncellendi; davranış aynı. `bugun-k1-duzelt.test.ts` değişmedi.
 - **Gözlem çerçevesi:** kısa not `K1_METINLERI.bugun.gozlemNotu` ("Gözlem akışı · al/sat önerisi değil"); uzun cümle notun `title`'ında.
 - **Görsel kıyas:** `docs/tasarim/2026-12-k2/referans-ana-sayfa.png` kırpımı eklendi. Portföy kırpımı Faz B'de.
+
+## Faz B uygulama notları (2026-12-30, geliştirici)
+
+🔵 Faz B kodlandı (dal `claude/k3-portfoy`); denetçi ve müdür kararı bekleniyor.
+
+- **Dosyalar:** `components/new/portfoyum/{HubBasligi,PortfoyGrafigi}.tsx` (yeni), `PortfoyKartlari.tsx` ve `PortfoyumScreen.tsx`
+  K2'ye geçti; `lib/portfoy-aralik.ts` (aralık serisi, en derin düşüş, ilk alım, aralıkta alınan pozisyon, getiri notu; saf,
+  `lib/__tests__/portfoy-k3.test.ts`). `k2EkraniMi('/portfolyo')` doğru (sekmeler dahil).
+- **Sapma — saf hesaplar ayrı modülde:** spec `lib/portfoy-ozet.ts` diyor; o dosya 309 satır, eklerle 400'ü aşardı (M3).
+  `gunEkle` oradan dışa açıldı (M1).
+- **Sapma — eski sekmeler ayrı dosyada, `next/dynamic` ile:** Takip Listem, Alarmlar ve Sinyal Takip `PortfolyoHubScreen.tsx`'ten
+  `components/new/portfoyum/EskiSekmeler.tsx`'e **olduğu gibi** taşındı (görünüm/davranış aynı; 443 satır, Faz C'de yeniden
+  yazılır). Gerekçe: kullanıcının Portföy yavaşlığı şikâyeti ve "First Load artmasın" talimatı — K2 parçaları Özet'e ~7,5 kB
+  ekliyordu. Dosya Faz C'ye kadar `K2_DOSYALAR` dışında. Statik testlerin üç yolu bu dosyaya çevrildi (davranış aynı).
+- **Sapma — `OzetKutulari` (masaüstü 3 özet kutu) kalktı:** riskten ayrı ikinci bir getiri kutusu İ4'e aykırıydı; getiri yalnız
+  değer kartında, iki risk satırıyla aynı sınıfta (`OZET_SATIRI`). `portfoy-hizi-duzelt.test.ts`'teki ilgili test buna göre değişti.
+- **Paket boyutu için yaprak modüller:** `lib/bicim-cekirdek.ts` (`sayiMetni`, `degisimYonu`; `k1-bicim` yeniden dışa açar —
+  `k1-bicim` emtia tablolarını taşıyan `piyasa/buyuk-resim`'i içe aktarıyor), `k2/durum.tsx` (Iskelet/HataMetni/BosMetni;
+  mimari notu: Bugün kopyaları buraya indi, `k2/ortak` yeniden dışa açar), `k2/ListeLogosu.tsx`, `k2/BolumBasligi.tsx`
+  (`k2/Liste` yeniden dışa açar). Bugün ve Hisse içe aktarmaları çalışmaya devam eder.
+- **First Load (CI sahte env build):** `/portfolyo` 124 → **116 kB**; `/bugun` 123 → 123 kB (gzip bayt: +0,3 kB; tek K2 sparkline'a
+  eklenen alış işareti ve modül ayrımı); `/hisse/[sembol]` 156 → 157 kB (+0,2 kB gzip). İstek (K1 derlemesi, örnek veri, ekran
+  görüntüsü öncesi): API 2 → 2 (`/api/portfolyo`, `/api/ohlcv/toplu`); toplam 390 px 38 → 36, 1440 px 44 → 40 (varlık satırı
+  bağlantılarında `prefetch={false}`: yükleme sırasında bütün satırlar görünür alana girip hisse sayfalarını önceden istiyordu).
+- **Aralık hapları:** yalnız eğrinin kapsadığı aralık (başlangıçta 5 günlük hafta sonu/tatil payı); kapsanmayan kısa seride hap
+  yok, grafik satırı "Grafik: … (<ilk gün> → <son gün>)". Değişim grafiğin ilk ve son noktası, tarihleri yazılı (D36).
+- **Aralıkta alınan pozisyon:** alış günü aralığın ilk noktasından sonra olan **sembol** sayısı (n/N ile aynı birim); alış günü
+  (ya da sonraki ilk işlem günü) eğride nokta. Son noktadan sonraki alış sayılır, işaretlenmez.
+- **En derin düşüş:** 1A kapsanıyorsa 1A serisi, değilse bütün eğri; pencere etikette gerçek ilk–son nokta tarihiyle (aşağıda
+  DÜZELT turu), "(kısa pencere)" ve eksik fiyatta "n/N pozisyon". **Kırmızı kalır:** gerçekleşmiş değer değişimi (renk kuralı
+  yalnız gerçekleşmiş fiyat değişimine renk verir; düşüş öyledir).
+- **Kendi hedef fiyatın:** modal etiketi "Hedef fiyat" → "Kendi hedef fiyatın" (kullanıcının kendi girdisi, sistem hedefi değil;
+  K2 dosyalarındaki `Hedef\b` hüküm taramasıyla da uyumlu). 🎯 emojisi kalktı ("kendi hedefin 350 ₺ (+%12,0)").
+- **Eski sekmeler K2 zemininde:** `dark` dış sarmalayıcıda (`.dark .ie-*` seçicileri torun ister); `portfolyo-takip` ara referansı
+  okunabilirliği gösterir. Takip Listem masaüstü ızgarasındaki sütun kayması (5 öğe / 4 sütun) önceden vardı; Faz C'de.
+- **Bilinçli görsel sapmalar:** "Tümü ⌄" yerine hap sekmeler (spec madde 1); 3A/1Y/Tümü yok; varlık sınıfı halkası yerine sektör
+  halkası; kupa kartı yerine ayrı "AI" etiketli AI Asistan satırı (DÜZELT turu); değer bölümünde zorunlu notlar ve risk satırları referanstan uzun; masaüstünde
+  değer bölümü, halka ve özet sağ rayda.
+- **Görsel kıyas:** `docs/tasarim/2026-12-k2/referans-portfoy.png` kırpımı eklendi.
+
+### Faz B DÜZELT turu (2026-12-30; dürüstlük DÜZELT + sadeleştirme + veri/mimari notları)
+
+- **İ6 — "Portföy özeti" kartı kalktı:** kural tabanlı metin (getiri, sektör sayısı, en büyük pay) "AI ile analiz et" ile aynı
+  tıklanabilir kartta AI yorumu sanılabiliyordu; metindeki her olgu değer kartında ya da halkada zaten yazılı. Kart ve
+  `portfoyOzetMetni` silindi. Yerine ayrı, "AI" rozetli tek satır: "Portföyünü AI Asistan'la incele ›" (`AiAnalizSatiri`,
+  içinde rakam yok). Pozisyon varken görünür (fiyata bağlı değil).
+- **Metin sadeleştirme (zorunlu bilgiler korunarak):**
+  - Risk satırı: "Bugünkü pozisyonların son 1A içindeki en derin düşüşü (kısa pencere):" → **"En derin düşüş · 23 Kas–22 Ara
+    (kısa pencere):"**. "Son 1 ay" yazılmadı: `KAPSAM_PAYI_GUN = 5` yüzünden 1A serisi 30 günden kısa olabilir, etiket serinin
+    gerçek ilk ve son noktasından kurulur. "Bugünkü pozisyonlar" bilgisi grafik notunda. Aynı ağırlık şartı (`OZET_SATIRI`) sürer.
+  - Grafik altı üç satır → iki: **"1A: ▲+%1,66 (23 Kas → 22 Ara)"** ve **"Bugünkü lotlarla hesaplanır, geçmiş alım/satım
+    yansımaz; n pozisyonun alış öncesi değeri varsayımsal (nokta = alış günü)."** n = 0 iken varsayım kısmı yok; işaret yoksa
+    (alış son noktadan sonra) "(nokta = alış günü)" yok. Bu, kabul 13'teki "n pozisyon bu aralıkta alındı; alım öncesi fiyatlar
+    varsayımsaldır" metninin yerini alır (koordinatör kararı; anlam aynı).
+  - Getiri notu: **"maliyete göre · brüt (komisyon, temettü hariç) · nominal · ilk alım …"**; ayrı "brüt; komisyon ve temettü
+    hariç" dipnotu kalktı.
+  - Getiri tek ondalık (değer kartı ve varlık satırı: "+%13,9"; `Degisim` `ondalik` özelliği, varsayılan 2 değişmedi). Aralık ve
+    günlük değişim fiyat değişimi olarak 2 ondalıkta kalır (Hisse Detay ile aynı).
+- **Veri:** ilk alım ve aralıkta alınan pozisyonlar fiyatı alınan pozisyonlardan (`fiyatliPozisyonlar`, `ozet.eksik` dışarıda) —
+  getiri ve eğriyle aynı taban.
+- **Mimari:** `k2/ortak` yalnız `Iskelet`'i yeniden dışa açar (HataMetni/BosMetni kullanılmıyordu); `PortfoyKartlari`
+  `fmtTL`/`kapsamMetni` dışa açılmıyor; AppShell/EskiEkranZemini/AltMenu yorumları K2 ekranlarını (hisse, Bugün, Portföy) sayar;
+  `noktaKonumu` birim testi.
+- **Ölçüm (DÜZELT sonrası):** CI sahte env First Load `/portfolyo` 116 kB (değişmedi), `/bugun` 123 kB, `/hisse/[sembol]` 156 kB.
+  İstek (K1 derlemesi, örnek veri): API 2, toplam 390 px 36 · 1440 px 40 (değişmedi). K1_GORSEL 88/88; yalnız 4 `portfolyo-*`
+  dolu referansı bilinçli yenilendi (boş/hata/takip ve diğer 72 referans aynı).

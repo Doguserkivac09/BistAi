@@ -378,8 +378,9 @@ describe('kontrast (vitrin kartı ve rozetler)', () => {
 })
 
 describe('Alarmlar sekmesi de aynı sayaç (TR günü)', () => {
-  it('PortfolyoHubScreen toDateString kullanmaz, bugunTetiklenenSayisi kullanır', () => {
-    const t = kod('components/new/PortfolyoHubScreen.tsx')
+  // K3 Faz B: eski sekmeler PortfolyoHubScreen'den portfoyum/EskiSekmeler.tsx'e taşındı (next/dynamic; First Load).
+  it('Alarmlar sekmesi (EskiSekmeler) toDateString kullanmaz, bugunTetiklenenSayisi kullanır', () => {
+    const t = kod('components/new/portfoyum/EskiSekmeler.tsx')
     assert.ok(!/toDateString/.test(t))
     assert.match(t, /bugunTetiklenenSayisi\(/)
   })
