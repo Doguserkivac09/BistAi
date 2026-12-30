@@ -88,6 +88,10 @@ koyu zemin); 1440'ta yalnız kenar çubuğu temaya uyar. `e2e/yardimci/bugun-orn
 `/api/ohlcv` ile `/api/ohlcv/toplu` yol tam eşleşmesiyle ayrı bağlanır. Boş durumda BIST 30 ucu boş `candles` döner
 (kutu "veri bulunamadı"). Diğer 60 referans değişmedi (eşik 0, aynı Chromium 1243).
 
+**AI Asistan PR-1a DÜZELT (`docs/specs/2026-12-30-ai-asistan-talimati.md`):** Yardım ekranındaki iki asistan metni
+değişti ("Kavramlar ve makro" kısayol alt başlığı; destek kartında "… · gecikmeli veri"). 4 `yardim-*` referansı bilinçli
+olarak yenilendi (fark yalnız bu iki metin alanında); diğer 100 referans değişmedi (eşik 0, aynı Chromium 1243).
+
 ## CI/CD
 
 GitHub Actions için `.github/workflows/e2e.yml`:
