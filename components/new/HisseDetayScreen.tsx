@@ -2,7 +2,7 @@
 
 /**
  * Hisse Detay — K2 (docs/specs/2026-12-29-k2-hisse-detay.md; referans docs/tasarim/2026-12-k2/referans-hisse.png).
- * Sıra: başlık (geri · takip yıldızı · paylaş · harfli logo + sembol + ad · BIST 100 rozeti · fiyat ·
+ * Sıra: başlık (geri · takip yıldızı · paylaş · logo (yoksa harf dairesi, `k2/SembolLogosu`) + sembol + ad · BIST 100 rozeti · fiyat ·
  * değişim · gecikme/tarih) → hap sekmeler (Genel · Finansal · Takas · Teknik · Haberler) → sekme içeriği.
  * Bu dosya orkestratör: başlık, sekme seçimi, takip listesi, temel veri okuması, eylemler. Parçalar
  * `components/new/hisse/*`, saf hesaplar `lib/hisse/*`, veri kancası `hisse/useHisseVerisi.ts`.
@@ -36,6 +36,7 @@ import { gecmisSeviyeler } from '@/lib/hisse/teknik';
 import { hisseOzeti, ozetSeviyesi, fkGirdisi } from '@/lib/hisse/ozet';
 import { fiyatMetni, tlFarkMetni, yonOku, yonSinifi, yuzdeIsaretli } from '@/lib/hisse/bicim';
 import { useHisseVerisi } from '@/components/new/hisse/useHisseVerisi';
+import { SembolLogosu } from '@/components/new/k2/SembolLogosu';
 import { HisseSekmeleri, type HisseSekmesi } from '@/components/new/hisse/HisseSekmeleri';
 import { GenelSekmesi } from '@/components/new/hisse/GenelSekmesi';
 import { FinansalSekmesi } from '@/components/new/hisse/FinansalSekmesi';
@@ -187,9 +188,12 @@ export function HisseDetayScreen({ sembol, isInWatchlist }: HisseDetayScreenProp
         </div>
 
         <div className="mt-[8px] flex items-center pl-1.5">
-          <span aria-hidden className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full bg-k2-logo text-[15px] font-bold tracking-[-0.02em] text-k2-ink shadow-[0_0_0_2px_rgb(var(--k2-ink)/0.08)]">
-            {sembol.slice(0, 2)}
-          </span>
+          <SembolLogosu
+            sembol={sembol}
+            boyut={44}
+            kutuSinifi="h-[44px] w-[44px] rounded-full shadow-[0_0_0_2px_rgb(var(--k2-ink)/0.08)]"
+            harfSinifi="bg-k2-logo text-[15px] font-bold tracking-[-0.02em] text-k2-ink"
+          />
           <div className="ml-3.5 min-w-0 flex-1">
             <h1 className="text-[22px] font-bold leading-[1.15] tracking-[-0.01em] text-k2-ink">{sembol}</h1>
             <p className="mt-0.5 truncate text-[14px] leading-[1.3] text-k2-t2">{eylemler.altSatir && `${analiz?.shortName ?? '…'}`}</p>

@@ -42,3 +42,4 @@ yarn-error.log*
 playwright-report/
 test-results/
 e2e/.auth/
+playwright.k1tmp.config.ts

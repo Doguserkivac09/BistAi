@@ -2,7 +2,7 @@
 
 > Bu dosya her oturumda otomatik okunur; kısa tutulur (≤ ~200 satır).
 > **Tam tarihçe:** `docs/arsiv/CLAUDE-tarihce-2026.md` (2026-12-13'e kadarki her bölüm, olduğu gibi).
-> Son güncelleme: 2026-12-13
+> Son güncelleme: 2026-12-30
 
 ## Proje
 
@@ -132,7 +132,8 @@ Deneme spec'i `docs/specs/2026-12-13-hisse-detay-gozlem-karti.md` müdürlerden 
 **K1 tasarım yenilemesi (2026-12-27):** spec `docs/specs/2026-12-27-tasarim-k1.md` onaylı (giriş/kayıt/karşılama hariç; renk yalnız fiyat değişiminde). 🔵 KISMİ: Faz 1a ✅ (PR #46) · Faz 1b kabuk/AltMenu/Daha ✅ (PR #47) · Faz 1c Piyasa (tüm sekmeler + /makro/dunya; Faz 6'nın Emtia/Gündem/Dünya kısmı öne alındı) ✅ · Piyasa'da CDS gizli (proxy kalibre değil; makro skor hâlâ okuyor, dürüstlük envanteri #6) · Faz 2 Bugün (C seçeneği: bloklar kalır, kısa; zaman kapılı özet, D37/D38) ✅ (PR #49) · sıradaki Faz 3 Portföy. Ayrı küçük iş: yarım gün "BIST açık" etiketi (2027-03-08 öncesi).
 **G-1 cron kapısı:** ✅ canlıda (2026-12-15, PR #19; `lib/auth/guards.ts` `requireCron`, yalnız Bearer; smoke 401/401 + 24 saat izleme temiz) —
 runbook `docs/denetim/2026-12-g1-deploy-runbook.md`. Sonrasında yerelde cron/dev uçları `.env.local`'da `CRON_SECRET` ister.
-**K2 Hisse Detay (2026-12-29):** 🔵 KISMİ — spec `docs/specs/2026-12-29-k2-hisse-detay.md` uygulandı (dal `claude/k2-hisse`, denetim bekliyor): referans koyu dil yalnız `/hisse/[sembol]`'de (`.k2` jetonları), 5 sekme, kural tabanlı özet (`lib/hisse/*`), İ1 hükümleri kalktı (HisseDetayScreen ihlal tabanı 12 → 0); alt menü etiketleri global değişti (Ana Sayfa · Piyasalar · Keşfet · Portföy · Daha Fazla). DÜZELT turu 1 uygulandı (piyasa değeri satırı, tatil mumu, seans dili, çeyrek kâr serisi, Haberler sekmesi, Tarama/HaberEtkisi dili); `KarKalitesi`/`BankaPaneli` silindi; `app/hisse/[sembol]/HisseDetailClient.tsx` tüketicisiz (mimari envanter).
+**K2 Hisse Detay (2026-12-29):** ✅ TAMAMLANDI (PR #50, canlıda 2026-12-29) — spec `docs/specs/2026-12-29-k2-hisse-detay.md`: referans koyu dil yalnız `/hisse/[sembol]`'de (`.k2` jetonları, `lib/k2.ts`), 5 sekme, kural tabanlı özet (`lib/hisse/*`, TÜFE bağlamı, çeyreklik değişim TMS-29 nedeniyle yok), İ1 hükümleri kalktı (ihlal tabanı 12 → 0), First Load 247 → 155 kB; alt menü global (Ana Sayfa · Piyasalar · Keşfet · Portföy · Daha Fazla). Oturumlu gerçek hesap doğrulaması yapılamadı. Açık NOT'lar envanterlerde (computeTTM ardışıklık, sabit TÜFE 33 → TMS-29 tahmini, eski `ai_cache` dalı, ölü `HisseDetailClient` zinciri). Sıradaki: K2 dilini Ana Sayfa/Portföy'e taşımak.
+**K3 Ana Sayfa + Portföy (2026-12-30):** 🔵 KISMİ — spec `docs/specs/2026-12-30-k3-ana-sayfa-portfoy.md` (kullanıcı kararları: selam + endeks kutuları geri, vitrin fotoğrafı İstanbul silueti, gerçek şirket logoları, portföy grafiği yalnız 1H/1A, sektör halkası). Faz A0-a (logo altyapısı: `scripts/logolar/*`, `.github/workflows/logolar.yml` iki job, `SembolLogosu`) yapıldı; sıra A0-b (logolar + fotoğraf, 619 logo gözle kontrol) → A Ana Sayfa → B Portföy → C Takip verdict temizliği (zorunlu).
 
 ## Görev tamamlama kuralı
 
