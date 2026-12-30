@@ -1,5 +1,5 @@
 # K3: Ana Sayfa (/bugun) ve Portföy (/portfolyo) ekranlarına referans tasarım
-> 2026-12-30 · Durum: TASLAK rev. 3 (müdür DÜZELT'leri işlendi; kullanıcı 4 soruyu cevapladı; Faz A0 eklendi, A0 için 2 soru ve müdür görüşü bekleniyor) · İsteyen: kullanıcı (K2'nin devamı)
+> 2026-12-30 · Durum: TASLAK rev. 5 (kullanıcı kararları tamam; Faz A0'a iki müdürün DÜZELT maddeleri ve ana oturum kararları R1–R4 işlendi; A0 için müdür 2. görüşü + güvenlik denetçisi bekleniyor) · İsteyen: kullanıcı (K2'nin devamı)
 > Referans: `docs/tasarim/2026-12-k2/referans.png`. Üst satırdaki 1. telefon "Ana Sayfa", alt satırdaki 1. telefon "Portföyüm".
 > Örnek spec ve geçerli talimatlar: `docs/specs/2026-12-29-k2-hisse-detay.md`.
 
@@ -56,60 +56,109 @@ Referansta gerçek verisi olmayan ya da İ1–İ9'a takılan öğeler için aşa
 | **Logo.dev** (Clearbit'in halefi) | Alan adına göre; BIST oranı bilinmiyor, ölçülmeli | Ücretsiz plan: aylık 500 bin istek (sert sınır). Ticari kullanımda sayfada "Logos provided by Logo.dev" bağlantısı zorunlu, kişisel projede değil. Kendi sunucunda saklama hakkında kaynaklar çelişiyor: fiyat sayfası "her planda saklayabilirsin" diyor, self-hosting ve caching belgeleri bunu Pro/Enterprise'a bağlıyor. Fair-use sayfası toplu otomatik indirmeyi yasaklıyor ("no scraping"). | `pk_` anahtarı (istemcide açık) | Doğrudan bağlantıda kullanıcının tarayıcısı img.logo.dev'e istek atar, IP sızar | Kendi sunucumuzda sunmak için yazılı teyit gerekir. 619 logoyu toplu indirmek fair-use'a aykırı olabilir. |
 | **Brandfetch Logo API** | Alan adına göre | Ücretsiz (belgeler aylık 1 milyon, bazı sayfaları 500 bin diyor), atıf yok. **Doğrudan bağlantı zorunlu**; önbellek ve kendi sunucunda saklama yalnız özel anlaşma ya da Enterprise ile; programatik indirme engellenir. | Client ID | Her görüntülemede kullanıcının IP'si Brandfetch'e gider | Tercihimizle (indir, kendimiz sunalım) çelişiyor. |
 | **Google `s2/favicons`, DuckDuckGo ikon servisi** | Sitesi olan herkes | Resmî belgesi ya da kullanım koşulu yok; Google'ınki "resmî değil, desteklenmiyor" diye anılıyor. Logo değil favicon döner (PNG, boyut yoksa 16×16). | Yok | Doğrudan bağlantıda alan adı ve IP Google/DDG'ye gider | Kalite düşük, garanti yok. Yalnız son yedek olabilir. |
-| **Şirketin kendi sitesi** (`apple-touch-icon`, `<link rel=icon>`, `og:image`, sitedeki SVG logo) | Sitesi bilinen her şirket | Logo şirketin kendi yayımladığı varlık. Telif ve marka hakkı şirkette kalır; bize lisans verilmez. Hisseyi **tanımlamak** amacıyla kullanılır (borsa uygulamalarındaki yaygın uygulama). Hukuki görüş değildir. | Yok | Bir kez indirilip kendi alan adımızdan sunulursa kullanıcı tarayıcısı üçüncü tarafa gitmez | **Önerilen birincil kaynak.** Alan adı Yahoo `assetProfile.website`'tan gelir. |
+| **Şirketin kendi sitesi** (`apple-touch-icon`, `<link rel=icon>`, sitedeki SVG logo; `og:image` R1 ile çıkarıldı) | Sitesi bilinen her şirket | Logo şirketin kendi yayımladığı varlık. Telif ve marka hakkı şirkette kalır; bize lisans verilmez. Hisseyi **tanımlamak** amacıyla kullanılır (borsa uygulamalarındaki yaygın uygulama). Hukuki görüş değildir. | Yok | Bir kez indirilip kendi alan adımızdan sunulursa kullanıcı tarayıcısı üçüncü tarafa gitmez | **Önerilen birincil kaynak.** Alan adı Yahoo `assetProfile.website`'tan gelir. |
 | **Wikimedia Commons** | Yalnız bilinen büyük şirketlerin bir kısmı | Dosyaya göre değişir: `PD-textlogo` (özgünlük eşiğinin altında, serbest) ya da "non-free" (Commons'ta değil, Vikipedi'de adil kullanım; bizde kullanılamaz). Commons'un Türkiye sayfası logolar için eşiği "Might be OK / duruma göre" diye işaretliyor. | Yok | İndirilip kendimiz sunarız | Yalnız `PD-textlogo` etiketli dosyalar için ikincil kaynak; her dosyanın lisans şablonu tek tek okunur. |
 | **Açık GitHub depoları** (`M-GOK/Bist-Logolar` MIT, `MuhammedBesir/bist-logos` ve `umitio1986/bist-logos` lisanssız; `gh search repos`, 2026-12-30) | Bilinmiyor (bu oturumun depo erişimi yok, içerik incelenemedi) | Depo sahibinin MIT lisansı yalnız kendi emeğini kapsar; logolar şirketlerindir, MIT onlar için hak vermez. Lisanssız depo hiçbir kullanım hakkı vermez. | Yok | İndirilir | **Kaynak olarak kullanılmaz.** En fazla, eksik logo listesini karşılaştırmak için başvurulur. |
 
-*Önerilen yol:*
-1. **Betik `scripts/logolar/indir.ts` (tek seferlik, yeniden çalıştırılabilir).**
-   - Girdi: `BIST_SYMBOLS` (`types/index.ts:137`, 619 sembol).
-   - Her sembol için Yahoo `quoteSummary(<SEMBOL>.IS, { modules: ['assetProfile'] })` ile `website` alınır.
-   - Sitenin ana sayfasından sırayla SVG logo, `apple-touch-icon` (180 px), ≥ 128 px `<link rel=icon>`, `og:image` aranır.
-   - Bulunan görsel 128×128 WebP'ye çevrilir (şeffaflık korunur) ve `public/logolar/<SEMBOL>.webp` olarak yazılır. Görüntü işleme için mevcut bağımlılık yoksa betik yalnız `scripts/` altında geliştirme bağımlılığı kullanır; uygulamaya yeni bağımlılık girmez.
-   - Wikimedia yalnız `PD-textlogo` dosyaları için ikinci adımdır.
-   - İstekler sıralı ve yavaştır (sembol başına 1–2 sn); `robots.txt` okunur, bot koruması aşılmaz (D19). Engel çıkan site "yok" sayılır.
-2. **Rapor ve manifest.** Betik `scripts/logolar/rapor.json` üretir: sembol, alan adı, kaynak URL, yöntem (svg / touch-icon / favicon / og / commons), boyut, tarih.
-   Ayrıca `lib/logolar.ts` üretilir: logosu olan sembollerin listesi. Bileşen yalnız listede olan sembol için `<img>` ister; listede olmayan için harf dairesi çizer, 404 isteği atılmaz.
-3. **Depolama: `public/logolar/`** (Önerim; Supabase Storage değil).
-   - Gerekçe: statik dosya Vercel CDN'den kendi alan adımızla sunulur; çalışma anı maliyeti ve yeni yetki yüzeyi yok.
-   - Supabase Storage gereksiz bir istek zinciri ve bucket politikası (G yüzeyi) ekler. DB 378 MB ile zaten izleniyor.
-   - Boyut tahmini: 128 px WebP logo başına 3–8 KB → 619 × ~5 KB ≈ **3 MB** (en kötü ~5 MB). Depo ve dağıtım için kabul edilebilir.
-4. **Nerede çalışır: GitHub Actions `workflow_dispatch`** (Önerim).
-   - Bu konteyner yalnız GitHub/npm gibi hostlara çıkabiliyor; Yahoo ve şirket siteleri buradan erişilemez.
-   - İş akışı betiği koşar ve çıktıyı (WebP'ler + `rapor.json` + `lib/logolar.ts`) **artifact** olarak yükler. Otomatik commit ya da push yapmaz, sır gerekmez.
-   - Geliştirici artifact'ı indirip manuel kontrolden sonra A0 PR'ına ekler.
-   - Alternatif: kullanıcının bilgisayarında `npx tsx scripts/logolar/indir.ts` (`fund-categories` betiği gibi). CI'ya iş akışı eklemez ama kullanıcıya iş bırakır.
-   - Actions seçilirse yeni iş akışı dosyası güvenlik denetçisinden geçer (izinler `contents: read`, dış ağ, artifact).
-5. **Manuel kontrol listesi** (`docs/notlar/<tarih>-logo-kontrolu.md`; PR'da tamamlanır):
-   - (a) Alan adı doğru şirketin mi (holding / iştirak karışması, aynı adlı yabancı şirket)?
-   - (b) Görsel logo mu (genel favicon, CMS/hosting ikonu, banner, fotoğraf değil mi)?
-   - (c) Güncel logo mu (eski unvan)?
-   - (d) Koyu K2 zemininde görünür mü? Görünmüyorsa açık daire içinde gösterilir; logo yeniden renklendirilmez, değiştirilmez.
-   - (e) BIST 30 sembollerinin hepsi tek tek gözle kontrol edilir; diğerlerinden rastgele 50 örnek.
-   - Şüpheli logo silinir ve harf dairesine düşer. Yanlış logo, logosuz göstermekten kötüdür.
-6. **Bileşen `components/new/k2/SembolLogosu.tsx`:** `<img src="/logolar/<SEMBOL>.webp" alt="" loading="lazy" width height>`; `onError`'da ve listede yoksa harf dairesi (K2'deki mevcut rozet).
-   Hisse Detay başlığı, Radarım, portföy Varlıklarım ve Bugün listelerinde kullanılır.
-7. **Ticari marka notu:** logolar yalnız hisseyi tanımlamak içindir; ortaklık, onay ya da öneri ima etmez. Yardım veya feragat altında tek satır:
-   "Şirket logoları yalnız tanımlama amaçlıdır; marka hakları sahiplerine aittir." Bir şirket kaldırılmasını isterse dosya silinir, harf dairesine düşer.
-   **Borsa İstanbul logosu vitrinde kullanılmaz** (kurumla ilişki ima eder).
-8. **Vitrin fotoğrafı:** serbest lisanslı tek sabit fotoğraf (Önerim). Konu Soru A0-2.
-   - Kaynaklar:
-     - **Unsplash:** ticari kullanım serbest, atıf istenmez. Tanınabilir marka ya da kişi için ayrıca izin gerekebilir.
-     - **Pexels:** CC0 benzeri. Koşulları tanınabilir marka, logo, kişi ve **bina** içeren içeriğin ticari kullanımını açıkça kısıtlıyor.
-     - **Wikimedia Commons:** CC BY / CC BY-SA ise atıf ve lisans adı zorunlu. Borsa İstanbul binasının Vikipedi'deki 2007 fotoğrafının lisansı bu araştırmada teyit edilemedi.
-   - Seçilen dosyanın kaynak sayfası, yazarı ve lisansı `public/gorseller/KAYNAKLAR.md`'ye yazılır.
-   - Kartın köşesinde "Fotoğraf: <yazar> / <kaynak>" yazılır. Unsplash'ta zorunlu değil ama İ2 ruhuyla yazılır.
-   - WebP olarak en fazla 1200 px ve ~120 KB tutulur; `fetchpriority` yok, LCP'yi bozmaz (First Load ölçümünde görülür).
-   - **Sektöre göre birden çok fotoğraf önerilmez:** günün özetine göre fotoğraf seçmek ("bankacılık öne çıktı" → banka fotoğrafı) metne yorum katar (İ1/İ7) ve hayal satma riski taşır.
+*Kararlar (ana oturum, iki müdürün görüşüyle, 2026-12-30):*
+- **R1.** `og:image` yöntemi tamamen çıkarılır. Yanlış logo, logosuz göstermekten kötüdür.
+- **R2.** 619 logonun **tamamı** tek kontrol tablosunda gözle onaylanır. Tabloda logo, sembol, Yahoo şirket adı ve alan adı yan yana durur;
+  betik HTML ve PNG kontak sayfası olarak üretir. Onay çıktısı `scripts/logolar/onay.json`'dur (sembol → `onay` | `red` + neden). Reddedilen sembol harf dairesine düşer.
+- **R3.** Bu oturum GitHub artifact'ını indiremiyor: `blob.core.windows.net`'e ağ izni yok, denendi. Bu yüzden iş akışı çıktıyı artifact yerine
+  **yalnız `logolar/aday` adlı ayrı bir dala** push eder.
+  - `permissions: contents: write` yalnız bu iş için verilir. `secrets.*` kullanılmaz.
+  - `main` ruleset ile korunduğu için iş akışı main'e yazamaz.
+  - Dal her koşuda sıfırdan (orphan) oluşturulur. İçinde yalnız `public/logolar/*.webp`, `scripts/logolar/rapor.json`, `lib/logolar.ts` ve kontrol sayfası bulunur.
+  - Ana oturum dosyaları bu daldan alıp A0-b PR'ına koyar.
+  - Bu sapma **güvenlik denetçisinin onayına bağlıdır**. Yedek yol: betik kullanıcının bilgisayarında koşar (`npx tsx scripts/logolar/indir.ts`), çıktı aynı biçimde PR'a girer.
+- **R4.** `workflow_dispatch` yalnız varsayılan daldaki iş akışında çalışır. Bu yüzden A0 iki PR olur:
+  - **A0-a:** betik, iş akışı, `SembolLogosu`, boş `ReadonlySet` ile `lib/logolar.ts` ve testler. Görünür değişiklik yok; her yerde harf dairesi.
+  - Sonra: merge → dispatch → gözle kontrol.
+  - **A0-b:** logolar, vitrin fotoğrafı ve `onay.json`.
+
+*Uygulama:*
+1. **Betik `scripts/logolar/indir.ts`** (yeniden çalıştırılabilir).
+   - **Girdi ve alan adı:** `BIST_SYMBOLS` (`types/index.ts:137`, 619 sembol). Her sembol için Yahoo `quoteSummary(<SEMBOL>.IS, { modules: ['assetProfile'] })` → `website`.
+     yahoo-finance2 doğrulama günlüğü kapalı: `validation.logErrors=false` (D22).
+   - **Aranan görseller (sırayla):** sitedeki SVG logo, `apple-touch-icon`, ≥ 128 px `<link rel=icon>`. **`og:image` yok (R1).**
+     Ayrıca yalnız `PD-textlogo` etiketli Wikimedia Commons dosyaları.
+   - **Giriş biçimleri:** PNG, JPEG, WebP ve SVG; biçim uzantıdan değil **magic byte**'tan anlaşılır. `.ico` atlanır (yeni ICO kütüphanesi eklenmez).
+   - **SVG [engelleyici]:**
+     - Ham SVG asla `public/`'e girmez, yalnız WebP'ye rasterleştirilir.
+     - `<script`, `<foreignObject` ya da `http(s)` ile başlayan harici `href` içeren SVG reddedilir.
+     - sharp `limitInputPixels: 4096*4096`.
+   - **Görüntü işleme:** mevcut devDependency `sharp` (`package.json:56`, `^0.34.5`), betik `tsx` ile (`package.json:58`).
+     **`package.json` ve lockfile değişmez** (PR'da kontrol).
+     128×128 WebP, `fit: 'contain'`, şeffaf zemin; kırpma yok, yeniden renklendirme yok.
+   - **İndirme sınırları:**
+     - Yalnız `https`; en fazla 3 yönlendirme; 10 sn zaman aşımı.
+     - HTML'de 2 MB, görselde 1 MB'ta akış kesilir.
+     - Özel ya da yerel IP'ye çözülen host reddedilir.
+     - Genel, dürüst bir User-Agent kullanılır (ör. `BistAi-logo-toplayici/1.0`; kişisel bilgi, e-posta yok).
+     - Sembol başına 1–2 sn beklenir.
+   - **robots.txt ve engel:** `robots.txt` hem ana sayfa hem görsel yolu için okunur. 403, 429 ya da challenge sayfası = "yok"; yeniden deneme yapılmaz, bot koruması aşılmaz (D19).
+     Yahoo runner IP'sini engellerse yedek yol yerel koşudur (R3).
+2. **Şüpheli işaretleme (borsa müdürü).** `rapor.json`'da `supheli: <neden>` alanı. Şüpheli satırlar kontrol tablosunda üstte ve vurgulu durur. Nedenler:
+   - Aynı görsel özetini (hash) taşıyan birden çok sembol (holding/iştirak, ortak grup sitesi). **Holding logosu iştirake asla verilmez**; iştirakin kendi logosu yoksa harf dairesi.
+   - Kare olmayan görsel (oran sınırı betikte sabit).
+   - Yahoo `website` alan adı Yahoo şirket adıyla uyuşmuyor (basit belirteç karşılaştırması).
+   - Unvanı ya da kodu değişmiş şirket (eski site / eski logo riski).
+3. **Kontrol tablosu (R2).** Betik `kontrol.html` ve kontak PNG'leri üretir. Her satırda logo (K2 koyu zemin ve açık zemin üstünde), sembol, Yahoo şirket adı, alan adı, yöntem ve şüphe nedeni yer alır.
+   **BIST 30 üyeleri en üstte**; BIST 30 listesinin dönemi (ör. "BIST 30, 2027/1. dönem") sayfanın başında yazılır.
+   Onay `scripts/logolar/onay.json`'a işlenir. Yalnız `onay` alan sembolün dosyası A0-b'ye girer.
+4. **`rapor.json` alanları (yalnız):** sembol, alan adı, kaynak URL, yöntem, boyut, tarih, `supheli` (varsa). HTTP başlığı ve çerez yazılmaz.
+5. **`lib/logolar.ts`.** Üretilmiş dosyadır; başında "üretildi, elle düzenleme" yorumu bulunur. İçeriği sıralı `ReadonlySet<string>`.
+   Testler: Set ile `public/logolar/` dosyaları birebir aynı; her sembol `BIST_SYMBOLS` içinde; her dosya `rapor.json`'da ve `onay.json`'da `onay`.
+   Kaldırma talebi tek komutla yapılır: `npx tsx scripts/logolar/kaldir.ts <SEMBOL>` dosyayı siler, Set'i ve raporu günceller.
+6. **Depolama: `public/logolar/`**, Supabase Storage değil.
+   - Toplam ≤ 6 MB, tek dosya ≤ 20 KB (CI testi). Git LFS yok.
+   - Yeniden koşuda yalnız değişen ve yeni logolar commit edilir.
+7. **İş akışı `.github/workflows/logolar.yml`.**
+   - Tetik: yalnız `workflow_dispatch`.
+   - İzinler: `permissions: contents: write`, yalnız `logolar/aday` dalına push için (R3). `secrets.*` yok (test/grep).
+   - Sınırlar: `concurrency` tanımlı, `timeout-minutes: 60`.
+   - Adımlar: yalnız `actions/checkout@v4` ve `actions/setup-node`, üçüncü taraf action yok. `npm ci` → `npx tsx scripts/logolar/indir.ts` → orphan dala commit ve push.
+   - **Güvenlik denetçisi A0'da ZORUNLUDUR.**
+8. **Bileşen `components/new/k2/SembolLogosu.tsx`.**
+   - Düz `<img>` (next/image yok, `next.config` `images` değişmez); sabit `width`/`height`, `loading="lazy"`, `decoding="async"`, `alt=""`.
+   - `src` yalnız `/logolar/${sembol}.webp`. Sembol `/^[A-Z0-9]+$/`'a uymuyorsa ya da `lib/logolar.ts` listesinde değilse `<img>` hiç render edilmez. `onError` → harf dairesi.
+   - Harf dairesi **tek renk, nötr**. Logolu ve logosuz satırların boyutu ve görsel ağırlığı aynıdır.
+   - Kullanıldığı yerler: Hisse Detay başlığı, Radarım, portföy Varlıklarım, Bugün listeleri.
+9. **Marka notu: tek kaynak.** `lib/` altında bir sabit (ör. `lib/marka-notu.ts`), Yardım'da ve `YasalFeragat`'te gösterilir.
+   Anlamı: "Şirket logoları yalnız tanımlama amaçlıdır; logo sahibi şirket bu uygulamayla ilişkili değildir; marka hakları sahiplerine aittir."
+   **Borsa İstanbul logosu hiçbir yerde kullanılmaz** (kurumla ilişki ima eder).
+10. **Vitrin fotoğrafı** (kullanıcı kararı A0-2: İstanbul finans silueti; tek sabit fotoğraf).
+    - **Kaynak:** serbest lisanslı (Unsplash ya da CC0); kaynak sayfası, yazar ve lisans `public/gorseller/KAYNAKLAR.md`'de.
+    - **Görsel kurallar (borsa müdürü):**
+      - Işık nötr gündüz ya da mavi saat. Gün batımı, havai fişek, alttan "roket" çekim yok.
+      - Boğa heykeli, ok, ekranda grafik ya da rakam yok.
+      - Levent/Maslak kule tepelerinde okunur banka veya holding logosu yok; 390 ve 1440 px kırpımlarında kontrol edilir.
+    - **Değişmezlik:** fotoğraf ve örtü her gün aynıdır, özete göre değişmez. Sektöre göre fotoğraf yok (İ1/İ7).
+    - **Okunabilirlik:** fotoğraf üstündeki metin ve yeşil/kırmızı rakamlar K2 kontrast eşiğini geçer (`hisse-k2-ekran.test.ts` deseni).
+    - **Atıf:** kartın köşesinde "Fotoğraf: <yazar> / <kaynak>", özet metniyle çakışmadan.
+    - **Boyut:** WebP, en fazla 1200 px ve ~120 KB.
+11. **Bakım.** Unvan, kod ya da logo değişikliğinde ve yeni halka arzda betik yeniden koşar; o zamana kadar sembol harf dairesiyle görünür.
+    Bu satır `CLAUDE.md` bekleyen işler listesine "gerektiğinde" olarak yazılır.
 
 *A0 kabul ölçütleri:*
-- A0-1. `public/logolar/` içindeki her dosyanın `scripts/logolar/rapor.json`'da kaynak URL'si ve yöntemi var. `lib/logolar.ts` listesi dosyalarla birebir aynı (test).
-- A0-2. Listede olmayan sembolde (ör. yeni halka arz) `SembolLogosu` ağ isteği atmadan harf dairesi çizer. Dosya 404 dönerse de harf dairesine düşer (test).
-- A0-3. Uygulamada üçüncü taraf logo alan adına (`logo.dev`, `brandfetch`, `google.com/s2`, `duckduckgo`) istek yok (statik test: kaynak kodda bu adresler geçmez).
-- A0-4. Manuel kontrol listesi PR'da doldurulmuş. BIST 30'un tamamı kontrol edilmiş. Kapsama oranı (logolu / 619) PR'da yazılı; hedef oran yok, eksik harf dairesine düşer.
-- A0-5. Vitrin fotoğrafının lisansı `KAYNAKLAR.md`'de, atıf kartta görünür. Fotoğrafta Borsa İstanbul logosu ya da başka bir marka logosu okunur biçimde yok.
-- A0-6. Toplam `public/logolar/` boyutu ≤ 6 MB. Hisse Detay, Bugün ve Portföy First Load JS boyutu değişmez (logolar JS'e girmez).
-- A0-7. Yasal feragat ya da Yardım altında marka notu satırı var.
+- A0-1. `public/logolar/` içinde **yalnız `*.webp`** var ve her dosya `RIFF....WEBP` imzasıyla başlıyor (test). Ham SVG yok.
+  Her dosyanın `rapor.json`'da kaynak URL'si ve yöntemi, `onay.json`'da `onay` kaydı var. `lib/logolar.ts` listesi dosyalarla birebir aynı; her sembol `BIST_SYMBOLS` içinde (test).
+- A0-2. Listede olmayan ya da `/^[A-Z0-9]+$/`'a uymayan sembolde `SembolLogosu` `<img>` render etmez, harf dairesi çizer. Dosya 404 dönerse `onError` ile harf dairesine düşer (test).
+  Logolu ve logosuz satırın kutu boyutu aynı.
+- A0-3. `app/`, `components/` ve `lib/` (scripts/ hariç) statik taramasında şu adresler geçmez: `logo.dev`, `img.logo.dev`, `brandfetch`, `clearbit`,
+  `google.com/s2`, `gstatic.com/favicon`, `duckduckgo`, `icon.horse`. `SembolLogosu` içinde `https?://` yok (test).
+- A0-4. **619 logonun tamamı** kontrol tablosunda gözle onaylanmış (R2): `onay.json` 619 sembolün her birini kapsar (logosu bulunamayan "yok" olarak).
+  BIST 30 tablonun üstünde, listenin dönemi yazılı. `supheli` işaretli her satırın onay ya da red nedeni yazılı.
+  Holding logosu iştirak sembolünde yok (aynı hash'li dosyalar testte raporlanır). Kapsama oranı (logolu / 619) PR'da yazılı; hedef oran yok.
+- A0-5. Vitrin fotoğrafının lisansı `KAYNAKLAR.md`'de, atıfı kartta görünür. Fotoğrafta okunur marka/banka/holding logosu, Borsa İstanbul logosu, boğa heykeli, ok, grafik ya da rakam yok.
+  Işık gündüz ya da mavi saat. 390 ve 1440 kırpımları PR'da. Fotoğraf ve örtü günün özetine göre değişmez (statik: tek sabit dosya yolu).
+  Üstteki metin ve rakamlar K2 kontrast eşiğini geçer.
+- A0-6. `public/logolar/` toplamı ≤ 6 MB, tek dosya ≤ 20 KB (CI testi). Hisse Detay, Bugün ve Portföy First Load JS boyutu logolar yüzünden değişmez.
+  `package.json` ve lockfile değişmez.
+- A0-7. Marka notu tek `lib/` sabitinden; Yardım ve `YasalFeragat`'te görünür (test).
+- A0-8. `.github/workflows/logolar.yml`: yalnız `workflow_dispatch`; `secrets.` geçmez; `contents: write` yalnız bu iş için ve push hedefi yalnız `logolar/aday`;
+  yalnız `actions/checkout@v4` + `actions/setup-node`; `concurrency` ve `timeout-minutes: 60` var (statik test). Güvenlik denetçisi onayı PR'da.
+- A0-9. A0-a PR'ında görünür değişiklik yok: `lib/logolar.ts` boş Set ile gelir, tüm ekranlarda harf dairesi görünür (K1_GORSEL referansları değişmez).
 
 **Faz A: Ana Sayfa (`/bugun`)**, referans 1. telefon, yukarıdan aşağı:
 1. **Başlık:** solda BISTAI logosu (mevcut `Wordmark`), sağda bildirim zili ve avatar. Ekran K2 kapsamına girer, mobil üst çubuk gizlenir.
@@ -175,7 +224,7 @@ verdict sütunu kalkar, "Akıllı para (tahmini, OHLCV)" etiketi eklenir, "✦" 
 `bugunTetiklenenSayisi`'ni kullanır (bkz. zil). C canlıya çıkınca Radarım "Tümünü gör →" bağlantısı `/portfolyo?tab=takip`'e döner.
 Gerekçe: bu sekmeleri yeni dile ihlalleriyle birlikte taşımak, ihlali yeni görünüme kopyalamak olur.
 
-**PR düzeni:** A0, A, B ve C ayrı PR'lardır (A0 → A → B → C). Her faz kendi K1_GORSEL referanslarını ve `/bugun` ya da `/portfolyo` First Load ölçümünü (önce/sonra) getirir.
+**PR düzeni:** A0-a, A0-b, A, B ve C ayrı PR'lardır (A0-a → dispatch + gözle kontrol → A0-b → A → B → C). A, A0-a'dan sonra başlayabilir (harf dairesiyle çalışır). Her faz kendi K1_GORSEL referanslarını ve `/bugun` ya da `/portfolyo` First Load ölçümünü (önce/sonra) getirir.
 
 **K2 ortak parçalar (yazılım müdürü):** `components/new/hisse/ortak.tsx` içindeki genel parçalar `components/new/k2/` altına taşınır
 (ya da oradan içe aktarılır); hisse ve K3 aynı yerden kullanır. K2 sparkline `lib/grafik/yol.ts` üstünde tek bileşendir;
@@ -200,8 +249,8 @@ Selam, çip ve rozet hesapları `lib/bugun/gorunum.ts`'te saf ve testlidir.
 | Bildirim rozeti | Bildirim/gelen kutusu tablosu | **YOK** | `supabase/migrations`'da notification tablosu yok. Önerim: zil, Alarmlar sekmesine gider. Rozet = **bugün tetiklenen fiyat alarmı** sayısı (`GET /api/price-alerts` → `triggered_at`). Hesap `lib/` altında yeni saf `bugunTetiklenenSayisi(alerts, simdi)` ile yapılır, gün sınırı Europe/Istanbul. `PortfolyoHubScreen.tsx:244`'teki `toDateString()` (tarayıcının günü) kopyalanmaz. 0 ise rozet gösterilmez. Uydurma "3" yazılmaz. |
 | Tarih + borsa durumu | `bugunUstSatiri`, `borsaDurumu` | Var | `BugunScreen.tsx:117`, `lib/bugun/gorunum.ts:29` |
 | Hero başlık / metin | `/api/bugun` → `summaryParts` (kural tabanlı, `lib/ozet-cumlesi/bugun.ts:67`) | Var | `app/api/bugun/route.ts:94-106`. Editoryal başlık ("BIST'te Yeni Dönem…") için kaynak **YOK**: Dünya Gündemi yalnız dünya gündemini kapsar, iç piyasa ve TCMB kapsam dışı (B11, `docs/specs/2026-12-20-dunya-gundemi.md`) ve yayıncı başlığı göstermez. Karşılık: kullanıcı kararı 2 (metin kural tabanlı özet, fotoğraf A0). |
-| Hero görseli (fotoğraf) | Faz A0: serbest lisanslı fotoğraf, `public/` altında | **YOK** (A0'da eklenecek) | Repoda fotoğraf yok (`public/`: yalnız `avatars`, `icons`, manifest; 84 KB). Borsa İstanbul logosu kullanılmaz; binası Soru A0-2. |
-| Şirket logosu | Faz A0: `public/logolar/<SEMBOL>.webp` + `lib/logolar.ts` listesi | **YOK** (A0'da eklenecek) | Repoda logo da şirket alan adı verisi de yok (`lib/`, `supabase/migrations` taraması). Alan adı kaynağı: Yahoo `quoteSummary` `assetProfile.website` (`node_modules/yahoo-finance2/esm/src/modules/quoteSummary-iface.d.ts:37,49` `website?: string`). BIST kapsaması ölçülmedi; betik ölçer. |
+| Hero görseli (fotoğraf) | Faz A0-b: serbest lisanslı İstanbul finans silueti, `public/gorseller/` | **YOK** (A0-b'de eklenecek) | Repoda fotoğraf yok (`public/`: yalnız `avatars`, `icons`, manifest; 84 KB). Borsa İstanbul logosu ve binası kullanılmaz (kullanıcı kararı A0-2). |
+| Şirket logosu | Faz A0-b: `public/logolar/<SEMBOL>.webp` + `lib/logolar.ts` listesi (A0-a'da boş Set) | **YOK** (A0-b'de eklenecek) | Repoda logo da şirket alan adı verisi de yok (`lib/`, `supabase/migrations` taraması). Alan adı kaynağı: Yahoo `quoteSummary` `assetProfile.website` (`node_modules/yahoo-finance2/esm/src/modules/quoteSummary-iface.d.ts:37,49` `website?: string`). BIST kapsaması ölçülmedi; betik ölçer. |
 | BIST 100 | `GET /api/ohlcv?symbol=XU100&days=365` (son günlük mum, D8) | Var | Piyasa ekranı da bunu kullanıyor (`components/new/piyasa/BuyukResim.tsx:37`, `lib/piyasa/endeks.ts`). Değer, değişim ve tarih son mumdan alınır. `regularMarketPrice` kullanılmaz. |
 | BIST 30 | `GET /api/ohlcv?symbol=XU030` → Yahoo `XU030.IS` | Var | `lib/yahoo.ts:48-58` `toYahooSymbol` `.IS` ekler. Route doğrulaması `app/api/ohlcv/route.ts:43`. Endeks tanımı `lib/emtia-instruments.ts:13`. |
 | USD/TRY | `GET /api/ohlcv?symbol=USDTRY=X&days=365` | Var | `=` içeren sembole ek konmaz (`lib/yahoo.ts:55`). Döviz BIST takvimi dışında da işlem görür. Önceki mum Yahoo'nun gününe göre seçilir (BIST tatilinde de değişim hesaplanır). Tarih + saat notu "Yahoo · <gün saat>" zorunlu (İ2). |
@@ -256,7 +305,7 @@ Yeni ya da değişen route yok. İstemci şu mevcut uçları çağırır:
 
 Bugün ekranının istek sayısı 3–4 artar: XU100, XU030, USDTRY, profile ve gerekirse price-alerts. `/api/ohlcv` hız sınırına (`checkRateLimit`) takılırsa
 kutu "veri bulunamadı" yazar.
-**Faz A0 istisnası:** GitHub Actions iş akışı eklenirse (dış ağ, artifact, izinler) güvenlik denetçisi **çalışır**. `public/` altındaki statik dosyalar yeni yetki yüzeyi açmaz.
+**Faz A0'da güvenlik denetçisi ZORUNLU:** yeni iş akışı dış ağa çıkıyor, `contents: write` ile ayrı bir dala push ediyor (R3) ve dış kaynaktan görüntü işleniyor (SVG rasterleştirme). `public/` altındaki statik dosyalar yeni yetki yüzeyi açmaz.
 **A, B ve C için güvenlik denetçisi atlanabilir.** Gerekçe: route, auth, bağımlılık, env ve DB değişmiyor; yalnız mevcut uçlar istemciden çağrılıyor.
 Bağımlılık ya da env değişirse denetçi çalışır. Atlandığı PR özetinde yazılır.
 
@@ -317,9 +366,10 @@ Bağımlılık ya da env değişirse denetçi çalışır. Atlandığı PR özet
 - **PR'lar:** A, B ve C ayrı PR; her biri kendi K1_GORSEL referanslarını ve First Load ölçümünü getirir.
 
 ## Etkilenen dosyalar
-- Faz A0: `scripts/logolar/indir.ts`, `scripts/logolar/rapor.json`, `.github/workflows/logolar.yml` (Actions seçilirse), `public/logolar/*.webp`,
-  `lib/logolar.ts`, `components/new/k2/SembolLogosu.tsx`, `public/gorseller/<vitrin>.webp` + `KAYNAKLAR.md`, `docs/notlar/<tarih>-logo-kontrolu.md`;
+- Faz A0-a: `scripts/logolar/indir.ts`, `scripts/logolar/kaldir.ts`, `.github/workflows/logolar.yml`, `lib/logolar.ts` (boş Set, üretilmiş),
+  `components/new/k2/SembolLogosu.tsx`, `lib/marka-notu.ts`, Yardım + `components/new/YasalFeragat.tsx` (marka notu), testler (`lib/__tests__/logolar.test.ts`).
   Hisse Detay başlığındaki harf dairesi `SembolLogosu`'na döner (`components/new/HisseDetayScreen.tsx`). K2 spec'inin karar 4'üne "yerine geçti" notu düşülür.
+- Faz A0-b: `public/logolar/*.webp`, `lib/logolar.ts` (dolu), `scripts/logolar/rapor.json`, `scripts/logolar/onay.json`, `public/gorseller/<vitrin>.webp` + `KAYNAKLAR.md`.
 - `lib/k2.ts`: `k2EkraniMi` kapsamı ve `K2_DOSYALAR` genişler.
 - `lib/k1-dosyalar.ts` ve `lib/k1-ekranlar.ts`: Bugün dosyaları K1 listesinden K2'ye taşınır.
 - `components/new/AppShell.tsx` ve `components/new/EskiEkranZemini.tsx`: yalnız `k2` koşulu üzerinden etkilenir. Kod değişikliği gerekmeyebilir.
@@ -337,17 +387,8 @@ Bağımlılık ya da env değişirse denetçi çalışır. Atlandığı PR özet
 - Belgeler: bu spec'e uygulama notları, `CLAUDE.md` "Güncel durum", `changelog.json` (minor).
 
 ## Açık sorular (yalnız kullanıcının cevaplayabileceği)
-Eski dört soru 2026-12-30'da cevaplandı (yukarıdaki "Kullanıcı kararları"). Faz C soru değil, karardır. Faz A0 için iki yeni soru:
-
-- **A0-1. Logo kaynağı ve hukuki risk kabulü.** Hiçbir ücretsiz kaynak 619 logoyu indirip kendi sunucumuzda gösterme hakkını açıkça vermiyor.
-  Brandfetch bunu yasaklıyor, Logo.dev'in belgeleri çelişkili, logoların hakları şirketlerde.
-  **Önerim:** logolar şirketlerin kendi sitelerinden bir kez indirilsin, kendi alan adımızdan sunulsun, "yalnız tanımlama amaçlı" notu düşülsün,
-  kaldırma talebinde dosya silinsin. Bu, borsa uygulamalarının yaygın uygulamasıdır ama bir lisans değildir; riski siz kabul etmiş olursunuz.
-  Ticari kullanım başladığında yeniden gözden geçirilir.
-  Alternatifler: (b) Logo.dev'e yazıp saklama iznini teyit etmek (ücretli plan çıkabilir); (c) harf dairesinde kalmak.
-- **A0-2. Vitrin fotoğrafının konusu.** Borsa İstanbul binası kurumla ilişki ima eder; Pexels bina/marka içeren görselin ticari kullanımını kısıtlıyor.
-  **Önerim:** tanınabilir logo ya da tabela içermeyen genel bir İstanbul finans silueti (Levent/Maslak gibi), Unsplash veya CC0 kaynaklı, tek sabit fotoğraf.
-  Alternatif: lisansı teyit edilmiş bir Borsa İstanbul binası fotoğrafı (Commons, CC BY-SA, atıflı); logo ve tabela kırpılır ya da okunmaz hâle getirilir.
+Açık kullanıcı sorusu yok. İlk dört soru ve A0-1/A0-2 2026-12-30'da cevaplandı ("Kullanıcı kararları" ve "Kullanıcı kararları — Faz A0").
+Faz C ve R1–R4 karardır.
 
 Kaynaklar (2026-12-30 web araması):
 - Logo.dev: [atıf](https://www.logo.dev/docs/platform/attribution), [fiyat](https://www.logo.dev/pricing), [self-hosting](https://logo.dev/docs/platform/self-hosting), [caching](https://docs.logo.dev/platform/caching), [fair use](https://logo.dev/docs/platform/fair-use), [Clearbit geçişi](https://www.logo.dev/docs/migrations/clearbit)
@@ -363,11 +404,10 @@ Kaynaklar (2026-12-30 web araması):
 - **`/api/profile` `avatar_url` doğrulaması gevşek:** güvenlik envanterine madde olarak yazılır.
 - **Gerçek portföy geçmişi** (işlem günlüğü tablosu): 3A/1Y/Tümü için ön koşul, ayrı spec.
 
-Rev. 3: kullanıcı kararları işlendi; Faz A0 için müdür görüşü (borsa + yazılım; Actions iş akışı eklenirse güvenlik) ve A0-1/A0-2 cevapları bekleniyor.
 
 ## Kullanıcı kararları — Faz A0 (2026-12-30)
 
-- **A0-1:** Şirket sitelerinden (önerilen). Logolar şirketlerin kendi sitelerinden bir kez indirilir, kendi alan adımızdan sunulur; yalnız tanımlama amaçlı, "marka hakları sahiplerine aittir" notu; kaldırma talebinde silinir. Kullanıcı küçük hukuki riski kabul etti. BIST 30 tamamı + 50 rastgele logo gözle kontrol; şüpheli → harf dairesi.
+- **A0-1:** Şirket sitelerinden (önerilen). Logolar şirketlerin kendi sitelerinden bir kez indirilir, kendi alan adımızdan sunulur; yalnız tanımlama amaçlı, "marka hakları sahiplerine aittir" notu; kaldırma talebinde silinir. Kullanıcı küçük hukuki riski kabul etti. Gözle kontrol R2 ile genişledi: 619 logonun tamamı (BIST 30 üstte); şüpheli ya da reddedilen → harf dairesi.
 - **A0-2:** İstanbul finans silueti (önerilen). Logo/tabela içermeyen, serbest lisanslı (Unsplash/CC0) tek sabit fotoğraf; atıf kartta ve `KAYNAKLAR.md`'de.
 
-Durum: TASLAK rev. 4 — kullanıcı kararları tamam; Faz A0 için müdür görüşü bekleniyor.
+Durum: TASLAK rev. 5. Kullanıcı kararları tamam. Faz A0 DÜZELT'leri ve R1–R4 işlendi. Bekleyenler: borsa + yazılım müdürünün A0 2. görüşü ve güvenlik denetçisinin R3 (ayrı dala push) onayı.
