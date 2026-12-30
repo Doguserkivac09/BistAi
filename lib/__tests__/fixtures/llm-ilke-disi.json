@@ -1,0 +1,20 @@
+{
+  "_aciklama": "İ6 kapsam testi izin listesi (lib/__tests__/llm-talimat-kapsami.test.ts). system: argümanı henüz ilkeliSistem'den gelmeyen LLM çağrısı dosyaları. YALNIZ KÜÇÜLÜR; yeni dosya eklenmez. Sıra: docs/specs/2026-12-30-ai-asistan-talimati.md (PR-2a, PR-2, PR-3, D-4, ölü kod PR'ı).",
+  "dosyalar": [
+    "app/api/cron/bulten/route.ts",
+    "app/api/cron/gunun-secimi/route.ts",
+    "app/api/cron/haftanin-secimi-uzun/route.ts",
+    "app/api/ekonomi-takvimi/route.ts",
+    "app/api/investment-score/route.ts",
+    "app/api/kap/summarize/route.ts",
+    "app/api/sectors/ai-summary/route.ts",
+    "app/api/simulasyon/route.ts",
+    "app/api/tarama/ai-summary/route.ts",
+    "app/api/ters-portfolyo/route.ts",
+    "lib/claude.ts",
+    "lib/community-ai.ts",
+    "lib/hisse-ai-analiz.ts",
+    "lib/news-impact-ai.ts",
+    "lib/smart-signal/ai-summary.ts"
+  ]
+}
