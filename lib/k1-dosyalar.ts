@@ -47,14 +47,7 @@ export const K1_DOSYALAR: readonly string[] = [
   'components/new/dunya/KonuRozetleri.tsx',
   'components/new/dunya/DurumSatiri.tsx',
   'components/new/dunya/NasilCalisir.tsx',
-  // Faz 2 — Bugün (/bugun)
-  'app/(uygulama)/bugun/page.tsx',
-  'components/new/BugunScreen.tsx',
-  'components/new/bugun/PortfoyBolumu.tsx',
-  'components/new/bugun/TakipBolumu.tsx',
-  'components/new/bugun/PiyasadaBugun.tsx',
-  'components/new/bugun/GozlemBolumleri.tsx',
-  'components/new/bugun/ortak.tsx',
+  // Faz 2 — Bugün (/bugun): K3 Faz A'da K2'ye geçti (lib/k2.ts K2_DOSYALAR).
 ]
 
 /** Eski renk adları (tailwind.config.js) — sınıf önekiyle birlikte aranır. */

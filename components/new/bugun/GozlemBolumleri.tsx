@@ -1,17 +1,16 @@
-import { BolumBasligi } from '@/components/new/k1/BolumBasligi';
-import { GozlemMaddesi } from '@/components/new/k1/GozlemMaddesi';
-import { SatirListe, Satir } from '@/components/new/k1/SatirListe';
-import { degisimMetni } from '@/lib/k1-bicim';
+import { BolumBasligi, SatirListe, Satir } from '@/components/new/k2/Liste';
+import { GozlemMaddesi } from '@/components/new/k2/GozlemMaddesi';
+import { yuzdeIsaretli } from '@/lib/hisse/bicim';
 import { K1_METINLERI } from '@/lib/k1-metinleri';
 import type { Gozlem, HacimOlcumu, YaklasanBilanco } from '@/lib/bugun-ozet';
 import type { KapanisDurumu } from '@/lib/ozet-cumlesi/piyasa';
 import type { SeritDurumu } from '@/lib/piyasa/tipler';
-import { BosMetni, HataMetni, Iskelet, ListeNotu } from './ortak';
+import { BolumKarti, BosMetni, HataMetni, Iskelet, ListeNotu } from './ortak';
 
 /**
  * Bugün · "Gözlemler" (piyasa genelindeki likit hisselerden ölçülen olağan dışı hareketler,
  * `buildHighlights`; takip listesine özel DEĞİL) ve "Yaklaşan bilançolar" (Yahoo tahmini tarih).
- * Gözlem başlığı ölçülen olguyu yazar; konu etiketi mavi (yön/hüküm bildirmez, İ1).
+ * Gözlem başlığı ölçülen olguyu yazar; konu etiketi mavi (yön/hüküm bildirmez, İ1). K2 dili (K3 Faz A).
  */
 export function GozlemlerBolumu({
   durum, gozlemler, tazelik = null, tarama = 'kapali', hacimOlcumu = 'olculdu',
@@ -46,15 +45,17 @@ export function GozlemlerBolumu({
               {kismi ? 'Şimdilik likit' : 'Likit'} hisselerde olağan dışı bir {olculemedi ? 'fiyat hareketi' : 'hareket'} görünmüyor.
             </BosMetni>
           ) : (
-            gozlemler.slice(0, 3).map((g) => (
-              <GozlemMaddesi
-                key={g.sym}
-                etiket={`${g.sym} · ${g.what}`}
-                baslik={g.note}
-                meta={[`günlük değişim ${degisimMetni(g.chg)}`]}
-                href={`/hisse/${g.sym}`}
-              />
-            ))
+            <BolumKarti>
+              {gozlemler.slice(0, 3).map((g) => (
+                <GozlemMaddesi
+                  key={g.sym}
+                  etiket={`${g.sym} · ${g.what}`}
+                  baslik={g.note}
+                  meta={[`günlük değişim ${yuzdeIsaretli(g.chg, 1)}`]}
+                  href={`/hisse/${g.sym}`}
+                />
+              ))}
+            </BolumKarti>
           )}
           <ListeNotu>{notlar}</ListeNotu>
         </>
@@ -85,11 +86,13 @@ export function BilancolarBolumu({ durum, bilancolar, bilancoDurum = 'hazir' }: 
         <BosMetni>Önümüzdeki 45 günde tahmini bilanço tarihi olan hisse yok.</BosMetni>
       ) : (
         <>
-          <SatirListe etiket="Yaklaşan bilançolar">
-            {bilancolar.slice(0, 3).map((b) => (
-              <Satir key={b.sym} ad={b.sym} aciklama={b.note} href={`/hisse/${b.sym}`} deger={b.date} renkli={false} />
-            ))}
-          </SatirListe>
+          <BolumKarti>
+            <SatirListe etiket="Yaklaşan bilançolar">
+              {bilancolar.slice(0, 3).map((b) => (
+                <Satir key={b.sym} ad={b.sym} logo aciklama={b.note} href={`/hisse/${b.sym}`} deger={b.date} renkli={false} />
+              ))}
+            </SatirListe>
+          </BolumKarti>
           <ListeNotu>{K1_METINLERI.bugun.bilancoNotu}</ListeNotu>
         </>
       )}
