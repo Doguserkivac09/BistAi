@@ -18,8 +18,9 @@ describe('LLM_ILKE_BLOGU', () => {
     assert.ok(s.indexOf(LLM_ILKE_BLOGU) < s.lastIndexOf('x'))
   })
 
-  it('sürüm etiketi var', () => {
+  it('sürüm etiketi var; PR-1a DÜZELT turunda 2', () => {
     assert.match(ILKE_BLOGU_SURUMU, /^\d+$/)
+    assert.equal(ILKE_BLOGU_SURUMU, '2')
   })
 
   it('İ1–İ7 maddelerini taşır (hüküm/seviye yasağı, kaynak-tarih, yedek veri, risk dengesi, dil, neye bakmalı, AI)', () => {
@@ -33,6 +34,10 @@ describe('LLM_ILKE_BLOGU', () => {
       'Risk aynı açıklıkta.',
       '"Ne yapmalısın" değil "neye bakmalısın".',
       'Yapay zekâsın; yanıtın hata içerebilir.',
+      // PR-1a DÜZELT (dürüstlük 3): dolaylı hüküm kapıları
+      'ucuz, pahalı, cazip ya da fırsat diye nitelendirme',
+      '"ben olsam", "mantıklı olur" gibi dolaylı tercih bildirme',
+      'destek/direnç seviyesini hedef gibi sunma',
     ]) {
       assert.ok(LLM_ILKE_BLOGU.includes(parca), parca)
     }

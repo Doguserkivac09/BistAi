@@ -28,6 +28,7 @@ GÖREV
 BİÇİM
 - 3-6 cümle ya da kısa madde listesi. Başlık (#) kullanma; vurgu için **kalın** ve "-" maddesi.
 - Gözlem içeren yanıtı "Neye bakılabilir:" ile başlayan en çok 3 maddeyle bitir.
+  Neye bakılabilir: maddeleri veri, gösterge ya da açıklanacak bilgidir; eylem ya da fiyat seviyesi içermez.
 - Türkçe dilbilgisine dikkat et.
 
 VERİ BLOKLARI

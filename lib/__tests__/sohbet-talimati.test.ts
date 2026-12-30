@@ -38,6 +38,7 @@ describe('sohbetTalimati — boş bağlam', () => {
   })
   it('"Neye bakılabilir:" kapanışı ve portföy yargı yasağı (i)', () => {
     assert.ok(t.includes('"Neye bakılabilir:"'))
+    assert.ok(t.includes('maddeleri veri, gösterge ya da açıklanacak bilgidir; eylem ya da fiyat seviyesi içermez'))
     assert.ok(t.includes('"yoğunlaşma düşük", "dengeli"'))
     assert.ok(t.includes('doğrulanmamış, kaynağı bu sohbette yok'))
   })
