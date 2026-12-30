@@ -45,15 +45,16 @@ export const K1_METINLERI = {
   asistan: {
     ust: 'AI Asistan',
     /**
-     * Kaynak vaadi yok (`/api/chat` kaynak döndürmüyor). "yorum değil" de denmez: sistem talimatı
-     * bugün "aksiyon odaklı" yanıt istiyor (app/api/chat/route.ts); talimat hizası Faz 7'de.
+     * Kaynak vaadi yok (`/api/chat` kaynak listesi döndürmüyor; makro satırlarının kaynağı yalnız talimatta).
+     * "yorum değil" de denmez: yanıt bir LLM yorumudur. Talimat İ1–İ7'ye bağlı (lib/sohbet/talimat.ts,
+     * docs/specs/2026-12-30-ai-asistan-talimati.md); çıktı filtresi PR-1b'de.
      */
     baslik: 'Sor, elimizdeki verilerle anlatmaya çalışalım',
     altSatir: 'Yanıtlar hata içerebilir; yatırım tavsiyesi değildir.',
     /**
-     * Yalnız /api/chat bağlamının karşıladığı sorular (route.ts buildMacroContext: USD/TRY, TCMB
-     * faizi, TÜFE, VIX, Brent, altın; buildPortfolioSummary: sembol, lot, alış fiyatı) ve genel
-     * kavram soruları. Görsel 08'deki "bugün ne oldu", "Fed kararı", "sektör dağılımı" verisiz.
+     * Yalnız /api/chat bağlamının karşıladığı sorular (lib/sohbet/baglam.ts makroSatirlari: USD/TRY,
+     * VIX, Brent, altın, TCMB faizi, TÜFE; portfoyBlogu: sembol, lot, ortalama alış, maliyete göre
+     * ağırlık) ve genel kavram soruları. AiAsistanScreen çipleri buradan okur. Görsel 08'deki "bugün ne oldu", "Fed kararı", "sektör dağılımı" verisiz.
      */
     oneriler: [
       'F/K nedir?',

@@ -2,6 +2,25 @@
   "stage": "Pre-Alpha",
   "versions": [
     {
+      "version": "0.7.1",
+      "date": "2026-12-30",
+      "type": "patch",
+      "items": [
+        {
+          "category": "duzeltme",
+          "text": "AI Asistan al-sat yönlendirmesi, hedef ya da giriş fiyatı vermeyecek, bir hisseyi ucuz ya da cazip diye nitelendirmeyecek şekilde talimatlandırıldı; yanıtlarını veri ve göstergelerden oluşan \"Neye bakılabilir:\" maddeleriyle bitirmesi istendi. Yapay zekâ bu talimatlara her zaman uymayabilir. Döviz, VIX, Brent, altın, TCMB faizi ve TÜFE rakamlarını kaynağı ve çekildiği saatle görüyor; Türkiye göstergelerinde verinin dönemini, dönem bilinmiyorsa bunu söylüyor. Güncel değeri alınamayan göstergenin yerine sabit bir yedek rakam verilmiyor, \"güncel veri alınamadı\" yazıyor."
+        },
+        {
+          "category": "duzeltme",
+          "text": "Portföy sorularında asistan 200 alış kaydına kadar görüyor (önceden 20); fazlası varsa bağlamda \"ağırlıklar eksik\" notu yer alıyor. Aynı hissenin satırları birleşiyor, payları alış maliyetine göre veriliyor ve bunun güncel dağılımdan farklı olabileceği yazıyor. Adın ya da e-postan asistana gönderilmiyor."
+        },
+        {
+          "category": "duzeltme",
+          "text": "AI Asistan ekranındaki \"canlı piyasa verisine bağlı\" ifadesi kaldırıldı (veri gecikmeli). Öneri soruları asistanın yanıtlayabildiği sorularla değişti, yasal uyarı eklendi. Yardım sayfasındaki asistan bağlantısı da asistanın neyi açıkladığını ve verinin gecikmeli olduğunu yazıyor. Günlük mesaj sınırı dolduğunda yalnız sınır yazıyor (ücretsiz 7, Pro 20, Premium 50); plan önerisi kalktı."
+        }
+      ]
+    },
+    {
       "version": "0.7.0",
       "date": "2026-12-30",
       "type": "minor",

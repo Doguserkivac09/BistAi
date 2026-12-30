@@ -8,13 +8,15 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { ChatMessage, ChatContext } from '@/app/api/chat/route';
+import { K1_METINLERI } from '@/lib/k1-metinleri';
+import YasalFeragat from '@/components/new/YasalFeragat';
 
-const SUGGESTIONS = [
-  'Portföyümü analiz et',
-  'Bugün hangi hisselere dikkat etmeliyim?',
-  'Piyasanın genel görünümü nasıl?',
-  'Hangi sektörler güçlü?',
-];
+/**
+ * Asistanın bağlamı (lib/sohbet/baglam-veri.ts): portföy kaydı (sembol, lot, alış) ve makro göstergeler
+ * (kaynak ve çekim saatiyle). "Canlı" değil: Yahoo verisi gecikmeli, Türkiye göstergeleri son açıklanan değer.
+ * Öneri çipleri yalnız bu bağlamın karşıladığı sorular (K1_METINLERI.asistan.oneriler).
+ */
+const BAGLAM_SATIRI = 'Portföy kaydın ve son makro kayıtları (kaynak ve saatiyle) · gecikmeli veri';
 
 export function AiAsistanScreen() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -99,9 +101,7 @@ export function AiAsistanScreen() {
         <span className="flex h-9 w-9 items-center justify-center rounded-[11px] bg-ai-panel font-mono text-[15px] font-bold text-ai">✦</span>
         <div>
           <div className="text-[15px] font-extrabold tracking-[-0.02em] text-ink">AI Asistan</div>
-          <div className="flex items-center gap-1.5 text-[11px] font-medium text-up">
-            <span className="h-[6px] w-[6px] rounded-full bg-up" /> Çevrimiçi · canlı piyasa verisine bağlı
-          </div>
+          <div className="text-[11px] font-medium text-t3">{BAGLAM_SATIRI}</div>
         </div>
       </div>
 
@@ -111,7 +111,7 @@ export function AiAsistanScreen() {
           <div className="mx-auto max-w-[640px] pt-6 text-center">
             <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-[18px] bg-ai-panel font-mono text-[24px] font-bold text-ai">✦</span>
             <p className="mt-4 text-[16px] font-bold text-ink">Piyasa hakkında ne öğrenmek istersin?</p>
-            <p className="mt-1 text-[13px] font-medium text-t3">Canlı veriye bağlı; kural-tabanlı analizi sade dille açıklar.</p>
+            <p className="mt-1 text-[13px] font-medium text-t3">Kavramları ve bu sohbete bağlı verileri sade dille açıklar; yanıtlar hata içerebilir.</p>
           </div>
         ) : (
           <div className="mx-auto flex max-w-[680px] flex-col gap-3.5">
@@ -128,7 +128,7 @@ export function AiAsistanScreen() {
         <div className="mx-auto max-w-[680px]">
           {empty && (
             <div className="mb-2.5 flex flex-wrap gap-2">
-              {SUGGESTIONS.map((s) => (
+              {K1_METINLERI.asistan.oneriler.map((s) => (
                 <button key={s} onClick={() => send(s)} className="rounded-full bg-fill px-3 py-1.5 text-[12px] font-semibold text-t2 hover:text-ink">{s}</button>
               ))}
             </div>
@@ -144,7 +144,7 @@ export function AiAsistanScreen() {
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
             </button>
           </form>
-          <p className="mt-2 text-center text-[10px] font-medium text-t4">Yatırım tavsiyesi değildir.</p>
+          <YasalFeragat className="mt-2.5" />
         </div>
       </div>
     </div>

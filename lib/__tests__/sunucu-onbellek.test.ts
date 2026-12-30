@@ -299,11 +299,13 @@ function tsDosyalari(dizin: string): string[] {
 }
 
 describe('kapsam (point-in-time yolları önbelleksiz kalır)', () => {
-  it('getMacroFullOkuma yalnız /api/macro ve sektör okuma yolunda', () => {
+  it('getMacroFullOkuma yalnız okuma yollarında: /api/macro, sektör okuma ve AI Asistan bağlamı', () => {
     const kullananlar = [...tsDosyalari(join(KOK, 'app')), ...tsDosyalari(join(KOK, 'lib')), ...tsDosyalari(join(KOK, 'components'))]
       .filter((y) => y !== 'lib/macro-service.ts' && oku(y).includes('getMacroFullOkuma'))
       .sort()
-    assert.deepEqual(kullananlar, ['app/api/macro/route.ts', 'lib/sektorler-okuma.ts'])
+    // lib/sohbet/baglam-veri.ts: /api/chat'in makro bağlamı (okuma yolu; spec 2026-12-30-ai-asistan-talimati PR-1a madde 3
+    // "getMacroFullOkuma() doğrudan çağrılır, HTTP yok" — eskiden aynı önbellekli /api/macro'ya HTTP ile gidiyordu).
+    assert.deepEqual(kullananlar, ['app/api/macro/route.ts', 'lib/sektorler-okuma.ts', 'lib/sohbet/baglam-veri.ts'])
     for (const y of ['app/api/cron/viop-scan/route.ts', 'app/api/cron/apex-portfolio/route.ts', 'app/api/cron/ai-portfolio/route.ts',
       'app/api/firsatlar/route.ts', 'app/api/alerts/route.ts', 'app/api/simulasyon/route.ts']) {
       assert.ok(!oku(y).includes('getMacroFullOkuma'), y)

@@ -17,7 +17,7 @@ const CATS = [
   { ic: '📖', label: 'Nasıl kullanılır', sub: 'Başlangıç rehberi', href: '/yardim/nasil-kullanilir' },
   { ic: '🔔', label: 'Sinyaller', sub: '19 sinyal türü', href: '/yardim/sinyaller' },
   { ic: '🛡️', label: 'Risk yönetimi', sub: '%1 kuralı & stop-loss', href: '/yardim/risk-yonetimi' },
-  { ic: '✦', label: 'AI Asistan', sub: 'Sinyal & skorlar', href: '/sohbet', ai: true },
+  { ic: '✦', label: 'AI Asistan', sub: 'Kavramlar ve makro', href: '/sohbet', ai: true },
 ];
 
 const FAQS = [
@@ -149,7 +149,7 @@ export function YardimScreen() {
           </span>
           <span className="flex-1">
             <span className="block text-[15px] font-bold text-white">Hâlâ yardım gerek mi?</span>
-            <span className="mt-0.5 block text-[12px] font-medium text-t3">AI asistan ile konuş — canlı piyasa verisine bağlı</span>
+            <span className="mt-0.5 block text-[12px] font-medium text-t3">Kavramları ve son makro kayıtlarını sade dille açıklar · gecikmeli veri</span>
           </span>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
             <path d="M9 18l6-6-6-6" />
