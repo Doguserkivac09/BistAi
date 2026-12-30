@@ -92,6 +92,16 @@ koyu zemin); 1440'ta yalnız kenar çubuğu temaya uyar. `e2e/yardimci/bugun-orn
 değişti ("Kavramlar ve makro" kısayol alt başlığı; destek kartında "… · gecikmeli veri"). 4 `yardim-*` referansı bilinçli
 olarak yenilendi (fark yalnız bu iki metin alanında); diğer 100 referans değişmedi (eşik 0, aynı Chromium 1243).
 
+**K3 Faz A0-b (logolar + marka notu, `docs/specs/2026-12-30-k3-ana-sayfa-portfoy.md`):** 72 referans bilinçli olarak
+yenilendi (`yardim-*`, `piyasa-*`, `bugun-*`, `portfolyo-*`, `hisse-*`; giriş/kayıt/karşılama 32 referans değişmedi). Fark
+bölgeleri üstten ve alttan hizalı satır karşılaştırmasıyla ayrı ayrı çıkarıldı: (1) `YasalFeragat` sonuna eklenen marka notu
+satırları ve Yardım'daki marka notu satırı (sayfa boyu 19–61 px uzadı; altındaki şerit alttan hizalı birebir aynı); (2)
+örnek verideki logolu sembollerin 36/40 px logo kutusu (Bugün, Portföy, Takip, Sinyal Takip). Hisse örneği THYAO onaylı
+listede olmadığı için başlıkta harf dairesi kaldı. Tek istisna `hisse-teknik-1440-*`: eylem düğmeleri ve bir kart köşesinde en
+çok 6 birimlik (0–255) kenar yumuşatma farkı; düzen değişmedi, sayfa boyu uzadığı için yeniden işleme farkı sayıldı.
+Yenilemeden sonra 104 referans eşik 0 ile geçti (aynı Chromium 1243; 3100 portu başka bir oturumda olduğu için geçici
+yapılandırma 3200'de koştu).
+
 ## CI/CD
 
 GitHub Actions için `.github/workflows/e2e.yml`:
