@@ -13,7 +13,9 @@
  *    için satır yazılmaz; sıfır ya da ortalamayla doldurulmaz.
  *
  * Portföy (İ4): aynı sembol birleşir (toplam lot, ağırlıklı ortalama alış), maliyete göre ağırlık (toplam %100),
- * satır sınırı aşılırsa "ilk N / toplam M pozisyon; ağırlıklar eksik", sonda iki sabit uyarı satırı.
+ * satır sınırı aşılırsa "ilk N / toplam M kayıt; ağırlıklar eksik" (DB satırı = kayıt; birleşmiş sembol = pozisyon),
+ * sembolü/lotu/fiyatı geçersiz olduğu için düşen kayıt varsa "N kayıttan K tanesi okunamadı; ağırlıklar eksik",
+ * sonda iki sabit uyarı satırı.
  */
 
 import { sayiMetni } from '@/lib/bicim-cekirdek'
@@ -130,9 +132,12 @@ export const PORTFOY_UYARI_SATIRLARI = [
   'Güncel fiyat bu bağlamda yok; kâr/zarar hesaplanamaz.',
 ] as const
 
-/** BIST sembolü yalnız harf-rakam; kullanıcı girdisinden gelen başka karakter (etiket, boşluk) atılır. */
+/**
+ * BIST sembolü yalnız harf-rakam; Yahoo'nun ".IS" soneki kırpılır (THYAO.IS ile THYAO birleşir), kullanıcı
+ * girdisinden gelen başka karakter (etiket, boşluk) atılır.
+ */
 function sembolTemizle(s: unknown): string {
-  return typeof s === 'string' ? s.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10) : ''
+  return typeof s === 'string' ? s.trim().toUpperCase().replace(/\.IS$/, '').replace(/[^A-Z0-9]/g, '').slice(0, 10) : ''
 }
 
 /** En büyük kalan yöntemi: yuvarlanmış yüzdelerin toplamı tam 100. */
@@ -158,11 +163,12 @@ function yuzdeler(paylar: readonly number[]): number[] {
 export function portfoyBlogu(satirlar: readonly PortfoySatiri[], secenek: { toplam?: number; sinir?: number } = {}): string {
   const okunan = secenek.sinir != null ? satirlar.slice(0, secenek.sinir) : satirlar
   const birlesik = new Map<string, { lot: number; maliyet: number }>()
+  let dusen = 0
   for (const s of okunan) {
     const sembol = sembolTemizle(s.sembol)
     const lot = Number(s.miktar)
     const fiyat = Number(s.alis_fiyati)
-    if (!sembol || !Number.isFinite(lot) || !Number.isFinite(fiyat) || lot <= 0 || fiyat <= 0) continue
+    if (!sembol || !Number.isFinite(lot) || !Number.isFinite(fiyat) || lot <= 0 || fiyat <= 0) { dusen += 1; continue }
     const o = birlesik.get(sembol) ?? { lot: 0, maliyet: 0 }
     birlesik.set(sembol, { lot: o.lot + lot, maliyet: o.maliyet + lot * fiyat })
   }
@@ -177,7 +183,8 @@ export function portfoyBlogu(satirlar: readonly PortfoySatiri[], secenek: { topl
 
   const eksik = secenek.toplam != null && secenek.toplam > okunan.length
   return [
-    eksik ? `ilk ${okunan.length} / toplam ${secenek.toplam} pozisyon; ağırlıklar eksik` : null,
+    eksik ? `ilk ${okunan.length} / toplam ${secenek.toplam} kayıt; ağırlıklar eksik` : null,
+    dusen > 0 ? `${okunan.length} kayıttan ${dusen} tanesi okunamadı; ağırlıklar eksik` : null,
     `${birlesik.size} pozisyon (maliyete göre ağırlık): ${liste.join(' · ')}`,
     ...PORTFOY_UYARI_SATIRLARI,
   ].filter(Boolean).join('\n')
