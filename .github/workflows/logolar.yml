@@ -1,0 +1,81 @@
+# Şirket logosu adayları — K3 Faz A0 (docs/specs/2026-12-30-k3-ana-sayfa-portfoy.md, R3/R4 +
+# "Güvenlik denetçisi DÜZELT — Faz A0 iş akışı" maddeleri 1–9). Elle tetiklenir, yalnız main'den.
+# J1 (indir): okuma izni, dış ağdan logo toplar, çıktıyı 1 günlük artifact olarak yükler.
+# J2 (yayinla): yazma izni; J1'in hiçbir kodunu çalıştırmaz, paket kurmaz. Main'den gelen ve yalnız
+#   Node yerleşiklerini kullanan doğrulayıcı artifact'ı denetler, lib/logolar.ts ve kontrol.html'i
+#   kendisi üretir, sonucu orphan `logolar/aday` dalına zorla yazar. Main'e yazmaz (ruleset).
+# Statik test: lib/__tests__/logolar-statik.test.ts (A0-8).
+name: Logo adayları
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: logolar-aday
+  cancel-in-progress: false
+
+jobs:
+  indir:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+
+      - name: Bağımlılıklar
+        run: npm ci
+
+      - name: Logo adaylarını topla
+        run: npx tsx scripts/logolar/indir.ts "$RUNNER_TEMP/logo-aday"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: logo-aday
+          path: ${{ runner.temp }}/logo-aday
+          retention-days: 1
+          if-no-files-found: error
+
+  yayinla:
+    needs: indir
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          path: kaynak
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: logo-aday
+          path: ${{ runner.temp }}/logo-aday
+
+      - name: Doğrula ve dal içeriğini üret
+        run: node kaynak/scripts/logolar/dogrula.mjs "$RUNNER_TEMP/logo-aday" "$RUNNER_TEMP/dal" kaynak/types/index.ts kaynak/scripts/logolar/bist30.json
+
+      - name: Orphan logolar/aday dalına yaz
+        working-directory: ${{ runner.temp }}/dal
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init -q
+          git checkout -q --orphan logolar-aday-gecici
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -q -m "logolar: aday çıktısı (run ${GITHUB_RUN_ID})"
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          BASLIK="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c http.extraheader="$BASLIK" push --force origin HEAD:refs/heads/logolar/aday
