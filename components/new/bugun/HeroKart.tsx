@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { baslikVeOzet } from '@/lib/bugun/gorunum';
 import { HERO_FOTO, type VitrinFotografi } from '@/lib/gorseller';
 import type { SeritDurumu } from '@/lib/piyasa/tipler';
-import { Iskelet } from './ortak';
+import { Iskelet } from '@/components/new/k2/durum';
 
 /**
  * Ana Sayfa vitrin kartı (docs/specs/2026-12-30-k3-ana-sayfa-portfoy.md Faz A madde 3; kullanıcı kararı 2).

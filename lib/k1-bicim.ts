@@ -5,9 +5,10 @@
  */
 
 import { bpMetni, yuzdeMetni } from '@/lib/piyasa/buyuk-resim'
+import { sayiMetni, type DegisimBirimi } from '@/lib/bicim-cekirdek'
 
-export type DegisimBirimi = '%' | 'bp'
-export type DegisimYonu = 'artis' | 'dusus' | 'notr'
+// Sayı ve yön biçimi yaprak modülde (paket boyutu; tanım tek yerde): `lib/bicim-cekirdek.ts`.
+export { degisimYonu, sayiMetni, type DegisimBirimi, type DegisimYonu } from '@/lib/bicim-cekirdek'
 
 function sonlu(v: number | null | undefined): v is number {
   return typeof v === 'number' && Number.isFinite(v)
@@ -17,13 +18,6 @@ function sonlu(v: number | null | undefined): v is number {
 export function degisimMetni(v: number | null | undefined, birim: DegisimBirimi = '%'): string {
   if (!sonlu(v)) return '—'
   return birim === 'bp' ? bpMetni(v) : yuzdeMetni(v)
-}
-
-/** Görünen (yuvarlanmış) değere göre yön: "0,0%" yazan değişim renklenmez. */
-export function degisimYonu(v: number | null | undefined, birim: DegisimBirimi = '%'): DegisimYonu {
-  if (!sonlu(v)) return 'notr'
-  const r = birim === 'bp' ? Math.round(v) : Math.round(v * 10) / 10
-  return r > 0 ? 'artis' : r < 0 ? 'dusus' : 'notr'
 }
 
 /**
@@ -48,10 +42,4 @@ export function cubukMetni(v: number | null | undefined, tur: CubukTuru): string
 /** CubukSatir erişilebilir metni: "Bankacılık: +4,8%", "Hisse: -%3", "Enerji: veri yok". */
 export function cubukErisilebilirMetin(ad: string, v: number | null | undefined, tur: CubukTuru): string {
   return `${ad}: ${cubukMetni(v, tur)}`
-}
-
-/** Türkçe sayı: `11098` → "11.098", `51.44, 2` → "51,44"; sonlu değilse "—". */
-export function sayiMetni(v: number, ondalik = 0): string {
-  if (!Number.isFinite(v)) return '—'
-  return v.toLocaleString('tr-TR', { minimumFractionDigits: ondalik, maximumFractionDigits: ondalik })
 }

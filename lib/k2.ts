@@ -32,6 +32,9 @@ export const K2_DOSYALAR: readonly string[] = [
   'components/new/k2/Degisim.tsx',
   'components/new/k2/Liste.tsx',
   'components/new/k2/GozlemMaddesi.tsx',
+  'components/new/k2/ListeLogosu.tsx',
+  'components/new/k2/BolumBasligi.tsx',
+  'components/new/k2/durum.tsx',
   // K3 Faz A — Ana Sayfa (/bugun)
   'app/(uygulama)/bugun/page.tsx',
   'components/new/BugunScreen.tsx',

@@ -82,7 +82,7 @@ export function dovizGunOzeti(mumlar: readonly OHLCVCandle[]): DovizGunOzeti {
 const SAAT = new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit', hour12: false })
 
 /** "14:05" → "’te", "09:00" → "’da" (dakikanın okunuşuna göre bulunma eki; :00 ise saatin okunuşu). */
-function saatEki(saat: string): string {
+export function saatEki(saat: string): string {
   const [s, d] = saat.split(':').map(Number) as [number, number]
   const n = d === 0 ? s : d
   // Son hecenin ünlüsü / sert ünsüz: Türkçe sayı okunuşları (1–59).

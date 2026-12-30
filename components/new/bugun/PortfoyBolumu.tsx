@@ -5,7 +5,8 @@ import { K1_METINLERI } from '@/lib/k1-metinleri';
 import type { BugunPortfoyKarti } from '@/lib/bugun/gorunum';
 import { BolumBasligi } from '@/components/new/k2/Liste';
 import { Degisim } from '@/components/new/k2/Degisim';
-import { HataMetni, ListeNotu } from './ortak';
+import { HataMetni } from '@/components/new/k2/durum';
+import { ListeNotu } from './ortak';
 
 /**
  * Ana Sayfa · "Portföyün" (yalnız oturumlu ve pozisyonu olan kullanıcıda; ekran karar verir). K3 Faz A: Radarım'ın

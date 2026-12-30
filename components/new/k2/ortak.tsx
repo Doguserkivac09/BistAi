@@ -51,7 +51,5 @@ export function DurumKarti({ children }: { children: ReactNode }) {
   );
 }
 
-/** Yükleniyor iskeleti (K2 kart rengi). */
-export function Iskelet({ yukseklik }: { yukseklik: number }) {
-  return <div className="animate-pulse rounded-[14px] border border-k2-kenar bg-k2-kart" style={{ height: yukseklik }} />;
-}
+// İskelet ve hata/boş metinleri kendi küçük modülünde (Bugün yalnız bunları içe aktarır, kart parçalarını taşımasın).
+export { Iskelet, HataMetni, BosMetni } from './durum';
