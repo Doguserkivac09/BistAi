@@ -48,6 +48,9 @@ function ArkaGrafik({ seri }: { seri: KahramanSerisi }) {
         />
       )}
       <p className="absolute -top-6 right-0 text-[12px] text-k2-t3">{seri.etiket}</p>
+      {/* Ölçek ipucu: çizgi esnek ölçekte; üst ve alt kenarın değeri (15 dk kapanışlarından). */}
+      <p data-olcek="ust" className="absolute left-10 top-0 text-[12px] tabular-nums text-k2-t3" title="15 dk kapanışlarına göre">en yüksek {sayiMetni(seri.yuksek, 0)}</p>
+      <p data-olcek="alt" className="absolute bottom-0 left-10 text-[12px] tabular-nums text-k2-t3" title="15 dk kapanışlarına göre">en düşük {sayiMetni(seri.dusuk, 0)}</p>
     </div>
   );
 }

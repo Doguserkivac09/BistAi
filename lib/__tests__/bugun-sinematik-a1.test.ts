@@ -196,11 +196,11 @@ describe('kahraman görünümü', () => {
   })
   it('arka plan serisi: son gün 15 dk; < 2 nokta → null', () => {
     const t = (iso: string, c: number) => ({ date: Date.parse(iso) / 1000, open: c, high: c, low: c, close: c, volume: 1 }) as unknown as OHLCVCandle
-    const s = kahramanSerisi([t('2026-12-30T15:00:00Z', 1), t('2026-12-31T07:00:00Z', 2), t('2026-12-31T07:15:00Z', 3)])
+    const s = kahramanSerisi([t('2026-12-30T15:00:00Z', 1), t('2026-12-31T07:00:00Z', 2), t('2026-12-31T07:15:00Z', 3)], '2026-12-31')
     assert.deepEqual(s?.degerler, [2, 3])
     assert.equal(s?.etiket, 'BIST 100 · 31 Ara gün içi, 15 dk')
-    assert.equal(kahramanSerisi([t('2026-12-31T07:00:00Z', 2)]), null)
-    assert.equal(kahramanSerisi([]), null)
+    assert.equal(kahramanSerisi([t('2026-12-31T07:00:00Z', 2)], '2026-12-31'), null)
+    assert.equal(kahramanSerisi([], '2026-12-31'), null)
   })
 })
 
@@ -275,7 +275,7 @@ describe('Kahraman render', () => {
   it('arka plan grafiği yalnız seri varken; etiketli', () => {
     const yok = ciz(createElement(Kahraman, kahramanProps()))
     assert.ok(!/data-kahraman-grafik/.test(yok))
-    const var_ = ciz(createElement(Kahraman, kahramanProps({ seri: { degerler: [1, 2, 3, 2], gun: '2026-12-31', etiket: 'BIST 100 · 31 Ara gün içi, 15 dk' } })))
+    const var_ = ciz(createElement(Kahraman, kahramanProps({ seri: { degerler: [1, 2, 3, 2], gun: '2026-12-31', etiket: 'BIST 100 · 31 Ara gün içi, 15 dk', dusuk: 1, yuksek: 3 } })))
     assert.match(var_, /data-kahraman-grafik/)
     assert.match(metin(var_), /BIST 100 · 31 Ara gün içi, 15 dk/)
   })

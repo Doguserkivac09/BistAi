@@ -7,7 +7,8 @@
  * - Kahraman: BIST 100 değeri, değişimi ve tarihi son günlük mumdan (D8, `endeksOzeti`); tazelik satırı verinin
  *   ALINDIĞI andan (D33/D35). Bayatsa (`veriBayat` ya da son mum son işlem gününden eski) ekran dev rakamı
  *   soluklaştırır ve "bayat" der (İ2).
- * - Arka plan serisi: son TR gününün 15 dk kapanışları (`gunIciDilim`); 2 noktadan azsa seri yok (düz çizgi uydurulmaz).
+ * - Arka plan serisi: son TR gününün 15 dk kapanışları (`gunIciDilim`); 2 noktadan azsa ya da günü büyük rakamın günü
+ *   değilse seri yok (düz çizgi / başka günün çizgisi uydurulmaz).
  * Yeni skor ya da hüküm yok; yalnız ölçülen değerlerin biçimi.
  */
 
@@ -104,13 +105,22 @@ export interface KahramanSerisi {
   gun: string
   /** "BIST 100 · 22 Ara gün içi, 15 dk". */
   etiket: string
+  /** Serinin (15 dk kapanışlarının) en düşük ve en yüksek değeri — grafiğin ölçek ipucu. */
+  dusuk: number
+  yuksek: number
 }
 
-/** 15 dk mumlardan son TR gününün serisi; 2 noktadan azsa null (grafik çizilmez). */
-export function kahramanSerisi(mumlar: readonly OHLCVCandle[]): KahramanSerisi | null {
+/**
+ * 15 dk mumlardan son TR gününün serisi. 2 noktadan azsa ya da serinin günü büyük rakamın günü (`endeksTarih`, son
+ * günlük mum) değilse null: başka günün çizgisi bugünün rakamının arkasında çizilmez (endeks günü bilinmiyorsa da).
+ */
+export function kahramanSerisi(mumlar: readonly OHLCVCandle[], endeksTarih: string | null): KahramanSerisi | null {
   const d = gunIciDilim(mumlar)
-  if (!d.gun || d.degerler.length < 2) return null
-  return { degerler: d.degerler, gun: d.gun, etiket: `BIST 100 · ${gunAy(d.gun)} gün içi, 15 dk` }
+  if (!d.gun || d.degerler.length < 2 || d.gun !== endeksTarih) return null
+  return {
+    degerler: d.degerler, gun: d.gun, etiket: `BIST 100 · ${gunAy(d.gun)} gün içi, 15 dk`,
+    dusuk: Math.min(...d.degerler), yuksek: Math.max(...d.degerler),
+  }
 }
 
 // ── Artıda / ekside ─────────────────────────────────────────────────────────

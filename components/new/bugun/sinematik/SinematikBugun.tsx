@@ -40,14 +40,15 @@ export interface SinematikBugunProps {
 export default function SinematikBugun({ kahraman, altSerit, piyasa }: SinematikBugunProps) {
   const { an, veriGunu, veriBayat, xu100, alindi, gunIci, ...kalan } = kahraman;
   const { taramaNotu, veriGunu: gozlemGunu, bayat, ...gozlem } = altSerit.gozlem;
+  const endeks = kahramanGorunumu({ durum: xu100.durum, mumlar: xu100.mumlar, alindi, an, veriBayat });
   return (
     <>
       <Kahraman
         {...kalan}
         tarihSatiri={an ? uzunTarih(an) : null}
         durumSatiri={an ? kahramanDurumSatiri(borsaDurumu(an).etiket, veriGunu) : null}
-        endeks={kahramanGorunumu({ durum: xu100.durum, mumlar: xu100.mumlar, alindi, an, veriBayat })}
-        seri={gunIci.durum === 'hazir' ? kahramanSerisi(gunIci.mumlar) : null}
+        endeks={endeks}
+        seri={gunIci.durum === 'hazir' ? kahramanSerisi(gunIci.mumlar, endeks.tarih) : null}
       />
       <div id="bugun-alt" className="relative scroll-mt-16 px-10 pb-12 pt-10">
         <AltSerit {...altSerit} gozlem={{ ...gozlem, not: gozlemSutunNotu(taramaNotu, gozlem.tarama, gozlemGunu, bayat) }} />
