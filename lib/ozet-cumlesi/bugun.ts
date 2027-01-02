@@ -5,7 +5,7 @@
  * Test: lib/__tests__/bugun-ozet.test.ts, bugun-k1.test.ts, bugun-k1-duzelt.test.ts
  */
 
-import type { BugunOzet } from '@/lib/bugun-ozet';
+import type { Breadth, BugunOzet } from '@/lib/bugun-ozet';
 import { gunAy } from '@/lib/portfoy-ozet';
 import { degisimIfadesi, kapanisKapisi, type Degisim, type KapanisDurumu } from '@/lib/ozet-cumlesi/piyasa';
 
@@ -21,8 +21,9 @@ export function buildSummary(
   o: BugunOzet,
   endeks: { chg: number | null; tarih: string | null } | null,
   zaman: OzetZamani,
+  breadth: Breadth | null,
 ): string | null {
-  const parcalar = summaryParcalari(o, endeks, zaman);
+  const parcalar = summaryParcalari(o, endeks, zaman, breadth);
   return parcalar.length ? parcalar.join(' ') : null;
 }
 
@@ -68,6 +69,8 @@ export function summaryParcalari(
   o: BugunOzet,
   endeks: { chg: number | null; tarih: string | null } | null,
   z: OzetZamani,
+  /** Süzgeçli artıda/ekside sayımı (`breadthHesapla`; kutuyla aynı kaynak). null ya da < 50 hisse → oran cümlesi yok. */
+  breadth: Breadth | null,
 ): string[] {
   const parcalar: string[] = [];
 
@@ -84,8 +87,8 @@ export function summaryParcalari(
     );
   }
 
-  if (o.breadth.total >= 50) {
-    const oran = Math.round((o.breadth.up / o.breadth.total) * 100);
+  if (breadth && breadth.total >= 50) {
+    const oran = Math.round((breadth.up / breadth.total) * 100);
     parcalar.push(
       z.taramaDurumu === 'seans'
         ? `Seans içi taramada${z.taramaSaati ? ` (${z.taramaSaati})` : ''} hisselerin %${oran}'${yuzdeIyelik(oran)} artıdaydı (gecikmeli).`

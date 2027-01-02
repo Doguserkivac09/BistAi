@@ -23,7 +23,7 @@
 
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
-import { buildOzet, buildEarnings, breadthHesapla, veriGunuCoz, veriBayatMi, taramaDurumu, hacimOlcumu, type ScanRow, type TemsilciMum } from '@/lib/bugun-ozet';
+import { buildOzet, buildEarnings, breadthYanitindan, veriGunuCoz, veriBayatMi, taramaDurumu, hacimOlcumu, type ScanRow, type TemsilciMum } from '@/lib/bugun-ozet';
 import { summaryParcalari } from '@/lib/ozet-cumlesi/bugun';
 import { kapanisDurumu, sonIslemGunu } from '@/lib/portfoy-ozet';
 import { fetchCommodityQuote } from '@/lib/commodity';
@@ -99,15 +99,10 @@ export async function GET() {
 
   const ozet = buildOzet(rows);
   if (sonMumlar.error) console.error('[api/bugun] son mum günleri okunamadı', sonMumlar.error.message);
-  const breadth = sonMumlar.error
-    ? null
-    : breadthHesapla(
-      ((sonMumlar.data ?? []) as unknown as { change_percent: unknown; son_mum: unknown }[]).map((x) => ({
-        changePercent: typeof x.change_percent === 'number' ? x.change_percent : null,
-        sonMum: typeof x.son_mum === 'string' ? x.son_mum : null,
-      })),
-      veriGunu,
-    );
+  const okunan = sonMumlar.error ? null : breadthYanitindan(sonMumlar.data as unknown[] | null, veriGunu);
+  if (okunan?.hata) console.error('[api/bugun] breadth hesaplanamadı', okunan.hata);
+  // Tek kaynak: hem kutu hem özet cümlesi bu süzgeçli sayımı kullanır (Faz A1 DÜZELT).
+  const breadth = okunan?.breadth ?? null;
   const an = new Date();
   const taramaAni = asOf ? new Date(asOf) : null;
   const summaryParts = summaryParcalari(
@@ -122,6 +117,7 @@ export async function GET() {
       kapanis: kapanisDurumu(an),
       sonIslemGunu: sonIslemGunu(an),
     },
+    breadth,
   );
 
   return NextResponse.json(

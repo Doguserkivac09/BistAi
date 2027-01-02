@@ -153,7 +153,7 @@ describe('breadth (müdür kararı): yalnız son mumu veriGunu olanlar', () => {
   it('/api/bugun: breadth ayrı sorguda (candles_json->-1), hata tarama yanıtını düşürmez', () => {
     const r = kod('app/api/bugun/route.ts')
     assert.match(r, /candles_json->-1->>date/)
-    assert.match(r, /breadthHesapla\(/)
+    assert.match(r, /breadthYanitindan\(/) // A1 DÜZELT: ham yanıt → breadthHesapla tek yardımcıda
     assert.match(r, /\bbreadth,\n/)
   })
 })

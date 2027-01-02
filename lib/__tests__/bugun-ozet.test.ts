@@ -89,13 +89,13 @@ describe('buildSummary', () => {
       ...['A', 'B', 'C'].map((s) => r({ sembol: s, sector: 'banka', changePercent: 2 })),
       ...['D', 'E', 'F'].map((s) => r({ sembol: s, sector: 'kimya', changePercent: -2 })),
     ];
-    const s = buildSummary(buildOzet(rows), E(0.87), Z)!;
+    const s = buildSummary(buildOzet(rows), E(0.87), Z, null)!;
     assert.match(s, /BIST 100 son işlem gününde \(16 Eyl\) %0,9 yükseldi/);
     assert.doesNotMatch(s, /AI|risk iştahı|rüzgar/i);
   });
 
   it('veri yoksa null döner, cümle uydurmaz', () => {
-    assert.equal(buildSummary(buildOzet([]), null, Z), null);
+    assert.equal(buildSummary(buildOzet([]), null, Z, null), null);
   });
 });
 
@@ -143,7 +143,7 @@ describe('veri hatası koruması (canlıda GMSTR +%1.090)', () => {
     ]);
     assert.ok(!o.hacimliler.some((m) => m.sym === 'BOZUK'));
     assert.ok(!o.highlights.some((h) => h.sym === 'BOZUK'));
-    assert.equal(o.breadth.total, 3);
+    // Artıda/ekside sayımı artık `breadthHesapla`'da (aynı sınır; bugun-sinematik-a1.test.ts "breadth").
   });
 
   it('sektör değeri medyan — tek uç hareket sektörü sürüklemez', () => {
@@ -161,7 +161,7 @@ describe('buildSummary — yön dili', () => {
       ...['A', 'B', 'C'].map((x) => r({ sembol: x, sector: 'banka', changePercent: -1 })),
       ...['D', 'E', 'F'].map((x) => r({ sembol: x, sector: 'kimya', changePercent: -5 })),
     ];
-    const s = buildSummary(buildOzet(rows), E(-2.4), Z)!;
+    const s = buildSummary(buildOzet(rows), E(-2.4), Z, null)!;
     assert.match(s, /Tüm sektörler eksideydi; en az düşen/);
     assert.doesNotMatch(s, /en iyi|en güçlü/);
   });
