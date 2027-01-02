@@ -1,6 +1,6 @@
 /**
  * Bugün verisinin zamanı (D37, D38) — saf, istemci güvenli; `lib/bugun-ozet.ts` yeniden dışa açar.
- * Test: lib/__tests__/bugun-k1-duzelt.test.ts
+ * Test: lib/__tests__/bugun-k1-duzelt.test.ts, lib/__tests__/bugun-zaman-a0.test.ts
  */
 
 import { kapanisDurumu, islemGunuMu, oncekiIslemGunu, trGun } from '@/lib/portfoy-ozet'
@@ -19,8 +19,7 @@ export interface TemsilciMum { tarih: string | null; hacim: number | null; scann
  *  - satır en son tarama turundan (`scannedAt` ile `asOf` arası ≤ 30 dk; eski turdan kalmış satır bayattır),
  *  - mumun tarihi işlem günü (`islemGunuMu`; Yahoo tatil gününe tekrar mum yazar),
  *  - mumun hacmi > 0.
- * Aksi hâlde tarama anından: işlem gününde açılıştan (10:00 TSİ) sonraysa o gün, değilse önceki
- * işlem günü ("Pazartesi 07:30 taraması Cuma'nın verisidir").
+ * Aksi hâlde tarama anından (`beklenenVeriGunu`): "Pazartesi 07:30 taraması Cuma'nın verisidir".
  */
 export function veriGunuBul(temsilci: TemsilciMum | null, asOf: string | null): string | null {
   const t = asOf ? Date.parse(asOf) : NaN
@@ -30,12 +29,29 @@ export function veriGunuBul(temsilci: TemsilciMum | null, asOf: string | null): 
     const hacimli = typeof temsilci.hacim === 'number' && temsilci.hacim > 0
     if (ayniKosu && hacimli && islemGunuMu(temsilci.tarih)) return temsilci.tarih
   }
+  return beklenenVeriGunu(asOf)
+}
+
+/**
+ * Tarama anında beklenen verinin günü: işlem gününde açılıştan (10:00 TSİ) sonraysa o gün, değilse önceki
+ * işlem günü (hafta sonu ve `lib/time-align.ts` tatil takvimi atlanır). Çözülemeyen an → null.
+ */
+export function beklenenVeriGunu(asOf: string | null): string | null {
+  const t = asOf ? Date.parse(asOf) : NaN
   if (!Number.isFinite(t)) return null
-  const an = new Date(t)
-  const gun = trGun(an)
+  const gun = trGun(new Date(t))
   const tr = new Date(t + 3 * 3600_000)
   const dk = tr.getUTCHours() * 60 + tr.getUTCMinutes()
   return islemGunuMu(gun) && dk >= ACILIS_DK ? gun : oncekiIslemGunu(gun)
+}
+
+/**
+ * Bayat bayrağı (Faz A0, İ2): verinin günü tarama anında beklenen günden eskiyse true. Gün ya da an bilinmiyorsa
+ * false — bayatlık ölçülemiyorsa iddia edilmez; tarih zaten ekranda yazılıdır.
+ */
+export function veriBayatMi(veriGunu: string | null, asOf: string | null): boolean {
+  const beklenen = beklenenVeriGunu(asOf)
+  return !!veriGunu && !!beklenen && veriGunu < beklenen
 }
 
 /** Taramanın alındığı andaki kapanış durumu; tarama verinin gününde değilse (açılış öncesi) `kapali`. */

@@ -15,7 +15,7 @@ import {
 } from '@/lib/portfoy-ozet'
 import type { Gozlem, HacimOlcumu, SatirHacim, SektorGunluk, YaklasanBilanco } from '@/lib/bugun-ozet'
 import type { KapanisDurumu } from '@/lib/ozet-cumlesi/piyasa'
-import { taramaDurumu } from '@/lib/bugun/zaman'
+import { beklenenVeriGunu, taramaDurumu } from '@/lib/bugun/zaman'
 import { kanonikSembol, type KapanisNoktasi } from '@/lib/toplu-kapanis'
 import { sayiMetni } from '@/lib/k1-bicim'
 
@@ -63,9 +63,13 @@ export function eskiVeriGunu(veriGunu: string | null, simdi: Date): string | nul
  * "Piyasada bugün" bölüm notu — taramanın anı ve verinin günü (İ2, D35, D37):
  * seans içi → "seans içi tarama 14:05, gecikmeli"; seans sonu → "…; kapanış kesinleşmedi";
  * kapanmış gün bugünse "gün sonu, 22 Ara", değilse "son işlem günü, 25 Ara". Bilinmiyorsa null.
+ * `bayat` (`/api/bugun` `veriBayat`, Faz A0): tarih gizlenmez, beklenen gün yanına yazılır —
+ * "tarama verisi 25 Ara · bayat, son işlem günü 30 Ara".
  */
-export function taramaNotu(asOf: string | null, veriGunu: string | null, an: Date): string | null {
+export function taramaNotu(asOf: string | null, veriGunu: string | null, an: Date, bayat = false): string | null {
   if (!asOf || !veriGunu || !Number.isFinite(Date.parse(asOf))) return null
+  const beklenen = bayat ? beklenenVeriGunu(asOf) : null
+  if (beklenen) return `tarama verisi ${gunAy(veriGunu)} · bayat, son işlem günü ${gunAy(beklenen)}`
   const d = taramaDurumu(asOf, veriGunu)
   if (d === 'seans') {
     const t = new Date(Date.parse(asOf) + TR_MS)

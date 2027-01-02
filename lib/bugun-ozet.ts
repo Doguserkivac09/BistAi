@@ -220,7 +220,7 @@ export function hacimOlcumu(rows: ScanRow[], veriGunu: string | null): HacimOlcu
 // Günün özeti cümleleri (`buildSummary`, `summaryParcalari`): `lib/ozet-cumlesi/bugun.ts`.
 
 // Verinin günü ve tarama durumu: `lib/bugun/zaman.ts` (istemci paketini küçük tutmak için ayrı; D37).
-export { veriGunuBul, taramaDurumu, type TemsilciMum } from './bugun/zaman';
+export { veriGunuBul, veriBayatMi, taramaDurumu, type TemsilciMum } from './bugun/zaman';
 
 // ── Yaklaşan bilançolar ─────────────────────────────────────────────────────
 

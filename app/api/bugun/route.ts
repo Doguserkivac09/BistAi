@@ -4,7 +4,7 @@
  *
  * Ekranın kamuya açık bloklarını TEK istekte döndürür: öne çıkan gözlemler, hacmi olağan dışı
  * artanlar, en çok işlem görenler, sektörlerin günlük ortancası, günün özeti (cümle parçaları),
- * yaklaşan bilançolar ve verinin günü (`veriGunu`, son mum — tarama günü değil, D37).
+ * yaklaşan bilançolar, verinin günü (`veriGunu`, son mum — tarama günü değil, D37) ve `veriBayat` (Faz A0).
  * Okunmayan alanlar (döviz/altın, BIST 30, endeks serisi) 2026-12 denetiminde kaldırıldı (M7).
  * Kişisel bloklar (portföy, takip listesi) oturum gerektirdiği için AYRI kalır.
  *
@@ -22,7 +22,7 @@
 
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
-import { buildOzet, buildEarnings, veriGunuBul, taramaDurumu, hacimOlcumu, type ScanRow, type TemsilciMum } from '@/lib/bugun-ozet';
+import { buildOzet, buildEarnings, veriGunuBul, veriBayatMi, taramaDurumu, hacimOlcumu, type ScanRow, type TemsilciMum } from '@/lib/bugun-ozet';
 import { summaryParcalari } from '@/lib/ozet-cumlesi/bugun';
 import { kapanisDurumu, sonIslemGunu } from '@/lib/portfoy-ozet';
 import { fetchCommodityQuote } from '@/lib/commodity';
@@ -110,6 +110,8 @@ export async function GET() {
     {
       asOf,
       veriGunu,
+      // Faz A0 (İ2): veriGunu, tarama anında beklenen son işlem gününden eskiyse true; ekran "bayat" yazar.
+      veriBayat: veriBayatMi(veriGunu, asOf),
       highlights: ozet.highlights,
       hacimliler: ozet.hacimliler,
       // D38: yarım günde / relVol5 hiç yoksa liste boşluğu ölçüm sonucu değildir.
