@@ -2,6 +2,17 @@
   "stage": "Pre-Alpha",
   "versions": [
     {
+      "version": "0.7.3",
+      "date": "2027-01-02",
+      "type": "patch",
+      "items": [
+        {
+          "category": "duzeltme",
+          "text": "Bugün ekranı açık bırakılan sekmede eski günün özetini göstermeye devam ediyordu. Artık sekmeye geri dönüldüğünde son yüklemenin üzerinden 10 dakikadan fazla geçtiyse günün özeti ve endeks kutuları yeniden yükleniyor. Taramadaki verinin günü beklenen son işlem gününden eskiyse notta tarih gizlenmeden \"bayat\" yazıyor ve beklenen gün belirtiliyor."
+        }
+      ]
+    },
+    {
       "version": "0.7.2",
       "date": "2026-12-30",
       "type": "patch",
