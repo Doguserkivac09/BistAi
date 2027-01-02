@@ -11,6 +11,11 @@
  * tam eşleşmesi; biri ötekini yakalamaz). 'dolu': profil adı "Ayşe" (örnek), bugün tetiklenmiş 2 alarm, üç kutu dolu;
  * 'bos': profil adı e-posta öneki (selam adsız), alarm yok, BIST 30 ucu boş `candles` (kutu "veri bulunamadı");
  * 'hata': hepsi 500.
+ *
+ * Bugün Faz A1 (docs/specs/2027-01-02-bugun-sinematik-akis.md): `/api/bugun` yanıtı `breadth` taşır; masaüstünde
+ * istenen `/api/ohlcv?symbol=XU100&tf=15m` için 22 Ara 10:00–18:00 TSİ 15 dk örnek serisi (son değer günlük kapanışla
+ * aynı). `genis: true` (1440 görüntüleri) takip listesine 5. sembolü (BIMAS) ekler → masaüstü Radarım 5 satır; 390
+ * görüntüleri eski 4 sembolle çekilir (mobil çıktı ve referanslar değişmez).
  */
 import type { Page, Route } from '@playwright/test';
 
@@ -43,6 +48,7 @@ const SERILER: Record<string, { tarih: string; kapanis: number }[]> = {
   ASELS: seri(72.4, 69.67, 68.9, 1),
   GARAN: seri(132, 140.64, 141.2, 2),
   TUPRS: seri(160, 168.1, 170.4, 3),
+  BIMAS: seri(505, 511.2, 512.0, 4),
 };
 
 const bugun = {
@@ -50,6 +56,7 @@ const bugun = {
   veriGunu: '2026-12-22',
   hacimOlcumu: 'olculdu',
   earningsDurum: 'hazir',
+  breadth: { up: 352, down: 221, flat: 30, total: 603, disarida: 7, gun: '2026-12-22' },
   highlights: [
     { sym: 'KONTR', what: 'Hacim', note: 'Son 5 günün ortalamasının 3,4 katı hacim', chg: 4.1 },
     { sym: 'TUPRS', what: 'Zirve', note: "52 haftanın zirvesine %0,5'ten yakın", chg: 1.4 },
@@ -85,7 +92,7 @@ const bugun = {
   ],
 };
 
-const bugunBos = { ...bugun, highlights: [], hacimliler: [], traded: [], sectors: [], earnings: [], summary: null, summaryParts: [] };
+const bugunBos = { ...bugun, highlights: [], hacimliler: [], traded: [], sectors: [], earnings: [], summary: null, summaryParts: [], breadth: { up: 0, down: 0, flat: 0, total: 0, disarida: 603, gun: '2026-12-22' } };
 
 const haberler = {
   haberler: [
@@ -100,7 +107,7 @@ const portfoy = [
   { id: '2', sembol: 'ASELS', miktar: 1200, alis_fiyati: 60 },
   { id: '3', sembol: 'GARAN', miktar: 500, alis_fiyati: 120 },
 ];
-const takip = ['THYAO', 'ASELS', 'GARAN', 'TUPRS'].map((sembol, i) => ({ id: String(i), sembol }));
+const takipListesi = (genis: boolean) => ['THYAO', 'ASELS', 'GARAN', 'TUPRS', ...(genis ? ['BIMAS'] : [])].map((sembol, i) => ({ id: String(i), sembol }));
 
 /** Örnek günlük mumlar (22 hafta içi gün, 22 Ara'da biter); son iki kapanış `onceki` → `son`. */
 function mumlar(bas: number, onceki: number, son: number, faz: number) {
@@ -111,6 +118,17 @@ const KUTULAR: Record<string, ReturnType<typeof mumlar>> = {
   XU030: mumlar(12900, 13116.0, 13245.12, 1.5),
   'USDTRY=X': mumlar(35.0, 35.278, 35.32, 2.5),
 };
+
+/** 22 Ara 10:00–18:00 TSİ, 15 dk (Yahoo biçimi: `date` saniye); önceki kapanıştan başlar, günlük kapanışta biter. */
+function gunIciMumlar(onceki: number, son: number) {
+  const bas = Date.parse('2026-12-22T10:00:00+03:00') / 1000;
+  const adet = 33;
+  return Array.from({ length: adet }, (_, i) => {
+    const kapanis = i === adet - 1 ? son : r2(onceki + ((son - onceki) * i) / (adet - 1) + onceki * 0.0022 * Math.sin(i / 2.3));
+    return { date: bas + i * 900, open: kapanis, high: kapanis, low: kapanis, close: kapanis, volume: 100_000 };
+  });
+}
+const GUN_ICI = gunIciMumlar(11748.3, 11842.3);
 
 const profil = (display_name: string) => ({ id: 'ornek', display_name, avatar_url: null, email: 'gorsel@example.com', tier: 'free', bio: null });
 const alarmlar = {
@@ -127,7 +145,8 @@ const BUGUN_UCLARI = ['/api/bugun', '/api/haber', '/api/portfolyo', '/api/watchl
 const json = (route: Route, body: unknown, status = 200) =>
   route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
 
-export async function bugunUclariniBagla(page: Page, durum: 'dolu' | 'bos' | 'hata' = 'dolu') {
+export async function bugunUclariniBagla(page: Page, durum: 'dolu' | 'bos' | 'hata' = 'dolu', { genis = false }: { genis?: boolean } = {}) {
+  const takip = takipListesi(genis);
   await page.route('**/api/**', (route) => {
     const u = new URL(route.request().url());
     const p = u.pathname;
@@ -141,6 +160,7 @@ export async function bugunUclariniBagla(page: Page, durum: 'dolu' | 'bos' | 'ha
     if (p === '/api/price-alerts') return json(route, durum === 'bos' ? { alerts: [] } : alarmlar);
     if (p === '/api/ohlcv') {
       const sembol = u.searchParams.get('symbol') ?? '';
+      if (u.searchParams.get('tf') === '15m') return json(route, { candles: sembol === 'XU100' ? GUN_ICI : [] });
       if (durum === 'bos' && sembol === 'XU030') return json(route, { candles: [] });
       return json(route, { candles: KUTULAR[sembol] ?? [] });
     }
