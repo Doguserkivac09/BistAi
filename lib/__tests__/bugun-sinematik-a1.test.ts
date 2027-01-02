@@ -223,7 +223,7 @@ function kahramanProps(over: Partial<Parameters<typeof Kahraman>[0]> = {}): Para
     ozetDurum: 'hazir', ozet: '31 Ara işlem gününde hisselerin %60’ı artıda kapandı.', ozetNotu: 'Tarama özeti · gün sonu, 31 Ara',
     bist30: { ad: 'BIST 30', durum: 'tamam', deger: 13245.12, chg: 0.98, not: 'Yahoo · 31 Ara kapanış', kaynak: 'Yahoo', tarih: '2026-12-31' },
     usd: { ad: 'USD/TRY', durum: 'tamam', deger: 35.32, chg: 0.12, not: 'Yahoo · 31 Ara · 19:00’da alındı, gecikmeli olabilir', kaynak: 'Yahoo', tarih: '2026-12-31' },
-    breadth: { durum: 'hazir', veri: { up: 359, down: 217, flat: 27, total: 603, disarida: 7, gun: '2026-12-31' } },
+    breadth: { durum: 'hazir', veri: { up: 359, down: 217, flat: 27, total: 603, disarida: 7, gun: '2026-12-31' }, zaman: 'gün sonu, 31 Ara' },
     ...over,
   }
 }
@@ -267,7 +267,7 @@ describe('Kahraman render', () => {
   it('XU100 hata → "BIST 100 şu an alınamadı" (büyük 0 / — yok); /api/bugun hata → özet hata metni, rakam kalır', () => {
     const hata = metin(ciz(createElement(Kahraman, kahramanProps({ endeks: kahramanGorunumu({ durum: 'hata', mumlar: [], alindi: null, an: null, veriBayat: false }) }))))
     assert.match(hata, /BIST 100 şu an alınamadı/)
-    const ozetHata = metin(ciz(createElement(Kahraman, kahramanProps({ ozetDurum: 'hata', ozet: null, breadth: { durum: 'hata', veri: null } }))))
+    const ozetHata = metin(ciz(createElement(Kahraman, kahramanProps({ ozetDurum: 'hata', ozet: null, breadth: { durum: 'hata', veri: null, zaman: null } }))))
     assert.match(ozetHata, /Günün özeti şu an alınamadı/)
     assert.match(ozetHata, /11\.842/)
     assert.match(ozetHata, /Artıda \/ ekside şu an alınamadı/i)

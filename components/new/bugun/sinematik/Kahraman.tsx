@@ -81,22 +81,31 @@ function EndeksAltKutu({ k }: { k: KutuGorunumu }) {
   );
 }
 
-function BreadthKutu({ durum, veri }: { durum: SeritDurumu; veri: Breadth | null | undefined }) {
+/**
+ * `zaman`: taramanın durumu ve saati (`taramaNotu`: "seans içi tarama 14:05, gecikmeli" / "seans sonu taraması; kapanış
+ * kesinleşmedi" / "gün sonu, 22 Ara"). Sayım taramanın anına aittir; seans içinde kesinleşmiş sayım gibi görünmesin (İ2).
+ */
+function BreadthKutu({ durum, veri, zaman }: { durum: SeritDurumu; veri: Breadth | null | undefined; zaman: string | null }) {
   const m = breadthMetni(veri);
   return (
     <AltKutu baslik="Artıda / ekside">
-      {durum === 'yukleniyor' ? (
-        <div aria-hidden className="mt-2 h-[52px] animate-pulse rounded-[10px] bg-k2-kart" />
-      ) : durum === 'hata' || veri == null ? (
-        <p className="mt-2 text-[14px] text-k2-t2">Artıda / ekside şu an alınamadı.</p>
-      ) : m ? (
-        <>
-          <p className="mt-2 text-[16px] font-medium leading-[1.35] tabular-nums text-k2-ink">{m}</p>
-          <p className="mt-1.5 text-[12px] leading-[1.35] text-k2-t3">{breadthNotu(veri)}</p>
-        </>
-      ) : (
-        <p className="mt-2 text-[14px] text-k2-t2">Bu taramada son işlem günü verisiyle sayılabilen hisse yok ({veri.disarida} hisse sayılmadı).</p>
-      )}
+      <div data-breadth-kutu="">
+        {durum === 'yukleniyor' ? (
+          <div aria-hidden className="mt-2 h-[52px] animate-pulse rounded-[10px] bg-k2-kart" />
+        ) : durum === 'hata' || veri == null ? (
+          <p className="mt-2 text-[14px] text-k2-t2">Artıda / ekside şu an alınamadı.</p>
+        ) : m ? (
+          <>
+            <p className="mt-2 text-[16px] font-medium leading-[1.35] tabular-nums text-k2-ink">{m}</p>
+            <p className="mt-1.5 text-[12px] leading-[1.35] text-k2-t3">
+              {zaman ? <span className="text-k2-t2">{zaman} · </span> : null}
+              {breadthNotu(veri)}
+            </p>
+          </>
+        ) : (
+          <p className="mt-2 text-[14px] text-k2-t2">Bu taramada son işlem günü verisiyle sayılabilen hisse yok ({veri.disarida} hisse sayılmadı).</p>
+        )}
+      </div>
     </AltKutu>
   );
 }
@@ -154,7 +163,8 @@ export function Kahraman({
   ozetNotu: string | null;
   bist30: KutuGorunumu;
   usd: KutuGorunumu;
-  breadth: { durum: SeritDurumu; veri: Breadth | null | undefined };
+  /** `zaman`: tarama durumu + saati (`taramaNotu`); kutu kendi zamanını taşır. */
+  breadth: { durum: SeritDurumu; veri: Breadth | null | undefined; zaman: string | null };
 }) {
   return (
     <section aria-label="Piyasa nabzı" className="relative flex min-h-[calc(100svh-64px)] flex-col overflow-hidden px-10 pb-5 pt-8">
@@ -201,7 +211,7 @@ export function Kahraman({
       <div className="relative mt-8 grid grid-cols-[1fr_1fr_1.3fr_auto] border-t border-k2-cizgi">
         <EndeksAltKutu k={bist30} />
         <EndeksAltKutu k={usd} />
-        <BreadthKutu durum={breadth.durum} veri={breadth.veri} />
+        <BreadthKutu durum={breadth.durum} veri={breadth.veri} zaman={breadth.zaman} />
         <div className="flex flex-col items-end justify-between border-l border-k2-cizgi py-4 pl-6">
           <a href="#bugun-alt" className="inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.2em] text-k2-t2 hover:text-k2-ink">
             Aşağı kaydır <span aria-hidden>↓</span>

@@ -274,7 +274,7 @@ export function BugunScreen() {
             ozetNotu: vitrinNotu(notu, veriGunu, kutular[0]?.tarih ?? null),
             bist30: kutular[1]!,
             usd: kutular[2]!,
-            breadth: { durum: ozet.durum, veri: veri?.breadth },
+            breadth: { durum: ozet.durum, veri: veri?.breadth, zaman: notu },
           }}
           altSerit={{
             portfoy: portfoyGoster ? { durum: portfoy.durum === 'hata' ? 'hata' : 'hazir', kart } : null,
