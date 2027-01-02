@@ -15,7 +15,7 @@ import type { OHLCVCandle } from '../../types'
 import { ENDEKS_ARALIKLARI, gunIciDilim, gunlukDilim, takvimDilimi } from '../piyasa/endeks'
 import * as zc from '../bugun/zaman-cizelgesi'
 import {
-  VARSAYILAN_ARALIK, ZAMAN_ARALIKLARI, ZAMAN_KAYNAGI, ZAMAN_TAKVIM_GUNU, donemKutulari,
+  KUTU_ADLARI, VARSAYILAN_ARALIK, ZAMAN_ARALIKLARI, ZAMAN_KAYNAGI, ZAMAN_TAKVIM_GUNU, donemKutulari,
   zamanBasligi, zamanCizelgesiGorunumu, type ZamanAraligi,
 } from '../bugun/zaman-cizelgesi'
 import { bugunIstekPlani, islemMumlari, kahramanGorunumu } from '../bugun/sinematik'
@@ -243,8 +243,9 @@ describe('ZamanCizelgesi bileşeni', () => {
     assert.match(t, /Son: 11\.842,30 · 22 Ara kapanış/)
     assert.match(t, /son 15 dk mum · 18:00/)
     assert.match(t, /Önceki kapanış/)
-    assert.match(t, /En yüksek/)
-    assert.match(t, /En düşük/)
+    assert.match(t, /En yüksek kapanış/)
+    assert.match(t, /En düşük kapanış/)
+    assert.deepEqual(KUTU_ADLARI, { yuksek: 'En yüksek kapanış', dusuk: 'En düşük kapanış' })
     assert.match(t, /Değişim/)
     assert.match(html, /data-olcek=""/)
   })

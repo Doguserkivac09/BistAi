@@ -5,7 +5,7 @@ import { sayiMetni } from '@/lib/k1-bicim';
 import { alanYolu, sparkYolu } from '@/lib/grafik/yol';
 import { K1_METINLERI } from '@/lib/k1-metinleri';
 import {
-  VARSAYILAN_ARALIK, ZAMAN_ARALIKLARI, zamanBasligi, zamanCizelgesiGorunumu, type ZamanAraligi, type ZamanGorunumu,
+  KUTU_ADLARI, VARSAYILAN_ARALIK, ZAMAN_ARALIKLARI, zamanBasligi, zamanCizelgesiGorunumu, type ZamanAraligi, type ZamanGorunumu,
 } from '@/lib/bugun/zaman-cizelgesi';
 import { Degisim } from '@/components/new/k2/Degisim';
 
@@ -14,7 +14,7 @@ import { Degisim } from '@/components/new/k2/Degisim';
  * Kahramanın altında; sekmeler 1G · 1H · 1A · 6A · 1Y, varsayılan 1G. Veri `BugunScreen`'den gelir (1G = A1'in 15 dk
  * serisi, diğerleri endeks kutularının günlük serisi): bu bileşen istek atmaz, sekme değişimi yalnız dilimi değiştirir.
  *
- * Her aralıkta: dönem kutuları (taban · en yüksek · en düşük · değişim, aynı tipografi — İ4), ölçek (en düşük / orta /
+ * Her aralıkta: dönem kutuları (taban · en yüksek kapanış · en düşük kapanış · değişim, aynı tipografi — İ4), ölçek (en düşük / orta /
  * en yüksek) görünür, "Son veri" noktası + dikey kesikli çizgi + tarih/saatli kutu; bayatsa "bayat". Haber işareti ve
  * efsanesi yok (Faz B), AI baloncuğu yok (Faz C). Hesaplar `lib/bugun/zaman-cizelgesi.ts`; görünüm K2 token'larıyla.
  */
@@ -124,8 +124,8 @@ export function ZamanPaneli({ gorunum: g, id, etiketId }: { gorunum: ZamanGorunu
               <DonemKutusu etiket={g.kutular.tabanAdi} not={g.kutular.tabanNotu}>
                 {g.kutular.taban != null ? sayiMetni(g.kutular.taban, 2) : '—'}
               </DonemKutusu>
-              <DonemKutusu etiket="En yüksek">{sayiMetni(g.kutular.yuksek, 2)}</DonemKutusu>
-              <DonemKutusu etiket="En düşük">{sayiMetni(g.kutular.dusuk, 2)}</DonemKutusu>
+              <DonemKutusu etiket={KUTU_ADLARI.yuksek}>{sayiMetni(g.kutular.yuksek, 2)}</DonemKutusu>
+              <DonemKutusu etiket={KUTU_ADLARI.dusuk}>{sayiMetni(g.kutular.dusuk, 2)}</DonemKutusu>
               <DonemKutusu etiket="Değişim" not={g.kutular.degisimNotu}>
                 <Degisim deger={g.kutular.degisim} renkli ok={false} className="" />
               </DonemKutusu>

@@ -35,6 +35,12 @@ export const ZAMAN_ARALIKLARI: readonly { key: ZamanAraligi; kisa: string }[] = 
 
 export const VARSAYILAN_ARALIK: ZamanAraligi = '1G'
 
+/**
+ * En yüksek / en düşük kutularının adı. Uçlar kapanışlardan (1G: 15 dk mum kapanışları; diğerleri günlük kapanışlar);
+ * kahramanın "gün içi" düşük–yüksek aralığı günlük mumun high/low'u — aynı ekranda iki farklı "en yüksek" karışmasın.
+ */
+export const KUTU_ADLARI = { yuksek: 'En yüksek kapanış', dusuk: 'En düşük kapanış' } as const
+
 /** Günlük aralıkların takvim günü penceresi (son mum dahil, geriye). */
 export const ZAMAN_TAKVIM_GUNU: Readonly<Record<GunlukAralik, number>> = { '1H': 7, '1A': 30, '6A': 182, '1Y': 365 }
 
