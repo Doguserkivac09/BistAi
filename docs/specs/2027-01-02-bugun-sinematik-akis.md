@@ -188,3 +188,10 @@ Olgu düzeltmesi: `dunya-gundemi?part=topla` günde **3 kez** (03/11/19 UTC = 06
 **K1_GORSEL:** 390 referansları değişmez; `bugun-tam-1440-*` (iki tema) zorunlu yeni referans.
 
 **Denetçiler:** A0/A: dürüstlük, veri, mimari, doğrulayıcı + kısa güvenlik (`/api/bugun` yanıtı değişiyor). B: tam güvenlik (yeni route). C: güvenlik atlanabilir (yazılır), dürüstlük zorunlu.
+
+## Faz A0 sonucu (2027-01-02) — iki müdür ONAY
+
+✅ A0 TAMAMLANDI (merge bekliyor): açık sekme tazelemesi (görünürlük, bfcache, focus, 60 sn tik; 10 dk eşik, tek uçuş, hata sonrası 60 sn), `veriBayat` + "bayat, beklenen veri günü X", `veriGunuKaynak` mum/tahmin + "veri günü doğrulanamadı", tek 10:30 eşiği (`VERI_GUNU_ESIGI_DK`).
+- Kabul 1 (5 temsilci çoğunluğu) **ertelendi** (müdür kararında isteğe bağlı); yapılırsa yalnız `candles_json->-1`.
+- D41 kök neden adayı K1 (açık sekme) canlıda doğrulanmadı; merge sonrası bir sekme ertesi güne kadar açık bırakılıp gözlenecek, sonra DERSLER'e yazılacak.
+- Envanter NOT'ları: `beklenenVeriGunu` ≈ `sonIslemGunu` (3. kopya portfoy-sekme), `veriGunuBul` ince kabuk, bileşen bağlantısı yalnız kaynak-metin testi, kutu yenileme hatasında "alınamadı", tarama cron'u tümden durursa "bayat" çıkmaz (üst satır `eskiVeriGunu` yakalar).
