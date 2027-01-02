@@ -5,7 +5,7 @@
  *
  * - Kaynak (yeni uç yok): 1G = A1'de bir kez çekilen 15 dk seri (kahramanla paylaşılır); 1H/1A/6A/1Y = endeks
  *   kutularının zaten çektiği XU100 günlük mumları (`days=365`). Sekme değişimi yeni istek atmaz.
- * - Dilim: son mumdan geriye N takvim günü (`takvimDilimi`; 7/30/91/365 için Piyasa `gunlukDilim` ile aynı çıktı).
+ * - Dilim: son mumdan geriye N takvim günü (`takvimDilimi`, `lib/piyasa/endeks.ts`; Piyasa `gunlukDilim` de onu çağırır).
  *   6A = 182 gün; Piyasa'nın `EndeksAraligi`/`TAKVIM_GUNU`'su değişmez.
  * - Dönem kutuları aynı tabandan: günlük aralıkta dönem başı kapanışı (tarihi yazılı); 1G'de önceki işlem günü
  *   kapanışı ve değişim kahramandakiyle AYNI sayı (D36, `endeksOzeti`). 15 dk serinin günü günlük kapanışın günü
@@ -16,8 +16,9 @@
  */
 
 import type { OHLCVCandle } from '@/types'
-import { endeksOzeti, gunIciDilim, gunlukMumlar } from '@/lib/piyasa/endeks'
-import { fiyatDurumu, gunAy, islemGunuMu, oncekiIslemGunu } from '@/lib/portfoy-ozet'
+import { GUN_MS, endeksOzeti, gunIciDilim, gunlukMumlar, takvimDilimi } from '@/lib/piyasa/endeks'
+import { fiyatDurumu, gunAy, oncekiIslemGunu } from '@/lib/portfoy-ozet'
+import { islemMumlari } from '@/lib/bugun/sinematik'
 import { sayiMetni } from '@/lib/k1-bicim'
 import { AY_ADI } from '@/lib/bugun/gorunum'
 
@@ -42,33 +43,12 @@ export const ZAMAN_KAYNAGI: Readonly<Record<ZamanAraligi, 'gunIci' | 'gunluk'>> 
   '1G': 'gunIci', '1H': 'gunluk', '1A': 'gunluk', '6A': 'gunluk', '1Y': 'gunluk',
 }
 
-const GUN_MS = 86_400_000
 /** Seri istenen pencerenin başından bu kadar gün sonra başlıyorsa kapsam notu yazılır (uzun tatil payı dahil). */
 const KAPSAM_PAYI_GUN = 10
 const sonlu = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
 const SAAT = new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit', hour12: false })
-const TR_GUN = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit' })
 const saat = (ms: number) => SAAT.format(new Date(ms))
 const kisaAy = (gun: string) => gunAy(gun).split(' ')[1] ?? ''
-
-// ── Dilimler ────────────────────────────────────────────────────────────────
-
-/** Son mumdan geriye `takvimGunu` takvim günü (son gün dahil) içindeki günlük kapanışlar, tarihleriyle. */
-export function takvimDilimi(mumlar: readonly OHLCVCandle[], takvimGunu: number): { tarih: string; kapanis: number }[] {
-  const g = gunlukMumlar(mumlar)
-  const son = g[g.length - 1]
-  if (!son) return []
-  const kesim = new Date(Date.parse(`${son.tarih}T00:00:00Z`) - takvimGunu * GUN_MS).toISOString().slice(0, 10)
-  return g.filter((m) => m.tarih >= kesim)
-}
-
-/** `gunIciDilim` değerlerinin zamanları (ms), aynı süzgeç ve sırayla — eksen etiketleri ve son mumun saati için. */
-export function gunIciZamanlari(mumlar: readonly OHLCVCandle[], gun: string): number[] {
-  return mumlar
-    .flatMap((m) => (sonlu(m.date) && sonlu(m.close) ? [m.date * 1000] : []))
-    .sort((a, b) => a - b)
-    .filter((ms) => TR_GUN.format(new Date(ms)) === gun)
-}
 
 // ── Dönem kutuları ──────────────────────────────────────────────────────────
 
@@ -144,16 +124,11 @@ function gunlukZaman(tarih: string, alindi: Date | null): string {
   return `${gunAy(tarih)} kapanış`
 }
 
-/** İşlem günü olmayan mum (Yahoo tatil tekrarı) atılır — kahramanla aynı süzgeç (`kahramanGorunumu`). */
-function islemMumlari(mumlar: readonly OHLCVCandle[]): OHLCVCandle[] {
-  return mumlar.filter((m) => typeof m.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(m.date) && islemGunuMu(m.date))
-}
-
 function gunIciGorunum(g: { gunluk: Seri; gunIci: Seri; alindi: Date | null; bayat: boolean }): ZamanGorunumu {
   if (g.gunIci.durum !== 'hazir') return bos('1G', g.gunIci.durum)
   const d = gunIciDilim(g.gunIci.mumlar)
   if (!d.gun || d.degerler.length < 2 || d.sonZaman == null) return bos('1G', 'yok')
-  const zamanlar = gunIciZamanlari(g.gunIci.mumlar, d.gun)
+  const zamanlar = d.zamanlar
   const islem = g.gunluk.durum === 'hazir' ? islemMumlari(g.gunluk.mumlar) : []
   const o = endeksOzeti(islem)
   const ayniGun = o.asOfDate === d.gun

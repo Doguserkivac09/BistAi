@@ -12,12 +12,13 @@ import React, { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
 import type { OHLCVCandle } from '../../types'
-import { ENDEKS_ARALIKLARI, gunIciDilim, gunlukDilim } from '../piyasa/endeks'
+import { ENDEKS_ARALIKLARI, gunIciDilim, gunlukDilim, takvimDilimi } from '../piyasa/endeks'
+import * as zc from '../bugun/zaman-cizelgesi'
 import {
-  VARSAYILAN_ARALIK, ZAMAN_ARALIKLARI, ZAMAN_KAYNAGI, ZAMAN_TAKVIM_GUNU, donemKutulari, gunIciZamanlari, takvimDilimi,
+  VARSAYILAN_ARALIK, ZAMAN_ARALIKLARI, ZAMAN_KAYNAGI, ZAMAN_TAKVIM_GUNU, donemKutulari,
   zamanBasligi, zamanCizelgesiGorunumu, type ZamanAraligi,
 } from '../bugun/zaman-cizelgesi'
-import { bugunIstekPlani, kahramanGorunumu } from '../bugun/sinematik'
+import { bugunIstekPlani, islemMumlari, kahramanGorunumu } from '../bugun/sinematik'
 import { K2_DOSYALAR, K2_YASAK_KALIPLAR } from '../k2'
 import { taraYasakKelime } from '../ilkeler/tarama'
 import { ZamanCizelgesi, ZamanPaneli } from '../../components/new/bugun/sinematik/ZamanCizelgesi'
@@ -151,11 +152,13 @@ describe('1G gün kapısı', () => {
     assert.equal(v.kutular!.degisim, null)
     assert.ok(v.kutular!.degisimNotu)
   })
-  it('gunIciZamanlari gunIciDilim değerleriyle bire bir', () => {
+  it('gunIciDilim zamanları değerleriyle bire bir (ayrı yardımcı yok)', () => {
     const m = [...gunIci(11842.3, '2026-12-21'), ...gunIci(11842.3)]
     const d = gunIciDilim(m)
-    assert.equal(gunIciZamanlari(m, d.gun!).length, d.degerler.length)
-    assert.equal(gunIciZamanlari(m, d.gun!).at(-1), d.sonZaman)
+    assert.equal(d.zamanlar.length, d.degerler.length)
+    assert.equal(d.zamanlar.at(-1), d.sonZaman)
+    assert.equal(d.zamanlar[0], Date.parse('2026-12-22T10:00:00+03:00'))
+    assert.ok(!('gunIciZamanlari' in zc))
   })
 })
 
@@ -278,6 +281,13 @@ describe('dosya kuralları', () => {
       assert.ok(t.split('\n').length <= 400, d)
       assert.equal(taraYasakKelime(t, d).length, 0, d)
     }
+  })
+  it('tek tanımlar: takvimDilimi ve GUN_MS endeks.ts\'te, islemMumlari sinematik.ts\'te; Piyasa gunlukDilim ona delege', () => {
+    const z = kod('lib/bugun/zaman-cizelgesi.ts')
+    assert.ok(!/86_400_000|function takvimDilimi|function islemMumlari|function gunIciZamanlari/.test(z))
+    assert.ok(!/gecerliGun\(m\.date\) && islemGunuMu/.test(kod('lib/bugun/sinematik.ts').replace(/export function islemMumlari[\s\S]*?\n\}/, '')))
+    assert.match(kod('lib/piyasa/endeks.ts'), /export function gunlukDilim[\s\S]*?takvimDilimi\(/)
+    assert.deepEqual(islemMumlari([gmum('2026-12-26', 1), gmum('2026-12-22', 2), dmum('2026-12-22T10:00:00Z', 3)]).map((m) => m.close), [2])
   })
   it('animasyonlu sayma / canlı nabız yok', () => {
     assert.ok(!/requestAnimationFrame|animate-ping|countUp|useSpring/.test(kod('components/new/bugun/sinematik/ZamanCizelgesi.tsx')))
