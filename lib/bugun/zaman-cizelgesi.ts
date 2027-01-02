@@ -10,8 +10,9 @@
  * - Dönem kutuları aynı tabandan: günlük aralıkta dönem başı kapanışı (tarihi yazılı); 1G'de önceki işlem günü
  *   kapanışı ve değişim kahramandakiyle AYNI sayı (D36, `endeksOzeti`). 15 dk serinin günü günlük kapanışın günü
  *   değilse 1G değişimi yazılmaz, nedeni söylenir.
- * - "Son veri": serinin son noktası; 1G'de günlük kapanış 15 dk son değerinden farklıysa kutu günlük kapanışı
- *   gösterir, nokta "son 15 dk mum" etiketlenir. Bayatlık kahramandan gelir (aynı karar, iki yerde farklı söylenmez).
+ * - "Son veri": serinin son noktası; 1G'de günlük kapanış 15 dk son değerinden farklıysa ya da 15 dk seri günlük
+ *   seriden eski güne aitse kutu günlük kapanışı (tarihiyle) gösterir, nokta "son 15 dk mum" etiketlenir; eski günde
+ *   kutuda "15 dk seri güncel değil" yazar. Bayatlık kahramandan gelir (aynı karar, iki yerde farklı söylenmez).
  * Haber işareti yok (Faz B). Hüküm/yön tahmini yok; yalnız ölçülen değerlerin biçimi.
  */
 
@@ -103,6 +104,8 @@ export interface ZamanGorunumu {
     noktaIndeks: number
     /** 1G: kutu günlük kapanışı gösterirken serinin son noktası ("son 15 dk mum · 18:00 · 11.830,10"). */
     noktaEtiketi: string | null
+    /** 1G: 15 dk seri günlük kapanıştan eski güne aitse "15 dk seri güncel değil" (kutu günlük kapanışı gösterir). */
+    not: string | null
     bayat: boolean
   } | null
   /** En yüksek / en düşük neyden: "15 dk mum kapanışları" / "günlük kapanışlar". */
@@ -151,12 +154,19 @@ function gunIciGorunum(g: { gunluk: Seri; gunIci: Seri; alindi: Date | null; bay
         : 'önceki işlem günü kapanışı yok; değişim yazılmadı'
   const k = donemKutulari(d.degerler, null)!
   const sonSeri = d.degerler[d.degerler.length - 1]!
-  // "Son veri" kutusu: aynı günün günlük kapanışı 15 dk son değerinden farklıysa günlük kapanış (S-3).
+  // "Son veri" kutusu: aynı günün günlük kapanışı 15 dk son değerinden farklıysa günlük kapanış (S-3). 15 dk seri
+  // günlük seriden eski güne aitse en son veri günlük kapanıştır (tarihiyle); eski 15 dk değeri "son veri" sayılmaz.
+  const seriEski = o.asOfDate != null && o.deger != null && d.gun < o.asOfDate
   const gunlukFarkli = ayniGun && o.deger != null && Math.abs(o.deger - sonSeri) >= 0.005
   const seansIci = !!g.alindi && fiyatDurumu(g.alindi.toISOString(), d.gun) === 'seans'
-  const sonVeri = gunlukFarkli
-    ? { deger: o.deger!, zaman: gunlukZaman(d.gun, g.alindi), noktaEtiketi: `son 15 dk mum · ${saat(d.sonZaman)} · ${sayiMetni(sonSeri, 2)}` }
-    : { deger: sonSeri, zaman: `${gunAy(d.gun)} ${saat(d.sonZaman)}${seansIci ? ' · gecikmeli' : ''}`, noktaEtiketi: null }
+  const sonVeri = seriEski
+    ? {
+        deger: o.deger!, zaman: gunlukZaman(o.asOfDate!, g.alindi),
+        noktaEtiketi: `son 15 dk mum · ${gunAy(d.gun)} ${saat(d.sonZaman)} · ${sayiMetni(sonSeri, 2)}`, not: '15 dk seri güncel değil',
+      }
+    : gunlukFarkli
+      ? { deger: o.deger!, zaman: gunlukZaman(d.gun, g.alindi), noktaEtiketi: `son 15 dk mum · ${saat(d.sonZaman)} · ${sayiMetni(sonSeri, 2)}`, not: null }
+      : { deger: sonSeri, zaman: `${gunAy(d.gun)} ${saat(d.sonZaman)}${seansIci ? ' · gecikmeli' : ''}`, noktaEtiketi: null, not: null }
   return {
     aralik: '1G',
     durum: 'tamam',
@@ -216,7 +226,7 @@ function gunlukGorunum(aralik: GunlukAralik, g: { gunluk: Seri; alindi: Date | n
       tabanAdi: 'Dönem başı', taban: ilk.kapanis, tabanNotu: `${gunAy(ilk.tarih)} kapanışı`,
       yuksek: k.yuksek, dusuk: k.dusuk, degisim: k.degisim, degisimNotu: null,
     },
-    sonVeri: { deger: son.kapanis, zaman: gunlukZaman(son.tarih, g.alindi), noktaIndeks: degerler.length - 1, noktaEtiketi: null, bayat: g.bayat },
+    sonVeri: { deger: son.kapanis, zaman: gunlukZaman(son.tarih, g.alindi), noktaIndeks: degerler.length - 1, noktaEtiketi: null, not: null, bayat: g.bayat },
     ucNotu: UC_GUNLUK,
     kapsamNotu: eksik ? `veri ${gunAy(ilk.tarih)} ${yil(ilk.tarih)} tarihinden başlıyor; ${ad} penceresinin başı veride yok` : null,
   }

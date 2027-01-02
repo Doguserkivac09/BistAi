@@ -92,6 +92,7 @@ function Grafik({ g }: { g: ZamanGorunumu }) {
                 <span className="text-[12px] text-k2-t2">· {sonVeri.zaman}</span>
               </p>
               {sonVeri.bayat && <p data-bayat="" className="mt-1 text-[17px] font-semibold text-k2-sari">bayat</p>}
+              {sonVeri.not && <p data-seri-notu="" className="mt-1 text-[12px] font-semibold text-k2-sari">{sonVeri.not}</p>}
               {sonVeri.noktaEtiketi && <p className="mt-1.5 text-[11px] leading-[1.35] text-k2-t3">nokta: {sonVeri.noktaEtiketi}</p>}
             </div>
           </>

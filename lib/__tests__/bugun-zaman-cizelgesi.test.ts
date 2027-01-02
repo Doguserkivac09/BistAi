@@ -160,6 +160,22 @@ describe('1G gün kapısı', () => {
     assert.equal(d.zamanlar[0], Date.parse('2026-12-22T10:00:00+03:00'))
     assert.ok(!('gunIciZamanlari' in zc))
   })
+  it('15 dk seri günlük seriden eski günse: kutu günlük kapanışı (tarihli), nokta günlü etiket, "güncel değil" notu', () => {
+    const v = gor('1G', { gunIci: hazir(gunIci(11700, '2026-12-21')) })
+    assert.equal(v.sonVeri!.deger, 11842.3)
+    assert.equal(v.sonVeri!.zaman, '22 Ara kapanış')
+    assert.equal(v.sonVeri!.noktaEtiketi, 'son 15 dk mum · 21 Ara 18:00 · 11.700,00')
+    assert.equal(v.sonVeri!.not, '15 dk seri güncel değil')
+    assert.equal(gor('1G').sonVeri!.not, null)
+    const t = metin(renderToStaticMarkup(createElement(ZamanPaneli, { gorunum: v })))
+    assert.match(t, /15 dk seri güncel değil/)
+    assert.match(t, /Son: 11\.842,30 · 22 Ara kapanış/)
+  })
+  it('günlük seri yokken 15 dk değeri kendi saatiyle kalır (eski gün iddiası yok)', () => {
+    const v = gor('1G', { gunluk: { durum: 'hata', mumlar: [] } })
+    assert.equal(v.sonVeri!.deger, 11842.3)
+    assert.equal(v.sonVeri!.not, null)
+  })
 })
 
 // ── Son veri (kabul 5) ──────────────────────────────────────────────────────
