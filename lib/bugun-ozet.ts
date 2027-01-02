@@ -206,6 +206,26 @@ export function buildOzet(rows: ScanRow[]): BugunOzet {
 }
 
 /**
+ * Artıda / ekside / yatay hisse sayısı (docs/specs/2027-01-02-bugun-sinematik-akis.md Faz A1, müdür kararı "Breadth").
+ * Yalnız son mumu `veriGunu` olan ve değişimi geçerli (`gecerliDegisim`) satırlar sayılır; geri kalanı `disarida`
+ * (eski günün mumunu taşıyan satır o günün değişimini yazar — bugünün sayımına karışmaz, İ2/İ3). `veriGunu` yoksa null.
+ */
+export interface Breadth { up: number; down: number; flat: number; total: number; disarida: number; gun: string }
+
+export function breadthHesapla(rows: readonly { changePercent: number | null; sonMum: string | null }[], veriGunu: string | null): Breadth | null {
+  if (!veriGunu) return null
+  const sayilan = rows.filter((r) => r.sonMum === veriGunu && gecerliDegisim(r.changePercent))
+  return {
+    up: sayilan.filter((r) => r.changePercent! > 0).length,
+    down: sayilan.filter((r) => r.changePercent! < 0).length,
+    flat: sayilan.filter((r) => r.changePercent === 0).length,
+    total: sayilan.length,
+    disarida: rows.length - sayilan.length,
+    gun: veriGunu,
+  }
+}
+
+/**
  * Hacim katının bu taramada ölçülüp ölçülemediği (D38): verinin günü yarım gün (arife) ise kat
  * hesaplanmaz (`yarim_gun`); likit evrende hiçbir hissede `relVol5` yoksa `olculemedi`. Bu durumlarda
  * ekran "yok" demez — boş liste ölçümün sonucu değildir.
