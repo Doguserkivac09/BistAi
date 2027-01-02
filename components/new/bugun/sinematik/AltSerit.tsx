@@ -58,7 +58,7 @@ export function PortfoyKutusu({ durum, kart }: { durum: 'hata' | 'hazir'; kart: 
           </dl>
           <SutunNotu>
             {g ? `"Bugün": ${g.etiket}. ` : ''}
-            {K1_METINLERI.bugun.portfoyNotu}
+            {K1_METINLERI.bugun.portfoyNotuGenis}
             {kart.fiyatliPozisyon < kart.toplamPozisyon ? ` Değer ${kart.fiyatliPozisyon}/${kart.toplamPozisyon} pozisyondan.` : ''}
             {kart.bayat > 0 ? ` ${kart.bayat} pozisyonun fiyatı bayat.` : ''}
           </SutunNotu>
