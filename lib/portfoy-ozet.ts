@@ -229,12 +229,18 @@ export function seansIci(an: Date): boolean {
 }
 
 /**
+ * Gün değişim eşiği (TSİ dakika): işlem gününde bu andan itibaren o günün verisi beklenir (açılış 10:00 + Yahoo
+ * gecikmesi). TEK KAYNAK: `sonIslemGunu` ve Bugün'ün `beklenenVeriGunu` (`lib/bugun/zaman.ts`).
+ */
+export const VERI_GUNU_ESIGI_DK = 10 * 60 + 30;
+
+/**
  * Bu anda verisi beklenen son işlem günü. İşlem gününde 10:30'dan (açılış + Yahoo gecikmesi)
  * itibaren bugün; öncesinde, hafta sonu ve tatilde önceki işlem günü.
  */
 export function sonIslemGunu(an: Date): string {
   const bugun = trGun(an);
-  if (islemGunuMu(bugun) && trDakika(an) >= 10 * 60 + 30) return bugun;
+  if (islemGunuMu(bugun) && trDakika(an) >= VERI_GUNU_ESIGI_DK) return bugun;
   let g = gunEkle(bugun, -1);
   for (let i = 0; i < 20 && !islemGunuMu(g); i++) g = gunEkle(g, -1);
   return g;
