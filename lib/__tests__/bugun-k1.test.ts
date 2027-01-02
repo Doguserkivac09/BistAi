@@ -93,13 +93,13 @@ describe('bugun-ozet: summaryParcalari', () => {
   it('buildSummary parçaların birleşimi; parçalar ayrı cümle', () => {
     const rows = Array.from({ length: 60 }, (_, i) => r({ sembol: `S${i}`, changePercent: i % 3 === 0 ? -1 : 1, sector: ['banka', 'holding', 'enerji'][i % 3]! }))
     const o = buildOzet(rows)
-    const p = summaryParcalari(o, E(0.8), Z)
+    const p = summaryParcalari(o, E(0.8), Z, null)
     assert.ok(p.length >= 2)
-    assert.equal(p.join(' '), buildSummary(o, E(0.8), Z))
+    assert.equal(p.join(' '), buildSummary(o, E(0.8), Z, null))
     assert.match(p[0]!, /^BIST 100/)
   })
   it('veri yoksa boş dizi', () => {
-    assert.deepEqual(summaryParcalari(buildOzet([]), null, Z), [])
+    assert.deepEqual(summaryParcalari(buildOzet([]), null, Z, null), [])
   })
 })
 

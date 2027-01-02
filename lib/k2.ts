@@ -47,6 +47,11 @@ export const K2_DOSYALAR: readonly string[] = [
   'components/new/bugun/PiyasadaBugun.tsx',
   'components/new/bugun/GozlemBolumleri.tsx',
   'components/new/bugun/ortak.tsx',
+  // Bugün Faz A1 — masaüstü (≥ 1024 px) sinematik ağaç (docs/specs/2027-01-02-bugun-sinematik-akis.md)
+  'components/new/bugun/sinematik/SinematikBugun.tsx',
+  'components/new/bugun/sinematik/Kahraman.tsx',
+  'components/new/bugun/sinematik/AltSerit.tsx',
+  'components/new/bugun/sinematik/SeritSutunlari.tsx',
   // K3 Faz B — Portföy (/portfolyo Özet)
   'components/new/portfoyum/HubBasligi.tsx',
   'components/new/PortfoyumScreen.tsx',

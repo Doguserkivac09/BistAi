@@ -2,6 +2,21 @@
   "stage": "Pre-Alpha",
   "versions": [
     {
+      "version": "0.8.0",
+      "date": "2027-01-02",
+      "type": "minor",
+      "items": [
+        {
+          "category": "yeni",
+          "text": "Bugün ekranı masaüstünde (1024 piksel ve üstü) tam genişlikte açılıyor. İlk ekranda BIST 100'ün son günlük kapanışı büyük rakamla, değişimi, puan farkı ve hemen altında verinin günü ile \"Yahoo · gecikmeli olabilir\" notu yer alıyor; arka planda son işlem gününün 15 dakikalık BIST 100 çizgisi var. Veri bayatsa rakam soluk görünüyor ve yanında \"bayat\" yazıyor. Günün özeti, BIST 30 ve USD/TRY kutuları kendi zamanlarıyla, artıda/ekside/yatay hisse sayısı da yalnız son işlem günü verisi olan hisselerden sayılarak ve sayılmayanların adediyle gösteriliyor."
+        },
+        {
+          "category": "yeni",
+          "text": "Aşağı kaydırınca dört sütun var: Portföyün (\"bugün\" ve \"maliyete göre\" ayrı) ve takip listenin ilk 5 hissesi, Gözlemler, Sektörler ve yaklaşan bilançolar (tarihler Yahoo tahmini; kesin tarih KAP'ta). Altında hacmi artanlar, en çok işlem görenler ve gündem başlıkları duruyor. Ekran gözlem akışıdır, al/sat önerisi içermez. 1024 pikselin altında Bugün ekranı değişmedi."
+        }
+      ]
+    },
+    {
       "version": "0.7.3",
       "date": "2027-01-02",
       "type": "patch",

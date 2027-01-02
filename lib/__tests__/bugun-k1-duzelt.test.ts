@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import {
-  buildOzet, buildHighlights, taramaDurumu, veriGunuBul, MIN_TL_HACIM, type ScanRow,
+  buildOzet, buildHighlights, taramaDurumu, veriGunuBul, MIN_TL_HACIM, type Breadth, type ScanRow,
 } from '../bugun-ozet'
 import { summaryParcalari, type OzetZamani } from '../ozet-cumlesi/bugun'
 import { kapanisKapisi } from '../ozet-cumlesi/piyasa'
@@ -34,53 +34,55 @@ function genisRows(): ScanRow[] {
 }
 
 const KAPALI: OzetZamani = { veriGunu: '2026-12-22', taramaDurumu: 'kapali', taramaSaati: '18:50', kapanis: 'kapali', sonIslemGunu: '2026-12-22' }
+/** `genisRows` ile aynı sayım, süzgeçli breadth biçiminde (A1 DÜZELT: oran cümlesi `breadthHesapla` sonucundan). */
+const B60: Breadth = { up: 36, down: 24, flat: 0, total: 60, disarida: 0, gun: '2026-12-22' }
 
 describe('özet cümleleri: zaman kapısı (D35)', () => {
   const o = buildOzet(genisRows())
   const endeks = { chg: 0.8, tarih: '2026-12-22' }
 
   it('kapalı + veri son işlem gününün → "son işlem gününde (22 Ara) … yükseldi"; genişlik "artıda kapandı"', () => {
-    const p = summaryParcalari(o, endeks, KAPALI)
+    const p = summaryParcalari(o, endeks, KAPALI, B60)
     assert.equal(p[0], 'BIST 100 son işlem gününde (22 Ara) %0,8 yükseldi.')
     assert.equal(p[1], "22 Ara işlem gününde hisselerin %60'ı artıda kapandı.")
   })
   it('seans içi → "seans içinde … yükseldi (gecikmeli)"; genişlik tarama saatiyle, "artıdaydı"', () => {
-    const p = summaryParcalari(o, endeks, { ...KAPALI, taramaDurumu: 'seans', taramaSaati: '14:05', kapanis: 'seans' })
+    const p = summaryParcalari(o, endeks, { ...KAPALI, taramaDurumu: 'seans', taramaSaati: '14:05', kapanis: 'seans' }, B60)
     assert.equal(p[0], 'BIST 100 seans içinde %0,8 yükseldi (gecikmeli).')
     assert.equal(p[1], "Seans içi taramada (14:05) hisselerin %60'ı artıdaydı (gecikmeli).")
   })
   it('seans sonu → "kapanış henüz kesinleşmedi"', () => {
-    const p = summaryParcalari(o, { chg: -1.24, tarih: '2026-12-22' }, { ...KAPALI, taramaDurumu: 'seans_sonu', kapanis: 'seans_sonu' })
+    const p = summaryParcalari(o, { chg: -1.24, tarih: '2026-12-22' }, { ...KAPALI, taramaDurumu: 'seans_sonu', kapanis: 'seans_sonu' }, B60)
     assert.equal(p[0], 'BIST 100 %1,2 düştü; kapanış henüz kesinleşmedi.')
     assert.match(p[1]!, /kapanış henüz kesinleşmedi/)
   })
   it('değişim yuvarlanınca 0 → "değişimsiz kaldı"', () => {
-    assert.equal(summaryParcalari(o, { chg: 0.04, tarih: '2026-12-22' }, KAPALI)[0], 'BIST 100 son işlem gününde (22 Ara) değişimsiz kaldı.')
+    assert.equal(summaryParcalari(o, { chg: 0.04, tarih: '2026-12-22' }, KAPALI, B60)[0], 'BIST 100 son işlem gününde (22 Ara) değişimsiz kaldı.')
   })
   it('hafta sonu: veri Cuma, son işlem günü Cuma → kapandı (tarihli); veri eskiyse "son kayıtta"', () => {
     const cuma: OzetZamani = { veriGunu: '2026-12-25', taramaDurumu: 'kapali', taramaSaati: null, kapanis: 'kapali', sonIslemGunu: '2026-12-25' }
-    assert.equal(summaryParcalari(o, { chg: 0.8, tarih: '2026-12-25' }, cuma)[0], 'BIST 100 son işlem gününde (25 Ara) %0,8 yükseldi.')
+    assert.equal(summaryParcalari(o, { chg: 0.8, tarih: '2026-12-25' }, cuma, B60)[0], 'BIST 100 son işlem gününde (25 Ara) %0,8 yükseldi.')
     const eski: OzetZamani = { ...cuma, veriGunu: '2026-12-24' }
-    assert.equal(summaryParcalari(o, { chg: 0.8, tarih: '2026-12-24' }, eski)[0], 'BIST 100 son kayıtta (24 Ara) %0,8 yükseldi.')
+    assert.equal(summaryParcalari(o, { chg: 0.8, tarih: '2026-12-24' }, eski, B60)[0], 'BIST 100 son kayıtta (24 Ara) %0,8 yükseldi.')
   })
   it('endeks tarihi verinin gününden farklıysa endeks cümlesi yok (D8)', () => {
-    assert.ok(!summaryParcalari(o, { chg: 0.8, tarih: '2026-12-19' }, KAPALI).some((s) => s.startsWith('BIST 100')))
+    assert.ok(!summaryParcalari(o, { chg: 0.8, tarih: '2026-12-19' }, KAPALI, B60).some((s) => s.startsWith('BIST 100')))
   })
   it('şimdiki zaman yok: "yükselişte", "seyrediyor", "artıda." kalıpları geçmez', () => {
     for (const z of [KAPALI, { ...KAPALI, taramaDurumu: 'seans' as const, kapanis: 'seans' as const }]) {
-      const t = summaryParcalari(o, endeks, z).join(' ')
+      const t = summaryParcalari(o, endeks, z, B60).join(' ')
       assert.ok(!/yükselişte|düşüşte|seyrediyor|artıda\.|ekside;/.test(t), t)
     }
   })
   it('sektör cümlesi geçmiş zaman', () => {
-    const t = summaryParcalari(o, null, KAPALI).join(' ')
+    const t = summaryParcalari(o, null, KAPALI, B60).join(' ')
     assert.match(t, /oldu\.|eksideydi|artıdaydı/)
   })
 })
 
 describe('yüzde iyelik eki (Türkçe okunuş)', () => {
   it("%60'ı, %25'i, %6'sı, %40'ı, %100'ü, %33'ü, %9'u", () => {
-    const o = (up: number) => summaryParcalari({ ...buildOzet([]), breadth: { up, down: 100 - up, flat: 0, total: 100 } }, null, KAPALI)[0]
+    const o = (up: number) => summaryParcalari(buildOzet([]), null, KAPALI, { up, down: 100 - up, flat: 0, total: 100, disarida: 0, gun: '2026-12-22' })[0]
     for (const [n, ek] of [[60, 'ı'], [25, 'i'], [6, 'sı'], [40, 'ı'], [100, 'ü'], [33, 'ü'], [9, 'u'], [50, 'si'], [0, 'ı']] as const) {
       assert.ok(o(n)!.includes(`%${n}'${ek} `), `${n}: ${o(n)}`)
     }

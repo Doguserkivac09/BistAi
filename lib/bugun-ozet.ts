@@ -82,7 +82,8 @@ export interface BugunOzet {
   hacimliler: SatirHacim[];
   traded: SatirIslem[];
   sectors: SektorGunluk[];
-  breadth: { up: number; down: number; flat: number; total: number };
+  // Artıda/ekside sayısı burada YOK: süzgeçsiz sayım (eski günün mumunu taşıyan satırlar dahil) özet cümlesinde
+  // kutudan farklı oran veriyordu. Tek kaynak `breadthHesapla` (Faz A1 DÜZELT).
 }
 
 const tr1 = (v: number) => v.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -194,15 +195,49 @@ export function buildOzet(rows: ScanRow[]): BugunOzet {
     .sort((a, b) => b.chg - a.chg);
   const sectors = hepsi.length <= 6 ? hepsi : [...hepsi.slice(0, 3), ...hepsi.slice(-3)];
 
-  const tum = rows.filter((r) => gecerliDegisim(r.changePercent));
-  const breadth = {
-    up: tum.filter((r) => r.changePercent! > 0).length,
-    down: tum.filter((r) => r.changePercent! < 0).length,
-    flat: tum.filter((r) => r.changePercent === 0).length,
-    total: tum.length,
-  };
+  return { highlights: buildHighlights(rows), hacimliler, traded, sectors };
+}
 
-  return { highlights: buildHighlights(rows), hacimliler, traded, sectors, breadth };
+/**
+ * Artıda / ekside / yatay hisse sayısı (docs/specs/2027-01-02-bugun-sinematik-akis.md Faz A1, müdür kararı "Breadth").
+ * Yalnız son mumu `veriGunu` olan ve değişimi geçerli (`gecerliDegisim`) satırlar sayılır; geri kalanı `disarida`
+ * (eski günün mumunu taşıyan satır o günün değişimini yazar — bugünün sayımına karışmaz, İ2/İ3). `veriGunu` yoksa null.
+ */
+export interface Breadth { up: number; down: number; flat: number; total: number; disarida: number; gun: string }
+
+export function breadthHesapla(rows: readonly { changePercent: number | null; sonMum: string | null }[], veriGunu: string | null): Breadth | null {
+  if (!veriGunu) return null
+  const sayilan = rows.filter((r) => r.sonMum === veriGunu && gecerliDegisim(r.changePercent))
+  return {
+    up: sayilan.filter((r) => r.changePercent! > 0).length,
+    down: sayilan.filter((r) => r.changePercent! < 0).length,
+    flat: sayilan.filter((r) => r.changePercent === 0).length,
+    total: sayilan.length,
+    disarida: rows.length - sayilan.length,
+    gun: veriGunu,
+  }
+}
+
+const GUN_KALIBI = /^\d{4}-\d{2}-\d{2}$/
+
+/**
+ * `/api/bugun` breadth sorgusunun ham yanıtı (`change_percent`, `son_mum: candles_json->-1->>date`) → `Breadth`.
+ * PostgREST JSON yolu desteklenmez ya da alan adı değişirse her satırda `son_mum` sessizce null döner; o zaman
+ * "sayılabilen hisse yok" bir veri olgusu gibi yazılmasın diye satır varken hiçbir satırda geçerli gün yoksa breadth
+ * null (ekran "alınamadı" der) ve `hata` dolar (çağıran loglar, M4). Boş yanıt hata değildir.
+ */
+export function breadthYanitindan(data: readonly unknown[] | null | undefined, veriGunu: string | null): { breadth: Breadth | null; hata: string | null } {
+  const satirlar = (data ?? []).map((x) => {
+    const r = (x ?? {}) as { change_percent?: unknown; son_mum?: unknown }
+    return {
+      changePercent: typeof r.change_percent === 'number' ? r.change_percent : null,
+      sonMum: typeof r.son_mum === 'string' && GUN_KALIBI.test(r.son_mum) ? r.son_mum : null,
+    }
+  })
+  if (satirlar.length > 0 && !satirlar.some((r) => r.sonMum != null)) {
+    return { breadth: null, hata: `${satirlar.length} satırın hiçbirinde geçerli son_mum yok (candles_json->-1->>date okunamadı)` }
+  }
+  return { breadth: breadthHesapla(satirlar, veriGunu), hata: null }
 }
 
 /**

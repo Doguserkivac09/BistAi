@@ -4,7 +4,8 @@
  *
  * Ekranın kamuya açık bloklarını TEK istekte döndürür: öne çıkan gözlemler, hacmi olağan dışı
  * artanlar, en çok işlem görenler, sektörlerin günlük ortancası, günün özeti (cümle parçaları),
- * yaklaşan bilançolar, verinin günü (`veriGunu`, son mum — tarama günü değil, D37) ve `veriBayat` (Faz A0).
+ * yaklaşan bilançolar, verinin günü (`veriGunu`, son mum — tarama günü değil, D37), `veriBayat` (Faz A0) ve
+ * artıda/ekside/yatay sayısı (`breadth`, Faz A1: yalnız son mumu `veriGunu` olan satırlar; okunamazsa `null`).
  * Okunmayan alanlar (döviz/altın, BIST 30, endeks serisi) 2026-12 denetiminde kaldırıldı (M7).
  * Kişisel bloklar (portföy, takip listesi) oturum gerektirdiği için AYRI kalır.
  *
@@ -22,7 +23,7 @@
 
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
-import { buildOzet, buildEarnings, veriGunuCoz, veriBayatMi, taramaDurumu, hacimOlcumu, type ScanRow, type TemsilciMum } from '@/lib/bugun-ozet';
+import { buildOzet, buildEarnings, breadthYanitindan, veriGunuCoz, veriBayatMi, taramaDurumu, hacimOlcumu, type ScanRow, type TemsilciMum } from '@/lib/bugun-ozet';
 import { summaryParcalari } from '@/lib/ozet-cumlesi/bugun';
 import { kapanisDurumu, sonIslemGunu } from '@/lib/portfoy-ozet';
 import { fetchCommodityQuote } from '@/lib/commodity';
@@ -55,7 +56,7 @@ function temsilciMum(satir: { candles_json?: unknown; scanned_at?: unknown } | u
 export async function GET() {
   const sb = createAdmin();
 
-  const [scan, temsilci, xu100, fund] = await Promise.all([
+  const [scan, temsilci, xu100, fund, sonMumlar] = await Promise.all([
     sb.from('scan_cache')
       .select('sembol, change_percent, last_close, last_volume, rel_vol5, pct_from_52w_high, sector, scanned_at')
       .or('market.eq.BIST,market.is.null')
@@ -63,6 +64,13 @@ export async function GET() {
     sb.from('scan_cache').select('candles_json, scanned_at').eq('sembol', TEMSILCI).or('market.eq.BIST,market.is.null').limit(1),
     fetchCommodityQuote('XU100.IS', 'BIST 100', '').catch(() => null),
     fundamentalsOku(sb),
+    // Faz A1 breadth: satır başına yalnız son mumun günü (PostgREST JSON yolu; candles_json'un tamamı taşınmaz).
+    // Ayrı sorgu: hata yalnız breadth'i düşürür (null → ekranda "alınamadı"), tarama yanıtını değil. postgrest-js'in
+    // tip ayrıştırıcısı negatif diziniyi tanımıyor (yalnız tip); sunucu yanıtı aşağıda alan alan doğrulanır.
+    sb.from('scan_cache')
+      .select('change_percent, son_mum:candles_json->-1->>date')
+      .or('market.eq.BIST,market.is.null')
+      .limit(2000),
   ]);
 
   if (scan.error) {
@@ -90,6 +98,11 @@ export async function GET() {
   const { gun: veriGunu, kaynak: veriGunuKaynak } = veriGunuCoz(temsilciMum(temsilci.data?.[0] as { candles_json?: unknown; scanned_at?: unknown } | undefined), asOf);
 
   const ozet = buildOzet(rows);
+  if (sonMumlar.error) console.error('[api/bugun] son mum günleri okunamadı', sonMumlar.error.message);
+  const okunan = sonMumlar.error ? null : breadthYanitindan(sonMumlar.data as unknown[] | null, veriGunu);
+  if (okunan?.hata) console.error('[api/bugun] breadth hesaplanamadı', okunan.hata);
+  // Tek kaynak: hem kutu hem özet cümlesi bu süzgeçli sayımı kullanır (Faz A1 DÜZELT).
+  const breadth = okunan?.breadth ?? null;
   const an = new Date();
   const taramaAni = asOf ? new Date(asOf) : null;
   const summaryParts = summaryParcalari(
@@ -104,6 +117,7 @@ export async function GET() {
       kapanis: kapanisDurumu(an),
       sonIslemGunu: sonIslemGunu(an),
     },
+    breadth,
   );
 
   return NextResponse.json(
@@ -114,6 +128,8 @@ export async function GET() {
       veriGunuKaynak,
       // Faz A0 (İ2): veriGunu, tarama anında beklenen son işlem gününden eskiyse true; ekran "bayat" yazar.
       veriBayat: veriBayatMi(veriGunu, asOf),
+      // Faz A1: yalnız son mumu veriGunu olan satırlar; `disarida` sayılmayanlar. null = okunamadı / veri günü yok.
+      breadth,
       highlights: ozet.highlights,
       hacimliler: ozet.hacimliler,
       // D38: yarım günde / relVol5 hiç yoksa liste boşluğu ölçüm sonucu değildir.

@@ -28,6 +28,8 @@ export const K1_METINLERI = {
     gozlemNotu: 'Gözlem akışı · al/sat önerisi değil',
     /** Kıyas tabanı açık: bugünkü/son fiyat ↔ önceki işlem günü kapanışı; maliyet bazlı K/Z başka yerde. */
     portfoyNotu: 'Değişim, son fiyatın önceki işlem günü kapanışına göre farkı; maliyetine göre kâr/zarar Portföy sekmesinde.',
+    /** Masaüstü portföy kutusu (Faz A1): maliyete göre K/Z kutunun içinde; tabanı söylenir. */
+    portfoyNotuGenis: 'Değişim, son fiyatın önceki işlem günü kapanışına göre farkı; maliyete göre: girilen alış fiyatlarına göre, fiyatı alınan pozisyonlar.',
     hacimNotu: 'Yüksek hacim yalnız ilginin arttığını gösterir; fiyatın yönü hakkında bilgi vermez.',
     /** D38: seans içi taramada son günün hacmi kısmi; tam gün ortalamasıyla kat gün sonunda değişir. */
     kismiGunNotu: 'seans içi tarama, kısmi gün hacmi; kat gün sonunda değişir',

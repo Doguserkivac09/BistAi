@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { sayiMetni } from '@/lib/k1-bicim';
+import { isaretliTl, sayiMetni } from '@/lib/k1-bicim';
 import { yonSinifi } from '@/lib/hisse/bicim';
 import { K1_METINLERI } from '@/lib/k1-metinleri';
 import type { BugunPortfoyKarti } from '@/lib/bugun/gorunum';
@@ -16,8 +16,6 @@ import { ListeNotu } from './ortak';
  * sayısı Portföy ekranıyla aynı fonksiyonlardan. Renk yalnız gerçekleşmiş fiyat değişiminde.
  */
 const tl = (v: number) => `${sayiMetni(v, 0)} ₺`;
-const isaretliTl = (v: number) => `${v > 0 ? '+' : v < 0 ? '-' : ''}${sayiMetni(Math.abs(v), 0)} ₺`;
-
 function Hisse({ etiket, h }: { etiket: string; h: { sym: string; pct: number } }) {
   return (
     <div className="flex items-baseline justify-between gap-3 py-0.5 text-[13.5px]">

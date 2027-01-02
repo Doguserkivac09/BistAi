@@ -15,8 +15,8 @@ export function BolumKarti({ children }: { children: React.ReactNode }) {
 export function AltBaslik({ children, not }: { children: React.ReactNode; not?: string }) {
   return (
     <div className="flex items-baseline justify-between gap-3 pb-2 pt-5">
-      <h3 className="text-[15px] font-semibold text-k2-ink">{children}</h3>
-      {not && <span className="shrink-0 text-[12px] text-k2-t3">{not}</span>}
+      <h3 className="shrink-0 text-[15px] font-semibold text-k2-ink">{children}</h3>
+      {not && <span className="min-w-0 text-right text-[12px] text-k2-t3">{not}</span>}
     </div>
   );
 }

@@ -36,6 +36,10 @@ import { PORTFOY_AN, portfoyUclariniBagla } from './yardimci/portfoy-ornek';
  * K3 Faz B (aynı spec): Portföy (/portfolyo Özet) K2'ye geçti; `portfolyo`, `portfolyo-bos`, `portfolyo-hata` referansları
  * bu fazda eklendi (örnek yanıtlar `e2e/yardimci/portfoy-ornek.ts`, sabit saat 22 Ara 19:00 TSİ).
  *
+ * Bugün Faz A1 (docs/specs/2027-01-02-bugun-sinematik-akis.md): ≥ 1024 px'te Bugün tam genişlik "sinematik" ağaca geçti.
+ * 1440 `bugun*` referansları bilinçli olarak yenilendi ve artık ilk ekranı (1440×900, kahraman) yakalar; alt şerit dahil
+ * tam sayfa `bugun-tam-1440-{acik,koyu}` yeni zorunlu referans. 390 `bugun*` referansları değişmedi (mobil çıktı aynı).
+ *
  * K3 Faz C (aynı spec): Takip Listem, Alarmlar ve Sinyal Takip sekmeleri K2'ye geçti. `portfolyo-takip` bilinçli olarak
  * yenilendi (hüküm sütunu kalktı); `portfolyo-alarmlar(-bos)` ve `portfolyo-sinyal(-bos)` bu fazda eklendi.
  */
@@ -121,9 +125,9 @@ async function oturmasiniBekle(page: Page) {
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
 }
 
-async function goruntu(page: Page, ad: string) {
+async function goruntu(page: Page, ad: string, fullPage = true) {
   await expect(page).toHaveScreenshot(`${ad}.png`, {
-    fullPage: true,
+    fullPage,
     maxDiffPixels: 0,
     threshold: 0,
     animations: 'disabled',
@@ -223,13 +227,29 @@ for (const g of GENISLIKLER) {
           await page.clock.setFixedTime(ORNEK_AN);
           await temaKur(page, tema);
           await context.addCookies([sahteOturumCerezi()]);
-          await bugunUclariniBagla(page, durum);
+          await bugunUclariniBagla(page, durum, { genis: g.ad === '1440' });
           await page.goto('/bugun');
           await expect(page).toHaveURL(/\/bugun$/);
           await expect(page.getByText(bekle, { exact: true }).first()).toBeVisible();
           await oturmasiniBekle(page);
           await expect(page.locator('.animate-pulse')).toHaveCount(0);
-          await goruntu(page, `${ad}-${g.ad}-${tema}`);
+          // Faz A1: 1440'ta ilk ekran (kahraman); tam sayfa ayrı referansta. 390 tam sayfa, değişmedi.
+          await goruntu(page, `${ad}-${g.ad}-${tema}`, g.ad !== '1440');
+        });
+      }
+
+      // Bugün Faz A1 — masaüstü tam sayfa (kahraman + alt şerit + Piyasada bugün + feragat).
+      if (g.ad === '1440') {
+        test(`bugun-tam — ${tema}`, async ({ page, context }) => {
+          await page.clock.setFixedTime(ORNEK_AN);
+          await temaKur(page, tema);
+          await context.addCookies([sahteOturumCerezi()]);
+          await bugunUclariniBagla(page, 'dolu', { genis: true });
+          await page.goto('/bugun');
+          await expect(page.getByText('Portföyün', { exact: true }).first()).toBeVisible();
+          await oturmasiniBekle(page);
+          await expect(page.locator('.animate-pulse')).toHaveCount(0);
+          await goruntu(page, `bugun-tam-${g.ad}-${tema}`);
         });
       }
 

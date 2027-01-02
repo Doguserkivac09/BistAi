@@ -135,7 +135,7 @@ describe('sektör cümlesi: en yüksek ≤ %0 iken "en güçlü" yok', () => {
     sectors: [{ id: 'a', name: 'A', chg: enYuksek, n: 3 }, { id: 'b', name: 'B', chg: enDusuk, n: 3 }],
   })
   it('en yüksek 0, en düşük eksi → artıda sektör yok', () => {
-    const t = summaryParcalari(o(0, -1), null, Z).join(' ')
+    const t = summaryParcalari(o(0, -1), null, Z, null).join(' ')
     assert.ok(!/en güçlü/i.test(t), t)
     assert.match(t, /Artıda sektör yoktu/)
     // En üstteki sektör görünen değerde %0,0: "en az düşen" denmez, yatay denir.
@@ -143,7 +143,7 @@ describe('sektör cümlesi: en yüksek ≤ %0 iken "en güçlü" yok', () => {
     assert.match(t, /A yatay kaldı, en sert düşen B oldu/)
   })
   it('hepsi 0 → değişmedi', () => {
-    assert.match(summaryParcalari(o(0, 0), null, Z).join(' '), /Sektör ortancaları değişmedi/)
+    assert.match(summaryParcalari(o(0, 0), null, Z, null).join(' '), /Sektör ortancaları değişmedi/)
   })
 })
 
@@ -154,17 +154,17 @@ describe('sektör cümlesi: momentum çağrışımlı "güçlü/zayıf" yok (bor
     sectors: [{ id: 'a', name: 'A', chg: enYuksek, n: 3 }, { id: 'b', name: 'B', chg: enDusuk, n: 3 }],
   })
   it('karışık gün → en çok yükselen / en çok düşen', () => {
-    const t = summaryParcalari(o(1.5, -0.8), null, Z).join(' ')
+    const t = summaryParcalari(o(1.5, -0.8), null, Z, null).join(' ')
     assert.ok(!/güçlü|zayıf/i.test(t), t)
     assert.match(t, /En çok yükselen sektör A, en çok düşen B oldu\./)
   })
   it('en düşük yatay (+%0,0) → "en çok düşen" denmez', () => {
-    const t = summaryParcalari(o(1.5, 0), null, Z).join(' ')
+    const t = summaryParcalari(o(1.5, 0), null, Z, null).join(' ')
     assert.ok(!/düşen/.test(t), t)
     assert.match(t, /Eksi sektör yoktu; en çok yükselen A oldu, B yatay kaldı\./)
   })
   it('hepsi artıda → en çok yükselen', () => {
-    const t = summaryParcalari(o(1.5, 0.3), null, Z).join(' ')
+    const t = summaryParcalari(o(1.5, 0.3), null, Z, null).join(' ')
     assert.ok(!/güçlü|zayıf/i.test(t), t)
     assert.match(t, /Tüm sektörler artıdaydı; en çok yükselen A oldu\./)
   })

@@ -195,3 +195,13 @@ Olgu düzeltmesi: `dunya-gundemi?part=topla` günde **3 kez** (03/11/19 UTC = 06
 - Kabul 1 (5 temsilci çoğunluğu) **ertelendi** (müdür kararında isteğe bağlı); yapılırsa yalnız `candles_json->-1`.
 - D41 kök neden adayı K1 (açık sekme) canlıda doğrulanmadı; merge sonrası bir sekme ertesi güne kadar açık bırakılıp gözlenecek, sonra DERSLER'e yazılacak.
 - Envanter NOT'ları: `beklenenVeriGunu` ≈ `sonIslemGunu` (3. kopya portfoy-sekme), `veriGunuBul` ince kabuk, bileşen bağlantısı yalnız kaynak-metin testi, kutu yenileme hatasında "alınamadı", tarama cron'u tümden durursa "bayat" çıkmaz (üst satır `eskiVeriGunu` yakalar).
+
+## Faz A1 sonucu (2027-01-02) — iki müdür ONAY
+
+✅ A1 TAMAMLANDI (PR ile merge): ≥1024 px masaüstü kahraman (BIST 100 dev rakam, aynı günün 15 dk serisi arka planda + gün içi düşük/yüksek ölçek ipucu, tazelik/bayat satırı, BIST 30 / USD/TRY / Artıda–Ekside kutuları, her kutu kendi zamanıyla) + alt şerit (Radarım 5, Portföy "bugün"/"maliyete göre", Gözlemler, Sektörler, Bilançolar "tahmini"). <1024 px çıktısı değişmedi (390 referansları aynı).
+- Breadth tek kaynak: `breadthHesapla` (yalnız son mumu veriGunu olan satırlar) hem kutuda hem Günün Özeti cümlesinde; null ya da total < 50 ise oran cümlesi yok. `breadthYanitindan`: satır var ama hiçbirinde geçerli `son_mum` yoksa null + hata ("alınamadı").
+- PostgREST `candles_json->-1->>date`: PostgREST kaynağında (`QueryParams.hs` pJIdx, `SqlFragment.hs` `'-1'::int`) negatif dizin destekli; canlı SQL `candles_json->-1->>'date'` doğru. Deploy sonrası canlı `/api/bugun` `breadth != null` bir kez bakılacak.
+- Sapmalar (yazılım müdürü kabul): 1024–1279 px alt şerit 2 sütun; sektörler "Piyasada bugün"de tekrarlanmıyor; parıltı blur yerine radial gradient.
+- Oturumlu bloklar (Radarım 5, portföy kutusu) yalnız örnek veriyle doğrulandı; gerçek oturumla **doğrulanamadı**.
+- Envanter NOT'ları: `GUN_KALIBI` regex 9 kopya, uzun ay dizisi 3 kopya, `/api/bugun` `process.env` doğrudan, breadth `limit(2000)` evren büyürse sessiz kesilir, bazı testler kaynak regex'i.
+- Sıradaki: A2 (zaman çizelgesi 1G/1H/1A/6A/1Y).
