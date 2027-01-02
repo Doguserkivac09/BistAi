@@ -50,7 +50,11 @@ function Grafik({ g }: { g: ZamanGorunumu }) {
     <div className="relative mt-4 h-[360px]">
       <div className="absolute bottom-9 left-[76px] right-[264px] top-3">
         {/* Ölçek: serinin en yüksek, orta ve en düşük değeri (çizgi esnek ölçekte; etiketler gerçek değer). */}
-        <div data-olcek="" aria-label={`ölçek: en düşük ${sayiMetni(olcek.dusuk, 2)}, en yüksek ${sayiMetni(olcek.yuksek, 2)}`}>
+        <div
+          data-olcek=""
+          role="img"
+          aria-label={`BIST 100 grafik ölçeği: en düşük ${sayiMetni(olcek.dusuk, 2)}, orta ${sayiMetni(cizgiler[1]!, 2)}, en yüksek ${sayiMetni(olcek.yuksek, 2)}`}
+        >
           {cizgiler.map((v, i) => (
             <div key={i} className="absolute left-0 right-0 border-t border-k2-cizgi" style={{ top: `${y(v)}%` }}>
               <span className="absolute right-full mr-3 -translate-y-1/2 text-[11px] tabular-nums text-k2-t3">{sayiMetni(v, ondalik)}</span>
@@ -105,7 +109,7 @@ function Grafik({ g }: { g: ZamanGorunumu }) {
 /** Seçili aralığın paneli (başlık + dönem kutuları + grafik + notlar); durumlar ayrı metin taşır (hata ≠ boş). */
 export function ZamanPaneli({ gorunum: g, id, etiketId }: { gorunum: ZamanGorunumu; id?: string; etiketId?: string }) {
   return (
-    <div role="tabpanel" id={id} aria-labelledby={etiketId} data-zaman-panel={g.aralik}>
+    <div role="tabpanel" id={id} aria-labelledby={etiketId} tabIndex={0} data-zaman-panel={g.aralik}>
       {g.durum === 'yukleniyor' ? (
         <div aria-hidden className="mt-4 h-[420px] animate-pulse rounded-[14px] bg-k2-zemin/40" />
       ) : g.durum === 'hata' ? (

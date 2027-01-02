@@ -286,6 +286,11 @@ describe('ZamanCizelgesi bileşeni', () => {
     assert.match(t, /Değişim/)
     assert.match(html, /data-olcek=""/)
   })
+  it('erişilebilirlik: ölçek role="img" + anlamlı etiket; sekme paneli odaklanabilir', () => {
+    const html = renderToStaticMarkup(createElement(ZamanCizelgesi, props))
+    assert.match(html, /<div[^>]*data-olcek=""[^>]*role="img"[^>]*aria-label="BIST 100 grafik ölçeği: en düşük [\d.,]+, orta [\d.,]+, en yüksek [\d.,]+"/)
+    assert.match(html, /role="tabpanel"[^>]*tabindex="0"|tabindex="0"[^>]*role="tabpanel"/i)
+  })
   it('haber işareti, efsanesi, "Şu an" ve AI yok (Faz B/C)', () => {
     const t = metin(renderToStaticMarkup(createElement(ZamanCizelgesi, props)))
     assert.ok(!/Haber|haber|Şu an|şu an|AI Asistan|önemli/.test(t), t)
