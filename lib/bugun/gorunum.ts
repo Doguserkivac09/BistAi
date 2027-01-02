@@ -22,7 +22,8 @@ import { sayiMetni } from '@/lib/k1-bicim'
 type Seriler = Record<string, readonly KapanisNoktasi[]>
 
 const TR_MS = 3 * 3600_000
-const AY_ADI = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık']
+/** Uzun ay adları (tek dizi; `lib/bugun/sinematik.ts` de kullanır). */
+export const AY_ADI = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık']
 
 // ── Selam (K3 Faz A) ─────────────────────────────────────────────────────
 

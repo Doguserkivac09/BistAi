@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { degisimYonu, ilkSonYuzde } from '@/lib/bicim-cekirdek';
-import { sayiMetni } from '@/lib/k1-bicim';
+import { isaretliTl, sayiMetni } from '@/lib/k1-bicim';
 import { yonSinifi } from '@/lib/hisse/bicim';
 import { takipNotlari, TAKIP_SPARK_GUN, type BugunPortfoyKarti } from '@/lib/bugun/gorunum';
 import type { Gozlem, HacimOlcumu, SektorGunluk, YaklasanBilanco } from '@/lib/bugun-ozet';
@@ -19,8 +19,6 @@ import { BilancoSutunu, GozlemSutunu, SektorSutunu, Sutun, SutunIskeleti, SutunM
  * Gözlemler, Sektörler, Bilançolar. Portföy kutusunda "bugün" (önceki işlem günü kapanışına göre) ve "maliyete göre"
  * ayrı etiketle yazılır. Oturum yoksa Radarım "Takip listesi için giriş yap" der. Hesaplar `lib/bugun/gorunum.ts`.
  */
-
-const isaretliTl = (v: number) => `${v > 0 ? '+' : v < 0 ? '-' : ''}${sayiMetni(Math.abs(v), 0)} ₺`;
 
 export function PortfoyKutusu({ durum, kart }: { durum: 'hata' | 'hazir'; kart: BugunPortfoyKarti | null }) {
   const g = kart?.gunluk ?? null;

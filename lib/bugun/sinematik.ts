@@ -17,6 +17,7 @@ import type { Breadth } from '@/lib/bugun-ozet'
 import { endeksOzeti, gunIciDilim } from '@/lib/piyasa/endeks'
 import { fiyatDurumu, gunAy, islemGunuMu, oncekiIslemGunu, sonIslemGunu } from '@/lib/portfoy-ozet'
 import { sayiMetni } from '@/lib/k1-bicim'
+import { AY_ADI } from '@/lib/bugun/gorunum'
 
 // İstek planı ayrı küçük modülde (mobil paketi yalnız onu içe aktarır): `lib/bugun/sinematik-plan.ts`.
 export { RADAR_ADET, bugunIstekPlani, type IstekPlani } from './sinematik-plan'
@@ -155,13 +156,12 @@ export const BILANCO_SUTUN = {
 
 // ── Üst satırlar ────────────────────────────────────────────────────────────
 
-const AY_UZUN = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık']
 const GUN_UZUN = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi']
 
 /** "Perşembe, 31 Aralık 2026" (İstanbul, sabit UTC+3 — `lib/bugun/gorunum.ts` ile aynı varsayım). */
 export function uzunTarih(an: Date): string {
   const t = new Date(an.getTime() + 3 * 3600_000)
-  return `${GUN_UZUN[t.getUTCDay()]}, ${t.getUTCDate()} ${AY_UZUN[t.getUTCMonth()]} ${t.getUTCFullYear()}`
+  return `${GUN_UZUN[t.getUTCDay()]}, ${t.getUTCDate()} ${AY_ADI[t.getUTCMonth()]} ${t.getUTCFullYear()}`
 }
 
 /** "BIST kapalı · veri günü 31 Ara · gecikmeli olabilir" (seans durumu + taramadaki verinin günü, İ2). */

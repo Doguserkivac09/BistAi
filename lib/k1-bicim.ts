@@ -14,6 +14,11 @@ function sonlu(v: number | null | undefined): v is number {
   return typeof v === 'number' && Number.isFinite(v)
 }
 
+/** İşaretli tam TL: `1546` → "+1.546 ₺", `-20` → "-20 ₺", `0` → "0 ₺" (Bugün portföy kutuları, mobil + masaüstü). */
+export function isaretliTl(v: number): string {
+  return `${v > 0 ? '+' : v < 0 ? '-' : ''}${sayiMetni(Math.abs(v), 0)} ₺`
+}
+
 /** `0.8` → "+0,8%", `-0.42` → "-0,4%", `0` → "0,0%", eksik → "—"; bp: `4.5` → "+5 bp". */
 export function degisimMetni(v: number | null | undefined, birim: DegisimBirimi = '%'): string {
   if (!sonlu(v)) return '—'
