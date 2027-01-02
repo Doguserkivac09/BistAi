@@ -64,19 +64,21 @@ export function eskiVeriGunu(veriGunu: string | null, simdi: Date): string | nul
  * seans içi → "seans içi tarama 14:05, gecikmeli"; seans sonu → "…; kapanış kesinleşmedi";
  * kapanmış gün bugünse "gün sonu, 22 Ara", değilse "son işlem günü, 25 Ara". Bilinmiyorsa null.
  * `bayat` (`/api/bugun` `veriBayat`, Faz A0): tarih gizlenmez, beklenen gün yanına yazılır —
- * "tarama verisi 25 Ara · bayat, son işlem günü 30 Ara".
+ * "tarama verisi 25 Ara · bayat, beklenen veri günü 30 Ara".
+ * `dogrulanamadi` (`veriGunuKaynak: 'tahmin'`): gün mumdan doğrulanamadı, tarama anından tahmin → " · veri günü doğrulanamadı".
  */
-export function taramaNotu(asOf: string | null, veriGunu: string | null, an: Date, bayat = false): string | null {
+export function taramaNotu(asOf: string | null, veriGunu: string | null, an: Date, bayat = false, dogrulanamadi = false): string | null {
   if (!asOf || !veriGunu || !Number.isFinite(Date.parse(asOf))) return null
   const beklenen = bayat ? beklenenVeriGunu(asOf) : null
-  if (beklenen) return `tarama verisi ${gunAy(veriGunu)} · bayat, son işlem günü ${gunAy(beklenen)}`
+  if (beklenen) return `tarama verisi ${gunAy(veriGunu)} · bayat, beklenen veri günü ${gunAy(beklenen)}`
+  const ek = dogrulanamadi ? ' · veri günü doğrulanamadı' : ''
   const d = taramaDurumu(asOf, veriGunu)
   if (d === 'seans') {
     const t = new Date(Date.parse(asOf) + TR_MS)
-    return `seans içi tarama ${String(t.getUTCHours()).padStart(2, '0')}:${String(t.getUTCMinutes()).padStart(2, '0')}, gecikmeli`
+    return `seans içi tarama ${String(t.getUTCHours()).padStart(2, '0')}:${String(t.getUTCMinutes()).padStart(2, '0')}, gecikmeli${ek}`
   }
-  if (d === 'seans_sonu') return 'seans sonu taraması; kapanış kesinleşmedi'
-  return veriGunu === trGun(an) ? `gün sonu, ${gunAy(veriGunu)}` : `son işlem günü, ${gunAy(veriGunu)}`
+  if (d === 'seans_sonu') return `seans sonu taraması; kapanış kesinleşmedi${ek}`
+  return (veriGunu === trGun(an) ? `gün sonu, ${gunAy(veriGunu)}` : `son işlem günü, ${gunAy(veriGunu)}`) + ek
 }
 
 /** Sektörler: en yüksek 2 + en düşük 1 (düşüş gününde tek taraflı görüntü olmasın); ≤ 3 sektörde hepsi. */

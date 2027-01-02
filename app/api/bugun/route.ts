@@ -22,7 +22,7 @@
 
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
-import { buildOzet, buildEarnings, veriGunuBul, veriBayatMi, taramaDurumu, hacimOlcumu, type ScanRow, type TemsilciMum } from '@/lib/bugun-ozet';
+import { buildOzet, buildEarnings, veriGunuCoz, veriBayatMi, taramaDurumu, hacimOlcumu, type ScanRow, type TemsilciMum } from '@/lib/bugun-ozet';
 import { summaryParcalari } from '@/lib/ozet-cumlesi/bugun';
 import { kapanisDurumu, sonIslemGunu } from '@/lib/portfoy-ozet';
 import { fetchCommodityQuote } from '@/lib/commodity';
@@ -41,7 +41,7 @@ function createAdmin() {
   );
 }
 
-/** Temsilci satırın son mumu (tarih + hacim) ve tarama anı; `veriGunuBul` kabul koşullarını uygular. */
+/** Temsilci satırın son mumu (tarih + hacim) ve tarama anı; `veriGunuCoz` kabul koşullarını uygular. */
 function temsilciMum(satir: { candles_json?: unknown; scanned_at?: unknown } | undefined): TemsilciMum | null {
   if (!satir || !Array.isArray(satir.candles_json) || satir.candles_json.length === 0) return null;
   const son = satir.candles_json[satir.candles_json.length - 1] as { date?: unknown; volume?: unknown };
@@ -85,9 +85,9 @@ export async function GET() {
     sector: x.sector,
   }));
   const asOf = raw.reduce<string | null>((m, x) => (x.scanned_at && (!m || x.scanned_at > m) ? x.scanned_at : m), null);
-  // Temsilci okunamazsa tarama anından türetilir (veriGunuBul); hata ekranı düşürmez.
+  // Temsilci okunamazsa tarama anından türetilir (veriGunuCoz → 'tahmin'); hata ekranı düşürmez.
   if (temsilci.error) console.error('[api/bugun] temsilci mum okunamadı', temsilci.error.message);
-  const veriGunu = veriGunuBul(temsilciMum(temsilci.data?.[0] as { candles_json?: unknown; scanned_at?: unknown } | undefined), asOf);
+  const { gun: veriGunu, kaynak: veriGunuKaynak } = veriGunuCoz(temsilciMum(temsilci.data?.[0] as { candles_json?: unknown; scanned_at?: unknown } | undefined), asOf);
 
   const ozet = buildOzet(rows);
   const an = new Date();
@@ -110,6 +110,8 @@ export async function GET() {
     {
       asOf,
       veriGunu,
+      // A0 DÜZELT: 'mum' = temsilci son mumdan doğrulandı; 'tahmin' = tarama anından türetildi (bayatlık ölçülemez).
+      veriGunuKaynak,
       // Faz A0 (İ2): veriGunu, tarama anında beklenen son işlem gününden eskiyse true; ekran "bayat" yazar.
       veriBayat: veriBayatMi(veriGunu, asOf),
       highlights: ozet.highlights,

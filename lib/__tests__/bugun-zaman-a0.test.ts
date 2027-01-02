@@ -129,8 +129,8 @@ describe('veriBayatMi (A0 kabul 2, tatil takvimiyle)', () => {
 
 describe('bayat notu (mevcut tazelik dili; tarih gizlenmez)', () => {
   const an = new Date('2026-12-30T15:00:00Z')
-  it('taramaNotu bayatsa "tarama verisi 25 Ara · bayat, son işlem günü 30 Ara"', () => {
-    assert.equal(taramaNotu('2026-12-30T14:50:00Z', '2026-12-25', an, true), 'tarama verisi 25 Ara · bayat, son işlem günü 30 Ara')
+  it('taramaNotu bayatsa "tarama verisi 25 Ara · bayat, beklenen veri günü 30 Ara"', () => {
+    assert.equal(taramaNotu('2026-12-30T14:50:00Z', '2026-12-25', an, true), 'tarama verisi 25 Ara · bayat, beklenen veri günü 30 Ara')
   })
   it('bayat değilse bugünkü metin değişmez', () => {
     assert.equal(taramaNotu('2026-12-28T04:30:00Z', '2026-12-25', an, false), 'son işlem günü, 25 Ara')
@@ -138,7 +138,7 @@ describe('bayat notu (mevcut tazelik dili; tarih gizlenmez)', () => {
   })
   it('vitrin notu bayatlığı taşır', () => {
     const not = vitrinNotu(taramaNotu('2026-12-30T14:50:00Z', '2026-12-25', an, true), '2026-12-25', '2026-12-25')
-    assert.equal(not, 'Tarama özeti · tarama verisi 25 Ara · bayat, son işlem günü 30 Ara')
+    assert.equal(not, 'Tarama özeti · tarama verisi 25 Ara · bayat, beklenen veri günü 30 Ara')
   })
   it('/api/bugun yanıtı veriBayat taşır', () => {
     const t = oku('app/api/bugun/route.ts')
