@@ -162,7 +162,7 @@ describe('grafik dilimleri', () => {
     const r = gunIciDilim([mum(d('2026-12-19T14:00:00Z'), 1), mum(d('2026-12-22T07:00:00Z'), 2), mum(d('2026-12-22T14:45:00Z'), 3)])
     assert.deepEqual(r.degerler, [2, 3])
     assert.equal(r.sonZaman, Date.parse('2026-12-22T14:45:00Z'))
-    assert.deepEqual(gunIciDilim([]), { degerler: [], sonZaman: null, gun: null })
+    assert.deepEqual(gunIciDilim([]), { degerler: [], zamanlar: [], sonZaman: null, gun: null })
   })
 })
 

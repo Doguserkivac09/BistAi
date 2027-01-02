@@ -26,7 +26,8 @@ export const ENDEKS_ARALIKLARI: readonly { key: EndeksAraligi; label: string; ad
 ]
 
 const TAKVIM_GUNU: Record<Exclude<EndeksAraligi, '1G'>, number> = { '1H': 7, '1A': 30, '3A': 91, '1Y': 365 }
-const GUN_MS = 86_400_000
+/** Bir takvim günü (ms); takvim penceresi hesaplarının tek tanımı (Piyasa + Bugün zaman çizelgesi). */
+export const GUN_MS = 86_400_000
 
 export interface EndeksOzeti {
   deger: number | null
@@ -46,9 +47,10 @@ const sonlu = (v: unknown): v is number => typeof v === 'number' && Number.isFin
 
 /**
  * Yalnız günlük (tarih metinli), kapanışı sonlu mumlar; tarihe göre sıralı. Aynı tarihli mumlar tekilleşir:
- * girdide sonra gelen tutulur (Yahoo seans içinde son günü ara sıra iki kez verir).
+ * girdide sonra gelen tutulur (Yahoo seans içinde son günü ara sıra iki kez verir). Bugün zaman çizelgesi
+ * (`lib/bugun/zaman-cizelgesi.ts`) aynı tekilleştirmeyi kullanır.
  */
-function gunlukMumlar(mumlar: readonly OHLCVCandle[]): { tarih: string; kapanis: number }[] {
+export function gunlukMumlar(mumlar: readonly OHLCVCandle[]): { tarih: string; kapanis: number }[] {
   const gun = new Map<string, number>()
   for (const m of mumlar) if (gecerliGun(m.date) && sonlu(m.close)) gun.set(m.date, m.close)
   return [...gun].map(([tarih, kapanis]) => ({ tarih, kapanis })).sort((a, b) => a.tarih.localeCompare(b.tarih))
@@ -97,13 +99,21 @@ export function endeksOlcekMetni(g: { aralik: EndeksAraligi; degerler: readonly 
   return aralikOzeti(g.degerler, '1G', ayniGun ? g.ozet.chg : null, '')
 }
 
-/** Son mumdan geriye N takvim günü (son gün dahil) içindeki kapanışlar. */
-export function gunlukDilim(mumlar: readonly OHLCVCandle[], aralik: Exclude<EndeksAraligi, '1G'>): number[] {
+/**
+ * Son mumdan geriye `takvimGunu` takvim günü (son gün dahil) içindeki günlük kapanışlar, tarihleriyle. Piyasa
+ * (`gunlukDilim`) ve Bugün zaman çizelgesi (6A = 182 gün dahil) aynı hesabı kullanır.
+ */
+export function takvimDilimi(mumlar: readonly OHLCVCandle[], takvimGunu: number): { tarih: string; kapanis: number }[] {
   const g = gunlukMumlar(mumlar)
   const son = g[g.length - 1]
   if (!son) return []
-  const kesim = new Date(Date.parse(`${son.tarih}T00:00:00Z`) - TAKVIM_GUNU[aralik] * GUN_MS).toISOString().slice(0, 10)
-  return g.filter((m) => m.tarih >= kesim).map((m) => m.kapanis)
+  const kesim = new Date(Date.parse(`${son.tarih}T00:00:00Z`) - takvimGunu * GUN_MS).toISOString().slice(0, 10)
+  return g.filter((m) => m.tarih >= kesim)
+}
+
+/** Son mumdan geriye N takvim günü (son gün dahil) içindeki kapanışlar. */
+export function gunlukDilim(mumlar: readonly OHLCVCandle[], aralik: Exclude<EndeksAraligi, '1G'>): number[] {
+  return takvimDilimi(mumlar, TAKVIM_GUNU[aralik]).map((m) => m.kapanis)
 }
 
 const TR_GUN = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit' })
@@ -114,15 +124,19 @@ export function trSaatMetni(ms: number): string {
   return TR_SAAT.format(new Date(ms))
 }
 
-/** Son TR gününün gün içi kapanışları; `gun` o gün (YYYY-MM-DD, Europe/Istanbul). */
-export function gunIciDilim(mumlar: readonly OHLCVCandle[]): { degerler: number[]; sonZaman: number | null; gun: string | null } {
+/**
+ * Son TR gününün gün içi kapanışları; `gun` o gün (YYYY-MM-DD, Europe/Istanbul). `zamanlar[i]` `degerler[i]`'nin
+ * mum zamanı (ms) — eksen etiketleri ve ilk/son mumun saati için.
+ */
+export function gunIciDilim(mumlar: readonly OHLCVCandle[]): { degerler: number[]; zamanlar: number[]; sonZaman: number | null; gun: string | null } {
   const g = mumlar
     .flatMap((m) => (sonlu(m.date) && sonlu(m.close) ? [{ ms: m.date * 1000, kapanis: m.close }] : []))
     .sort((a, b) => a.ms - b.ms)
   const son = g[g.length - 1]
-  if (!son) return { degerler: [], sonZaman: null, gun: null }
+  if (!son) return { degerler: [], zamanlar: [], sonZaman: null, gun: null }
   const gun = TR_GUN.format(new Date(son.ms))
-  return { degerler: g.filter((m) => TR_GUN.format(new Date(m.ms)) === gun).map((m) => m.kapanis), sonZaman: son.ms, gun }
+  const gunun = g.filter((m) => TR_GUN.format(new Date(m.ms)) === gun)
+  return { degerler: gunun.map((m) => m.kapanis), zamanlar: gunun.map((m) => m.ms), sonZaman: son.ms, gun }
 }
 
 /** Kaydın GERÇEK yazılma anı (`created_at`), İstanbul saatiyle "22 Ara 09:47"; yoksa ya da bozuksa null. */

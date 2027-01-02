@@ -52,6 +52,7 @@ export const K2_DOSYALAR: readonly string[] = [
   'components/new/bugun/sinematik/Kahraman.tsx',
   'components/new/bugun/sinematik/AltSerit.tsx',
   'components/new/bugun/sinematik/SeritSutunlari.tsx',
+  'components/new/bugun/sinematik/ZamanCizelgesi.tsx',
   // K3 Faz B — Portföy (/portfolyo Özet)
   'components/new/portfoyum/HubBasligi.tsx',
   'components/new/PortfoyumScreen.tsx',

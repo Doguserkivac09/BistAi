@@ -16,15 +16,23 @@
  * istenen `/api/ohlcv?symbol=XU100&tf=15m` için 22 Ara 10:00–18:00 TSİ 15 dk örnek serisi (son değer günlük kapanışla
  * aynı). `genis: true` (1440 görüntüleri) takip listesine 5. sembolü (BIMAS) ekler → masaüstü Radarım 5 satır; 390
  * görüntüleri eski 4 sembolle çekilir (mobil çıktı ve referanslar değişmez).
+ *
+ * Bugün Faz A2: `genis: true` iken XU100 günlük serisi 2 Oca 2026'dan itibaren (zaman çizelgesinin 6A/1Y sekmeleri); son 22 gün aynı.
  */
 import type { Page, Route } from '@playwright/test';
 
 const GUN_MS = 86_400_000;
 
-/** 22 Ara'dan geriye `adet` hafta içi gün (eskiden yeniye). */
+/**
+ * Örnek verinin en eski günü: `lib/time-align.ts` `TR_TATILLERI` 2026'dan başlar; daha eski tarih "[takvim] 2025 tatil
+ * listesi yok" konsol hatası üretir (liste uydurulmaz). 2026-01-01 tatil → ilk işlem günü 2 Oca.
+ */
+const ORNEK_EN_ESKI = Date.parse('2026-01-02T00:00:00Z');
+
+/** 22 Ara'dan geriye en çok `adet` hafta içi gün (eskiden yeniye); 2 Oca 2026'dan eskiye inmez. */
 function haftaIciGunler(adet: number): string[] {
   const out: string[] = [];
-  for (let t = Date.parse('2026-12-22T00:00:00Z'); out.length < adet; t -= GUN_MS) {
+  for (let t = Date.parse('2026-12-22T00:00:00Z'); out.length < adet && t >= ORNEK_EN_ESKI; t -= GUN_MS) {
     const g = new Date(t).getUTCDay();
     if (g !== 0 && g !== 6) out.unshift(new Date(t).toISOString().slice(0, 10));
   }
@@ -119,6 +127,25 @@ const KUTULAR: Record<string, ReturnType<typeof mumlar>> = {
   'USDTRY=X': mumlar(35.0, 35.278, 35.32, 2.5),
 };
 
+/**
+ * Faz A2 (zaman çizelgesi): masaüstünde XU100 günlük serisi 2 Oca – 22 Ara 2026 (hafta içi, ~255 gün) — 6A/1Y sekmeleri
+ * dolu görünsün; 1Y penceresinin ilk ~11 günü 2025'e düştüğü için 1Y'de kapsam notu doğal olarak çıkar.
+ * Son 22 gün `KUTULAR.XU100` ile AYNI (kahraman değişmez); öncesi 9.800'den yumuşak, dalgalı bir yol. 390 görüntüleri
+ * kısa seriyle çekilir (mobil çıktı ve referanslar değişmez).
+ */
+function uzunXu100() {
+  const kisa = KUTULAR.XU100!;
+  const gunler = haftaIciGunler(300); // 2 Oca'ya kadar (sınır: ORNEK_EN_ESKI)
+  const onceki = gunler.length - kisa.length;
+  const hedef = kisa[0]!.close;
+  const bas = gunler.slice(0, onceki).map((tarih, i) => {
+    const kapanis = r2(9800 + ((hedef - 9800) * i) / onceki + 180 * Math.sin(i / 9) + 60 * Math.sin(i / 2.7));
+    return { date: tarih, open: kapanis, high: kapanis, low: kapanis, close: kapanis, volume: 1_000_000 };
+  });
+  return [...bas, ...kisa];
+}
+const XU100_UZUN = uzunXu100();
+
 /** 22 Ara 10:00–18:00 TSİ, 15 dk (Yahoo biçimi: `date` saniye); önceki kapanıştan başlar, günlük kapanışta biter. */
 function gunIciMumlar(onceki: number, son: number) {
   const bas = Date.parse('2026-12-22T10:00:00+03:00') / 1000;
@@ -162,6 +189,7 @@ export async function bugunUclariniBagla(page: Page, durum: 'dolu' | 'bos' | 'ha
       const sembol = u.searchParams.get('symbol') ?? '';
       if (u.searchParams.get('tf') === '15m') return json(route, { candles: sembol === 'XU100' ? GUN_ICI : [] });
       if (durum === 'bos' && sembol === 'XU030') return json(route, { candles: [] });
+      if (genis && sembol === 'XU100') return json(route, { candles: XU100_UZUN });
       return json(route, { candles: KUTULAR[sembol] ?? [] });
     }
     // /api/ohlcv/toplu
@@ -174,3 +202,10 @@ export async function bugunUclariniBagla(page: Page, durum: 'dolu' | 'bos' | 'ha
 }
 
 export { bugun as ORNEK_BUGUN };
+
+/** Örnekteki günlük tarih listeleri (takvim kapsamı testi: `lib/__tests__/bugun-ornek-takvim.test.ts`). */
+export const ORNEK_GUNLUK_SERILER: Record<string, string[]> = {
+  ...Object.fromEntries(Object.entries(SERILER).map(([s, v]) => [s, v.map((m) => m.tarih)])),
+  ...Object.fromEntries(Object.entries(KUTULAR).map(([s, v]) => [`kutu:${s}`, v.map((m) => m.date)])),
+  XU100_UZUN: XU100_UZUN.map((m) => m.date),
+};

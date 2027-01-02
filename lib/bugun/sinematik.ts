@@ -53,6 +53,14 @@ const BOS = (durum: KahramanDurumu): KahramanGorunumu => ({
 })
 
 /**
+ * İşlem günü olmayan günlük mum (Yahoo tatil tekrarı) atılır; gün içi (sayı zamanlı) mumlar da. Kahraman ve zaman
+ * çizelgesi aynı süzgeci kullanır (aynı ekranda iki farklı "son gün" olmasın).
+ */
+export function islemMumlari(mumlar: readonly OHLCVCandle[]): OHLCVCandle[] {
+  return mumlar.filter((m) => gecerliGun(m.date) && islemGunuMu(m.date))
+}
+
+/**
  * `mumlar`: XU100 günlük mumları (`days=365`); `alindi`: verinin alındığı an; `an`: ekran saati (son işlem günü
  * kıyası); `veriBayat`: `/api/bugun` bayrağı. İşlem günü olmayan mum (Yahoo tatil tekrarı) önce atılır.
  */
@@ -64,7 +72,7 @@ export function kahramanGorunumu(g: {
   veriBayat: boolean
 }): KahramanGorunumu {
   if (g.durum !== 'hazir') return BOS(g.durum)
-  const islem = g.mumlar.filter((m) => gecerliGun(m.date) && islemGunuMu(m.date))
+  const islem = islemMumlari(g.mumlar)
   const o = endeksOzeti(islem)
   if (o.deger == null || !o.asOfDate) return BOS('yok')
   const son = islem.filter((m) => m.date === o.asOfDate).at(-1)
