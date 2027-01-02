@@ -8,7 +8,8 @@
  * Masaüstünde iki sütun. Alt kısım (`children`) ekranın eylemleri ve feragat.
  */
 
-import { useEffect, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { useGenisEkran } from '@/lib/use-genis-ekran';
 import type { YahooFundamentals } from '@/lib/yahoo-fundamentals';
 import { sayiMetni } from '@/lib/k1-bicim';
 import { aralikKonumu } from '@/lib/hisse/ozet';
@@ -83,14 +84,8 @@ export function GenelSekmesi({
   children?: ReactNode;
 }) {
   // Masaüstünde grafik daha yüksek (referans mobil; geniş ekranda 168 px basık kalıyordu).
-  const [genis, setGenis] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia('(min-width: 1024px)');
-    const uygula = () => setGenis(mq.matches);
-    uygula();
-    mq.addEventListener('change', uygula);
-    return () => mq.removeEventListener('change', uygula);
-  }, []);
+  // Ortak hook (`lib/use-genis-ekran.ts`); `null` (henüz bilinmiyor) mobil yükseklikle çizilir, eskisi gibi.
+  const genis = useGenisEkran();
   return (
     <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-7">
       <div className="min-w-0">
