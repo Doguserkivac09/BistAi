@@ -87,11 +87,11 @@ function Grafik({ g }: { g: ZamanGorunumu }) {
               style={{ left: `calc(${son.x}% + 18px)`, top: `${Math.min(Math.max(son.y, 14), 86)}%` }}
             >
               <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-k2-vurgu-acik">Son veri</p>
-              <p className="mt-1 text-[17px] font-semibold tabular-nums text-k2-ink">
-                Son: <span>{sayiMetni(sonVeri.deger, 2)}</span>
-                {sonVeri.bayat && <span className="ml-2 text-k2-sari">bayat</span>}
+              <p className="mt-1 flex flex-wrap items-baseline gap-x-1.5 tabular-nums">
+                <span className="text-[17px] font-semibold text-k2-ink">Son: {sayiMetni(sonVeri.deger, 2)}</span>
+                <span className="text-[12px] text-k2-t2">· {sonVeri.zaman}</span>
               </p>
-              <p className="mt-0.5 text-[12px] text-k2-t2">· {sonVeri.zaman}</p>
+              {sonVeri.bayat && <p data-bayat="" className="mt-1 text-[17px] font-semibold text-k2-sari">bayat</p>}
               {sonVeri.noktaEtiketi && <p className="mt-1.5 text-[11px] leading-[1.35] text-k2-t3">nokta: {sonVeri.noktaEtiketi}</p>}
             </div>
           </>
@@ -203,7 +203,7 @@ export function ZamanCizelgesi({ gunluk, gunIci, alindi, bayat, tazelik }: {
                   tabIndex={secili ? 0 : -1}
                   onClick={() => setAralik(a.key)}
                   onKeyDown={tus}
-                  className={`rounded-[9px] px-4 py-2 text-[14px] font-semibold tabular-nums transition-colors ${secili ? 'bg-k2-vurgu text-k2-ink' : 'text-k2-t2 hover:text-k2-ink'}`}
+                  className={`rounded-[9px] px-4 py-2 text-[14px] font-semibold tabular-nums ${secili ? 'bg-k2-vurgu text-k2-ink' : 'text-k2-t2 hover:text-k2-ink'}`}
                 >
                   {a.key}
                   <span className="ml-1.5 text-[11px] font-medium opacity-75">{a.kisa}</span>
