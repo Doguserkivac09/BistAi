@@ -206,6 +206,8 @@ Olgu düzeltmesi: `dunya-gundemi?part=topla` günde **3 kez** (03/11/19 UTC = 06
 - Envanter NOT'ları: `GUN_KALIBI` regex 9 kopya, uzun ay dizisi 3 kopya, `/api/bugun` `process.env` doğrudan, breadth `limit(2000)` evren büyürse sessiz kesilir, bazı testler kaynak regex'i.
 - Sıradaki: A2 (zaman çizelgesi 1G/1H/1A/6A/1Y).
 
-## Faz A2 sonucu (2027-01-02) — 🔵 geliştirme tamam, denetim bekliyor
+## Faz A2 sonucu (2027-01-02) — ✅ iki müdür ONAY
 
 Zaman çizelgesi (`components/new/bugun/sinematik/ZamanCizelgesi.tsx`, saf `lib/bugun/zaman-cizelgesi.ts`) kahramanın altında, yalnız ≥1024 px ağacında. 1G A1'in 15 dk serisini, 1H/1A/6A/1Y endeks kutularının `days=365` günlük serisini paylaşır: yeni istek yok, sekme değişimi istek atmaz (ağ kaydı 1920: 15m=1, sekme tıklamalarında 0; 390: 15m=0). Dönem kutuları aynı tabandan (1G önceki kapanış = kahraman `chg`), gün kapısı (`gunIciDilim.gun ≠ asOfDate` → değişim yok, nedeni yazılı), "Son veri" kutusu (1G'de günlük kapanış farklıysa günlük kapanış + nokta "son 15 dk mum"), ölçek (en düşük/orta/en yüksek), bayat etiketi, seri aralığı kapsamıyorsa kapsam notu. 6A için `takvimDilimi(mumlar, 182)`; `EndeksAraligi`/`TAKVIM_GUNU` değişmedi (`gunlukMumlar` yalnız dışa açıldı). `/bugun` First Load 128 kB (main ile aynı).
+
+**A2 denetim özeti:** dürüstlük tur1 ÖNEMLİ (iki farklı "en yüksek/en düşük") → kutular "En yüksek/En düşük kapanış"; veri tur1 ÖNEMLİ (eski 15 dk seri "son veri" gibi) → kutu günlük kapanış + "15 dk seri güncel değil"; ikisi tur2 TEMİZ. Mimari TEMİZ (takvimDilimi/GUN_MS/islemMumlari tek tanım). Güvenlik atlandı (route/auth/env/DB yok). Doğrulayıcı 6d4fef7: tsc 0, test 2290/0, K1_GORSEL 110/110, konsol 0 (1920/1024/390). Sekme tıklamasında veri isteği 0; sayfa kaydığında 4 Next Link RSC prefetch (veri değil, yazılım müdürü kabul). Envanter: GUN_MS buyuk-resim.ts/gorunum.ts kopyaları; tatil listesi olmayan yıl canlıda konsol hatası verir (2028 listesi yıl bitmeden girilmeli).
