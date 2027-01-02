@@ -56,7 +56,7 @@ const bugun = {
   veriGunu: '2026-12-22',
   hacimOlcumu: 'olculdu',
   earningsDurum: 'hazir',
-  breadth: { up: 352, down: 221, flat: 30, total: 603, disarida: 7, gun: '2026-12-22' },
+  breadth: { up: 362, down: 211, flat: 30, total: 603, disarida: 7, gun: '2026-12-22' },
   highlights: [
     { sym: 'KONTR', what: 'Hacim', note: 'Son 5 günün ortalamasının 3,4 katı hacim', chg: 4.1 },
     { sym: 'TUPRS', what: 'Zirve', note: "52 haftanın zirvesine %0,5'ten yakın", chg: 1.4 },
@@ -172,3 +172,5 @@ export async function bugunUclariniBagla(page: Page, durum: 'dolu' | 'bos' | 'ha
     return json(route, { seriler, sonTarih, alindi: '2026-12-22T16:00:00Z', alinamadi: istenen.filter((s) => !SERILER[s]), evren_disi: [] });
   });
 }
+
+export { bugun as ORNEK_BUGUN };
