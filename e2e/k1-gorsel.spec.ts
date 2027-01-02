@@ -43,6 +43,8 @@ import { PORTFOY_AN, portfoyUclariniBagla } from './yardimci/portfoy-ornek';
  * Bugün Faz A2 (aynı spec): kahramanın altına BIST 100 zaman çizelgesi geldi; `bugun-tam-1440-*` bilinçli olarak yenilendi,
  * her sekme için `bugun-zaman-{1G,1H,1A,6A,1Y}-1440-*` referansı eklendi (aynı testte ağ kaydı: 15 dk bir kez, sekme
  * tıklamaları yeni istek atmaz). 390'da 15 dk istek atılmadığı ayrıca kontrol edilir; 390 referansları değişmedi.
+ * A2 DÜZELT turu: uç kutuları "En yüksek/En düşük kapanış" etiketine geçti; `bugun-zaman-*-1440-*` ve
+ * `bugun-tam-1440-*` bilinçli olarak yenilendi (Piyasa ve 390 referansları değişmedi).
  *
  * K3 Faz C (aynı spec): Takip Listem, Alarmlar ve Sinyal Takip sekmeleri K2'ye geçti. `portfolyo-takip` bilinçli olarak
  * yenilendi (hüküm sütunu kalktı); `portfolyo-alarmlar(-bos)` ve `portfolyo-sinyal(-bos)` bu fazda eklendi.
