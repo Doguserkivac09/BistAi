@@ -16,6 +16,8 @@
  * istenen `/api/ohlcv?symbol=XU100&tf=15m` için 22 Ara 10:00–18:00 TSİ 15 dk örnek serisi (son değer günlük kapanışla
  * aynı). `genis: true` (1440 görüntüleri) takip listesine 5. sembolü (BIMAS) ekler → masaüstü Radarım 5 satır; 390
  * görüntüleri eski 4 sembolle çekilir (mobil çıktı ve referanslar değişmez).
+ *
+ * Bugün Faz A2: `genis: true` iken XU100 günlük serisi ~1 yıl (zaman çizelgesinin 6A/1Y sekmeleri); son 22 gün aynı.
  */
 import type { Page, Route } from '@playwright/test';
 
@@ -119,6 +121,24 @@ const KUTULAR: Record<string, ReturnType<typeof mumlar>> = {
   'USDTRY=X': mumlar(35.0, 35.278, 35.32, 2.5),
 };
 
+/**
+ * Faz A2 (zaman çizelgesi): masaüstünde XU100 günlük serisi ~1 yıl (260 hafta içi gün) — 6A/1Y sekmeleri dolu görünsün.
+ * Son 22 gün `KUTULAR.XU100` ile AYNI (kahraman değişmez); öncesi 9.800'den yumuşak, dalgalı bir yol. 390 görüntüleri
+ * kısa seriyle çekilir (mobil çıktı ve referanslar değişmez).
+ */
+function uzunXu100() {
+  const kisa = KUTULAR.XU100!;
+  const gunler = haftaIciGunler(260);
+  const onceki = gunler.length - kisa.length;
+  const hedef = kisa[0]!.close;
+  const bas = gunler.slice(0, onceki).map((tarih, i) => {
+    const kapanis = r2(9800 + ((hedef - 9800) * i) / onceki + 180 * Math.sin(i / 9) + 60 * Math.sin(i / 2.7));
+    return { date: tarih, open: kapanis, high: kapanis, low: kapanis, close: kapanis, volume: 1_000_000 };
+  });
+  return [...bas, ...kisa];
+}
+const XU100_UZUN = uzunXu100();
+
 /** 22 Ara 10:00–18:00 TSİ, 15 dk (Yahoo biçimi: `date` saniye); önceki kapanıştan başlar, günlük kapanışta biter. */
 function gunIciMumlar(onceki: number, son: number) {
   const bas = Date.parse('2026-12-22T10:00:00+03:00') / 1000;
@@ -162,6 +182,7 @@ export async function bugunUclariniBagla(page: Page, durum: 'dolu' | 'bos' | 'ha
       const sembol = u.searchParams.get('symbol') ?? '';
       if (u.searchParams.get('tf') === '15m') return json(route, { candles: sembol === 'XU100' ? GUN_ICI : [] });
       if (durum === 'bos' && sembol === 'XU030') return json(route, { candles: [] });
+      if (genis && sembol === 'XU100') return json(route, { candles: XU100_UZUN });
       return json(route, { candles: KUTULAR[sembol] ?? [] });
     }
     // /api/ohlcv/toplu

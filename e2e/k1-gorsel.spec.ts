@@ -40,6 +40,10 @@ import { PORTFOY_AN, portfoyUclariniBagla } from './yardimci/portfoy-ornek';
  * 1440 `bugun*` referansları bilinçli olarak yenilendi ve artık ilk ekranı (1440×900, kahraman) yakalar; alt şerit dahil
  * tam sayfa `bugun-tam-1440-{acik,koyu}` yeni zorunlu referans. 390 `bugun*` referansları değişmedi (mobil çıktı aynı).
  *
+ * Bugün Faz A2 (aynı spec): kahramanın altına BIST 100 zaman çizelgesi geldi; `bugun-tam-1440-*` bilinçli olarak yenilendi,
+ * her sekme için `bugun-zaman-{1G,1H,1A,6A,1Y}-1440-*` referansı eklendi (aynı testte ağ kaydı: 15 dk bir kez, sekme
+ * tıklamaları yeni istek atmaz). 390'da 15 dk istek atılmadığı ayrıca kontrol edilir; 390 referansları değişmedi.
+ *
  * K3 Faz C (aynı spec): Takip Listem, Alarmlar ve Sinyal Takip sekmeleri K2'ye geçti. `portfolyo-takip` bilinçli olarak
  * yenilendi (hüküm sütunu kalktı); `portfolyo-alarmlar(-bos)` ve `portfolyo-sinyal(-bos)` bu fazda eklendi.
  */
@@ -250,6 +254,51 @@ for (const g of GENISLIKLER) {
           await oturmasiniBekle(page);
           await expect(page.locator('.animate-pulse')).toHaveCount(0);
           await goruntu(page, `bugun-tam-${g.ad}-${tema}`);
+        });
+
+        // Bugün Faz A2 — zaman çizelgesi: her sekme ayrı referans; 15 dk seri bir kez istenir, sekme tıklamaları
+        // yeni istek atmaz (1G = A1'in 15 dk serisi, diğerleri kutuların günlük serisi).
+        test(`bugun-zaman sekmeleri — ${tema}`, async ({ page, context }) => {
+          const istekler: string[] = [];
+          page.on('request', (r) => { if (new URL(r.url()).pathname.startsWith('/api/')) istekler.push(r.url()); });
+          await page.clock.setFixedTime(ORNEK_AN);
+          await temaKur(page, tema);
+          await context.addCookies([sahteOturumCerezi()]);
+          await bugunUclariniBagla(page, 'dolu', { genis: true });
+          await page.goto('/bugun');
+          const bolum = page.locator('[data-zaman-cizelgesi]');
+          await expect(bolum.locator('[data-zaman-panel="1G"]')).toBeVisible();
+          await oturmasiniBekle(page);
+          await expect(page.locator('.animate-pulse')).toHaveCount(0);
+          expect(istekler.filter((u) => u.includes('tf=15m'))).toHaveLength(1);
+          const once = istekler.length;
+          for (const a of ['1G', '1H', '1A', '6A', '1Y']) {
+            await bolum.locator(`[data-zaman-sekme="${a}"]`).click();
+            await expect(bolum.locator(`[data-zaman-sekme="${a}"]`)).toHaveAttribute('aria-selected', 'true');
+            await expect(bolum.locator(`[data-zaman-panel="${a}"]`)).toBeVisible();
+            await page.mouse.move(0, 0);
+            await expect(bolum).toHaveScreenshot(`bugun-zaman-${a}-${g.ad}-${tema}.png`, {
+              maxDiffPixels: 0, threshold: 0, animations: 'disabled', caret: 'hide',
+            });
+          }
+          expect(istekler.length).toBe(once);
+        });
+      }
+
+      // Bugün Faz A2 — mobilde 15 dk seri istenmez (zaman çizelgesi yalnız ≥ 1024 px).
+      if (g.ad === '390') {
+        test(`bugun 390: 15 dk istek yok — ${tema}`, async ({ page, context }) => {
+          const istekler: string[] = [];
+          page.on('request', (r) => { if (new URL(r.url()).pathname.startsWith('/api/')) istekler.push(r.url()); });
+          await page.clock.setFixedTime(ORNEK_AN);
+          await temaKur(page, tema);
+          await context.addCookies([sahteOturumCerezi()]);
+          await bugunUclariniBagla(page, 'dolu');
+          await page.goto('/bugun');
+          await expect(page.getByText('Portföyün', { exact: true }).first()).toBeVisible();
+          await oturmasiniBekle(page);
+          expect(istekler.filter((u) => u.includes('tf=15m'))).toHaveLength(0);
+          await expect(page.locator('[data-zaman-cizelgesi]')).toHaveCount(0);
         });
       }
 
