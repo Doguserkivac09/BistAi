@@ -16,6 +16,8 @@
  * /api/profile, /api/price-alerts (401 → oturum yok) · /api/ohlcv/toplu (portföy + takip listesi için tek toplu istek;
  * tam liste açılınca kalanlar) · /api/ohlcv?symbol=XU100|XU030|USDTRY=X&days=365 (kutular; `Promise.allSettled`,
  * biri düşünce diğerleri görünür; /api/bugun XU030/USDTRY okumaz) · /api/haber (gündem).
+ * Açık sekme (D41, Faz A0): görünür olunca / bfcache dönüşünde son başarılı çekim > 10 dk ise /api/bugun ve kutu
+ * uçları yeniden istenir (`lib/bugun/tazeleme.ts`); `veriBayat` → tarama notu "bayat" yazar.
  * Hesaplar saf modüllerde: `lib/bugun/gorunum.ts`, `lib/bugun/endeks-kutulari.ts`, `lib/alarm-sayaci.ts`.
  */
 
@@ -24,6 +26,7 @@ import type { OHLCVCandle } from '@/types';
 import type { Gozlem, HacimOlcumu, SatirHacim, SatirIslem, SektorGunluk, YaklasanBilanco } from '@/lib/bugun-ozet';
 import { borsaDurumu } from '@/lib/bugun-ozet';
 import { taramaDurumu } from '@/lib/bugun/zaman';
+import { gorunurlukTazeleyici } from '@/lib/bugun/tazeleme';
 import type { HaberItem } from '@/app/api/haber/route';
 import type { SeritDurumu } from '@/lib/piyasa/tipler';
 import { topluKapanisGetir, type TopluKapanisSonucu } from '@/lib/toplu-kapanis';
@@ -47,6 +50,8 @@ interface BugunResp {
   asOf: string | null;
   /** Taramadaki verinin günü (son mum; YYYY-MM-DD, İstanbul) — tarama günü değil (D37). */
   veriGunu: string | null;
+  /** Faz A0: veriGunu, tarama anında beklenen son işlem gününden eski (İ2). */
+  veriBayat?: boolean;
   highlights: Gozlem[];
   hacimliler?: SatirHacim[];
   traded: SatirIslem[];
@@ -98,25 +103,47 @@ export function BugunScreen() {
   const [alarmlar, setAlarmlar] = useState<AlarmKaydi[]>([]);
 
   useEffect(() => {
+    let canli = true;
+    // D41: son BAŞARILI /api/bugun çekiminin anı; açık sekme görünür olunca / bfcache dönüşünde yaşına bakılır.
+    // Efekt kapsamında (ref değil): Strict Mode'un çift efektinde ikinci tur temiz başlar.
+    let sonCekim: number | null = null;
+    let cekiliyor = false;
     setAn(new Date());
     const t = setInterval(() => setAn(new Date()), 60_000);
 
-    getir<BugunResp>('/api/bugun')
-      .then((v) => setOzet({ durum: 'hazir', veri: v }))
-      .catch((e: unknown) => { kayit('/api/bugun')(e); setOzet({ durum: 'hata', veri: null }); });
+    // Tarama özeti + endeks kutuları: ilk yüklemede ve yenilemede aynı yol. /api/bugun yenileme hatasında eldeki
+    // (tarihli) özet kalır, sayaç sıfırlanmaz → sonraki dönüşte yeniden denenir; hiç özet yoksa hata (M4).
+    const genelYukle = () => {
+      if (cekiliyor) return;
+      cekiliyor = true;
+      setAn(new Date());
+      const ozetIstegi = getir<BugunResp>('/api/bugun')
+        .then((v) => { if (!canli) return; sonCekim = Date.now(); setOzet({ durum: 'hazir', veri: v }); })
+        .catch((e: unknown) => {
+          kayit('/api/bugun')(e);
+          if (canli) setOzet((o) => (o.veri ? o : { durum: 'hata', veri: null }));
+        });
+      // Kutular birbirinden bağımsız: biri düşerse yalnız o kutu "alınamadı" yazar. Kutuların tazelik etiketi tek
+      // `alindi` anından (D33/D35), bu yüzden yenileme üçünü birlikte değiştirir.
+      const kutuIstegi = Promise.allSettled(KUTU_UCLARI.map((u) => getir<{ candles?: OHLCVCandle[] }>(u))).then((s) => {
+        if (!canli) return;
+        const oku = (r: PromiseSettledResult<{ candles?: OHLCVCandle[] }>, uc: string): MumDurumu => {
+          if (r.status === 'fulfilled') return { durum: 'hazir', mumlar: r.value.candles ?? [] };
+          kayit(uc)(r.reason);
+          return { durum: 'hata', mumlar: [] };
+        };
+        setEndeks({ xu100: oku(s[0]!, KUTU_UCLARI[0]), xu030: oku(s[1]!, KUTU_UCLARI[1]), usd: oku(s[2]!, KUTU_UCLARI[2]), alindi: new Date() });
+      });
+      void Promise.allSettled([ozetIstegi, kutuIstegi]).then(() => { cekiliyor = false; });
+    };
+    genelYukle();
+    const tazeleyiciyiDurdur = gorunurlukTazeleyici({
+      belge: document, pencere: window, simdi: () => Date.now(), sonCekim: () => sonCekim, yukle: genelYukle,
+    });
+
     getir<{ haberler?: HaberItem[] }>('/api/haber')
       .then((v) => setHaber({ durum: 'hazir', liste: v.haberler ?? [] }))
       .catch((e: unknown) => { kayit('/api/haber')(e); setHaber({ durum: 'hata', liste: [] }); });
-
-    // Kutular birbirinden bağımsız: biri düşerse yalnız o kutu "alınamadı" yazar.
-    void Promise.allSettled(KUTU_UCLARI.map((u) => getir<{ candles?: OHLCVCandle[] }>(u))).then((s) => {
-      const oku = (r: PromiseSettledResult<{ candles?: OHLCVCandle[] }>, uc: string): MumDurumu => {
-        if (r.status === 'fulfilled') return { durum: 'hazir', mumlar: r.value.candles ?? [] };
-        kayit(uc)(r.reason);
-        return { durum: 'hata', mumlar: [] };
-      };
-      setEndeks({ xu100: oku(s[0]!, KUTU_UCLARI[0]), xu030: oku(s[1]!, KUTU_UCLARI[1]), usd: oku(s[2]!, KUTU_UCLARI[2]), alindi: new Date() });
-    });
 
     kisiselOku<ProfilYaniti>('/api/profile')
       .then((p) => setProfil(p ? { durum: 'hazir', veri: p } : { durum: 'yok', veri: null }))
@@ -139,7 +166,7 @@ export function BugunScreen() {
       setFiyat(await topluKapanisGetir(istenen));
     });
 
-    return () => clearInterval(t);
+    return () => { canli = false; clearInterval(t); tazeleyiciyiDurdur(); };
   }, []);
 
   const veri = ozet.veri;
@@ -151,7 +178,7 @@ export function BugunScreen() {
     () => (fiyat && portfoy.liste.length > 0 ? bugunPortfoyKarti(portfoy.liste, fiyat) : null),
     [fiyat, portfoy.liste],
   );
-  const notu = an ? taramaNotu(veri?.asOf ?? null, veri?.veriGunu ?? null, an) : null;
+  const notu = an ? taramaNotu(veri?.asOf ?? null, veri?.veriGunu ?? null, an, veri?.veriBayat === true) : null;
   const tarama = taramaDurumu(veri?.asOf ?? null, veri?.veriGunu ?? null);
   const radarSatir = useMemo(() => {
     if (!fiyat || !an) return [];
