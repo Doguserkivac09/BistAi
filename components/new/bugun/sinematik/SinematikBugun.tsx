@@ -6,6 +6,7 @@ import YasalFeragat from '@/components/new/YasalFeragat';
 import { PiyasadaBugun } from '@/components/new/bugun/PiyasadaBugun';
 import { Kahraman } from './Kahraman';
 import { AltSerit } from './AltSerit';
+import { ZamanCizelgesi } from './ZamanCizelgesi';
 
 /**
  * Bugün masaüstü ağacı (≥ 1024 px; docs/specs/2027-01-02-bugun-sinematik-akis.md Faz A1). `BugunScreen` yalnız
@@ -13,9 +14,11 @@ import { AltSerit } from './AltSerit';
  * Veri durumu `BugunScreen`'de tek yerde; masaüstüne özel görünüm hesapları (`lib/bugun/sinematik.ts`) burada yapılır ki
  * mobil paketine girmesin.
  *
- * Sıra: tam yükseklik kahraman (piyasa nabzı) → alt şerit (Portföy + Radarım · Gözlemler · Sektörler · Bilançolar) →
- * "Piyasada bugün" ikinci satır (hacim · işlem · gündem; sektörler alt şeritte olduğu için burada tekrar edilmez,
- * gündem RSS'i anlık ve saklanmaz) → feragat. Zaman çizelgesi A2'de, haber işaretleri B'de, AI baloncuğu C'de gelir.
+ * Sıra: tam yükseklik kahraman (piyasa nabzı) → zaman çizelgesi (A2: BIST 100 1G · 1H · 1A · 6A · 1Y; 1G kahramanın
+ * 15 dk serisini, diğerleri kutuların günlük serisini paylaşır — yeni istek yok) → alt şerit (Portföy + Radarım ·
+ * Gözlemler · Sektörler · Bilançolar) → "Piyasada bugün" ikinci satır (hacim · işlem · gündem; sektörler alt şeritte
+ * olduğu için burada tekrar edilmez, gündem RSS'i anlık ve saklanmaz) → feragat. Haber işaretleri B'de, AI baloncuğu
+ * C'de gelir.
  */
 type KahramanProps = Parameters<typeof Kahraman>[0];
 type AltSeritProps = Parameters<typeof AltSerit>[0];
@@ -51,6 +54,7 @@ export default function SinematikBugun({ kahraman, altSerit, piyasa }: Sinematik
         seri={gunIci.durum === 'hazir' ? kahramanSerisi(gunIci.mumlar, endeks.tarih) : null}
       />
       <div id="bugun-alt" className="relative scroll-mt-16 px-10 pb-12 pt-10">
+        <ZamanCizelgesi gunluk={xu100} gunIci={gunIci} alindi={alindi} bayat={endeks.bayat} tazelik={endeks.tazelik} />
         <AltSerit {...altSerit} gozlem={{ ...gozlem, not: gozlemSutunNotu(taramaNotu, gozlem.tarama, gozlemGunu, bayat) }} />
         <div className="mt-6 rounded-[18px] border border-k2-kenar bg-k2-kart px-6 pb-6">
           <PiyasadaBugun {...piyasa} sutunlu sektorGoster={false} gundemNotu="başlıklar kaynaktan aynen · anlık, arşivlenmez" />

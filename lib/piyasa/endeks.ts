@@ -46,9 +46,10 @@ const sonlu = (v: unknown): v is number => typeof v === 'number' && Number.isFin
 
 /**
  * Yalnız günlük (tarih metinli), kapanışı sonlu mumlar; tarihe göre sıralı. Aynı tarihli mumlar tekilleşir:
- * girdide sonra gelen tutulur (Yahoo seans içinde son günü ara sıra iki kez verir).
+ * girdide sonra gelen tutulur (Yahoo seans içinde son günü ara sıra iki kez verir). Bugün zaman çizelgesi
+ * (`lib/bugun/zaman-cizelgesi.ts`) aynı tekilleştirmeyi kullanır.
  */
-function gunlukMumlar(mumlar: readonly OHLCVCandle[]): { tarih: string; kapanis: number }[] {
+export function gunlukMumlar(mumlar: readonly OHLCVCandle[]): { tarih: string; kapanis: number }[] {
   const gun = new Map<string, number>()
   for (const m of mumlar) if (gecerliGun(m.date) && sonlu(m.close)) gun.set(m.date, m.close)
   return [...gun].map(([tarih, kapanis]) => ({ tarih, kapanis })).sort((a, b) => a.tarih.localeCompare(b.tarih))
