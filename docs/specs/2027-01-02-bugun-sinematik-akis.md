@@ -160,3 +160,31 @@ Ortak: görünüm K2 token'larıyla (Bugün'ün bugünkü deseni; sabit hex yok)
 - **S1/S2:** `scan_cache` güncel: 603 BIST sembolünün son mumu 2026-12-31, 7'sinin 2026-12-30 (scanned_at 2026-12-31 15:25 UTC); THYAO son mum 2026-12-31. K2 ve K3 adayları elendi. Kullanıcının ekranı 31 Ara 02:57'de "25 Ara" gösteriyordu, o sırada tarama 30 Ara'yı içeriyordu → kök neden istemci/önbellek tarafı (K1: açık sekme yeniden çekmiyor, ya da CDN/`ai_cache` bayat yanıt). Faz A0'da geliştirici K1 + CDN yolunu ayrıştırıp kesinleştirir.
 - **S3:** `dunya_haberleri` resmi 67 kayıt (eia 19, ecb 17, fed 21, ab_komisyonu 10; yalnız-tarih damgası 0). gdelt 41 kayıt.
 - **Yeni bulgu — toplama durmuş görünüyor:** son `alinma_zamani` 2026-12-28 11:13 UTC (resmi ve gdelt); son resmi `haber_zamani` 2026-12-21, son gdelt 2026-12-27. Günlük 03:00 UTC cron'u 29 Ara'dan beri kayıt eklememiş. Faz B'den önce kök neden (cron çalışıyor mu, kaynaklar mı boş, hata mı) bulunmalı; haber işaretleri bu düzelmeden anlamlı değil.
+
+## Müdür kararları (2027-01-02) — ikisi de DÜZELT; aşağıdakiler spec'in bağlayıcı parçasıdır
+
+Olgu düzeltmesi: `dunya-gundemi?part=topla` günde **3 kez** (03/11/19 UTC = 06/14/22 TSİ) çalışır (`vercel.json:216-226`). "Günde 1 kez / ertesi sabah 06:00" ifadeleri geçersiz; boş 1G metni: "Seans içi yayınlar en geç 22:00 TSİ'de toplanır." Saatlik toplama gerekmez.
+
+**Faz sırası:** A0 → A1 (kahraman + alt şerit + breadth) → A2 (zaman çizelgesi) → C ve B paralel; **B'nin kapısı:** toplama sorunu çözülmüş ve son 72 saatte yeni `alinma_zamani` var (ayrı iş "T-1 toplama", kök neden DERSLER'e).
+
+**A0:** (1) görünürlük/bfcache dönüşünde son çekim 10 dk'dan eskiyse yeniden çek; (3) `veriBayat` bayrağı + ekranda "bayat". (2) 5 temsilci savunma amaçlı, isteğe bağlı; yapılırsa yalnız `candles_json->-1`. D41 için yeniden üretim testi (eski sekme + saat ilerletme).
+
+**Yerleşim (S-4):** ortak `useGenisEkran(): boolean | null` hook'u (`GenelSekmesi.tsx:86-93` deseni buraya taşınır); `null` iken yerleşime özel hiçbir şey çizilmez; masaüstüne özel istekler (15m, haber, Radarım 5) yalnız `genis === true`; `components/new/bugun/sinematik/*` `next/dynamic`; `/bugun` First Load JS farkı raporlanır; `hidden lg:block` ile iki ağaç YOK. Mobil Radarım 3 satır/3 istek kalır; < 1024 çıktısı değişmez.
+
+**15m seri (S-3):** masaüstü ağacı mount olunca bir kez çekilir, kahraman ve 1G paylaşır; varsayılan sekme 1G; sekme değişimi yeni istek atmaz (günlük seri tek istek). 1G "Son veri" kutusu kahramanın günlük kapanışıyla çelişirse kutu günlük kapanışı gösterir, seri noktası "son 15 dk mum" etiketlenir; `gunIciDilim.gun ≠ asOfDate` ise 1G değişim yüzdesi yazılmaz. 6A için `EndeksAraligi`/`TAKVIM_GUNU` değişmez; `lib/bugun/zaman-cizelgesi.ts`'te parametreli iç yardımcı + Piyasa çıktısı aynı testi.
+
+**Breadth:** yalnız son mumu `veriGunu` olan satırlar; gösterim "N artıda · M ekside · K yatay / toplam"; dışarıda kalan sayısı söylenir.
+
+**Tazelik:** bayatsa dev rakam soluklaşır, "bayat" etiketi değişim yüzdesiyle aynı boyutta; her kutu kendi zamanını taşır (USD/TRY saatli, endeksler kapanış).
+
+**Haber işaretleri (Faz B):** fiyat çizgisinin üstünde değil, x ekseni altındaki ayrı zaman şeridinde; grafikte yalnız soluk dikey çizgi; işaretin y'si fiyattan bağımsız (test). Günlük aralıkta seans dışı yayın gün sınırına konur, etiket "30 Ara 21:00 · seans sonrası". Uç yanıtı son toplama zamanını (maks `alinma_zamani`) ve kayıt başlangıcını (min `alinma_zamani`) taşır; son toplama 24 saatten eskiyse metin "Resmi yayın toplama <tarih>'ten beri güncellenmedi" (boş ≠ bayat). 503 ile boş sonuç ayrı test edilir. Kaynak yalnız resmi (Fed/ECB/AB/EIA), TR RSS eklenmez.
+
+**Bilançolar:** satırda "tahmini", sütun başlığında "Kaynak: Yahoo tahmini; kesin tarih KAP'ta".
+
+**Kaybolan bloklar:** "Piyasada bugün" alt şeridin 2. satırı (gündem RSS "anlık, saklanmaz" notuyla); Portföy kutusu alt şeritte Radarım sütununun üstünde, "bugün" ve "maliyete göre" ayrı, oturum yoksa görünmez.
+
+**AI baloncuğu (Faz C):** mevcut bağlam; pencerede kalıcı satır: "Asistan bu ekrandaki grafik, gözlem ve takip listesini görmez; makro veriler ve portföyün üzerinden yanıtlar." `/sohbet` K1 referansları değişmeden geçer. PR-1b (çıktı filtresi) ön koşulu mu — **kullanıcı kararı**.
+
+**K1_GORSEL:** 390 referansları değişmez; `bugun-tam-1440-*` (iki tema) zorunlu yeni referans.
+
+**Denetçiler:** A0/A: dürüstlük, veri, mimari, doğrulayıcı + kısa güvenlik (`/api/bugun` yanıtı değişiyor). B: tam güvenlik (yeni route). C: güvenlik atlanabilir (yazılır), dürüstlük zorunlu.
