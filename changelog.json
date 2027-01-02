@@ -2,6 +2,17 @@
   "stage": "Pre-Alpha",
   "versions": [
     {
+      "version": "0.9.0",
+      "date": "2027-01-02",
+      "type": "minor",
+      "items": [
+        {
+          "category": "yeni",
+          "text": "Bugün ekranında masaüstünde (1024 piksel ve üstü) büyük rakamın altında BIST 100 zaman çizelgesi var: 1 gün (15 dakikalık), 1 hafta, 1 ay, 6 ay ve 1 yıl (günlük kapanış). Her aralıkta dönem başı (1 günde önceki işlem günü kapanışı), en yüksek, en düşük ve değişim aynı tabandan gösteriliyor; taban tarihi yazıyor. Grafikte son veri noktası tarih ya da saatiyle işaretli, ölçek kenarda yazılı; veri bayatsa \"bayat\" etiketi görünüyor. 15 dakikalık seri günlük kapanışla aynı güne ait değilse 1 günlük değişim yazılmıyor. 1024 pikselin altında Bugün ekranı değişmedi."
+        }
+      ]
+    },
+    {
       "version": "0.8.0",
       "date": "2027-01-02",
       "type": "minor",
