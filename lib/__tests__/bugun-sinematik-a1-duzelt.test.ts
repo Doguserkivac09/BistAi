@@ -166,10 +166,10 @@ describe('arka plan serisi', () => {
 
 // ── 7. Metinler ────────────────────────────────────────────────────────────
 describe('metin düzeltmeleri', () => {
-  it('changelog 0.8.0: "1024 pikselin altında değişmedi"', () => {
+  it('changelog 0.8.0: "1024 pikselin altında Bugün ekranı değişmedi"', () => {
     const c = JSON.parse(oku('changelog.json')) as { versions: { version: string; items: { text: string }[] }[] }
     const t = c.versions.find((v) => v.version === '0.8.0')!.items.map((i) => i.text).join(' ')
-    assert.match(t, /1024 pikselin altında değişmedi/)
+    assert.match(t, /1024 pikselin altında Bugün ekranı değişmedi/)
     assert.ok(!/Telefonda ve tablette/.test(t))
   })
   it('masaüstü gündem notu', () => {

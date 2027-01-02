@@ -40,7 +40,7 @@ export function PiyasadaBugun({
   sutunlu?: boolean;
   /** Masaüstünde sektörler alt şeritte kendi sütununda; burada tekrar edilmez. */
   sektorGoster?: boolean;
-  /** Gündem alt başlığının notu (masaüstü: RSS anlık, saklanmaz). */
+  /** Gündem alt başlığının notu (masaüstü: başlıklar kaynaktan aynen, RSS anlık, arşivlenmez). */
   gundemNotu?: string;
 }) {
   const kismi = tarama === 'seans';

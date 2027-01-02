@@ -53,7 +53,7 @@ export default function SinematikBugun({ kahraman, altSerit, piyasa }: Sinematik
       <div id="bugun-alt" className="relative scroll-mt-16 px-10 pb-12 pt-10">
         <AltSerit {...altSerit} gozlem={{ ...gozlem, not: gozlemSutunNotu(taramaNotu, gozlem.tarama, gozlemGunu, bayat) }} />
         <div className="mt-6 rounded-[18px] border border-k2-kenar bg-k2-kart px-6 pb-6">
-          <PiyasadaBugun {...piyasa} sutunlu sektorGoster={false} gundemNotu="anlık, saklanmaz" />
+          <PiyasadaBugun {...piyasa} sutunlu sektorGoster={false} gundemNotu="başlıklar kaynaktan aynen · anlık, arşivlenmez" />
         </div>
         <YasalFeragat gorunum="k2" className="mt-10 border-t border-k2-cizgi pt-5" />
       </div>
