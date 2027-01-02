@@ -45,6 +45,8 @@ import { PORTFOY_AN, portfoyUclariniBagla } from './yardimci/portfoy-ornek';
  * tıklamaları yeni istek atmaz). 390'da 15 dk istek atılmadığı ayrıca kontrol edilir; 390 referansları değişmedi.
  * A2 DÜZELT turu: uç kutuları "En yüksek/En düşük kapanış" etiketine geçti; `bugun-zaman-*-1440-*` ve
  * `bugun-tam-1440-*` bilinçli olarak yenilendi (Piyasa ve 390 referansları değişmedi).
+ * A2 takvim düzeltmesi: örnek XU100 serisi 2 Oca 2026'dan başlar (2025 tatil listesi yok → konsol hatası); yalnız
+ * `bugun-zaman-{6A,1Y}-1440-*` yenilendi (1Y'de kapsam notu doğal çıkar); `bugun-tam` ve 390 referansları değişmedi.
  *
  * K3 Faz C (aynı spec): Takip Listem, Alarmlar ve Sinyal Takip sekmeleri K2'ye geçti. `portfolyo-takip` bilinçli olarak
  * yenilendi (hüküm sütunu kalktı); `portfolyo-alarmlar(-bos)` ve `portfolyo-sinyal(-bos)` bu fazda eklendi.
