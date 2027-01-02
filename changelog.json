@@ -8,7 +8,7 @@
       "items": [
         {
           "category": "duzeltme",
-          "text": "Bugün ekranı açık bırakılan sekmede eski günün özetini göstermeye devam ediyordu. Artık sekmeye geri dönüldüğünde son yüklemenin üzerinden 10 dakikadan fazla geçtiyse günün özeti ve endeks kutuları yeniden yükleniyor. Taramadaki verinin günü beklenen son işlem gününden eskiyse notta tarih gizlenmeden \"bayat\" yazıyor ve beklenen gün belirtiliyor."
+          "text": "Bugün ekranı açık bırakılan sekmede eski günün özetini göstermeye devam ediyordu. Artık sekmeye geri dönüldüğünde ya da sekme açık dururken son yüklemenin üzerinden 10 dakikadan fazla geçtiyse günün özeti ve endeks kutuları yeniden yükleniyor. Taramadaki verinin günü beklenen veri gününden eskiyse notta tarih gizlenmeden \"bayat\" yazıyor ve beklenen gün belirtiliyor; verinin günü doğrulanamadığında not bunu söylüyor."
         }
       ]
     },
