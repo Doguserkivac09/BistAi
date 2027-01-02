@@ -20,6 +20,7 @@ import { AltBaslik, BolumKarti, ListeNotu, TumuBaglantisi } from './ortak';
  */
 export function PiyasadaBugun({
   durum, hacimliler, hacimOlcumu = 'olculdu', traded, sectors, haberDurumu, haberler, an, tazelik = null, tarama = 'kapali',
+  sutunlu = false, sektorGoster = true, gundemNotu = 'başlıklar kaynaktan aynen',
 }: {
   durum: SeritDurumu;
   /** null: yanıtta alan yok (eski/eksik yanıt) — boş değil, hata. */
@@ -35,16 +36,20 @@ export function PiyasadaBugun({
   tazelik?: string | null;
   /** Taramanın anındaki kapanış durumu (`taramaDurumu`); seans içi = kısmi gün hacmi. */
   tarama?: KapanisDurumu;
+  /** Faz A1 masaüstü: üç alt liste yan yana (hacim · işlem · gündem). Mobil varsayılan: alt alta, çıktı aynı. */
+  sutunlu?: boolean;
+  /** Masaüstünde sektörler alt şeritte kendi sütununda; burada tekrar edilmez. */
+  sektorGoster?: boolean;
+  /** Gündem alt başlığının notu (masaüstü: RSS anlık, saklanmaz). */
+  gundemNotu?: string;
 }) {
   const kismi = tarama === 'seans';
   const sektor3 = sektorSecimi(sectors);
   const olcek = Math.max(0.1, ...sektor3.map((s) => Math.abs(s.chg)));
   const gundem = gundemSec(haberler, an);
 
-  return (
-    <section aria-labelledby="bugun-piyasa">
-      <BolumBasligi id="bugun-piyasa" not={tazelik}>Piyasada bugün</BolumBasligi>
-
+  const hacimBlogu = (
+    <>
       <AltBaslik not="5 günlük ortalamaya göre">Hacmi olağan dışı artanlar</AltBaslik>
       {durum === 'yukleniyor' ? (
         <Iskelet yukseklik={150} />
@@ -75,6 +80,10 @@ export function PiyasadaBugun({
         </>
       )}
 
+    </>
+  );
+  const islemBlogu = (
+    <>
       {durum !== 'hata' && (
         <>
           <AltBaslik not={kismi ? 'TL hacim, kısmi gün' : 'TL hacim'}>En çok işlem görenler</AltBaslik>
@@ -92,6 +101,8 @@ export function PiyasadaBugun({
             </BolumKarti>
           )}
 
+          {sektorGoster && (
+            <>
           <AltBaslik not="ortanca değişim">Sektörler</AltBaslik>
           {durum === 'yukleniyor' ? (
             <Iskelet yukseklik={110} />
@@ -110,10 +121,16 @@ export function PiyasadaBugun({
             </>
           )}
           <TumuBaglantisi href="/makro?tab=sektorler">Tüm sektörler</TumuBaglantisi>
+            </>
+          )}
         </>
       )}
 
-      <AltBaslik not="başlıklar kaynaktan aynen">Gündemden</AltBaslik>
+    </>
+  );
+  const gundemBlogu = (
+    <>
+      <AltBaslik not={gundemNotu}>Gündemden</AltBaslik>
       {haberDurumu === 'yukleniyor' ? (
         <Iskelet yukseklik={120} />
       ) : haberDurumu === 'hata' ? (
@@ -133,6 +150,26 @@ export function PiyasadaBugun({
         </BolumKarti>
       )}
       <TumuBaglantisi href="/makro?tab=gundem">Tüm haberler</TumuBaglantisi>
+    </>
+  );
+
+  return (
+    <section aria-labelledby="bugun-piyasa">
+      <BolumBasligi id="bugun-piyasa" not={tazelik}>Piyasada bugün</BolumBasligi>
+
+      {sutunlu ? (
+        <div className="grid grid-cols-2 gap-6 xl:grid-cols-3">
+          <div className="min-w-0">{hacimBlogu}</div>
+          <div className="min-w-0">{islemBlogu}</div>
+          <div className="min-w-0">{gundemBlogu}</div>
+        </div>
+      ) : (
+        <>
+          {hacimBlogu}
+          {islemBlogu}
+          {gundemBlogu}
+        </>
+      )}
     </section>
   );
 }

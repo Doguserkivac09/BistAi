@@ -116,6 +116,11 @@ export interface BugunPortfoyKarti {
   fiyatYasi: string | null
   /** Son fiyatı beklenen son işlem gününden eski sembol sayısı (`bayatSayisi`). */
   bayat: number
+  /**
+   * Maliyete göre kâr/zarar (Faz A1 masaüstü portföy kutusu; "bugün"den ayrı etiket). Fiyatı alınan pozisyonların
+   * değeri − maliyeti (`portfoyOzeti`). Alış fiyatı girilmemiş pozisyon varsa null (maliyet eksik → oran şişer, İ3).
+   */
+  maliyet: { kar: number; pct: number } | null
 }
 
 export interface BugunFiyat { seriler: Seriler; sonTarih: Record<string, string>; alindi: string }
@@ -131,6 +136,7 @@ export function bugunPortfoyKarti(pozisyonlar: readonly BugunPozisyon[], fiyat: 
     g.maliyet += p.miktar * (p.alis_fiyati ?? 0)
     gruplar.set(k, g)
   }
+  const maliyetBilinir = pozisyonlar.every((p) => typeof p.alis_fiyati === 'number' && p.alis_fiyati > 0)
   const ozet = portfoyOzeti([...gruplar.entries()].map(([sembol, g]) => ({ sembol, lot: g.lot, maliyet: g.maliyet })), seriler)
 
   // Sembol bazında günlük değişim: `portfoyOzeti.gunluk` ile aynı kapsam kuralı.
@@ -158,6 +164,7 @@ export function bugunPortfoyKarti(pozisyonlar: readonly BugunPozisyon[], fiyat: 
     enCokDusen,
     fiyatYasi: fiyatYasiSatiri(alindi, ozet.egri.at(-1)?.tarih ?? null),
     bayat: bayatSayisi(fiyat.sonTarih, [...gruplar.keys()], alindi),
+    maliyet: maliyetBilinir && ozet.kar != null && ozet.karPct != null ? { kar: ozet.kar, pct: ozet.karPct } : null,
   }
 }
 

@@ -20,11 +20,17 @@
  * çekim > 10 dk ise /api/bugun ve kutu uçları yeniden istenir (`lib/bugun/tazeleme.ts`; tek uçuş, hata sonrası 60 sn
  * bekleme); `veriBayat` → tarama notu "bayat", `veriGunuKaynak: 'tahmin'` → "veri günü doğrulanamadı" yazar.
  * Hesaplar saf modüllerde: `lib/bugun/gorunum.ts`, `lib/bugun/endeks-kutulari.ts`, `lib/alarm-sayaci.ts`.
+ *
+ * Masaüstü (Faz A1, docs/specs/2027-01-02-bugun-sinematik-akis.md): `useGenisEkran()` true iken aynı veriyle
+ * `bugun/sinematik/SinematikBugun` (next/dynamic) çizilir; false iken yukarıdaki mobil akış (çıktı değişmedi); null
+ * (yerleşim henüz bilinmiyor) iken yalnız zemin — yerleşime özel hiçbir şey çizilmez ve istenmez. Yerleşime özel
+ * istekler `bugunIstekPlani`'ndan: 15 dk BIST 100 serisi yalnız masaüstünde ve bir kez; Radarım mobilde 3, masaüstünde 5.
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import type { OHLCVCandle } from '@/types';
-import type { Gozlem, HacimOlcumu, SatirHacim, SatirIslem, SektorGunluk, YaklasanBilanco } from '@/lib/bugun-ozet';
+import type { Breadth, Gozlem, HacimOlcumu, SatirHacim, SatirIslem, SektorGunluk, YaklasanBilanco } from '@/lib/bugun-ozet';
 import { borsaDurumu } from '@/lib/bugun-ozet';
 import { taramaDurumu } from '@/lib/bugun/zaman';
 import { gorunurlukTazeleyici, tazelemeCekici } from '@/lib/bugun/tazeleme';
@@ -38,6 +44,9 @@ import {
 import { dovizKutusu, endeksKutusu } from '@/lib/bugun/endeks-kutulari';
 import { bugunTetiklenenSayisi, type AlarmKaydi } from '@/lib/alarm-sayaci';
 import { K1_METINLERI } from '@/lib/k1-metinleri';
+import { useGenisEkran } from '@/lib/use-genis-ekran';
+import { bugunIstekPlani } from '@/lib/bugun/sinematik-plan';
+import { gunAy } from '@/lib/portfoy-ozet';
 import YasalFeragat from '@/components/new/YasalFeragat';
 import { AnaBaslik, type ProfilGorunumu } from './bugun/AnaBaslik';
 import { HeroKart } from './bugun/HeroKart';
@@ -46,6 +55,9 @@ import { Radarim } from './bugun/Radarim';
 import { PortfoyBolumu } from './bugun/PortfoyBolumu';
 import { GozlemlerBolumu, BilancolarBolumu } from './bugun/GozlemBolumleri';
 import { PiyasadaBugun } from './bugun/PiyasadaBugun';
+
+// Masaüstü ağacı ayrı paket: mobilde hiç indirilmez (S-4).
+const SinematikBugun = dynamic(() => import('./bugun/sinematik/SinematikBugun'), { ssr: false, loading: () => null });
 
 interface BugunResp {
   asOf: string | null;
@@ -66,6 +78,8 @@ interface BugunResp {
   earningsDurum?: 'hazir' | 'hazirlanmadi' | 'hata';
   /** D38: yarım gün / ölçülemeyen hacim katı. */
   hacimOlcumu?: HacimOlcumu;
+  /** Faz A1: yalnız son mumu veriGunu olan satırlar; null = okunamadı, alan yok = eski yanıt. */
+  breadth?: Breadth | null;
 }
 
 /** Kişisel uç durumu: 'yok' = oturum yok (401) → blok gizli. */
@@ -80,6 +94,9 @@ const KUTU_UCLARI = [
   '/api/ohlcv?symbol=XU030&days=365',
   '/api/ohlcv?symbol=USDTRY=X&days=365',
 ] as const;
+
+/** BIST 100 gün içi (15 dk) — yalnız masaüstünde, bir kez; kahraman arka planı ve (A2) 1G sekmesi bu tek kaynaktan. */
+const GUN_ICI_UCU = '/api/ohlcv?symbol=XU100&tf=15m';
 
 async function getir<T>(url: string): Promise<T> {
   const r = await fetch(url);
@@ -104,6 +121,11 @@ export function BugunScreen() {
   });
   const [profil, setProfil] = useState<{ durum: KisiselDurum; veri: ProfilYaniti | null }>({ durum: 'yukleniyor', veri: null });
   const [alarmlar, setAlarmlar] = useState<AlarmKaydi[]>([]);
+  const [kisisel, setKisisel] = useState<{ pozisyonlar: BugunPozisyon[]; semboller: string[] } | null>(null);
+  const [gunIci, setGunIci] = useState<MumDurumu>(MUM_YUKLENIYOR);
+  const gunIciIstendi = useRef(false);
+  const genis = useGenisEkran();
+  const plan = useMemo(() => bugunIstekPlani(genis), [genis]);
 
   useEffect(() => {
     let canli = true;
@@ -167,14 +189,31 @@ export function BugunScreen() {
     const wl = kisiselSemboller('/api/watchlist')
       .then((s) => { setTakip(s ? { durum: 'hazir', liste: s } : { durum: 'yok', liste: [] }); return s ?? []; })
       .catch((e: unknown) => { kayit('/api/watchlist')(e); setTakip({ durum: 'hata', liste: [] }); return [] as string[]; });
-    void Promise.all([pf, wl]).then(async ([pozisyonlar, semboller]) => {
-      const istenen = [...pozisyonlar.map((p) => p.sembol), ...semboller.slice(0, 3)];
-      if (istenen.length === 0) return;
-      setFiyat(await topluKapanisGetir(istenen));
-    });
+    // Fiyat isteği yerleşim bilinince (Radarım satır sayısı plana bağlı): aşağıdaki efekt.
+    void Promise.all([pf, wl]).then(([pozisyonlar, semboller]) => { if (canli) setKisisel({ pozisyonlar, semboller }); });
 
     return () => { canli = false; tazeleyiciyiDurdur(); };
   }, []);
+
+  // Portföy + takip listesinin ilk `radarAdet` sembolü için TEK toplu istek (mobil 3, masaüstü 5); plan yokken istek yok.
+  useEffect(() => {
+    if (!plan) return;
+    if (!kisisel) return;
+    const istenen = [...kisisel.pozisyonlar.map((p) => p.sembol), ...kisisel.semboller.slice(0, plan.radarAdet)];
+    if (istenen.length === 0) return;
+    let canli = true;
+    void topluKapanisGetir(istenen).then((f) => { if (canli) setFiyat(f); });
+    return () => { canli = false; };
+  }, [plan, kisisel]);
+
+  // 15 dk serisi: yalnız plan?.gunIci (masaüstü) iken, oturum boyunca bir kez (ref Strict Mode çift efektinde de tek istek).
+  useEffect(() => {
+    if (!plan?.gunIci || gunIciIstendi.current) return;
+    gunIciIstendi.current = true;
+    getir<{ candles?: OHLCVCandle[] }>(GUN_ICI_UCU)
+      .then((v) => setGunIci({ durum: 'hazir', mumlar: v.candles ?? [] }))
+      .catch((e: unknown) => { kayit(GUN_ICI_UCU)(e); setGunIci({ durum: 'hata', mumlar: [] }); });
+  }, [plan]);
 
   const veri = ozet.veri;
   const ust = an ? bugunUstSatiri(an, borsaDurumu(an).etiket, eskiVeriGunu(veri?.veriGunu ?? null, an)) : 'Bugün';
@@ -188,14 +227,14 @@ export function BugunScreen() {
   const notu = an ? taramaNotu(veri?.asOf ?? null, veri?.veriGunu ?? null, an, veri?.veriBayat === true, veri?.veriGunuKaynak === 'tahmin') : null;
   const tarama = taramaDurumu(veri?.asOf ?? null, veri?.veriGunu ?? null);
   const radarSatir = useMemo(() => {
-    if (!fiyat || !an) return [];
-    const satirlar = takipSatirlari(takip.liste, fiyat.seriler, fiyat.alindi, 3);
+    if (!fiyat || !an || !plan) return [];
+    const satirlar = takipSatirlari(takip.liste, fiyat.seriler, fiyat.alindi, plan.radarAdet);
     const baglam = {
       hacimliler: veri?.hacimliler, hacimOlcumu: veri?.hacimOlcumu ?? 'olculdu', tarama, veriGunu: veri?.veriGunu ?? null,
       highlights: veri?.highlights ?? [], earnings: veri?.earnings, an,
     };
     return satirlar.map((s) => ({ ...s, cip: veri ? radarCipi(s.sym, baglam, s.tarih) : null }));
-  }, [fiyat, takip.liste, veri, tarama, an]);
+  }, [fiyat, takip.liste, veri, tarama, an, plan]);
 
   const kutular: KutuGorunumu[] = useMemo(() => {
     const kutu = (ad: string, m: MumDurumu, hesap: (mumlar: OHLCVCandle[]) => ReturnType<typeof endeksKutusu>): KutuGorunumu =>
@@ -218,8 +257,58 @@ export function BugunScreen() {
     avatar: profil.veri?.avatar_url ?? null,
   };
 
+  const zemin = 'k2 relative min-h-full overflow-clip bg-k2-zemin text-[15px] leading-[1.55] text-k2-ink';
+  // Yerleşim bilinmeden (sunucu çizimi ve ilk istemci çizimi) yalnız zemin: ne mobil ne masaüstü ağacı (S-4).
+  if (genis === null) return <div className={zemin} />;
+
+  if (genis) {
+    const veriGunu = veri?.veriGunu ?? null;
+    return (
+      <div className={zemin}>
+        <SinematikBugun
+          kahraman={{
+            selam, ad, an, veriGunu, veriBayat: veri?.veriBayat === true,
+            xu100: endeks.xu100, alindi: endeks.alindi, gunIci,
+            ozetDurum: ozet.durum,
+            ozet: veri?.summaryParts?.length ? veri.summaryParts.join(' ') : (veri?.summary ?? null),
+            ozetNotu: vitrinNotu(notu, veriGunu, kutular[0]?.tarih ?? null),
+            bist30: kutular[1]!,
+            usd: kutular[2]!,
+            breadth: { durum: ozet.durum, veri: veri?.breadth },
+          }}
+          altSerit={{
+            portfoy: portfoyGoster ? { durum: portfoy.durum === 'hata' ? 'hata' : 'hazir', kart } : null,
+            radar: {
+              durum: takip.durum === 'hata' || takip.durum === 'yok' ? takip.durum : takipHazir ? 'hazir' : 'yukleniyor',
+              satirlar: radarSatir,
+              toplam: takip.liste.length,
+            },
+            gozlem: {
+              durum: ozet.durum, gozlemler: veri?.highlights ?? [], tarama, hacimOlcumu: veri?.hacimOlcumu ?? 'olculdu',
+              taramaNotu: notu, veriGunu, bayat: veri?.veriBayat === true,
+            },
+            sektor: { durum: ozet.durum, sektorler: veri?.sectors ?? [], not: veriGunu ? `ortanca değişim · ${gunAy(veriGunu)}` : 'ortanca değişim' },
+            bilanco: { durum: ozet.durum, bilancolar: veri ? (veri.earnings ?? null) : [], bilancoDurum: veri?.earningsDurum ?? 'hazir' },
+          }}
+          piyasa={{
+            durum: ozet.durum,
+            hacimliler: veri ? (veri.hacimliler ?? null) : [],
+            traded: veri?.traded ?? [],
+            sectors: veri?.sectors ?? [],
+            haberDurumu: an ? haber.durum : 'yukleniyor',
+            haberler: haber.liste,
+            an: an ?? new Date(0),
+            hacimOlcumu: veri?.hacimOlcumu ?? 'olculdu',
+            tazelik: notu,
+            tarama,
+          }}
+        />
+      </div>
+    );
+  }
+
   return (
-    <div className="k2 relative min-h-full overflow-clip bg-k2-zemin text-[15px] leading-[1.55] text-k2-ink">
+    <div className={zemin}>
       <div aria-hidden className="pointer-events-none absolute -right-24 -top-16 h-[320px] w-[300px] rounded-full bg-k2-isik/40 blur-[90px]" />
       <div className="relative mx-auto w-full max-w-[760px] px-5 pb-10 pt-1 lg:pt-6">
         <AnaBaslik profil={profilGorunumu} zil={zil} />
