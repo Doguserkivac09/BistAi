@@ -187,6 +187,10 @@ describe('"son veri" noktası', () => {
     assert.equal(v.sonVeri!.noktaIndeks, v.degerler.length - 1)
     assert.equal(v.sonVeri!.noktaEtiketi, null)
   })
+  it('1G, 15 dk son değer = günlük kapanış, seans sonu → saate "kapanış kesinleşmedi" eki; seans içi "gecikmeli"', () => {
+    assert.equal(gor('1G', { alindi: new Date('2026-12-22T18:20:00+03:00') }).sonVeri!.zaman, '22 Ara 18:00 · kapanış kesinleşmedi')
+    assert.equal(gor('1G', { alindi: new Date('2026-12-22T14:05:00+03:00') }).sonVeri!.zaman, '22 Ara 18:00 · gecikmeli')
+  })
   it('seans içi: "seans içi, gecikmeli"; seans sonu: "kapanış kesinleşmedi"', () => {
     const seans = new Date('2026-12-22T14:05:00+03:00')
     assert.equal(gor('1H', { alindi: seans }).sonVeri!.zaman, '22 Ara · seans içi, gecikmeli')

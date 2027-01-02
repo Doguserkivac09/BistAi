@@ -99,7 +99,7 @@ export interface ZamanGorunumu {
   } | null
   sonVeri: {
     deger: number
-    /** "22 Ara kapanış" / "22 Ara 18:00" / "22 Ara · seans içi, gecikmeli". */
+    /** "22 Ara kapanış" / "22 Ara 18:00" / "22 Ara 18:00 · kapanış kesinleşmedi" / "22 Ara · seans içi, gecikmeli". */
     zaman: string
     noktaIndeks: number
     /** 1G: kutu günlük kapanışı gösterirken serinin son noktası ("son 15 dk mum · 18:00 · 11.830,10"). */
@@ -158,7 +158,9 @@ function gunIciGorunum(g: { gunluk: Seri; gunIci: Seri; alindi: Date | null; bay
   // günlük seriden eski güne aitse en son veri günlük kapanıştır (tarihiyle); eski 15 dk değeri "son veri" sayılmaz.
   const seriEski = o.asOfDate != null && o.deger != null && d.gun < o.asOfDate
   const gunlukFarkli = ayniGun && o.deger != null && Math.abs(o.deger - sonSeri) >= 0.005
-  const seansIci = !!g.alindi && fiyatDurumu(g.alindi.toISOString(), d.gun) === 'seans'
+  // Saatli kutunun eki: seans içi "gecikmeli"; seans bitti ama kapanış oturmadıysa "kapanış kesinleşmedi" (D33/D35).
+  const fd = g.alindi ? fiyatDurumu(g.alindi.toISOString(), d.gun) : null
+  const ek = fd === 'seans' ? ' · gecikmeli' : fd === 'seans_sonu' ? ' · kapanış kesinleşmedi' : ''
   const sonVeri = seriEski
     ? {
         deger: o.deger!, zaman: gunlukZaman(o.asOfDate!, g.alindi),
@@ -166,7 +168,7 @@ function gunIciGorunum(g: { gunluk: Seri; gunIci: Seri; alindi: Date | null; bay
       }
     : gunlukFarkli
       ? { deger: o.deger!, zaman: gunlukZaman(d.gun, g.alindi), noktaEtiketi: `son 15 dk mum · ${saat(d.sonZaman)} · ${sayiMetni(sonSeri, 2)}`, not: null }
-      : { deger: sonSeri, zaman: `${gunAy(d.gun)} ${saat(d.sonZaman)}${seansIci ? ' · gecikmeli' : ''}`, noktaEtiketi: null, not: null }
+      : { deger: sonSeri, zaman: `${gunAy(d.gun)} ${saat(d.sonZaman)}${ek}`, noktaEtiketi: null, not: null }
   return {
     aralik: '1G',
     durum: 'tamam',
