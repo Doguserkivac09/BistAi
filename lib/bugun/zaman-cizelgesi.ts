@@ -142,16 +142,18 @@ function gunIciGorunum(g: { gunluk: Seri; gunIci: Seri; alindi: Date | null; bay
   const o = endeksOzeti(islem)
   const ayniGun = o.asOfDate === d.gun
   // Taban ve değişim kahramanla aynı (D36): önceki işlem gününün kapanışı, `endeksOzeti.chg`.
-  const oncekiGun = ayniGun && o.chg != null ? oncekiIslemGunu(d.gun) : null
+  const oncekiGun = ayniGun ? oncekiIslemGunu(d.gun) : null
   const onceki = oncekiGun ? gunlukMumlar(islem).find((m) => m.tarih === oncekiGun)?.kapanis ?? null : null
-  const degisim = ayniGun && onceki != null ? o.chg : null
+  const degisim = ayniGun && onceki != null && onceki > 0 ? o.chg : null
   const degisimNotu = degisim != null
     ? null
     : !o.asOfDate
       ? 'günlük kapanış alınamadı; değişim yazılmadı'
       : !ayniGun
         ? `15 dk seri ${gunAy(d.gun)} gününe ait, günlük kapanış ${gunAy(o.asOfDate)}; değişim yazılmadı`
-        : 'önceki işlem günü kapanışı yok; değişim yazılmadı'
+        : onceki != null && onceki <= 0
+          ? 'önceki işlem günü kapanışı sıfır ya da negatif; değişim yazılmadı'
+          : 'önceki işlem günü kapanışı yok; değişim yazılmadı'
   const k = donemKutulari(d.degerler, null)!
   const sonSeri = d.degerler[d.degerler.length - 1]!
   // "Son veri" kutusu: aynı günün günlük kapanışı 15 dk son değerinden farklıysa günlük kapanış (S-3). 15 dk seri
@@ -226,7 +228,8 @@ function gunlukGorunum(aralik: GunlukAralik, g: { gunluk: Seri; alindi: Date | n
     xEtiketleri: gunlukEtiketler(aralik, dilim.map((m) => m.tarih)),
     kutular: {
       tabanAdi: 'Dönem başı', taban: ilk.kapanis, tabanNotu: `${gunAy(ilk.tarih)} kapanışı`,
-      yuksek: k.yuksek, dusuk: k.dusuk, degisim: k.degisim, degisimNotu: null,
+      yuksek: k.yuksek, dusuk: k.dusuk, degisim: k.degisim,
+      degisimNotu: k.degisim == null ? 'dönem başı kapanışı sıfır ya da negatif; değişim yazılmadı' : null,
     },
     sonVeri: { deger: son.kapanis, zaman: gunlukZaman(son.tarih, g.alindi), noktaIndeks: degerler.length - 1, noktaEtiketi: null, not: null, bayat: g.bayat },
     ucNotu: UC_GUNLUK,

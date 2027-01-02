@@ -178,6 +178,23 @@ describe('1G gün kapısı', () => {
   })
 })
 
+// ── Sıfır/negatif taban (İ3: neden yazılır) ─────────────────────────────────
+describe('taban ≤ 0', () => {
+  it('günlük aralıkta dönem başı ≤ 0 → değişim yok, neden yazılı', () => {
+    const m = haftaIci(10).map((x) => (x.date === '2026-12-15' ? gmum('2026-12-15', 0) : x))
+    const v = gor('1H', { gunluk: hazir(m) })
+    assert.equal(v.kutular!.degisim, null)
+    assert.match(v.kutular!.degisimNotu!, /sıfır ya da negatif.*değişim yazılmadı/)
+    assert.equal(gor('1H').kutular!.degisimNotu, null)
+  })
+  it('1G önceki kapanış ≤ 0 → neden "yok" değil "sıfır ya da negatif"', () => {
+    const m = GUNLUK.map((x) => (x.date === '2026-12-21' ? gmum('2026-12-21', 0) : x))
+    const v = gor('1G', { gunluk: hazir(m) })
+    assert.equal(v.kutular!.degisim, null)
+    assert.match(v.kutular!.degisimNotu!, /sıfır ya da negatif/)
+  })
+})
+
 // ── Son veri (kabul 5) ──────────────────────────────────────────────────────
 describe('"son veri" noktası', () => {
   it('günlük: son kapanış + "22 Ara kapanış"; nokta son indekste', () => {
